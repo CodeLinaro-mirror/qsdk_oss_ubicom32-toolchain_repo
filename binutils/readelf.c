@@ -152,6 +152,7 @@
 #include "elf/sh.h"
 #include "elf/sparc.h"
 #include "elf/spu.h"
+#include "elf/ubicom32.h"
 #include "elf/v850.h"
 #include "elf/vax.h"
 #include "elf/x86-64.h"
@@ -612,6 +613,7 @@ guess_is_rela (unsigned int e_machine)
     case EM_SPARC32PLUS:
     case EM_SPARCV9:
     case EM_SPU:
+    case EM_UBICOM32:
     case EM_V850:
     case EM_CYGNUS_V850:
     case EM_VAX:
@@ -1157,6 +1159,10 @@ dump_relocations (FILE *file,
 
 	case EM_CRX:
 	  rtype = elf_crx_reloc_type (type);
+	  break;
+
+	case EM_UBICOM32:
+	  rtype = elf_ubicom32_reloc_type (type);
 	  break;
 
 	case EM_VAX:
@@ -1812,6 +1818,7 @@ get_machine_name (unsigned e_machine)
     case EM_DLX:		return "OpenDLX";
     case EM_IP2K_OLD:
     case EM_IP2K:		return "Ubicom IP2xxx 8-bit microcontrollers";
+    case EM_UBICOM32:		return "Ubicom32 32-bit microcontrollers";
     case EM_IQ2000:       	return "Vitesse IQ2000";
     case EM_XTENSA_OLD:
     case EM_XTENSA:		return "Tensilica Xtensa Processor";

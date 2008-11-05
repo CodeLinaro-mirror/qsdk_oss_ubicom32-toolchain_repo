@@ -23,9 +23,10 @@
 #include "sysdep.h"
 #include "bfd.h"
 #include "libbfd.h"
-#ifdef HAVE_ZLIB_H
-#include <zlib.h>
-#endif
+//#define HAVE_ZLIB_H 0
+//#ifdef HAVE_ZLIB_H
+//#include <zlib.h>
+//#endif
 
 /*
 FUNCTION
@@ -53,12 +54,13 @@ DESCRIPTION
 bfd_boolean
 bfd_uncompress_section_contents (bfd_byte **buffer, bfd_size_type *size)
 {
-#ifndef HAVE_ZLIB_H
+#if 1//ndef HAVE_ZLIB_H
   /* These are just to quiet gcc.  */
   buffer = 0;
   size = 0;
   return FALSE;
-#else
+#endif
+#if 0
   bfd_size_type compressed_size = *size;
   bfd_byte *compressed_buffer = *buffer;
   bfd_size_type uncompressed_size;
