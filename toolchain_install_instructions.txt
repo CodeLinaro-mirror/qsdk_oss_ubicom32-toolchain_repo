@@ -8,14 +8,14 @@
 #1-)Installing gmp and mpfr
 #Go into the toolchain source directory which should include binutils , gcc ,gmp ,mpfr directories. 
 #Get into gmp directory and type 
-./configure /usr/local 
+./configure --prefix=/usr/local 
 #and then type 
 make 
 #after that type 
 make install
 
 #Get into mpfr directory and type 
-./configure /usr/local 
+./configure --prefix=/usr/local 
 #and then type 
 make 
 #after that type 
@@ -60,12 +60,4 @@ make install
 ubicom32-elf-gcc -v
 #version should 4.3.2
 #TBD: Do all these as script.
-
-
-
-
-
-
-
-
 
