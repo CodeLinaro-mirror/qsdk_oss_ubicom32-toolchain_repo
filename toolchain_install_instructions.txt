@@ -37,6 +37,9 @@ mkdir obj-gcc
 cd obj-toolchain #we will configure toolchain here this means all messy stuff will here and our source will clean.
 #run (you can change --prefix path to wyw)
 ../binutils/configure --target=ubicom32-elf --enable-gdbmi --enable-install-libbfd --prefix=/opt/ubicom32tools --enable-languages=c --enable-libssp=no --enable-libada=no --enable-newlib=no --enable-libgloss=no --enable-rda=no --disable-werror
+#before make chamge some permissions in binutils directory
+chmod 777 utils/spu/configure
+chmod 777 gdb/observer.sh
 #if you do something wrong use "rm -rf *' command this will clean directory so toolchain build
 #if everything is ok run
 make
@@ -49,9 +52,11 @@ make install
 # goto obj-gcc
 cd ..
 cd obj-gcc
+#export libraries path
+export LD_LIBRARY_PATH=/usr/local/lib:/usr/lib
 # and then type ( in here  "--with-gmp=/usr/local --with-mpfr=/usr/local" /usr/local shows where is your gmp and mpfr install
 # --prefix=/opt/ubicom32tools shows where is ypur binutils binaries.
-../gcc/configure --with-gmp=/usr/local --with-mpfr=/usr/local --target=ubicom32-elf --enable-gdbmi --enable-install-libbfd --prefix=/opt/ubicom32tools --enable-languages=c --enable-libssp=no --enable-libada=no
+../gcc/configure --with-gmp=/usr/local --with-mpfr=/usr/local --target=ubicom32-elf --enable-gdbmi --enable-install-libbfd --prefix=/opt/ubicom32tools --enable-lanexport LD_LIBRARY_PATH=/usr/local/lib:/usr/libguages=c --enable-libssp=no --enable-libada=no
 #if all good
 make
 #and then 
