@@ -11486,7 +11486,7 @@ else
 
   if test $ok = yes; then
     # An in-tree tool is available and we can use it
-    CC_FOR_TARGET='$$r/$(HOST_SUBDIR)/gcc/xgcc -B$$r/$(HOST_SUBDIR)/gcc/'
+    CC_FOR_TARGET='$$r/$(HOST_SUBDIR)/gcc/gcc/xgcc -B$$r/$(HOST_SUBDIR)/gcc/gcc/'
     echo "$as_me:$LINENO: result: just compiled" >&5
 echo "${ECHO_T}just compiled" >&6
   elif expr "x$CC_FOR_TARGET" : "x/" > /dev/null; then
@@ -11576,7 +11576,7 @@ else
   esac
   if test $ok = yes; then
     # An in-tree tool is available and we can use it
-    RAW_CXX_FOR_TARGET='$$r/$(HOST_SUBDIR)/gcc/xgcc -shared-libgcc -B$$r/$(HOST_SUBDIR)/gcc -nostdinc++ -L$$r/$(TARGET_SUBDIR)/libstdc++-v3/src -L$$r/$(TARGET_SUBDIR)/libstdc++-v3/src/.libs'
+    RAW_CXX_FOR_TARGET='$$r/$(HOST_SUBDIR)/gcc/gcc/xgcc -shared-libgcc -B$$r/$(HOST_SUBDIR)/gcc -nostdinc++ -L$$r/$(TARGET_SUBDIR)/libstdc++-v3/src -L$$r/$(TARGET_SUBDIR)/libstdc++-v3/src/.libs'
     echo "$as_me:$LINENO: result: just compiled" >&5
 echo "${ECHO_T}just compiled" >&6
   elif expr "x$RAW_CXX_FOR_TARGET" : "x/" > /dev/null; then
@@ -11660,7 +11660,7 @@ else
 
   if test $ok = yes; then
     # An in-tree tool is available and we can use it
-    GCC_FOR_TARGET='$$r/$(HOST_SUBDIR)/gcc/xgcc -B$$r/$(HOST_SUBDIR)/gcc/'
+    GCC_FOR_TARGET='$$r/$(HOST_SUBDIR)/gcc/gcc/xgcc -B$$r/$(HOST_SUBDIR)/gcc/'
     echo "$as_me:$LINENO: result: just compiled" >&5
 echo "${ECHO_T}just compiled" >&6
   elif expr "x$GCC_FOR_TARGET" : "x/" > /dev/null; then
