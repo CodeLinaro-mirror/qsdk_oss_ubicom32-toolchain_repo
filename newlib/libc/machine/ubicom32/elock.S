@@ -14,16 +14,16 @@
  */
 
 	.text
-	.global ___env_lock
-	.global ___env_unlock
-	.extern ___elock
+	.global __env_lock
+	.global __env_unlock
+	.extern __elock
 
-___env_lock:
+__env_lock:
 	move.4 d1,d0
 	move.4 d0,a0
 loop:
-	moveai a0,#%hi(___elock)
-	lea.4 a0,%lo(___elock)(a0)
+	moveai a0,#%hi(__elock)
+	lea.4 a0,%lo(__elock)(a0)
 	bset (a0),(a0),#0	; attempt to acquire lock
 	jmpeq.w.t locked	; branch if lock freshly acquired
 	sub.4 #0,4(a0),d1	; otherwise check if we already have lock
@@ -41,12 +41,12 @@ locked:
 	ret a5
 
 	.align 2	
-___env_unlock:
+__env_unlock:
 	move.4 d1,d0
 	move.4 d0,a0
 uloop:
-	moveai a0,#%hi(___elock)
-	lea.4 a0,%lo(___elock)(a0)
+	moveai a0,#%hi(__elock)
+	lea.4 a0,%lo(__elock)(a0)
 	sub.4 #0,4(a0),d1	; confirm that the id already owns the lock
 	jmpne.w.t uloop	 	; if we don't already hold the lock, loop
 .L0:
