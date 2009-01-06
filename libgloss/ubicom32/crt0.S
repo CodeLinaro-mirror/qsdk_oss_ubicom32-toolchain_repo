@@ -56,8 +56,8 @@ _switch:
 .LC1:
 	moveai sp,#%hi(_stackc1-8)
 	lea.4 sp,%lo(_stackc1-8)(sp)
-	moveai a5,#%hi(__c1_main)
-	lea.4 a5,%lo(__c1_main)(a5)
+	moveai a5,#%hi(_c1_main)
+	lea.4 a5,%lo(_c1_main)(a5)
 	calli a5,0(a5)
 .LC1b:
 	suspend
@@ -65,8 +65,8 @@ _switch:
 .LC2:
 	moveai sp,#%hi(_stackc2-8)
 	lea.4 sp,%lo(_stackc2-8)(sp)
-	moveai a5,#%hi(__c2_main)
-	lea.4 a5,%lo(__c2_main)(a5)
+	moveai a5,#%hi(_c2_main)
+	lea.4 a5,%lo(_c2_main)(a5)
 	calli a5,0(a5)
 .LC2b:
 	suspend
@@ -74,8 +74,8 @@ _switch:
 .LC3:
 	moveai sp,#%hi(_stackc3-8)
 	lea.4 sp,%lo(_stackc3-8)(sp)
-	moveai a5,#%hi(__c3_main)
-	lea.4 a5,%lo(__c3_main)(a5)
+	moveai a5,#%hi(_c3_main)
+	lea.4 a5,%lo(_c3_main)(a5)
 	calli a5,0(a5)
 .LC3b:
 	suspend
@@ -83,8 +83,8 @@ _switch:
 .LC4:
 	moveai sp,#%hi(_stackc4-8)
 	lea.4 sp,%lo(_stackc4-8)(sp)
-	moveai a5,#%hi(__c4_main)
-	lea.4 a5,%lo(__c4_main)(a5)
+	moveai a5,#%hi(_c4_main)
+	lea.4 a5,%lo(_c4_main)(a5)
 	calli a5,0(a5)
 .LC4b:
 	suspend
@@ -92,8 +92,8 @@ _switch:
 .LC5:
 	moveai sp,#%hi(_stackc5-8)
 	lea.4 sp,%lo(_stackc5-8)(sp)
-	moveai a5,#%hi(__c5_main)
-	lea.4 a5,%lo(__c5_main)(a5)
+	moveai a5,#%hi(_c5_main)
+	lea.4 a5,%lo(_c5_main)(a5)
 	calli a5,0(a5)
 .LC5b:
 	suspend
@@ -101,8 +101,8 @@ _switch:
 .LC6:
 	moveai sp,#%hi(_stackc6-8)
 	lea.4 sp,%lo(_stackc6-8)(sp)
-	moveai a5,#%hi(__c6_main)
-	lea.4 a5,%lo(__c6_main)(a5)
+	moveai a5,#%hi(_c6_main)
+	lea.4 a5,%lo(_c6_main)(a5)
 	calli a5,0(a5)
 .LC6b:
 	suspend
@@ -110,8 +110,8 @@ _switch:
 .LC7:
 	moveai sp,#%hi(_stackc7-8)
 	lea.4 sp,%lo(_stackc7-8)(sp)
-	moveai a5,#%hi(__c7_main)
-	lea.4 a5,%lo(__c7_main)(a5)
+	moveai a5,#%hi(_c7_main)
+	lea.4 a5,%lo(_c7_main)(a5)
 	calli a5,0(a5)
 .LC7b:
 	suspend
@@ -140,20 +140,20 @@ _start0:
 
 .L0:
 	.if 0
-	moveai a5,#%hi(___main)
-	lea.4 a5,%lo(___main)(a5)
+	moveai a5,#%hi(__main)
+	lea.4 a5,%lo(__main)(a5)
 	calli a5,0(a5)	; call __main to run ctors/dtors
 	.endif
 	xor.4 d1,d1,d1
 	xor.4 d2,d2,d2
 	movei	d0,#1 		;  argc == 1, the command itself
-	moveai a5,#%hi(_main)
-	lea.4 a5,%lo(_main)(a5)
+	moveai a5,#%hi(main)
+	lea.4 a5,%lo(main)(a5)
 	calli a5,0(a5)		
 	; 	call a5,_main		; call _main program
 	move.4 d1,d0		; exit with main's return value
-	moveai a5,#%hi(__exit)
-	lea.4 a5,%lo(__exit)(a5)
+	moveai a5,#%hi(_exit)
+	lea.4 a5,%lo(_exit)(a5)
 	calli a5,0(a5)	; all done, no need to return or
 				; deallocate our stack.
 
@@ -184,6 +184,6 @@ _stackc7:
 
 	.align 2
 	.section .data
-	.global ___dso_handle
-___dso_handle:
-	.long ___dso_handle
+	.global __dso_handle
+__dso_handle:
+	.long __dso_handle

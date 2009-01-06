@@ -16,13 +16,13 @@
 
 	.align 4
 	.text
+	.globl setjmp
 	.globl _setjmp
-	.globl __setjmp
+	.globl longjmp
 	.globl _longjmp
-	.globl __longjmp
 
+setjmp:
 _setjmp:
-__setjmp:
         move.4  -4(sp)++,a0
 	move.4	a0,d0
 	move.4	(a0)4++,d1
@@ -53,8 +53,8 @@ __setjmp:
 	xor.4	d0,d0,d0	/* return 0 */
         ret	a5
 
+longjmp:
 _longjmp:
-__longjmp:
 	move.4	a0,d0
 	movei   d0,#0
 	cmpi	d1,#0		/* compute v ? v : 1 for return code */

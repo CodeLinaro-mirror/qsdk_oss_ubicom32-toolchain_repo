@@ -14,16 +14,16 @@
  */
 
 	.text
-	.global ___malloc_lock
-	.global ___malloc_unlock
-	.extern ___mlock
+	.global __malloc_lock
+	.global __malloc_unlock
+	.extern __mlock
 
-___malloc_lock:
+__malloc_lock:
         move.4 d1,d0
 	move.4 d0,a0
 loop:
-	moveai a0,#%hi(___mlock)
-	lea.4 a0,%lo(___mlock)(a0)
+	moveai a0,#%hi(__mlock)
+	lea.4 a0,%lo(__mlock)(a0)
 	bset (a0),(a0),#0	; attempt to acquire lock
 	jmpeq.w.t locked	; branch if lock freshly acquired
 	sub.4 #0,4(a0),d1	; otherwise check if we already have lock
@@ -41,12 +41,12 @@ locked:
 	ret a5
 
 	.align 2	
-___malloc_unlock:
+__malloc_unlock:
         move.4 d1,d0
 	move.4 d0,a0
 uloop:
-	moveai a0,#%hi(___mlock)
-	lea.4 a0,%lo(___mlock)(a0)
+	moveai a0,#%hi(__mlock)
+	lea.4 a0,%lo(__mlock)(a0)
 	sub.4 #0,4(a0),d1	; confirm that the id already owns the lock
 	jmpne.w.t uloop	 	; if we don't already hold the lock, loop
 .L0:
