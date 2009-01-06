@@ -1,7 +1,7 @@
 	.text
-	.global	___int_sys
+	.global	__int_sys
 	.global XX__verification_finish_pass
-___int_sys:
+__int_sys:
 XX__verification_finish_pass:
 	move.4	d4,d3
 	move.4	d3,d2
@@ -11,8 +11,8 @@ XX__verification_finish_pass:
 	cmpi d0,#0
 	jmpeq.w.t .L0
 	move.4 d3,a0
-	moveai a0,#%hi(_errno)
-	lea.4 a0,%lo(_errno)(a0)
+	moveai a0,#%hi(errno)
+	lea.4 a0,%lo(errno)(a0)
 	move.4 (a0),d5
 	move.4 a0,d3
 .L0:
