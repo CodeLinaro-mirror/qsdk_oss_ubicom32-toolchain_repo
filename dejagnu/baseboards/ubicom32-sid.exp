@@ -82,5 +82,6 @@ set_board_info gcc,no_label_values  1
 set_board_info gdb,start_symbol "_start"
 set GDB_TESTCASE_OPTIONS -DPROTOTYPES
 set_board_info gcc,stack_size 32760
-set_board_info uses_underscores 1
+#set_board_info uses_underscores 1
+set_board_info uses_underscores 0
 load_generic_config "sid"
