@@ -182,6 +182,10 @@ then
 		else
 			$ELF2FLT $FLTFLAGS -o "$OFILE" -r "$RFILE" || exit $?
 		fi
+
+		# mark output as executable by all
+		chmod a+x "$OFILE"
+
 		if [ "$OBJCOPYOP" ]
 		then
 		 if $OBJCOPY $OBJCOPYOP --help > /dev/null 2>&1
