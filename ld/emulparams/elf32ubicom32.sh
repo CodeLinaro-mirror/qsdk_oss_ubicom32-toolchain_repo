@@ -27,7 +27,7 @@ OTHER_SECTIONS='
   /* if you want to make the heap smaller than the default, effectively limiting */
   /* how much memory can be allocated.                                           */
   . = (DEFINED(_heapsize) ? (. + _heapsize) : 0x10c000);
-  __heaplimit = .;
+  _heaplimit = .;
   . = . + (DEFINED(_c0ss) ? _c0ss : 2044);
   .stack  :  { _stack = .; *(.stack) } 
   _end1 = .;
