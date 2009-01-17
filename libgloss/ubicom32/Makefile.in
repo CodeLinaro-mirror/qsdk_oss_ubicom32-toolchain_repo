@@ -69,8 +69,8 @@ CRT0 = crt0.o
 GENOBJS = _exit.o access.o chmod.o close.o crt1.o \
 	fstat.o getpid.o gettime.o isatty.o \
 	kill.o lseek.o open.o read.o \
-	sbrk.o startc1.o startc2.o startc3.o startc4.o \
-	startc5.o startc6.o startc7.o stat.o \
+	sbrk.o \
+	stat.o \
 	time.o times.o intsys.o unlink.o utime.o write.o 
 
 # Object files specific to particular targets.
@@ -91,7 +91,7 @@ BSP = libeval.a
 # it to link is a good test, so we ignore all the errors for now.
 #
 
-all: ${CRT0} test.o ${BSP} 
+all: ${CRT0} test.o ${BSP}
 
 #
 # here's where we build the board support packages for each target
