@@ -91,7 +91,7 @@ BSP = libeval.a
 # it to link is a good test, so we ignore all the errors for now.
 #
 
-all: ${CRT0} test.o ${BSP}
+all: ${CRT0} test.o ${BSP} ${objroot}/../ld/ubicom32-sid.ld
 
 #
 # here's where we build the board support packages for each target
@@ -101,6 +101,12 @@ libeval.a: $(EVALOBJS)
 	${AR} ${ARFLAGS} $@ $(EVALOBJS)
 	${RANLIB} $@
 
+${objroot}/../ld/ubicom32-sid.ld: ${srcdir}/ubicom32-sid.ld
+ifeq ($(realpath ${objroot}/../ld),)
+	/bin/true
+else
+	/bin/cp ${srcdir}/ubicom32-sid.ld ${objroot}/../ld/
+endif
 
 # compile a fully linked binary. 
 
@@ -120,6 +126,7 @@ distclean maintainer-clean realclean: clean
 .PHONY: install info install-info clean-info
 install:
 	$(INSTALL_PROGRAM) $(CRT0) $(tooldir)/lib${MULTISUBDIR}/$(CRT0)
+	$(INSTALL_PROGRAM) ${srcdir}/ubicom32-sid.ld $(tooldir)/lib${MULTISUBDIR}
 	@for bsp in ${BSP}; do\
 	 $(INSTALL_PROGRAM) $${bsp} $(tooldir)/lib${MULTISUBDIR}; \
 	done
