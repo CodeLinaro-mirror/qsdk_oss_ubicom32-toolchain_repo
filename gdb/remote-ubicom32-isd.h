@@ -123,6 +123,9 @@
 #define ISPISD_OPCODE_UBICOM32COMMAND_READ_MAILBOX_UBICOM32V3 0x00000007
 #define ISPISD_OPCODE_UBICOM32COMMAND_READ_MAILBOX_UBICOM32 0x00000008
 #define ISPISD_OPCODE_UBICOM32COMMAND_DONGLE_CHECK_UBIPOD 0x00000009
+#define ISPISD_OPCODE_UBICOM32COMMAND_DONGLE_STOP_2WIRE 0x0000000A
+#define ISPISD_OPCODE_UBICOM32COMMAND_DONGLE_START_2WIRE 0x0000000B
+
 
 struct ubicom32ispisd_packet {
 	unsigned long magic;
@@ -177,7 +180,8 @@ extern int debugClose(void);
 extern int readStatus(int *status); /* Isses ISD_MAIL_STATUS command */
 extern int readMailbox(int *mboxData);
 extern void ubicom32_erase_progress_callback(int total_length, int current_length, int block_size, void *param);
-
+extern int turnOff2wire(void);
+extern int turnOn2wire(void);
 enum threadState {
   OK,
   UNCONTROLLED,
@@ -216,3 +220,36 @@ typedef struct FlashBlock_s {
 
 extern FBlock_t *firstFlashBlock, *lastFlashBlock;
 extern unsigned int ubicom32WriteFlashBlock(FBlock_t * );
+
+enum ubicom32v3_state {
+  UBICOM32V3_RUNNING,
+  UBICOM32V3_STOPPED,
+  UBICOM32V3_DETACHED,
+  UBICOM32V3_STEPPING,
+  UBICOM32V3_STEPPING_PROBLEMS,
+  UBICOM32V3_TRAP_ERROR,
+  UBICOM32V3_CORE_STOPPED,
+};
+
+extern enum ubicom32v3_state remote_ubicom32v3_state;
+
+struct ubicom32_cpu 
+{
+  void *registers;		/* Pointer to the register structure. */
+  int reg_area_size;		/* Size of the Register save area */
+  int num_threads;		/* # of hardware threads. */
+  int num_per_thread_regs;	/* # of per thread registers */
+  int num_global_regs;		/* # of global registers */
+  int core_magic;		/* Core Magic number */
+  int *register_map_table;	/* GDB index to Register Address Mapping table. */
+  int (*fetch_registers_fn)(struct ubicom32_cpu *cpu, int threadNo); /* Function to retrieve all registers from hardware */
+  int (*fetch_tpacket_regs_fn)(struct ubicom32_cpu *cpu, int threadNo); /* Function to retrieve T Packet registers. */
+  void (*supply_register_fn)(struct ubicom32_cpu *cpu, int threadNo, void *regcache); /* Function to supply register data to GDB front end. */
+  void (*supply_tpacket_regs_fn)(struct ubicom32_cpu *cpu, int threadNo); /* Function to supply T Packet register data to GDB front end. */
+  int (*write_register_fn)(int threadNo, int regIndex, int *inBuf, unsigned int length); /* Function to write to a cpu register real/core */
+  void (*read_core_fn)(struct ubicom32_cpu *cpu);	/* Function to retrive core file data */
+  void (*write_core_fn)(struct ubicom32_cpu *cpu); /* Function to write state to core. */
+};
+
+extern struct ubicom32_cpu *current_cpu;
+extern struct ubicom32_cpu ubicom32_cpus[];

@@ -66,16 +66,6 @@ int ubicom32v3currentThread=-1;
 unsigned int dcache_status = 0;
 static void ubicom32v3_read_dcache_status(void);
 
-enum ubicom32v3_state {
-  UBICOM32V3_RUNNING,
-  UBICOM32V3_STOPPED,
-  UBICOM32V3_DETACHED,
-  UBICOM32V3_STEPPING,
-  UBICOM32V3_STEPPING_PROBLEMS,
-  UBICOM32V3_TRAP_ERROR,
-  UBICOM32V3_CORE_STOPPED,
-};
-
 enum ubicom32v3_state remote_ubicom32v3_state = UBICOM32V3_DETACHED;
 
 struct step_interpret {
@@ -109,6 +99,13 @@ struct target_ops ubicom32v3_core_ops;
 #define UBICOM32V3_OCM_SECTION 3
 
 #define REGISTER_RAW_SIZE(x)  (4)
+
+void ubicom32v3_supply_registers(struct ubicom32_cpu *cpu, int threadNo, void *regcache);
+void ubicom32v4_supply_registers(struct ubicom32_cpu *cpu, int threadNo, void *regcache);
+void ubicom32v3_tpacket_supply_registers(struct ubicom32_cpu *cpu, int threadNo);
+void ubicom32v4_tpacket_supply_registers(struct ubicom32_cpu *cpu, int threadNo);
+
+static int ignore_trap = 0;
 
 /* ubicom32v3_loadable_section.  */
 static int
@@ -236,6 +233,7 @@ ubicom32v3_open (char *args, int from_tty)
   struct gdbarch_info info;
   extern void gdbarch_info_init (struct gdbarch_info *info);
   char *env_dongle;
+  extern int chipID;
 
   if (remote_debug)
     {
@@ -291,10 +289,42 @@ ubicom32v3_open (char *args, int from_tty)
 	}
     }
 
+  switch (chipID)
+    {
+    case 0x20000:
+    case 0x20001:
+    case 0x20002:
+      current_cpu = &ubicom32_cpus[0];
+      current_cpu->supply_register_fn = ubicom32v3_supply_registers;
+      current_cpu->supply_tpacket_regs_fn = ubicom32v3_tpacket_supply_registers;
+      break;
+    case 0x30000:
+    case 0x30001:
+      current_cpu = &ubicom32_cpus[1];
+      current_cpu->supply_register_fn = ubicom32v4_supply_registers;
+      current_cpu->supply_tpacket_regs_fn = ubicom32v4_tpacket_supply_registers;
+      break;
+    default:
+      error("No support for Processor with chip ID 0x%x in this version of the debugger.", chipID); 
+    }
+
   if (current_gdbarch == NULL) 
     {
+      char *ptr = NULL;
       gdbarch_info_init (&info);
-      info.bfd_arch_info = bfd_scan_arch ("ubicom32dsp");
+      switch (chipID)
+	{
+	case 0x20000:
+	case 0x20001:
+	case 0x20002:
+	  ptr = "ubicom32dsp";
+	  break;
+	case 0x30000:
+	case 0x30001:
+	  ptr = "ubicom32ver4";
+	  break;
+	}
+      info.bfd_arch_info = bfd_scan_arch (ptr);
 	  
       if (info.bfd_arch_info == NULL)
 	internal_error (__FILE__, __LINE__,
@@ -305,7 +335,6 @@ ubicom32v3_open (char *args, int from_tty)
     {
       struct gdbarch_tdep *tdep = gdbarch_tdep(current_gdbarch);
       char *arch_string = (char *)tdep;
-      extern int chipID;
       switch (chipID)
 	{
 	case 0x20000:
@@ -323,6 +352,20 @@ ubicom32v3_open (char *args, int from_tty)
 	      (void)gdbarch_update_p (info);
 	    }
 	  break;
+	case 0x30000:
+	case 0x30001:
+	  if (strcmp(arch_string, "Ubicom32 Version 4"))
+	    {
+	      /* Architecture mismatch. We need to go find the "ubicom32ver4" arch. */
+	      gdbarch_info_init (&info);
+	      info.bfd_arch_info = bfd_scan_arch ("ubicom32ver4");
+	      
+	      if (info.bfd_arch_info == NULL)
+		internal_error (__FILE__, __LINE__,
+				"set_architecture: bfd_scan_arch failed");
+	      (void)gdbarch_update_p (info);
+	    }
+	  break;
 	}
     }
   push_target (&ubicom32v3_ops);		/* Switch to using remote target now */
@@ -333,7 +376,7 @@ ubicom32v3_open (char *args, int from_tty)
   //inferior_ptid = pid_to_ptid (1);
 
   /* add the threads to the system */
-  for(i=1; i<= 10; i++)
+  for(i=1; i<= current_cpu->num_threads; i++)
     add_thread(pid_to_ptid(i));
 
   ubicom32v3_read_dcache_status();
@@ -382,36 +425,60 @@ ubicom32v3_core_close (int quitting)
 }
 #endif
 
+void
+ubicom32v3_supply_registers(struct ubicom32_cpu *cpu, int threadNo, void *rcache)
+{
+  ubicom32v3Regs_t *mainRegs = (ubicom32v3Regs_t *)cpu->registers;
+  int *rptr = &mainRegs->tRegs[threadNo].dr[0];
+  int i;
+  struct regcache *regcache = (struct regcache *)rcache;
+  /* first supply the thread specific registers */
+  for(i=0; i< cpu->num_per_thread_regs; i++)
+    swizzled_supply_register(regcache, i, rptr++);
+
+  /* Now supply the global registers */
+  rptr = (int *)&mainRegs->globals;
+  for(;i< (cpu->num_per_thread_regs + cpu->num_global_regs); i++)
+    swizzled_supply_register(regcache, i, rptr++);
+}
+
+void
+ubicom32v4_supply_registers(struct ubicom32_cpu *cpu, int threadNo, void *rcache)
+{
+  ubicom32v4Regs_t *mainRegs = (ubicom32v4Regs_t *)cpu->registers;
+  int *rptr = &mainRegs->tRegs[threadNo].dr[0];
+  int i;
+  struct regcache *regcache = (struct regcache *)rcache;
+
+  /* first supply the thread specific registers */
+  for(i=0; i< cpu->num_per_thread_regs; i++)
+    swizzled_supply_register(regcache, i, rptr++);
+
+  /* Now supply the global registers */
+  rptr = (int *)&mainRegs->globals;
+  for(;i< (cpu->num_per_thread_regs + cpu->num_global_regs); i++)
+    swizzled_supply_register(regcache, i, rptr++);
+}
+
 /* ubicom32v3_fetch_register.  */
 static void
 ubicom32v3_fetch_register (struct regcache *regcache, int regno)
 {
   int i, ret;
   int thread_num = PIDGET (inferior_ptid);
-  int perThreadRegs = sizeof(ubicom32v3PerThreadRegs_t)/4;
-  int *rptr = (int *)&ubicom32v3Registers.tRegs[thread_num-1];
   
   ubicom32v3_set_thread (thread_num);
 
   /* grab registers */
-  ret = ubicom32v3gdbGetallRegs((thread_num-1), &ubicom32v3Registers);
+  ret = current_cpu->fetch_registers_fn(current_cpu, (thread_num-1));
   if(ret)
     {
       printf_unfiltered("error: Fetch registers for thread %d failed\n", thread_num-1);
+      return;
     }
-  if(ret)
-    return;
 
   /* we have the registers. Now supply them */
-  /* first supply the thread specific registers */
-  for(i=0; i< perThreadRegs; i++)
-    swizzled_supply_register(regcache, i, rptr++);
-
-  /* Now supply the global registers */
-  perThreadRegs += (sizeof(ubicom32v3GlobalRegs_t)/4);
-  rptr = (int *)&ubicom32v3Registers.globals;
-  for(;i< perThreadRegs; i++)
-    swizzled_supply_register(regcache, i, rptr++);
+  current_cpu->supply_register_fn(current_cpu, thread_num-1, regcache);
 }
 
 struct ubicom32v3_core_header {
@@ -445,6 +512,8 @@ ubicom32v3_core_open (char *args, int from_tty)
   asection *s;
   CORE_ADDR dyn_begin;
   unsigned int dyn_length;
+  char *ptr = NULL;
+  extern int chipID;
 
   struct gdbarch_info info;
   extern void gdbarch_info_init (struct gdbarch_info *info);
@@ -474,9 +543,23 @@ ubicom32v3_core_open (char *args, int from_tty)
   /* go retreive the core header from the file */
   (void) fread(&coreHeader, 1, sizeof(coreHeader), fp);
 
-  if(coreHeader.magic != 0x123455aa)
+  if(coreHeader.magic != 0x123455aa && coreHeader.magic != 0x123455ab)
     {
       printf_unfiltered("%s is not a Ubicom core file. Incorrect magic number.\n", args);
+      fclose(fp);
+      return;
+    }
+
+  /* run through the cpu list and figure out what type of cpu this core dump belongs to. */
+  current_cpu = ubicom32_cpus;
+  while (current_cpu->registers != NULL && coreHeader.magic != current_cpu->core_magic)
+    {
+      current_cpu++;
+    }
+  
+  if (current_cpu->registers == NULL)
+    {
+      printf_unfiltered("%s is a core file for an unknown cpu.\n", args);
       fclose(fp);
       return;
     }
@@ -505,8 +588,19 @@ ubicom32v3_core_open (char *args, int from_tty)
   /* read in size of the register area */
   (void) fread(&registerSize, 1, 4, fp);
 
-  /* read in register data from the core */
-  (void) fread(&ubicom32v3Registers, 1, sizeof(ubicom32v3Registers), fp);
+  if (registerSize != current_cpu->reg_area_size && coreHeader.magic == 0x123455aa) 
+    {
+      /* We are reading an older core. We will read it in piece by piece. */
+      fread(&ubicom32v3Registers.tRegs[0], 10, sizeof(ubicom32v3PerThreadRegs_t), fp);
+
+      /* Now read in the globals */
+      fread(&ubicom32v3Registers.globals, 1, (sizeof(ubicom32v3GlobalRegs_t) + 11*4), fp);
+    }
+  else
+    {
+      /* read in register data from the core */
+      (void) fread(current_cpu->registers, 1, current_cpu->reg_area_size, fp);
+    }
   
   /* malloc space for hrts and read in the data */
   ubicom32v3_core.hrts = malloc(512);
@@ -567,41 +661,38 @@ ubicom32v3_core_open (char *args, int from_tty)
   
   fclose(fp);
 
-  if (current_gdbarch == NULL) 
+  /* Set the Proper GDB arch */
+  if (current_cpu->core_magic == 0x123455aa)
     {
-      gdbarch_info_init (&info);
-      info.bfd_arch_info = bfd_scan_arch ("ubicom32dsp");
+      chipID = ubicom32v3Registers.globals.chip_id;
+    }
+  else if (current_cpu->core_magic == 0x123455ab)
+    {
+      chipID = ubicom32v4Registers.globals.chip_id;
+    }
+  gdbarch_info_init (&info);
+  switch (chipID)
+    {
+    case 0x20000:
+    case 0x20001:
+    case 0x20002:
+      ptr = "ip3kdsp";
+      current_cpu->supply_register_fn = ubicom32v3_supply_registers;
+      current_cpu->supply_tpacket_regs_fn = ubicom32v3_tpacket_supply_registers;
+      break;
+    case 0x30000:
+    case 0x30001:
+      ptr = "ip3kver4";
+      current_cpu->supply_register_fn = ubicom32v4_supply_registers;
+      current_cpu->supply_tpacket_regs_fn = ubicom32v4_tpacket_supply_registers;
+      break;
+    }
+  info.bfd_arch_info = bfd_scan_arch (ptr);
 	  
-      if (info.bfd_arch_info == NULL)
-	internal_error (__FILE__, __LINE__,
-			"set_architecture: bfd_scan_arch failed");
-      (void)gdbarch_update_p (info);
-    }
-  else
-    {
-      struct gdbarch_tdep *tdep = gdbarch_tdep(current_gdbarch);
-      char *arch_string = (char *)tdep;
-      extern int chipID;
-      switch (chipID)
-	{
-	case 0x20000:
-	case 0x20001:
-	case 0x20002:
-	  if (strcmp(arch_string, "Ubicom32 Version 3"))
-	    {
-	      /* Architecture mismatch. We need to go find the "ubicom32dsp" arch. */
-	      gdbarch_info_init (&info);
-	      info.bfd_arch_info = bfd_scan_arch ("ubicom32dsp");
-	      
-	      if (info.bfd_arch_info == NULL)
-		internal_error (__FILE__, __LINE__,
-				"set_architecture: bfd_scan_arch failed");
-	      (void)gdbarch_update_p (info);
-	    }
-	  break;
-	}
-    }
-
+  if (info.bfd_arch_info == NULL)
+    internal_error (__FILE__, __LINE__,
+		    "set_architecture: bfd_scan_arch failed");
+  (void)gdbarch_update_p (info);
   push_target (&ubicom32v3_core_ops);		/* Switch to using remote target now */
 
   remote_ubicom32v3_state = UBICOM32V3_CORE_STOPPED;
@@ -609,11 +700,10 @@ ubicom32v3_core_open (char *args, int from_tty)
   start_remote(from_tty);
 
   /* add the threads to the system */
-  for(i=1; i<= 10; i++)
+  for(i=1; i<= current_cpu->num_threads; i++)
     add_thread(pid_to_ptid(i));
 
   ubicom32v3_set_thread(ubicom32v3currentThread +1);
-
 }
 #endif
 
@@ -781,7 +871,7 @@ ubicom32v3_store_register(struct regcache *regcache, int regnum)
       regcache_raw_collect (regcache, regnum, regs);
 
       swizzle_for_write_register (regnum, regs);
-      ret = ubicom32v3writeRegisters((thread_num-1), regnum, (int *) regs, 1);
+      ret = current_cpu->write_register_fn((thread_num-1), regnum, (int *) regs, 1);
       if(ret)
 	{
 	  printf_unfiltered("error: Write to register %d in thread %d failed\n",
@@ -820,13 +910,43 @@ ubicom32v3_core_wait (ptid_t ptid, struct target_waitstatus *status)
 #endif
 #endif
 
+void
+ubicom32v3_tpacket_supply_registers(struct ubicom32_cpu *cpu, int threadNo)
+{
+  ubicom32v3Regs_t *mainRegs = (ubicom32v3Regs_t *)cpu->registers;
+  struct regcache *current_regcache = get_current_regcache();
+  swizzled_supply_register(current_regcache, 0, &mainRegs->tRegs[ubicom32v3currentThread].dr[0]);
+  swizzled_supply_register(current_regcache, 21, &mainRegs->tRegs[ubicom32v3currentThread].ar[5]);
+  swizzled_supply_register(current_regcache, 22, &mainRegs->tRegs[ubicom32v3currentThread].ar[6]);
+  swizzled_supply_register(current_regcache, 23, &mainRegs->tRegs[ubicom32v3currentThread].ar[7]);
+  swizzled_supply_register(current_regcache, 30, &mainRegs->tRegs[ubicom32v3currentThread].rosr);
+  swizzled_supply_register(current_regcache, 34, &mainRegs->tRegs[ubicom32v3currentThread].threadPc);
+  swizzled_supply_register(current_regcache, 47, &mainRegs->globals.mt_active);
+  swizzled_supply_register(current_regcache, 50, &mainRegs->globals.mt_dbg_active);
+  swizzled_supply_register(current_regcache, 52, &mainRegs->globals.mt_en);
+}
+
+void
+ubicom32v4_tpacket_supply_registers(struct ubicom32_cpu *cpu, int threadNo)
+{
+  ubicom32v4Regs_t *mainRegs = (ubicom32v4Regs_t *)cpu->registers;
+  struct regcache *current_regcache = get_current_regcache();
+  swizzled_supply_register(current_regcache, 0, &mainRegs->tRegs[ubicom32v3currentThread].dr[0]);
+  swizzled_supply_register(current_regcache, 21, &mainRegs->tRegs[ubicom32v3currentThread].ar[5]);
+  swizzled_supply_register(current_regcache, 22, &mainRegs->tRegs[ubicom32v3currentThread].ar[6]);
+  swizzled_supply_register(current_regcache, 23, &mainRegs->tRegs[ubicom32v3currentThread].ar[7]);
+  swizzled_supply_register(current_regcache, 30, &mainRegs->tRegs[ubicom32v3currentThread].rosr);
+  swizzled_supply_register(current_regcache, 34, &mainRegs->tRegs[ubicom32v3currentThread].threadPc);
+  swizzled_supply_register(current_regcache, 47, &mainRegs->globals.mt_active);
+  swizzled_supply_register(current_regcache, 50, &mainRegs->globals.mt_dbg_active);
+  swizzled_supply_register(current_regcache, 52, &mainRegs->globals.mt_en);
+}
+
 /* ubicom32v3_wait */
 static ptid_t
 ubicom32v3_wait (ptid_t ptid, struct target_waitstatus *status)
 {
-  unsigned int mpTpacketRegs[10];
   bpReason_t reason;
-  struct regcache *current_regcache = get_current_regcache();
   int mask;
 
   static RETSIGTYPE (*prev_sigint) ();
@@ -849,10 +969,11 @@ ubicom32v3_wait (ptid_t ptid, struct target_waitstatus *status)
     }
   else if((remote_ubicom32v3_state == UBICOM32V3_STOPPED) || (remote_ubicom32v3_state == UBICOM32V3_CORE_STOPPED))
     {
-      /* Things are alread stopped */
+      /* Things are already stopped */
       status->kind = TARGET_WAITKIND_STOPPED;
       status->value.sig = TARGET_SIGNAL_TRAP;
-      ubicom32v3_read_dcache_status();
+      if (remote_ubicom32v3_state != UBICOM32V3_CORE_STOPPED)
+	ubicom32v3_read_dcache_status();
       return pid_to_ptid (ubicom32v3_current_thread);
     }
 
@@ -874,8 +995,16 @@ ubicom32v3_wait (ptid_t ptid, struct target_waitstatus *status)
 	}
       else
 	{
-	  /* call waitForBP and see if we get anything */
-	  ret = ubicom32v3waitForBP(&reason);
+	  if (ignore_trap)
+	    {
+	      /* call waitForBPNoTrap and see if we get anything */
+	      ret = ubicom32v3waitForBPNoTrap(&reason);
+	    }
+	  else
+	    {
+	      /* call waitForBP and see if we get anything */
+	      ret = ubicom32v3waitForBP(&reason);
+	    }
 
 	  if(ret< 0)
 	    {
@@ -895,8 +1024,7 @@ ubicom32v3_wait (ptid_t ptid, struct target_waitstatus *status)
     }
 
   /* go retrieve the registers for a TPacket */
-  ret = ubicom32v3createTpacketMP((unsigned char *)mpTpacketRegs, ubicom32v3_current_thread-1);
-
+  ret = ubicom32v3createTpacketMP(ubicom32v3_current_thread-1);
   if(ret)
     {
       printf_unfiltered("error: Could not retrieve registers after stopping the processor\n");
@@ -904,16 +1032,9 @@ ubicom32v3_wait (ptid_t ptid, struct target_waitstatus *status)
       return null_ptid;
     }
   
-  swizzled_supply_register(current_regcache, 0, &ubicom32v3Registers.tRegs[ubicom32v3currentThread].dr[0]);
-  swizzled_supply_register(current_regcache, 21, &ubicom32v3Registers.tRegs[ubicom32v3currentThread].ar[5]);
-  swizzled_supply_register(current_regcache, 22, &ubicom32v3Registers.tRegs[ubicom32v3currentThread].ar[6]);
-  swizzled_supply_register(current_regcache, 23, &ubicom32v3Registers.tRegs[ubicom32v3currentThread].ar[7]);
-  swizzled_supply_register(current_regcache, 30, &ubicom32v3Registers.tRegs[ubicom32v3currentThread].rosr);
-  swizzled_supply_register(current_regcache, 34, &ubicom32v3Registers.tRegs[ubicom32v3currentThread].threadPc);
-  swizzled_supply_register(current_regcache, 47, &ubicom32v3Registers.globals.mt_active);
-  swizzled_supply_register(current_regcache, 50, &ubicom32v3Registers.globals.mt_dbg_active);
-  swizzled_supply_register(current_regcache, 52, &ubicom32v3Registers.globals.mt_en);
-
+  /* Supply the tpacket registers. */
+  current_cpu->supply_tpacket_regs_fn(current_cpu, ubicom32v3_current_thread-1);
+  
   /* XXXXXXXXXxx Rewrite */
   switch(reason.reason)
     {
@@ -1044,6 +1165,7 @@ ubicom32v3_resume (ptid_t ptid, int step, enum target_signal siggnal)
   int thread_num = ptid_get_pid (inferior_ptid);
   int mask, i;
   CORE_ADDR pc;
+  extern unsigned int  mt_active, mt_en;
 
   ubicom32v3_set_thread(thread_num);
   thread_num--;
@@ -1066,13 +1188,13 @@ ubicom32v3_resume (ptid_t ptid, int step, enum target_signal siggnal)
       ubicom32v3_set_thread(thread_num);
 
       /* we are single stepping the main processor */
-      if(!(ubicom32v3Registers.globals.mt_en & mask))
+      if(!(mt_en & mask))
 	{
 	  // Tryingn to single step a Disabled thread
 	  printf_unfiltered("error: Single Stepping a Disabled thread.\n");
 	  remote_ubicom32v3_state = UBICOM32V3_STEPPING_PROBLEMS;
 	}
-      else if (!(ubicom32v3Registers.globals.mt_active & mask))
+      else if (!(mt_active & mask))
 	{
 	  printf_unfiltered("error: Single Stepping a Suspended thread.\n");
 	  remote_ubicom32v3_state = UBICOM32V3_STEPPING_PROBLEMS;
@@ -1701,6 +1823,34 @@ ubicom32v3_bist_test (char *args, int from_tty)
 }
 
 static void
+ubicom32v3_previous_pc (char *args, int from_tty)
+{
+  int thread_num = ubicom32v3currentThread;
+  extern int chipID;
+  switch (chipID)
+    {
+    case 0x20000:
+    case 0x20001:
+    case 0x20002:
+      ubicom32v3Registers.tRegs[thread_num].threadPc = ubicom32v3Registers.tRegs[thread_num].previous_pc;
+      break;
+    case 0x30000:
+    case 0x30001:
+      ubicom32v4Registers.tRegs[thread_num].threadPc = ubicom32v4Registers.tRegs[thread_num].previous_pc;
+      break;
+    }
+
+  remote_ubicom32v3_state = UBICOM32V3_CORE_STOPPED;
+  inferior_ptid = pid_to_ptid (ubicom32v3_current_thread);
+  start_remote(from_tty);
+
+  /*
+  ubicom32v3_fetch_register(get_current_regcache(), 0);
+  select_frame(get_current_frame());
+  */
+}
+
+static void
 ubicom32v3_ddr_test (char *args, int from_tty)
 {
   /* malloc a Meg of data and fill it with random numbers. */
@@ -1866,6 +2016,24 @@ ubicom32v3_cache_dump()
 	  }
       }
       break;
+    case 0x30000:
+    case 0x30001:
+      {
+	/* Set up the header of a IP&k with 16k Dcache and 16k Icache. */
+	cache_header.dcache_tag_entries = 512;
+	cache_header.dcache_data_bytes  = 512*32;
+	cache_header.icache_tag_entries = 512;
+	cache_header.icache_data_bytes  = 512*32;
+	
+	/* Allocate the buffer through which we will stage the data. */
+	buffer = malloc(512*32);
+	if (buffer == NULL)
+	  {
+	    printf_unfiltered("Unable to allocate buffer for staging data. Cache not dumped.\n");
+	    return;
+	  }
+      }
+      break;
     default:
       {
 	printf_unfiltered ("Unknown Processor. No cache dumped.");
@@ -1967,6 +2135,11 @@ ubicom32v3_core_dump (char *args, int from_tty)
   CORE_ADDR begin_sdram, end_sdram;
 
   /*
+   * Turn off the 2 wire interface if possible.
+   */
+  ret = turnOff2wire();
+
+  /*
    * Dump the cache before you do anything.
    */
   printf_unfiltered("Dumping Caches\n");
@@ -1984,10 +2157,10 @@ ubicom32v3_core_dump (char *args, int from_tty)
 
   /* We managed to open the file */
   /* Update the register info for all the threads */
-  for(i=0; i< 10; i++)
+  for(i=0; i< current_cpu->num_threads; i++)
     {
       ubicom32v3_set_thread(i+1);
-      ubicom32v3gdbGetallRegs(i, &ubicom32v3Registers);
+      (void) current_cpu->fetch_registers_fn(current_cpu, i);
     }
   
   ubicom32v3_set_thread(save_ubicom32v3_current_thread);
@@ -2002,7 +2175,7 @@ ubicom32v3_core_dump (char *args, int from_tty)
     }
 
   /* load Ubicom Core Magic into the header */
-  coreHeader.magic = 0x123455aa;
+  coreHeader.magic = current_cpu->core_magic;
 
   /* Set file position to end of header */
   (void) fseek(fp, sizeof(coreHeader), SEEK_SET);
@@ -2014,11 +2187,11 @@ ubicom32v3_core_dump (char *args, int from_tty)
   coreHeader.regOffset = ftell(fp);
 
   /* write out register area size */
-  mem_size = sizeof(ubicom32v3Registers);
+  mem_size = current_cpu->reg_area_size;
   (void) fwrite(&mem_size, 1, 4, fp);
 
   /* write out the register data */
-  (void) fwrite(&ubicom32v3Registers, 1, sizeof(ubicom32v3Registers), fp);
+  (void) fwrite(current_cpu->registers, 1, current_cpu->reg_area_size, fp);
 
   /* load hrt offset into coreHeader */
   coreHeader.hrtOffset = ftell(fp);
@@ -2105,7 +2278,8 @@ ubicom32v3_core_dump (char *args, int from_tty)
 
   /* read and write out the dynamic_non_volatile_section  */
   begin = UBICOM32V3_FLASH_ADDR;
-  total_size = mem_size = 4*1024*1024;
+  end_sdram = ubicom32v3_lookup_symbol("__filemedia_end_addr");
+  total_size = mem_size = end_sdram - begin;
 
   printf_unfiltered("Dumping FLASH\n");
   progress = 0;
@@ -2144,6 +2318,9 @@ ubicom32v3_core_dump (char *args, int from_tty)
 
   /* close the file */
   fclose(fp);
+
+  /* Turn on turbo 2 wire if possible. */
+  ret = turnOn2wire();
 
   return;
 }
@@ -2471,6 +2648,11 @@ ubicom32v3_load (char *file, int from_tty)
 
   last_address -= first_address;
 
+  /*
+   * Turn off the 2 wire interface if possible.
+   */
+  ret = turnOff2wire();
+
   /* tell spt that we are going to start code download. spt will issue the chip erase.
      This will block till the chip erase returns. */
   data[0] = 0;
@@ -2576,6 +2758,8 @@ ubicom32v3_load (char *file, int from_tty)
 
   ret = ubicom32v3stopProcessor();
 
+  /* Turn on turbo 2 wire if possible. */
+  ret = turnOn2wire();
   free(data);
 
   /* reset and restart */
@@ -2863,6 +3047,12 @@ ubicom32v3_poll_thread (char *args, int from_tty)
   (void) ubicom32v3pollThreads(poll_thread, args);
 }
 
+static void
+ubicom32v3_trap_ignore(char *args, int from_tty)
+{
+  ignore_trap = 1;
+}
+
 void
 _initialize_ubicom32v3 (void)
 {
@@ -2881,6 +3071,8 @@ _initialize_ubicom32v3 (void)
 	   "Backward compatability - use 'reset'.");
   add_com ("tpoll", class_obscure, ubicom32v3_poll_thread,
 	   "Thread polling command.");
+  add_com ("trapign", class_obscure, ubicom32v3_trap_ignore,
+	   "Set debugger to ignore trap events.");
   add_com ("tset", class_obscure, myubicom32v3_set_thread,
 	   "Sets thread for polling command.");
   add_com ("specialmon", class_obscure, ubicom32v3_special_mon,
@@ -2893,6 +3085,8 @@ _initialize_ubicom32v3 (void)
 	   "Run bist sequence from gdb.");
   add_com ("loadtest", class_obscure, ubicom32v3_load,
 	   "Run bist sequence from gdb.");
+  add_com ("prev_pc", class_obscure, ubicom32v3_previous_pc,
+	   "Load PC with value from previous_pc register.");
   add_com ("cacheflush", class_obscure, ubicom32v3_cache_flush,
 	   "Flush D-cache and I-cache from for particular address gdb.");
   add_com ("verifyregread", class_obscure, ubicom32v3_verify_reg_read,

@@ -10,9 +10,10 @@ extern int ubicom32v3writeRegisters( int threadNo, int regIndex,
 					 int *inBuf, unsigned int length);
 extern int ubicom32v3readRegisters( int threadNo, int regIndex, int *dest, 
 			  unsigned int length);
-extern int ubicom32v3createTpacketMP(unsigned char *buffer, unsigned int threadNo);
+extern int ubicom32v3createTpacketMP(unsigned int threadNo);
 extern int ubicom32v3createGpacket(unsigned char *buffer, unsigned int cpuType);
 extern int ubicom32v3waitForBP(bpReason_t *reason);
+extern int ubicom32v3waitForBPNoTrap(bpReason_t *reason);
 extern int ubicom32v3writeMemory(unsigned int destAddr, unsigned int len, int *data);
 extern int ubicom32v3readMemory(unsigned int destAddr, unsigned int len, int *data);
 extern int ubicom32v3fastWriteMemory(unsigned int destAddr, unsigned int len, int *data);

@@ -105,6 +105,7 @@ enum {
   UBICOM32_D1_REGADDR = 0x4,
   UBICOM32_D7_REGADDR = 0x1c,
   UBICOM32_D8_REGADDR = 0x20,
+  UBICOM32_D13_REGADDR = 0x34,
   UBICOM32_D14_REGADDR = 0x38,
   UBICOM32_A6_REGADDR = 0x98,
   UBICOM32_SP_REGADDR = 0x9c
@@ -1110,18 +1111,18 @@ find_end_prologue (CORE_ADDR pc)
   pc = start;
   while(pc < end)
     {
-      /* move.4 -4(sp)++,d14  Copy 1st varargs argument to stack.  */
+      /* move.4 -4(sp)++,d13  Copy 1st varargs argument to stack.  */
       if (fetch_insn (UBICOM32_INSN_MOVE_4_D_INDIRECT_WITH_PRE_INCREMENT_4_S1_DIRECT,
 		      &pc, &fields,
-		      &fields.f_s1_direct, eq, UBICOM32_D14_REGADDR,
+		      &fields.f_s1_direct, eq, UBICOM32_D13_REGADDR,
 		      &fields.f_d_An, eq, H_AR_SP,
 		      (long *) 0))
 	{
 	  int i;
 	  
-	  for (i = 13; i >= 0; i--)
+	  for (i = 12; i >= 0; i--)
 	    {
-	      /* move.4 -4(sp)++,d13  Copy 2nd - 14th varargs arguments to stack.  */
+	      /* move.4 -4(sp)++,d12  Copy 2nd - 13th varargs arguments to stack.  */
 	      if (!fetch_insn (UBICOM32_INSN_MOVE_4_D_INDIRECT_WITH_PRE_INCREMENT_4_S1_DIRECT,
 			       &pc, &fields,
 			       &fields.f_d_i4_4, eq, -4l,
@@ -1353,7 +1354,12 @@ ubicom32_frame_this_id (struct frame_info *next_frame,
 #endif
 
   if (!current_machine->frame_chain_valid(next_frame))
-    return;
+    {
+      if (frame_relative_level (next_frame) >= 0)
+	return;
+      
+      info->entry_sp = info->current_sp;
+    }
 
   base = info->entry_sp;
   if (base == 0)
@@ -2091,18 +2097,18 @@ struct ubicom32_reg ubicom32v3_ver4_regs[] = {
   { "d_range4_hi", 92, 4, &builtin_type_uint32, 0x270, REG_HIDESOME},
 
   /* 0x274-0x27f Reserved */
-  { "d_range0_lo", 95, 4, &builtin_type_uint32, 0x280, REG_HIDESOME},
-  { "d_range1_lo", 96, 4, &builtin_type_uint32, 0x284, REG_HIDESOME},
-  { "d_range2_lo", 97, 4, &builtin_type_uint32, 0x288, REG_HIDESOME},
-  { "d_range3_lo", 98, 4, &builtin_type_uint32, 0x28c, REG_HIDESOME},
-  { "d_range4_lo", 99, 4, &builtin_type_uint32, 0x290, REG_HIDESOME},
+  { "d_range0_lo", 93, 4, &builtin_type_uint32, 0x280, REG_HIDESOME},
+  { "d_range1_lo", 94, 4, &builtin_type_uint32, 0x284, REG_HIDESOME},
+  { "d_range2_lo", 95, 4, &builtin_type_uint32, 0x288, REG_HIDESOME},
+  { "d_range3_lo", 96, 4, &builtin_type_uint32, 0x28c, REG_HIDESOME},
+  { "d_range4_lo", 97, 4, &builtin_type_uint32, 0x290, REG_HIDESOME},
   
   /* 0x294-0x29f Reserved */
-  { "d_range0_en", 100, 4, &builtin_type_uint32, 0x2a0, REG_HIDESOME},
-  { "d_range1_en", 101, 4, &builtin_type_uint32, 0x2a4, REG_HIDESOME},
-  { "d_range2_en", 102, 4, &builtin_type_uint32, 0x2a8, REG_HIDESOME},
-  { "d_range3_en", 103, 4, &builtin_type_uint32, 0x2ac, REG_HIDESOME},
-  { "d_range4_en", 104, 4, &builtin_type_uint32, 0x2b0, REG_HIDESOME},
+  { "d_range0_en", 98, 4, &builtin_type_uint32, 0x2a0, REG_HIDESOME},
+  { "d_range1_en", 99, 4, &builtin_type_uint32, 0x2a4, REG_HIDESOME},
+  { "d_range2_en", 100, 4, &builtin_type_uint32, 0x2a8, REG_HIDESOME},
+  { "d_range3_en", 101, 4, &builtin_type_uint32, 0x2ac, REG_HIDESOME},
+  { "d_range4_en", 102, 4, &builtin_type_uint32, 0x2b0, REG_HIDESOME},
 };
 
 /* Number of registers.  */
@@ -2181,6 +2187,7 @@ enum {
 #define UBICOM32V3_MAIN_STRING "main"
 #define UBICOM32V3_MAIN_STRING2 "system_main"
 #define UBICOM32V3_MAIN_STRING3 "arch_thread_main"
+#define UBICOM32V3_POSIX_STRING "posix_syscall"
 #define UBICOM32V3_FLASH_START 	0x60000000
 #define UBICOM32V3_FLASH_END 		0x60fffffc
 #define UBICOM32V3_PRAM_START 	0x40000000
@@ -2202,10 +2209,7 @@ ubicom32v3_frame_chain_valid (struct frame_info *fi)
   if (ubicom32_tdep_debug >= DEBUG_FRAME)
     fprintf_unfiltered (gdb_stdlog, "ubicom32v3_frame_chain_valid pc = 0x%lx sp = 0x%lx\n", (unsigned long)pc, (unsigned long)sp);
 
-#if 0
   if(pc < UBICOM32V3_DATARAM_START ||
-#endif
-  if(pc < UBICOM32V3_PRAM_START ||
      (UBICOM32V3_PRAM_END < pc && pc < UBICOM32V3_FLASH_START) ||
      (UBICOM32V3_FLASH_END<pc))
     {
@@ -2214,11 +2218,7 @@ ubicom32v3_frame_chain_valid (struct frame_info *fi)
     }
 
   /* check if sp is valid at all */
-#if 0
   if(sp < UBICOM32V3_DATARAM_START ||
-     sp > UBICOM32V3_DATARAM_END)
-#endif
-  if(sp < UBICOM32V3_PRAM_START ||
      sp > UBICOM32V3_PRAM_END)
     return 0;
 
@@ -2239,6 +2239,11 @@ ubicom32v3_frame_chain_valid (struct frame_info *fi)
 	      return 0;
 	    }
 	  else if(strstr(name, UBICOM32V3_MAIN_STRING3))
+	    {
+	      /* it is present */
+	      return 0;
+	    }
+	  else if(strcmp(name, UBICOM32V3_POSIX_STRING)==0)
 	    {
 	      /* it is present */
 	      return 0;

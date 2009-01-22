@@ -1121,7 +1121,7 @@ static void
 ubicom32_posix_fetch_register (struct regcache *regcache, int regno)
 {
   int ret, i;
-  int *rptr = (int *)&gdb_proc.current_thread_context;
+  int *rptr = (int *)&gdb_proc.current_thread_context.dn[0];
 
   gdb_proc.current_thread = (unsigned int)ptid_get_tid(inferior_ptid);
   if (gdb_proc.current_thread == 0)

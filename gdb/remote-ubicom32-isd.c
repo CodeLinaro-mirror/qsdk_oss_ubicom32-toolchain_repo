@@ -502,7 +502,7 @@ ubicom32_core_open (char *args, int from_tty)
        * If it is a 5k corefile let the 5k functions deal with it and we are done.
        */
       
-      if(coreHeader.magic == 0x123455aa)
+      if(coreHeader.magic == 0x123455aa || coreHeader.magic == 0x123455ab)
 	{
 	  extern void ubicom32v3_core_open(char *args, int from_tty);
 
@@ -2982,6 +2982,7 @@ ubicom32_core_dump (char *args, int from_tty)
   int i;
   char *buffer;
   unsigned int progress, total_size;
+  int ret_val;
 
   filename = default_name;
 
@@ -3063,6 +3064,11 @@ ubicom32_core_dump (char *args, int from_tty)
       printf_filtered("ubicom32_core_dump: Cannot open %s\n", filename);
       return;
     }
+
+  /*
+   * Turn off the 2 wire interface if possible.
+   */
+  ret_val = turnOff2wire();
 
   /* We managed to open the file */
   /* Update the register info for all the threads */
@@ -3286,6 +3292,8 @@ ubicom32_core_dump (char *args, int from_tty)
   /* close the file */
   fclose(fp);
 
+  /* Turn on turbo 2 wire if possible. */
+  ret_val = turnOn2wire();
   return;
 }
 

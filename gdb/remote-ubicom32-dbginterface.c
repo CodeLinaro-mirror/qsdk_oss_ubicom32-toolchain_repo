@@ -138,6 +138,7 @@ tohex( int x )
 unsigned int okToDoubleBuffer = 0;
 unsigned int dongleHasMarsSupport=0;
 unsigned int dongleIsUbipod = 0;
+unsigned int ubipodControl2wire = 0;
 unsigned int errorExpected = 0;
 unsigned int doubleBuffer=0;
 struct ubicom32command_packet *pending_packet= NULL;
@@ -239,6 +240,8 @@ ubicom32ispisd_packet_send (struct ubicom32ispisd_packet *packet)
       if(opcode == ISPISD_OPCODE_UBICOM32COMMAND_DONGLE_CHECK||
 	 opcode == ISPISD_OPCODE_UBICOM32COMMAND_DONGLE_CHECK_MARS||
 	 opcode == ISPISD_OPCODE_UBICOM32COMMAND_DONGLE_CHECK_UBIPOD||
+	 opcode == ISPISD_OPCODE_UBICOM32COMMAND_DONGLE_STOP_2WIRE||
+	 opcode == ISPISD_OPCODE_UBICOM32COMMAND_DONGLE_START_2WIRE||
 	 opcode == ISPISD_OPCODE_UBICOM32COMMAND_WRITE_MAILBOX)
 	{
 	  /* we are expecting back only 16 bytes */
@@ -321,6 +324,8 @@ ubicom32command_packet_send (struct ubicom32command_packet *packet)
   if(packet->header.opcode == ISPISD_OPCODE_UBICOM32COMMAND||
      packet->header.opcode == ISPISD_OPCODE_UBICOM32COMMAND_DONGLE_CHECK||
      packet->header.opcode == ISPISD_OPCODE_UBICOM32COMMAND_DONGLE_CHECK_UBIPOD||
+     packet->header.opcode == ISPISD_OPCODE_UBICOM32COMMAND_DONGLE_STOP_2WIRE||
+     packet->header.opcode == ISPISD_OPCODE_UBICOM32COMMAND_DONGLE_START_2WIRE||
      packet->header.opcode == ISPISD_OPCODE_UBICOM32COMMAND_DONGLE_CHECK_MARS)
     {
       packet->header.length =
@@ -3696,6 +3701,25 @@ ubicom32isp_connect(char *remote)
       dongleIsUbipod = 1;
       dongleHasMarsSupport = 1;
       okToDoubleBuffer = 1;
+
+      /* See if we can control the 2 wire interface. */
+      ubicom32command_packet_init_opcode(&packet, ISPISD_OPCODE_UBICOM32COMMAND_DONGLE_START_2WIRE);
+      errorExpected = 1;
+      ret = ubicom32command_packet_send(&packet);
+      errorExpected = 0;
+
+      if(ret == 0)
+	{
+	  ubipodControl2wire = 1;
+	}
+      else 
+	{
+	  ubipodControl2wire = 0;
+	  dongle_close();
+
+	  if(dongle_open(remote) == -1)
+	    return -1;
+	}
       return 0;
     }
   else
@@ -4541,3 +4565,32 @@ common_verify_bytes (unsigned int address, char *buffer, unsigned int length)
   return (leadBytes + midBytes + endBytes);
 }
 
+int
+turnOff2wire(void)
+{
+  struct ubicom32command_packet packet;
+  int ret = 0;
+
+  if (ubipodControl2wire)
+    {
+      /* Turn off the 2 wire interface. */
+      ubicom32command_packet_init_opcode(&packet, ISPISD_OPCODE_UBICOM32COMMAND_DONGLE_STOP_2WIRE);
+      ret = ubicom32command_packet_send(&packet);
+    }
+  return ret;
+}
+
+int
+turnOn2wire(void)
+{
+  struct ubicom32command_packet packet;
+  int ret = 0;
+
+  if (ubipodControl2wire)
+    {
+      /* Turn on the 2 wire. */
+      ubicom32command_packet_init_opcode(&packet, ISPISD_OPCODE_UBICOM32COMMAND_DONGLE_START_2WIRE);
+      ret = ubicom32command_packet_send(&packet);
+    }
+  return ret;
+}
