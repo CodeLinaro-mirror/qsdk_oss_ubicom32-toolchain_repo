@@ -1997,7 +1997,7 @@ common_reset(char *args, int from_tty)
     {
       ubicom32_reset(args, from_tty);
     }
-  else if (!strcmp(arch_string, "Ubicom32 Version 3") || !strcmp(arch_string, "Ubicom32 Version 5"))
+  else if (!strcmp(arch_string, "Ubicom32 Version 3") || !strcmp(arch_string, "Ubicom32 Version 4"))
     {
       if(debugging_processor == 5133)
 	{
