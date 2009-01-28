@@ -57,6 +57,7 @@
 #include "remote-ubicom32-dbginterface.h"
 #include "remote-ubicom32v3-dbginterface.h"
 #include "ubicom32_dongle.h"
+#include "elf-bfd.h"
 
 #define DO_CORE_DUMPS 1
 
@@ -223,10 +224,12 @@ ubicom32v3_thread_alive (ptid_t ptid)
 
 #define MAGIC_NULL_PID 42000
 
+static char *ubi32cpus[] = {"ubicom32v2", "ubicom32v3", "ubicom32v4"};
+
 /* ubicom32v3_open
    Usage: target remote <ip_addr>:<ip_port>
    Connects to the dongle and then connects to target through the dongle.  */
-static void
+void
 ubicom32v3_open (char *args, int from_tty)
 {
   int ret, i;
@@ -234,6 +237,13 @@ ubicom32v3_open (char *args, int from_tty)
   extern void gdbarch_info_init (struct gdbarch_info *info);
   char *env_dongle;
   extern int chipID;
+  char *file;
+  int elf_flags = -1;
+
+  if (exec_bfd)
+    {
+      elf_flags = elf_elfheader (exec_bfd)->e_flags;
+    }
 
   if (remote_debug)
     {
@@ -297,12 +307,46 @@ ubicom32v3_open (char *args, int from_tty)
       current_cpu = &ubicom32_cpus[0];
       current_cpu->supply_register_fn = ubicom32v3_supply_registers;
       current_cpu->supply_tpacket_regs_fn = ubicom32v3_tpacket_supply_registers;
+
+      if (elf_flags != -1)
+	{
+	  if (elf_flags != bfd_mach_ubicom32dsp)
+	    {
+	      char *file = bfd_get_filename (exec_bfd);
+	      char *slash_location = strrchr(file, '/');
+
+	      if (slash_location == NULL)
+		slash_location = file;
+	      else
+		slash_location++;
+
+	      printf_unfiltered ("\nWarning Mismatch:\n\tFile \"%s\" has been built for %s.\n\tTarget cpu is ubicom32v3.\n\n", slash_location, ubi32cpus[elf_flags]);
+	    }
+	}
+
       break;
     case 0x30000:
     case 0x30001:
       current_cpu = &ubicom32_cpus[1];
       current_cpu->supply_register_fn = ubicom32v4_supply_registers;
       current_cpu->supply_tpacket_regs_fn = ubicom32v4_tpacket_supply_registers;
+
+      if (elf_flags != -1)
+	{
+	  if (elf_flags != bfd_mach_ubicom32ver4)
+	    {
+	      char *file = bfd_get_filename (exec_bfd);
+	      char *slash_location = strrchr(file, '/');
+
+	      if (slash_location == NULL)
+		slash_location = file;
+	      else
+		slash_location++;
+
+	      printf_unfiltered ("\nWarning Mismatch:\n\tFile \"%s\" has been built for %s.\n\tTarget cpu is ubicom32v4.\n\n", slash_location, ubi32cpus[elf_flags]);
+	    }
+	}
+
       break;
     default:
       error("No support for Processor with chip ID 0x%x in this version of the debugger.", chipID); 
