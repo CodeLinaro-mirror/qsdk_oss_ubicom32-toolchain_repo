@@ -311,7 +311,11 @@ ubicom32_open (char *args, int from_tty)
 	  error("Can't attach to debug kernel\n");
 	  break;
 	case -4:
-	  error("Found Ubicom32v3 processor and not Ubicom32 processor\n");
+	  {
+	    extern void ubicom32v3_open(char *, int);
+	    ubicom32v3_open(args, from_tty);
+	    return;
+	  }
 	  break;
 	default:
 	  error("Unable to connect to target\n");
