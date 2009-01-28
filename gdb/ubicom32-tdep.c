@@ -1621,7 +1621,179 @@ ubicom32_breakpoint_from_pc (CORE_ADDR *pcptr, int *lenptr)
   return breakpoint;
 }
 
+/* Return an instruction to set a breakpoint at PCPTR, adjusting PCPTR if
+   necessary, and store in LENPTR the size of the returned instruction.  */
+
+static const unsigned char *
+ubicom32_software_breakpoint_from_pc (CORE_ADDR *pcptr, int *lenptr)
+{
+  /* Software Breakpoint 'instruction' (not actually a valid
+   * instruction) */
+  static unsigned char breakpoint[] = { 0xaa, 0xbb, 0xcc, 0xdd };
+
+  /* REAL_MEM here is a temporary hack to make Z-packets work with SID.
+     After that gets fixed, also revert the BREAKPOINT_FROM_PC move in
+     remote.c.  */
+  *pcptr = REAL_MEM (*pcptr);
+  *lenptr = sizeof breakpoint;
+  return breakpoint;
+}
+
+/* ubicom32_software_single_step() is called just before we want to
+   resume the inferior, if we want to single-step it but there is no
+   hardware or kernel single-step support (ubicom32nommu on GNU/Linux
+   for example).  We find the target of the coming instruction and
+   breakpoint it.  */
+
+int
+ubicom32_software_single_step (struct frame_info *frame)
+{
+  /* The following is a derivative of ubicom32_posix_setup_single_step */
+  gdb_byte cptr[4];
+  unsigned int insn; 
+  unsigned char base_opcode;
+  CORE_ADDR pc = get_frame_pc (frame);
+  CORE_ADDR target1_pc = pc + 4; /* reasonable default */
+
+  /* pull the current instruction from target. */
+  int status = read_memory_nobpt (pc, cptr, 4);
+  if (status) {
+    memory_error (status, pc);
+    return -1;
+  };
+  
+  insn = cptr[0] << 24 | cptr[1] << 16 | cptr[2] << 8 | cptr[3];
+  base_opcode = (cptr[0] >> 3) & 0x1f;
+  
+  /* analyze the instruction */
+  switch(base_opcode)
+    {
+    case 0x1a:
+      {
+        /* jump conditionals */
+        int offset = (insn & 0x1fffff)<<2;
+
+        if (offset & 0x00400000) 
+            offset |= 0xff800000; /* set up a negative number */
+        
+        insert_single_step_breakpoint (pc + 4);
+        target1_pc = pc + offset;
+        break;
+      }
+    case 0x1b:
+      {
+        /* CALL */
+	int offset = ((int)(cptr[0] & 0x7))<<23 | ((insn & 0x1fffff)<<2);
+        if(offset & 0x02000000)
+	  offset |= 0xfc000000;
+        target1_pc = pc + offset;
+        break;
+      }
+    case 0x1e:
+      {
+        /* CALLI. Build the 18 bit offset from the instruction */
+        int offset = (((int)(cptr[0] & 0x7))<<15 | ((int)(cptr[1] & 0x1f) <<10) | 
+		      ((int)(cptr[2] & 0x7) << 7) | ((int)(cptr[3] & 0x1f) << 2));
+        int address_register = (cptr[3] >> 5) & 0x7;
+
+        if (offset & (1<<17))
+	  offset |= ~((1 << 18) - 1);
+
+        /* Get the base address from the address register in the instruction. */
+        target1_pc = get_frame_register_unsigned (frame, UBICOM32_A0_REGNUM + address_register);
+        
+        /* add the offset */
+        target1_pc += offset;
+        break;
+      }
+    case 0x00:
+    {
+        int op_extension = (int)(cptr[2] >> 3) & 0x1f;
+        if (op_extension == 4)
+          {
+            /* RET. Extract the S1 field from the instruction. */
+            unsigned int ea;
+            int s1 = insn & 0x7ff;
+            int address_register = (s1 & 0xe0) >> 5;
+            int data_register = (s1 & 0xf);
+            int direct_register = (s1 & 0xff);
+            int pre = s1 & 0x10;
+            int indirect_offset = (((s1 & 0x300) >> 3) | (s1 & 0x1f)) << 2;
+            int four_bit_immediate = data_register << 28;
+            int eight_bit_immediate = direct_register << 24;
+            four_bit_immediate = four_bit_immediate >> 26;
+            eight_bit_immediate = eight_bit_immediate >> 22;
+
+            if ((s1 & 0x700) == (0x1 << 8))
+              {
+                /* Direct register */
+                if (direct_register < 32)
+		  target1_pc = get_frame_register_unsigned (frame, UBICOM32_D0_REGNUM + direct_register);
+                else if (direct_register < 40)
+		  target1_pc = get_frame_register_unsigned (frame, UBICOM32_A0_REGNUM + direct_register - 32);
+                else
+                  {
+                    printf_unfiltered("Unknown direct register %d\n", direct_register);
+                    return -1;
+                  }
+              } 
+            else if ((s1 & 0x700) == 0)
+              {
+                /* immediate mode. */
+                printf_unfiltered("Immediate mode is wrong.\n");
+                return -1;
+              }
+            else
+              {
+                if (s1 & 0x400)
+                  {
+                    /* Indirect with offset. */
+                    target1_pc = indirect_offset;
+                    target1_pc += get_frame_register_unsigned (frame, UBICOM32_A0_REGNUM + address_register);
+                  }
+                else if ((s1 & 0x700) == (0x3 << 8))
+                  {
+                    /* Indirect with index. */
+                    target1_pc =  get_frame_register_unsigned (frame, UBICOM32_D0_REGNUM + data_register) << 2;
+                    target1_pc +=  get_frame_register_unsigned (frame, UBICOM32_A0_REGNUM + address_register);
+                  }
+                else if ((s1 & 0x700) == (0x2 << 8))
+                  {
+                    /* Indirect with pre/post increment .*/
+                    target1_pc = get_frame_register_unsigned (frame, UBICOM32_A0_REGNUM + address_register);
+                
+                    if (pre)
+		      target1_pc += four_bit_immediate;
+                  }
+
+                /* read the memory we have computed above. It is the return address. */
+                status = read_memory_nobpt (target1_pc, cptr, 4);
+                if (status) {
+                        memory_error (status, pc);
+                        return -1;
+                }
+                
+                target1_pc = (cptr[0] <<24 | cptr[1] << 16 | cptr[2] << 8 | cptr[3]);
+              }
+          }
+        else 
+          {
+            target1_pc = pc+4;
+          }
+        break;
+      }
+    default:
+            target1_pc = pc+4;
+            break;
+    }
+
+  insert_single_step_breakpoint (target1_pc);
+
+  return 1;
+}
+
 /* Return a static string describing the state of thread TP->ptid.  */
+
 char *
 ubicom32_remote_threads_extra_info (struct thread_info *tp)
 {
@@ -2176,7 +2348,7 @@ struct ubicom32_reg ubicom32_posix_regs[] = {
 
 /* Number of registers.  */
 enum {
-  NUM_UBICOM32_POSIX_REGS = sizeof (ubicom32_posix_regs) / sizeof (ubicom32_posix_regs[0])
+  NUM_UBICOM32_POSIX_REGS = sizeof (ubicom32_posix_regs) / sizeof (ubicom32_posix_regs[0]),
 };
 
 #define UBICOM32_POSIX_PC_REGNUM 36
@@ -2497,29 +2669,19 @@ init_regsdisp (struct ubicom32_machine *machine)
   machine->regdisp.namemax[ALL] = namemax[ALL];
 }
 
-/* Initialize the current architecture based on INFO.  If possible, re-use an
-   architecture from ARCHES, which is a list of architectures already created
-   during this debugging session.
 
-   Called e.g. at program startup, when reading a core file, and when reading
-   a binary file. */
+/* Initialize arch attributes common to all ubicom32
+   platforms/machines */
 
-
-static struct gdbarch *
-ubicom32v3_arch_init (struct gdbarch_info info, struct gdbarch_list *arches)
+static void 
+ubicom32_arch_init_common(struct gdbarch *gdbarch) 
 {
-  struct gdbarch *gdbarch;
-
-  gdbarch = gdbarch_alloc (&info, (struct gdbarch_tdep *)"Ubicom32 Version 3");
-
-
-  set_gdbarch_sp_regnum (gdbarch, UBICOM32V3_SP_REGNUM);
-  set_gdbarch_pc_regnum (gdbarch, UBICOM32V3_PC_REGNUM);
+  /* set_gdbarch_sp_regnum, set_gdbarch_pc_regnum and
+     set_gdbarch_num_regs setup by caller*/
 
   set_gdbarch_read_pc (gdbarch, ubicom32_read_pc);
   set_gdbarch_write_pc (gdbarch, ubicom32_write_pc);
 
-  set_gdbarch_num_regs (gdbarch, NUM_UBICOM32V3_REGS);
   set_gdbarch_num_pseudo_regs (gdbarch, 0);
 
   set_gdbarch_register_name (gdbarch, machine_register_name);
@@ -2546,8 +2708,6 @@ ubicom32v3_arch_init (struct gdbarch_info info, struct gdbarch_list *arches)
   set_gdbarch_extract_return_value (gdbarch, ubicom32_extract_return_value);
   set_gdbarch_store_return_value (gdbarch, ubicom32_store_return_value);
 
-  set_gdbarch_breakpoint_from_pc (gdbarch, ubicom32_breakpoint_from_pc);
-  //set_gdbarch_function_start_offset (gdbarch, 0);
   set_gdbarch_decr_pc_after_break (gdbarch, 0);
   set_gdbarch_inner_than (gdbarch, core_addr_lessthan);
   set_gdbarch_skip_prologue (gdbarch, ubicom32_skip_prologue);
@@ -2555,17 +2715,33 @@ ubicom32v3_arch_init (struct gdbarch_info info, struct gdbarch_list *arches)
   frame_base_set_default (gdbarch, &ubicom32_frame_base);
   set_gdbarch_unwind_dummy_id (gdbarch, ubicom32_unwind_dummy_id);
 
-  //set_gdbarch_reg_struct_has_addr (gdbarch, ubicom32_reg_struct_has_addr);
-  //set_gdbarch_use_struct_convention (gdbarch, ubicom32_use_struct_convention);
-  //set_gdbarch_extract_struct_value_address (gdbarch, 
-  //					    ubicom32_extract_struct_value_address);
-  //set_gdbarch_stack_align (gdbarch, ubicom32_stack_align);
   set_gdbarch_frame_args_skip (gdbarch, 0);
-  //set_gdbarch_frame_args_address (gdbarch, ubicom32_frame_args_address);
-  //set_gdbarch_frame_locals_address (gdbarch, ubicom32_frame_locals_address);
+
   set_gdbarch_unwind_pc(gdbarch, ubicom32_unwind_pc);
   set_gdbarch_unwind_sp(gdbarch, ubicom32_unwind_sp);
   set_gdbarch_print_insn (gdbarch, print_insn_ubicom32);
+
+}
+
+/* Initialize the current architecture based on INFO.  If possible, re-use an
+   architecture from ARCHES, which is a list of architectures already created
+   during this debugging session.
+
+   Called e.g. at program startup, when reading a core file, and when reading
+   a binary file. */
+
+static struct gdbarch *
+ubicom32v3_arch_init (struct gdbarch_info info, struct gdbarch_list *arches)
+{
+  struct gdbarch *gdbarch;
+
+  gdbarch = gdbarch_alloc (&info, (struct gdbarch_tdep *)"Ubicom32 Version 3");
+
+  ubicom32_arch_init_common(gdbarch);
+  set_gdbarch_sp_regnum (gdbarch, UBICOM32V3_SP_REGNUM);
+  set_gdbarch_pc_regnum (gdbarch, UBICOM32V3_PC_REGNUM);
+  set_gdbarch_num_regs (gdbarch, NUM_UBICOM32V3_REGS);
+  set_gdbarch_breakpoint_from_pc (gdbarch, ubicom32_breakpoint_from_pc);
   return gdbarch;
 }
 
@@ -2576,60 +2752,11 @@ ubicom32v3_ver4_arch_init (struct gdbarch_info info, struct gdbarch_list *arches
 
   gdbarch = gdbarch_alloc (&info, (struct gdbarch_tdep *)"Ubicom32 Version 4");
 
-
+  ubicom32_arch_init_common(gdbarch);
   set_gdbarch_sp_regnum (gdbarch, UBICOM32V3_SP_REGNUM);
   set_gdbarch_pc_regnum (gdbarch, UBICOM32V3_PC_REGNUM);
-
-  set_gdbarch_read_pc (gdbarch, ubicom32_read_pc);
-  set_gdbarch_write_pc (gdbarch, ubicom32_write_pc);
-
   set_gdbarch_num_regs (gdbarch, NUM_UBICOM32V3_VER4_REGS);
-  set_gdbarch_num_pseudo_regs (gdbarch, 0);
-
-  set_gdbarch_register_name (gdbarch, machine_register_name);
-  set_gdbarch_register_type (gdbarch, machine_register_type);
-  set_gdbarch_print_registers_info (gdbarch, machine_do_registers_info);
-
-  set_gdbarch_ptr_bit (gdbarch, 32);
-  set_gdbarch_short_bit (gdbarch, 16);
-  set_gdbarch_int_bit (gdbarch, 32);
-  set_gdbarch_long_bit (gdbarch, 32);
-  set_gdbarch_long_long_bit (gdbarch, 64);
-  set_gdbarch_float_bit (gdbarch, 32);
-  set_gdbarch_double_bit (gdbarch, 64);
-  set_gdbarch_long_double_bit (gdbarch, 64);
-  set_gdbarch_float_format (gdbarch, floatformats_ieee_single);
-  set_gdbarch_double_format (gdbarch, floatformats_ieee_double);
-  set_gdbarch_long_double_format (gdbarch, floatformats_ieee_double);
-
-  set_gdbarch_address_to_pointer (gdbarch, ubicom32_address_to_pointer);
-  set_gdbarch_pointer_to_address (gdbarch, ubicom32_pointer_to_address);
-  set_gdbarch_integer_to_address (gdbarch, ubicom32_integer_to_address);
-
-  set_gdbarch_call_dummy_location (gdbarch, AT_ENTRY_POINT);
-  set_gdbarch_extract_return_value (gdbarch, ubicom32_extract_return_value);
-  set_gdbarch_store_return_value (gdbarch, ubicom32_store_return_value);
-
   set_gdbarch_breakpoint_from_pc (gdbarch, ubicom32_breakpoint_from_pc);
-  //set_gdbarch_function_start_offset (gdbarch, 0);
-  set_gdbarch_decr_pc_after_break (gdbarch, 0);
-  set_gdbarch_inner_than (gdbarch, core_addr_lessthan);
-  set_gdbarch_skip_prologue (gdbarch, ubicom32_skip_prologue);
-  frame_unwind_append_sniffer (gdbarch, ubicom32_frame_p);
-  frame_base_set_default (gdbarch, &ubicom32_frame_base);
-  set_gdbarch_unwind_dummy_id (gdbarch, ubicom32_unwind_dummy_id);
-
-  //set_gdbarch_reg_struct_has_addr (gdbarch, ubicom32_reg_struct_has_addr);
-  //set_gdbarch_use_struct_convention (gdbarch, ubicom32_use_struct_convention);
-  //set_gdbarch_extract_struct_value_address (gdbarch, 
-  //					    ubicom32_extract_struct_value_address);
-  //set_gdbarch_stack_align (gdbarch, ubicom32_stack_align);
-  set_gdbarch_frame_args_skip (gdbarch, 0);
-  //set_gdbarch_frame_args_address (gdbarch, ubicom32_frame_args_address);
-  //set_gdbarch_frame_locals_address (gdbarch, ubicom32_frame_locals_address);
-  set_gdbarch_unwind_pc(gdbarch, ubicom32_unwind_pc);
-  set_gdbarch_unwind_sp(gdbarch, ubicom32_unwind_sp);
-  set_gdbarch_print_insn (gdbarch, print_insn_ubicom32);
   return gdbarch;
 }
 
@@ -2640,60 +2767,34 @@ ubicom32_posix_arch_init (struct gdbarch_info info, struct gdbarch_list *arches)
 
   gdbarch = gdbarch_alloc (&info, (struct gdbarch_tdep *)"Ubicom32 POSIX");
 
+  ubicom32_arch_init_common(gdbarch);
 
   set_gdbarch_sp_regnum (gdbarch, UBICOM32V3_SP_REGNUM);
   set_gdbarch_pc_regnum (gdbarch, UBICOM32_POSIX_PC_REGNUM);
-
-  set_gdbarch_read_pc (gdbarch, ubicom32_read_pc);
-  set_gdbarch_write_pc (gdbarch, ubicom32_write_pc);
-
   set_gdbarch_num_regs (gdbarch, NUM_UBICOM32_POSIX_REGS);
-  set_gdbarch_num_pseudo_regs (gdbarch, 0);
-
-  set_gdbarch_register_name (gdbarch, machine_register_name);
-  set_gdbarch_register_type (gdbarch, machine_register_type);
-  set_gdbarch_print_registers_info (gdbarch, machine_do_registers_info);
-
-  set_gdbarch_ptr_bit (gdbarch, 32);
-  set_gdbarch_short_bit (gdbarch, 16);
-  set_gdbarch_int_bit (gdbarch, 32);
-  set_gdbarch_long_bit (gdbarch, 32);
-  set_gdbarch_long_long_bit (gdbarch, 64);
-  set_gdbarch_float_bit (gdbarch, 32);
-  set_gdbarch_double_bit (gdbarch, 64);
-  set_gdbarch_long_double_bit (gdbarch, 64);
-  set_gdbarch_float_format (gdbarch, floatformats_ieee_single);
-  set_gdbarch_double_format (gdbarch, floatformats_ieee_double);
-  set_gdbarch_long_double_format (gdbarch, floatformats_ieee_double);
-
-  set_gdbarch_address_to_pointer (gdbarch, ubicom32_address_to_pointer);
-  set_gdbarch_pointer_to_address (gdbarch, ubicom32_pointer_to_address);
-  set_gdbarch_integer_to_address (gdbarch, ubicom32_integer_to_address);
-
-  set_gdbarch_call_dummy_location (gdbarch, AT_ENTRY_POINT);
-  set_gdbarch_extract_return_value (gdbarch, ubicom32_extract_return_value);
-  set_gdbarch_store_return_value (gdbarch, ubicom32_store_return_value);
-
+//// NAT this is incorrect for posix. is it really needed?
   set_gdbarch_breakpoint_from_pc (gdbarch, ubicom32_breakpoint_from_pc);
-  //set_gdbarch_function_start_offset (gdbarch, 0);
-  set_gdbarch_decr_pc_after_break (gdbarch, 0);
-  set_gdbarch_inner_than (gdbarch, core_addr_lessthan);
-  set_gdbarch_skip_prologue (gdbarch, ubicom32_skip_prologue);
-  frame_unwind_append_sniffer (gdbarch, ubicom32_frame_p);
-  frame_base_set_default (gdbarch, &ubicom32_frame_base);
-  set_gdbarch_unwind_dummy_id (gdbarch, ubicom32_unwind_dummy_id);
 
-  //set_gdbarch_reg_struct_has_addr (gdbarch, ubicom32_reg_struct_has_addr);
-  //set_gdbarch_use_struct_convention (gdbarch, ubicom32_use_struct_convention);
-  //set_gdbarch_extract_struct_value_address (gdbarch, 
-  //					    ubicom32_extract_struct_value_address);
-  //set_gdbarch_stack_align (gdbarch, ubicom32_stack_align);
-  set_gdbarch_frame_args_skip (gdbarch, 0);
-  //set_gdbarch_frame_args_address (gdbarch, ubicom32_frame_args_address);
-  //set_gdbarch_frame_locals_address (gdbarch, ubicom32_frame_locals_address);
-  set_gdbarch_unwind_pc(gdbarch, ubicom32_unwind_pc);
-  set_gdbarch_unwind_sp(gdbarch, ubicom32_unwind_sp);
-  set_gdbarch_print_insn (gdbarch, print_insn_ubicom32);
+  return gdbarch;
+}
+
+static struct gdbarch *
+ubicom32_nommu_arch_init (struct gdbarch_info info, struct gdbarch_list *arches)
+{
+  struct gdbarch *gdbarch;
+
+  gdbarch = gdbarch_alloc (&info, (struct gdbarch_tdep *)"Ubicom32 nommu");
+
+  ubicom32_arch_init_common(gdbarch);
+  set_gdbarch_sp_regnum (gdbarch, UBICOM32V3_SP_REGNUM);
+  set_gdbarch_pc_regnum (gdbarch, UBICOM32_POSIX_PC_REGNUM);
+  set_gdbarch_num_regs (gdbarch, NUM_UBICOM32_POSIX_REGS);
+  set_gdbarch_breakpoint_from_pc (gdbarch, ubicom32_software_breakpoint_from_pc);
+
+  /* Linux nommu cannot do single step in kernel so we need to do it in
+   * software */
+  set_gdbarch_software_single_step (gdbarch, ubicom32_software_single_step);
+
   return gdbarch;
 }
 
@@ -2701,77 +2802,35 @@ struct gdbarch * ubicom32_arch_init(struct gdbarch_info info, struct gdbarch_lis
   struct gdbarch *gdbarch;
   gdbarch = gdbarch_alloc (&info, (struct gdbarch_tdep *)"Ubicom32 Version 2");
 
+  ubicom32_arch_init_common(gdbarch);
   set_gdbarch_sp_regnum (gdbarch, UBICOM32_SP_REGNUM);
   set_gdbarch_pc_regnum (gdbarch, UBICOM32_PC_REGNUM);
-
-  set_gdbarch_read_pc (gdbarch, ubicom32_read_pc);
-  set_gdbarch_write_pc (gdbarch, ubicom32_write_pc);
-
   set_gdbarch_num_regs (gdbarch, NUM_UBICOM32_REGS);
-  set_gdbarch_num_pseudo_regs (gdbarch, 0);
-
-  set_gdbarch_register_name (gdbarch, machine_register_name);
-  set_gdbarch_register_type (gdbarch, machine_register_type);
-  set_gdbarch_print_registers_info (gdbarch, machine_do_registers_info);
-  set_gdbarch_ptr_bit (gdbarch, 32);
-  set_gdbarch_short_bit (gdbarch, 16);
-  set_gdbarch_int_bit (gdbarch, 32);
-  set_gdbarch_long_bit (gdbarch, 32);
-  set_gdbarch_long_long_bit (gdbarch, 64);
-  set_gdbarch_float_bit (gdbarch, 32);
-  set_gdbarch_double_bit (gdbarch, 64);
-  set_gdbarch_long_double_bit (gdbarch, 64);
-  set_gdbarch_float_format (gdbarch, floatformats_ieee_single);
-  set_gdbarch_double_format (gdbarch, floatformats_ieee_double);
-  set_gdbarch_long_double_format (gdbarch, floatformats_ieee_double);
-
-#if 0
-  set_gdbarch_ieee_float (gdbarch, 1);
-#endif
-
-  set_gdbarch_address_to_pointer (gdbarch, ubicom32_address_to_pointer);
-  set_gdbarch_pointer_to_address (gdbarch, ubicom32_pointer_to_address);
-  set_gdbarch_integer_to_address (gdbarch, ubicom32_integer_to_address);
-  set_gdbarch_call_dummy_location (gdbarch, AT_ENTRY_POINT);
-  set_gdbarch_extract_return_value (gdbarch, ubicom32_extract_return_value);
-  set_gdbarch_store_return_value (gdbarch, ubicom32_store_return_value);
-
   set_gdbarch_breakpoint_from_pc (gdbarch, ubicom32_breakpoint_from_pc);
-  //set_gdbarch_function_start_offset (gdbarch, 0);
-  set_gdbarch_decr_pc_after_break (gdbarch, 0);
-  set_gdbarch_inner_than (gdbarch, core_addr_lessthan);
-  set_gdbarch_skip_prologue (gdbarch, ubicom32_skip_prologue);
-  frame_unwind_append_sniffer (gdbarch, ubicom32_frame_p);
-  frame_base_set_default (gdbarch, &ubicom32_frame_base);
-
-  //set_gdbarch_reg_struct_has_addr (gdbarch, ubicom32_reg_struct_has_addr);
-  //set_gdbarch_use_struct_convention (gdbarch, ubicom32_use_struct_convention);
-  //set_gdbarch_extract_struct_value_address (gdbarch, 
-  //					    ubicom32_extract_struct_value_address);
-  //set_gdbarch_stack_align (gdbarch, ubicom32_stack_align);
-  set_gdbarch_frame_args_skip (gdbarch, 0);
-  //set_gdbarch_frame_args_address (gdbarch, ubicom32_frame_args_address);
-  //set_gdbarch_frame_locals_address (gdbarch, ubicom32_frame_locals_address);
-  set_gdbarch_unwind_pc(gdbarch, ubicom32_unwind_pc);
-  set_gdbarch_unwind_sp(gdbarch, ubicom32_unwind_sp);
-  set_gdbarch_unwind_dummy_id (gdbarch, ubicom32_unwind_dummy_id);
-  set_gdbarch_print_insn (gdbarch, print_insn_ubicom32);
-
   return gdbarch;
 }
+
 char *bfd_print_names[] = {
   "ubicom32", 
   "ubicom32dsp", 
   "ubicom32ver4", 
   "ubicom32posix",
+  "ubicom32nommu",
   NULL
 };
 
 struct ubicom32_machine machines[] = {
   { ubicom32_regs, NUM_UBICOM32_REGS, NULL, {NULL, {0, 0}}, ubicom32_arch_init, ubicom32_frame_chain_valid, UBICOM32_PC_REGNUM, UBICOM32_SP_REGNUM}, /* ubicom32 mercury entry */
   { ubicom32v3_regs, NUM_UBICOM32V3_REGS, NULL, {NULL, {0, 0}}, ubicom32v3_arch_init, ubicom32v3_frame_chain_valid, UBICOM32V3_PC_REGNUM, UBICOM32V3_SP_REGNUM}, /* ubicom32 mars entry */
-  { ubicom32v3_ver4_regs, NUM_UBICOM32V3_VER4_REGS, NULL, {NULL, {0, 0}}, ubicom32v3_ver4_arch_init, ubicom32v3_frame_chain_valid, UBICOM32V3_PC_REGNUM, UBICOM32V3_SP_REGNUM}, /* ubicom32 jupiter entry */
-  { ubicom32_posix_regs, NUM_UBICOM32_POSIX_REGS, NULL, {NULL, {0, 0}}, ubicom32_posix_arch_init, ubicom32_posix_frame_chain_valid, UBICOM32_POSIX_PC_REGNUM, UBICOM32V3_SP_REGNUM} /* ubicom32 posix entry */
+  { ubicom32v3_ver4_regs, NUM_UBICOM32V3_VER4_REGS, NULL, {NULL, {0, 0}}, ubicom32v3_ver4_arch_init, ubicom32v3_frame_chain_valid, UBICOM32V3_PC_REGNUM, UBICOM32V3_SP_REGNUM}, /* ubicom32 ares entry */
+  /* ipPOSIX */
+  { ubicom32_posix_regs, NUM_UBICOM32_POSIX_REGS, NULL, {NULL, {0, 0}}, 
+    ubicom32_posix_arch_init, ubicom32_posix_frame_chain_valid, 
+    UBICOM32_POSIX_PC_REGNUM, UBICOM32V3_SP_REGNUM }, /* ubicom32 posix entry */
+  /* Linux without mmu */
+  { ubicom32_posix_regs, NUM_UBICOM32_POSIX_REGS, NULL, {NULL, {0, 0}}, 
+    ubicom32_nommu_arch_init, ubicom32_posix_frame_chain_valid, 
+    UBICOM32_POSIX_PC_REGNUM, UBICOM32V3_SP_REGNUM } /* ubicom32 nommu entry */
 };
 
 
@@ -2830,6 +2889,7 @@ _initialize_ubicom32_tdep (void)
   init_regsdisp(&machines[1]);
   init_regsdisp(&machines[2]);
   init_regsdisp(&machines[3]);
+  init_regsdisp(&machines[4]);
 
   gdbarch_register (bfd_arch_ubicom32, ubicom32_gdbarch_init, NULL);
 }

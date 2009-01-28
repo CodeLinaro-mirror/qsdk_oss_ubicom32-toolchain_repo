@@ -21,20 +21,36 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA 02111-1307, USA.  */
 #include "sysdep.h"
 #include "libbfd.h"
 
+const bfd_arch_info_type bfd_ubicom32_nommu_arch =
+{
+  32,				/* bits per word */
+  32,				/* bits per address */
+  8,				/* bits per byte */
+  bfd_arch_ubicom32,		/* architecture */
+  bfd_mach_ubicom32ver4,	/* machine */
+  "ubicom32",			/* architecture name */
+  "ubicom32nommu",		/* printable name */
+  3,				/* section align power */
+  FALSE,			/* the default ? */
+  bfd_default_compatible,	/* architecture comparison fn */
+  bfd_default_scan,		/* string to architecture convert fn */
+  NULL				/* next in list */
+};
+
 const bfd_arch_info_type bfd_ubicom32_posix_arch =
 {
   32,				/* bits per word */
   32,				/* bits per address */
   8,				/* bits per byte */
   bfd_arch_ubicom32,		/* architecture */
-  bfd_mach_ubicom32ver4,		/* machine */
+  bfd_mach_ubicom32ver4,	/* machine */
   "ubicom32",			/* architecture name */
-  "ubicom32posix",			/* printable name */
-  3,				/* section align power */
-  FALSE,				/* the default ? */
+  "ubicom32posix",		/* printable name */
+  3,			        /* section align power */
+  FALSE,			/* the default ? */
   bfd_default_compatible,	/* architecture comparison fn */
   bfd_default_scan,		/* string to architecture convert fn */
-  NULL				/* next in list */
+  &bfd_ubicom32_nommu_arch,	/* next in list */
 };
 
 const bfd_arch_info_type bfd_ubicom32_ver4_arch =
@@ -43,14 +59,14 @@ const bfd_arch_info_type bfd_ubicom32_ver4_arch =
   32,				/* bits per address */
   8,				/* bits per byte */
   bfd_arch_ubicom32,		/* architecture */
-  bfd_mach_ubicom32ver4,		/* machine */
+  bfd_mach_ubicom32ver4,	/* machine */
   "ubicom32",			/* architecture name */
-  "ubicom32ver4",			/* printable name */
+  "ubicom32ver4",		/* printable name */
   3,				/* section align power */
-  FALSE,				/* the default ? */
+  FALSE,			/* the default ? */
   bfd_default_compatible,	/* architecture comparison fn */
   bfd_default_scan,		/* string to architecture convert fn */
-  &bfd_ubicom32_posix_arch		/* next in list */
+  &bfd_ubicom32_posix_arch	/* next in list */
 };
 
 const bfd_arch_info_type bfd_ubicom32_nonext_arch =
@@ -61,12 +77,12 @@ const bfd_arch_info_type bfd_ubicom32_nonext_arch =
   bfd_arch_ubicom32,		/* architecture */
   bfd_mach_ubicom32dsp,		/* machine */
   "ubicom32",			/* architecture name */
-  "ubicom32dsp",			/* printable name */
+  "ubicom32dsp",		/* printable name */
   3,				/* section align power */
-  FALSE,				/* the default ? */
+  FALSE,			/* the default ? */
   bfd_default_compatible,	/* architecture comparison fn */
   bfd_default_scan,		/* string to architecture convert fn */
-  & bfd_ubicom32_ver4_arch		/* next in list */
+  & bfd_ubicom32_ver4_arch	/* next in list */
 };
 
 const bfd_arch_info_type bfd_ubicom32_arch =
