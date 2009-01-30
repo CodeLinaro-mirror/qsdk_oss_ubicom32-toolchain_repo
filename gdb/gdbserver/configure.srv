@@ -142,7 +142,7 @@ case "${target}" in
 			srv_linux_usrregs=yes
 			srv_linux_thread_db=yes
 			;;
-  ubicom32-*)		srv_regobj=reg-ubicom32nommu.o
+  ubicom32-*)		srv_regobj=reg-ubicom32-uclinux.o
 			srv_tgtobj="linux-low.o linux-ubicom32-low.o"
 			srv_linux_usrregs=yes
 			srv_linux_regsets=yes

@@ -29,7 +29,7 @@
 #define UBICOM32_NUM_REGS 37
 
 /* This table maps gdb register file with the one provided through
- * ptrace.  It must line up with ubicom32_posix_nommu_regs[] in
+ * ptrace.  It must line up with ubicom32_posix_regs[] in
  * gdb/ubicom32-tdep.c
  */
 static int ubicom32_regmap[UBICOM32_NUM_REGS] =
@@ -159,5 +159,5 @@ struct linux_target_ops the_low_target = {
   NULL, /* stopped_by_watchpoint */
   NULL, /* stopped_data_address */
   0, /* left_pad_xfer */
-  "ubicom32nommu"
+  "ubicom32uclinux"
 };

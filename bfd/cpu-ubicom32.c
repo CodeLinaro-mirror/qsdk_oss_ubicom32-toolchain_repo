@@ -21,7 +21,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA 02111-1307, USA.  */
 #include "sysdep.h"
 #include "libbfd.h"
 
-const bfd_arch_info_type bfd_ubicom32_nommu_arch =
+const bfd_arch_info_type bfd_ubicom32_uclinux_arch =
 {
   32,				/* bits per word */
   32,				/* bits per address */
@@ -29,7 +29,7 @@ const bfd_arch_info_type bfd_ubicom32_nommu_arch =
   bfd_arch_ubicom32,		/* architecture */
   bfd_mach_ubicom32ver4,	/* machine */
   "ubicom32",			/* architecture name */
-  "ubicom32nommu",		/* printable name */
+  "ubicom32uclinux",		/* printable name */
   3,				/* section align power */
   FALSE,			/* the default ? */
   bfd_default_compatible,	/* architecture comparison fn */
@@ -50,7 +50,7 @@ const bfd_arch_info_type bfd_ubicom32_posix_arch =
   FALSE,			/* the default ? */
   bfd_default_compatible,	/* architecture comparison fn */
   bfd_default_scan,		/* string to architecture convert fn */
-  &bfd_ubicom32_nommu_arch,	/* next in list */
+  &bfd_ubicom32_uclinux_arch,	/* next in list */
 };
 
 const bfd_arch_info_type bfd_ubicom32_ver4_arch =

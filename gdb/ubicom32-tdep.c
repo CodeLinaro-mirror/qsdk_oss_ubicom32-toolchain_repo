@@ -1641,7 +1641,7 @@ ubicom32_software_breakpoint_from_pc (CORE_ADDR *pcptr, int *lenptr)
 
 /* ubicom32_software_single_step() is called just before we want to
    resume the inferior, if we want to single-step it but there is no
-   hardware or kernel single-step support (ubicom32nommu on GNU/Linux
+   hardware or kernel single-step support (ubicom32uclinux on GNU/Linux
    for example).  We find the target of the coming instruction and
    breakpoint it.  */
 
@@ -2779,11 +2779,11 @@ ubicom32_posix_arch_init (struct gdbarch_info info, struct gdbarch_list *arches)
 }
 
 static struct gdbarch *
-ubicom32_nommu_arch_init (struct gdbarch_info info, struct gdbarch_list *arches)
+ubicom32_uclinux_arch_init (struct gdbarch_info info, struct gdbarch_list *arches)
 {
   struct gdbarch *gdbarch;
 
-  gdbarch = gdbarch_alloc (&info, (struct gdbarch_tdep *)"Ubicom32 nommu");
+  gdbarch = gdbarch_alloc (&info, (struct gdbarch_tdep *)"Ubicom32 uCLinux");
 
   ubicom32_arch_init_common(gdbarch);
   set_gdbarch_sp_regnum (gdbarch, UBICOM32V3_SP_REGNUM);
@@ -2791,7 +2791,7 @@ ubicom32_nommu_arch_init (struct gdbarch_info info, struct gdbarch_list *arches)
   set_gdbarch_num_regs (gdbarch, NUM_UBICOM32_POSIX_REGS);
   set_gdbarch_breakpoint_from_pc (gdbarch, ubicom32_software_breakpoint_from_pc);
 
-  /* Linux nommu cannot do single step in kernel so we need to do it in
+  /* uCLinux cannot do single step in kernel so we need to do it in
    * software */
   set_gdbarch_software_single_step (gdbarch, ubicom32_software_single_step);
 
@@ -2815,7 +2815,7 @@ char *bfd_print_names[] = {
   "ubicom32dsp", 
   "ubicom32ver4", 
   "ubicom32posix",
-  "ubicom32nommu",
+  "ubicom32uclinux",
   NULL
 };
 
@@ -2829,8 +2829,8 @@ struct ubicom32_machine machines[] = {
     UBICOM32_POSIX_PC_REGNUM, UBICOM32V3_SP_REGNUM }, /* ubicom32 posix entry */
   /* Linux without mmu */
   { ubicom32_posix_regs, NUM_UBICOM32_POSIX_REGS, NULL, {NULL, {0, 0}}, 
-    ubicom32_nommu_arch_init, ubicom32_posix_frame_chain_valid, 
-    UBICOM32_POSIX_PC_REGNUM, UBICOM32V3_SP_REGNUM } /* ubicom32 nommu entry */
+    ubicom32_uclinux_arch_init, ubicom32_posix_frame_chain_valid, 
+    UBICOM32_POSIX_PC_REGNUM, UBICOM32V3_SP_REGNUM } /* ubicom32 uclinux entry */
 };
 
 
