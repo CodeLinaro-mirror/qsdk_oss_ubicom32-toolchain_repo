@@ -66,10 +66,6 @@ namespace ubicom32bf
       static const int MT_SINGLESTEP_ADDR = 0x160;
       static const int MT_MIN_DELAY_ADDR = 0x164;
       static const int PERR_ADDR_ADDR = 0x16C;
-#if 0
-      static const int PIPE_BUSY_ADDR = 0x168;
-      static const int CLOCK_CTL_ADDR = 0x16C;
-#endif
       static const int DC_CAPTURE_ADDR = 0x170;
       static const int DC_CAPTURE_PC_ADDR = 0x174;
       static const int DC_CAPTURE_THREAD_ADDR = 0x178;
@@ -81,14 +77,6 @@ namespace ubicom32bf
       static const int  MT_TRAP_ADDR = 0x1BC;
       static const int  MT_TRAP_SET_ADDR = 0x1C0;
       static const int  MT_TRAP_CLR_ADDR = 0x1C4;
-
-#if 0
-      static const int RANDOM_SEED_ADDR = 0x17C;
-      static const int TCTRL_ADDR = 0x280;
-      static const int WATCHDOG_ADDR = 0x284;
-      static const int GLBL_TIMER_ADDR = 0x288;
-      static const int TIMER_ALARM_ADDR = 0x2d0;
-#endif
 
       static const int HRT_TABLE_ADDR_1 = 0x800;
       static const int HRT_TABLE_ADDR_2 = 0x900;
@@ -131,11 +119,6 @@ namespace ubicom32bf
       static const int MT_SINGLESTEP_INDEX = MT_SINGLESTEP_ADDR / 4;
       static const int MT_MIN_DELAY_INDEX = MT_MIN_DELAY_ADDR / 4;
 
-#if 0
-      static const int PIPE_BUSY_INDEX = PIPE_BUSY_ADDR / 4;
-      static const int CLOCK_CTL_INDEX = CLOCK_CTL_ADDR / 4;
-#endif
-
       static const int PERR_ADDR_INDEX = PERR_ADDR_ADDR / 4;
       static const int DC_CAPTURE_INDEX = DC_CAPTURE_ADDR / 4;
       static const int DC_CAPTURE_PC_INDEX = DC_CAPTURE_PC_ADDR/ 4;
@@ -148,13 +131,6 @@ namespace ubicom32bf
       static const int MT_TRAP_SET_INDEX = MT_TRAP_SET_ADDR/4;
       static const int MT_TRAP_CLR_INDEX = MT_TRAP_CLR_ADDR/4;
 
-#if 0
-      static const int RANDOM_SEED_INDEX = RANDOM_SEED_ADDR / 4;
-      static const int TCTRL_INDEX = TCTRL_ADDR / 4;
-      static const int WATCHDOG_INDEX = WATCHDOG_ADDR / 4;
-      static const int GLBL_TIMER_INDEX = GLBL_TIMER_ADDR / 4;
-      static const int TIMER_ALARM_INDEX = TIMER_ALARM_ADDR / 4;
-#endif 
     protected:
       // context support
       static const int NUM_CONTEXTS = 31;
@@ -165,7 +141,6 @@ namespace ubicom32bf
       int   direct_access;
       SI    register_file[NUM_CONTEXTS][64];
       SI    common_register_file[192];
-      USI   pc[NUM_CONTEXTS];
 
       // condition codes for jmpcc instruction
       static const int CC_F  = 0;
@@ -219,11 +194,6 @@ namespace ubicom32bf
       USI  get_h_previous_pc () const;
       void set_h_previous_pc (USI value);
 
-#if 0
-      USI  timer_alarm[NUM_CONTEXTS];
-      USI  get_h_timer_alarm (int index) const;
-      void set_h_timer_alarm (int index, USI value);
-#endif
 
       static const long CSR_DEST_THREAD_SHIFT = 15;
       static const long CSR_DEST_THREAD_MASK = (0x1f << CSR_DEST_THREAD_SHIFT);
@@ -323,12 +293,10 @@ namespace ubicom32bf
       void set_h_pc_user (USI value);  // direct mem write to pc
       void set_h_pc_c (USI value, int context);
 
-      USI  h_irq_status_0;
       USI  get_h_irq_status_0 () const;
       USI syscall_trap_num;
       void set_h_irq_status_0 (USI value);
 
-      USI  h_irq_status_1;
       USI  get_h_irq_status_1 () const;
       static const USI IRQ_1_BKPT_MASK                        = 0x80000000;
       static const USI IRQ_1_MBOX_MASK                        = 0x40000000;
@@ -337,11 +305,6 @@ namespace ubicom32bf
       static const USI IRQ_1_MATH_COPROCESSOR_EXCEPTION_MASK  = 0x10000000;
       static const USI IRQ_1_RT_TIMER_MASK  		      = 0x08000000;
       static const USI IRQ_1_MEM_PARITY_ERROR_MASK	      = 0x04000000;
-
-#if 0
-      // 0x00010000 - 0x00800000 reserved for 8 timers
-      static const USI IRQ_1_TIMER_BIT[];
-#endif
 
       void set_h_irq_status_1 (USI value);
 
@@ -357,27 +320,12 @@ namespace ubicom32bf
       // static USI REVISION_ID_VALUE;
       USI  get_h_id_revision () const;
 
-#if 0
-      USI  h_glbl_timer;
-      USI  get_h_glbl_timer () const;
-      void set_h_glbl_timer (USI value);
-      void inc_h_glbl_timer ();
-      void reset_h_glbl_timer ();
-#endif
-
       static const long GLBL_CTL_INTERRUPT_ENABLE_BIT_MASK = 1 << 0;
       static const long GLBL_CTL_IERASE_ENABLE_BIT_MASK = 1 << 1;
       static const long GLBL_CTL_HRT_TABLE_SELECT_BIT_MASK = 1 << 2;
       static const long GLBL_CTL_MIN_DELAY_SHIFT = 3;
       static const long GLBL_CTL_MIN_DELAY_MASK = 0xf << GLBL_CTL_MIN_DELAY_SHIFT;
 
-#if 0
-      /* FIXME: temporary fix until timer enable info is known */
-      static const long GLBL_CTL_TIMER_ENABLE_BIT_MASK = 1 << 7;
-      static const long GLBL_CTL_WATCHDOG_ENABLE_BIT_MASK = 1 << 8;
-#endif
-
-      USI  h_glbl_ctl;
       USI  get_h_glbl_ctl () const;
       void set_h_glbl_ctl (USI value);
       int  current_delay;
@@ -388,63 +336,36 @@ namespace ubicom32bf
       /* where do these go ? */
       virtual void signal_watchdog_enable_change (bool newval) = 0;
 
-#if 0
-      virtual void signal_timer_enable_change (bool newval) = 0;
-      static const USI   TCTRL_W_WRITE_MASK = 0x00f0ffff;
-      static const short TCTRL_T1RST_MASK = 0x1;
-      static const short TCTRL_T2RST_MASK = 0x2;
-      static const short TCTRL_T3RST_MASK = 0x4;
-      static const short TCTRL_T4RST_MASK = 0x8;
-      static const short TCTRL_T1IE_MASK  = 0x10;
-      static const short TCTRL_T2IE_MASK  = 0x20;
-      static const short TCTRL_T3IE_MASK  = 0x40;
-      static const short TCTRL_T4IE_MASK  = 0x80;
-      USI  h_tctrl_w;
-      UHI  get_h_tctrl () const;
-      USI  get_h_tctrl_w () const;
-      virtual void set_h_tctrl (UHI value) = 0;
-      virtual void set_h_tctrl_w (USI value) = 0;
-#endif
-
-      USI  h_mt_active;
       USI  get_h_mt_active () const;
       void set_h_mt_active (USI value);
       void set_h_mt_active_set (USI mask);
       void set_h_mt_active_clr (USI mask);
 
-      USI  h_mt_dbg_active;
       USI  get_h_mt_dbg_active () const;
       void set_h_mt_dbg_active (USI value);
       void set_h_mt_dbg_active_set (USI mask);
       void set_h_mt_dbg_active_clr (USI mask);
 
-      USI  h_mt_enable;
       USI  get_h_mt_enable () const;
       void set_h_mt_enable (USI value);
       void suspend_context (int context_num);
 
-      USI  h_mt_priority;
       USI  get_h_mt_priority () const;
       void set_h_mt_priority (USI value);
 
-      USI  h_mt_schedule;
       USI  get_h_mt_schedule () const;
       void set_h_mt_schedule (USI value);
 
-      USI  h_mt_break;
       USI  get_h_mt_break () const;
       void set_h_mt_break (USI value);
       void set_h_mt_break_clr (USI mask);
 
-      USI  h_mt_single_step;
       USI  get_h_mt_single_step () const;
       void set_h_mt_single_step (USI value);
 
-      USI  h_mt_min_delay_enable;
       USI  get_h_mt_min_delay_enable () const;
       void set_h_mt_min_delay_enable (USI value);
 
-      USI  h_dcapt;
       USI  get_h_dcapt () const;
       void set_h_dcapt (USI value);
       static const USI DCAPT_MISALIGNED_DEST =	0x00000200;
@@ -463,43 +384,19 @@ namespace ubicom32bf
 	    set_dcapt_interrupt = value;
 	}
 
-      mutable USI  h_dcapt_pc;
       USI  get_h_dcapt_pc () const;
-      void set_h_dcapt_pc (USI value) const;
+      void set_h_dcapt_pc (USI value);
 
-      mutable USI  h_dcapt_thread;
       USI  get_h_dcapt_thread () const;
-      void set_h_dcapt_thread (USI value) const;
+      void set_h_dcapt_thread (USI value);
 
-#if 0
-      USI  h_pipe_busy;
-      USI  get_h_pipe_busy () const;
-      void set_h_pipe_busy (USI value);
-
-      /* watchdog register address must in the future be mapped to external component */
-      USI  h_watchdog;
-      USI  get_h_watchdog () const;
-      void set_h_watchdog (USI value);
-
-      USI  h_clock_ctl;
-      USI  get_h_clock_ctl () const;
-      void set_h_clock_ctl (USI value);
-
-      mutable USI h_random_seed;
-      USI  get_h_random_seed () const;
-      void set_h_random_seed (USI value);
-#endif
-
-      USI  h_perr_addr;
       USI  get_h_perr_addr () const;
       void set_h_perr_addr (USI value);
 
-      USI  h_scratchpad[4];
       USI   get_h_scratchpad (UINT index) const;
       void set_h_scratchpad (UINT index, USI value);
 
 
-      USI  h_count[NUM_CONTEXTS];
       USI  get_h_count () const;
       void inc_h_count ();
       void set_h_count (int context_num, USI value);
@@ -825,6 +722,8 @@ namespace ubicom32bf
       component::status set_rosr_attr (unsigned context, const string& state);
       string get_generic_register_attr (SI addr);
       component::status set_generic_register_attr (SI addr, const string& state);
+      string get_current_thread_attr (int *);
+      component::status set_current_thread_attr (int *, const string& state);
       component::status set_stat_register_attr (SI addr, const string& state);
       string get_harvard_pc_attr ();
       component::status set_harvard_pc_attr (const string& state);
