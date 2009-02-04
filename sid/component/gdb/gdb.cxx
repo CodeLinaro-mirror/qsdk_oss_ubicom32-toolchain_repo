@@ -342,6 +342,7 @@ gdb::process_get_gen ()
       /* Context query */
       int reg_nr = 66;
       string reg_value;
+      string reg_value2;
 
       dbg_register_number_t num_regs;
       string num_regs_str = cpu->attribute_value ("gdb-num-registers");
@@ -351,7 +352,7 @@ gdb::process_get_gen ()
 
       if(num_regs < 200)
 	{
-	  string reg_name = string("gdb-register-66");
+	  string reg_name = string("ubicom_thread_select");
 	  reg_value = cpu->attribute_value (reg_name);
 
 	  if (reg_value.size() > 0)
@@ -427,7 +428,7 @@ gdb::process_set_gen ()
   if(num_regs < 200)
     {
       if(ignore == 0)
-	cpu->set_attribute_value(string("gdb-register-66"), reg_image);
+	cpu->set_attribute_value(string("ubicom_thread_select"), reg_image);
     }
 	     
   //printf("threadNo = %d tVal = %d ignore = %d\n", myThreadNo, tVal, ignore);
@@ -621,7 +622,7 @@ gdb::process_get_exp_regs ()
     {
       /* main processor */
       /* go get the thread #  */
-      string reg_name = string("gdb-register-66");
+      string reg_name = string("ubicom_thread_select");
       string reg_value = cpu->attribute_value (reg_name);
       
       big_int_4 target_value;
