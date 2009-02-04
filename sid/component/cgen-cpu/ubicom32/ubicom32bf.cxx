@@ -14,6 +14,473 @@ using namespace ubicom32bf;
 using namespace ubicom32;
 using namespace cgen;
 
+struct ubicom32_regs
+{
+  char *name;			// Register name
+  int  index;			// GDB index
+  unsigned int addr;		// Direct space address for register;
+};
+
+struct ubicom32_regs ubicom32v2_regs[] = {
+  // Mars registers
+  /* General data.  */
+  { "d0", 0, 0x0 },
+  { "d1", 1, 0x4 },
+  { "d2", 2, 0x8 },
+  { "d3", 3, 0xc },
+  { "d4", 4, 0x10 },
+  { "d5", 5, 0x14 },
+  { "d6", 6, 0x18 },
+  { "d7", 7, 0x1c },
+  { "d8", 8, 0x20 },
+  { "d9", 9, 0x24 },
+  { "d10", 10, 0x28 },
+  { "d11", 11, 0x2c },
+  { "d12", 12, 0x30 },
+  { "d13", 13, 0x34 },
+  { "d14", 14, 0x38 },
+  { "d15", 15, 0x3c },
+
+ /* General address.  */
+  { "a0", 16, 0x80 },
+  { "a1", 17, 0x84 },
+  { "a2", 18, 0x88 },
+  { "a3", 19, 0x8c },
+  { "a4", 20, 0x90 },
+  { "a5", 21, 0x94 },
+  { "a6", 22, 0x98 },
+  /* Stack pointer.  */
+  { "sp", 23, 0x9c },
+  /* High 16 bits of multiply accumulator.  */
+  { "mac_hi", 24, 0xa0 },
+  /* Low 32 bits of multiply accumulator.  */
+  { "mac_lo", 25, 0xa4 },
+  /* Rounded and clipped S16.15 image of multiply accumulator.  */
+  { "mac_rc16", 26, 0xa8 },
+  /* 3rd source operand.  */
+  { "source_3", 27,0xac },
+  /* Current thread's execution count. */
+  { "context_cnt", 28, 0xb0 },
+  /* Control/status.  */
+  { "csr", 29, 0xb4 },
+  /* Read-only status.  */
+  { "rosr", 30, 0xb8 },
+  /* Iread output.  */
+  { "iread_data", 31, 0xbc },
+  /* Low 32 bits of interrupt mask.  */
+  { "int_mask0", 32, 0xc0 },
+  /* High 32 bits of interrupt mask.  */
+  { "int_mask1", 33, 0xc4 },
+  /* Program counter.  */
+  { "pc", 34, 0xd0 },
+  /* Chip identification.  */
+  { "chip_id", 35, 0x100 },
+  /* Low 32 bits of interrupt status.  */
+  { "int_stat0", 36, 0x104 },
+  /* High 32 bits of interrupt status.  */
+  { "int_stat1", 37, 0x108 },
+  /* Set bits in int_stat0.  */
+  { "int_set0", 38, 0x114 },
+  /* Set bits in int_stat1.  */
+  { "int_set1", 39, 0x118 },
+  /* Clear bits in int_stat0.  */
+  { "int_clr0", 40, 0x124 },
+  /* Clear bits in int_stat1.  */
+  { "int_clr1", 41, 0x128 },
+  /* Global control.  */
+  { "global_ctrl", 42, 0x134 },
+  /* Set bits in mt_active.  */
+  { "mt_active_set", 43, 0x13c },
+  /* Clear bits in mt_active.  */
+  { "mt_active_clr", 44, 0x140 },
+  /* Threads active status.  */
+  { "mt_active", 45, 0x138 },
+  /* Set bits in mt_dbg_active.  */
+  { "mt_dbg_active_set", 46, 0x148 },
+  /* Debugging threads active status.  */
+  { "mt_dbg_active", 47, 0x144 },
+  /* Threads enabled.  */
+  { "mt_en", 48, 0x14C },
+  /* Thread priorities.  */
+  { "mt_pri", 49, 0x150 },
+  /* Thread scheduling policies.  */
+  { "mt_sched", 50, 0x154 },
+  /* Clear bits in mt_break.  */
+  { "mt_break_clr", 51, 0x15C },
+  /* Threads stopped on a break condition.  */
+  { "mt_break", 52, 0x158 },
+  /* Single-step threads.  */
+  { "mt_single_step", 53, 0x160 },
+  /* Threads with minimum delay scheduling constraing.  */
+  { "mt_min_del_en", 54, 0x164 },
+
+  /* Debugging threads active status clear register.  */
+  { "mt_dbg_active_clr", 55, 0x17c },
+  /* Parity Error Address.  */
+  { "perr_addr", 56, 0x16c },
+  /* Thread that wrote to dcapt.  */
+  { "dcapt_thread", 57, 0x178 },
+  /* PC at which thread wrote to dcapt.  */
+  { "dcapt_pc", 58, 0x174 },
+  /* Data capture address.  */
+  { "dcapt", 59, 0x170 },
+  /* scratchpad registers */
+  { "scratchpad0", 60, 0x180 },
+  { "scratchpad1", 61, 0x184 },
+  { "scratchpad2", 62, 0x188 },
+  { "scratchpad3", 63, 0x18c },
+
+  /* High 16 bits of multiply accumulator1.  */
+  { "acc1_hi", 64, 0xe0 },
+  /* Low 32 bits of multiply accumulator1.  */
+  { "acc1_lo", 65, 0xe4 },
+  /* Hidden register to change threads in SID.  */
+};
+
+struct ubicom32_regs ubicom32v3_regs[] = {
+  // Mars registers
+  /* General data.  */
+  { "d0", 0, 0x0 },
+  { "d1", 1, 0x4 },
+  { "d2", 2, 0x8 },
+  { "d3", 3, 0xc },
+  { "d4", 4, 0x10 },
+  { "d5", 5, 0x14 },
+  { "d6", 6, 0x18 },
+  { "d7", 7, 0x1c },
+  { "d8", 8, 0x20 },
+  { "d9", 9, 0x24 },
+  { "d10", 10, 0x28 },
+  { "d11", 11, 0x2c },
+  { "d12", 12, 0x30 },
+  { "d13", 13, 0x34 },
+  { "d14", 14, 0x38 },
+  { "d15", 15, 0x3c },
+ /* General address.  */
+  { "a0", 16, 0x80 },
+  { "a1", 17, 0x84 },
+  { "a2", 18, 0x88 },
+  { "a3", 19, 0x8c },
+  { "a4", 20, 0x90 },
+  { "a5", 21, 0x94 },
+  { "a6", 22, 0x98 },
+  /* Stack pointer.  */
+  { "sp", 23, 0x9c },
+  /* High 16 bits of multiply accumulator.  */
+  { "mac_hi", 24, 0xa0 },
+  /* Low 32 bits of multiply accumulator.  */
+  { "mac_lo", 25, 0xa4 },
+  /* Rounded and clipped S16.15 image of multiply accumulator.  */
+  { "mac_rc16", 26, 0xa8 },
+  /* 3rd source operand.  */
+  { "source_3", 27,0xac },
+  /* Current thread's execution count. */
+  { "context_cnt", 28, 0xb0 },
+  /* Control/status.  */
+  { "csr", 29, 0xb4 },
+  /* Read-only status.  */
+  { "rosr", 30, 0xb8 },
+  /* Iread output.  */
+  { "iread_data", 31, 0xbc },
+  /* Low 32 bits of interrupt mask.  */
+  { "int_mask0", 32, 0xc0 },
+  /* High 32 bits of interrupt mask.  */
+  { "int_mask1", 33, 0xc4 },
+  /* Program counter.  */
+  { "pc", 34, 0xd0 },
+  /* Chip identification.  */
+
+  { "trap_cause", 35, 0xd4 },
+  { "acc1_hi", 36, 0xd8 },
+  { "acc1_lo", 37, 0xdc },
+  { "previous_pc", 38, 0xe0 },
+
+  /* 0xd0 - 0xff  Reserved */
+  /* Chip identification.  */
+  { "chip_id", 39, 0x100 },
+  /* Low 32 bits of interrupt status.  */
+  { "int_stat0", 40, 0x104 },
+  /* High 32 bits of interrupt status.  */
+  { "int_stat1", 41, 0x108 },
+
+  /* 0x10c - 0x113 Reserved */
+  /* Set bits in int_stat0.  */
+  { "int_set0", 42, 0x114 },
+  /* Set bits in int_stat1.  */
+  { "int_set1", 43, 0x118 },
+
+  /* 0x11c - 0x123 Reserved */
+  /* Clear bits in int_stat0.  */
+  { "int_clr0", 44, 0x124 },
+  /* Clear bits in int_stat1.  */
+  { "int_clr1", 45, 0x128 },
+  
+  /* 0x12c - 0x133 Reserved */
+  /* Global control.  */
+  { "global_ctrl", 46, 0x134 },
+  /* Threads active status.  */
+  { "mt_active", 47, 0x138 },
+  /* Set bits in mt_active.  */
+  { "mt_active_set", 48, 0x13c },
+  /* Clear bits in mt_active.  */
+  { "mt_active_clr", 49, 0x140 },
+  /* Debugging threads active status.  */
+  { "mt_dbg_active", 50, 0x144 },
+  /* Set bits in mt_dbg_active.  */
+  { "mt_dbg_active_set", 51, 0x148 },
+  /* Threads enabled.  */
+  { "mt_en", 52, 0x14C },
+  /* Thread priorities.  */
+  { "mt_pri", 53, 0x150 },
+  /* Thread scheduling policies.  */
+  { "mt_sched", 54, 0x154 },
+  /* Threads stopped on a break condition.  */
+  { "mt_break", 55, 0x158 },
+  /* Clear bits in mt_break.  */
+  { "mt_break_clr", 56, 0x15C },
+  /* Single-step threads.  */
+  { "mt_single_step", 57, 0x160 },
+  /* Threads with minimum delay scheduling constraing.  */
+  { "mt_min_del_en", 58, 0x164 },
+  { "mt_break_set", 59, 0x168 },
+
+  /* 0x16c - 0x16f reserved */
+  /* Data capture address.  */
+  { "dcapt", 60, 0x170 },
+
+  /* 0x174 - 0x17b reserved */
+  /* Debugging threads active status clear register.  */
+  { "mt_dbg_active_clr", 61, 0x17c },
+  /* scratchpad registers */
+  { "scratchpad0", 62, 0x180 },
+  { "scratchpad1", 63, 0x184 },
+  { "scratchpad2", 64, 0x188 },
+  { "scratchpad3", 65, 0x18c },
+
+  /* 0x190 - 0x19f Reserved */
+  { "chip_cfg", 66, 0x1a0 },
+  { "mt_i_blocked", 67, 0x1a4 },
+  { "mt_d_blocked", 68, 0x1a8 },
+  { "mt_i_blocked_set", 69, 0x1ac },
+  { "mt_d_blocked_set", 70, 0x1b0 },
+  { "mt_blocked_clr", 71, 0x1b4 },
+  { "mt_trap_en", 72, 0x1b8 },
+  { "mt_trap", 73, 0x1bc },
+  { "mt_trap_set", 74, 0x1c0 },
+  { "mt_trap_clr", 75, 0x1c4 },
+
+  /* 0x1c8-0x1FF Reserved */
+  { "i_range0_hi", 76, 0x200 },
+  { "i_range1_hi", 77, 0x204 },
+  { "i_range2_hi", 78, 0x208 },
+
+  /* 0x20c-0x21f Reserved */
+  { "i_range0_lo", 79, 0x220 },
+  { "i_range1_lo", 80, 0x224 },
+  { "i_range2_lo", 81, 0x228 },
+
+  /* 0x22c-0x23f Reserved */
+  { "i_range0_en", 82, 0x240 },
+  { "i_range1_en", 83, 0x244 },
+  { "i_range2_en", 84, 0x248 },
+  
+  /* 0x24c-0x25f Reserved */
+  { "d_range0_hi", 85, 0x260 },
+  { "d_range1_hi", 86, 0x264 },
+  { "d_range2_hi", 87, 0x268 },
+  { "d_range3_hi", 88, 0x26c },
+
+  /* 0x270-0x27f Reserved */
+  { "d_range0_lo", 89, 0x280 },
+  { "d_range1_lo", 90, 0x284 },
+  { "d_range2_lo", 91, 0x288 },
+  { "d_range3_lo", 92, 0x28c },
+  
+  /* 0x290-0x29f Reserved */
+  { "d_range0_en", 93, 0x2a0 },
+  { "d_range1_en", 94, 0x2a4 },
+  { "d_range2_en", 95, 0x2a8 },
+  { "d_range3_en", 96, 0x2ac },
+};
+
+struct ubicom32_regs ubicom32v4_regs[] = {
+  // Mars registers
+  /* General data.  */
+  { "d0", 0, 0x0 },
+  { "d1", 1, 0x4 },
+  { "d2", 2, 0x8 },
+  { "d3", 3, 0xc },
+  { "d4", 4, 0x10 },
+  { "d5", 5, 0x14 },
+  { "d6", 6, 0x18 },
+  { "d7", 7, 0x1c },
+  { "d8", 8, 0x20 },
+  { "d9", 9, 0x24 },
+  { "d10", 10, 0x28 },
+  { "d11", 11, 0x2c },
+  { "d12", 12, 0x30 },
+  { "d13", 13, 0x34 },
+  { "d14", 14, 0x38 },
+  { "d15", 15, 0x3c },
+ /* General address.  */
+  { "a0", 16, 0x80 },
+  { "a1", 17, 0x84 },
+  { "a2", 18, 0x88 },
+  { "a3", 19, 0x8c },
+  { "a4", 20, 0x90 },
+  { "a5", 21, 0x94 },
+  { "a6", 22, 0x98 },
+  /* Stack pointer.  */
+  { "sp", 23, 0x9c },
+  /* High 16 bits of multiply accumulator.  */
+  { "mac_hi", 24, 0xa0 },
+  /* Low 32 bits of multiply accumulator.  */
+  { "mac_lo", 25, 0xa4 },
+  /* Rounded and clipped S16.15 image of multiply accumulator.  */
+  { "mac_rc16", 26, 0xa8 },
+  /* 3rd source operand.  */
+  { "source_3", 27,0xac },
+  /* Current thread's execution count. */
+  { "context_cnt", 28, 0xb0 },
+  /* Control/status.  */
+  { "csr", 29, 0xb4 },
+  /* Read-only status.  */
+  { "rosr", 30, 0xb8 },
+  /* Iread output.  */
+  { "iread_data", 31, 0xbc },
+  /* Low 32 bits of interrupt mask.  */
+  { "int_mask0", 32, 0xc0 },
+  /* High 32 bits of interrupt mask.  */
+  { "int_mask1", 33, 0xc4 },
+  /* Program counter.  */
+  { "pc", 34, 0xd0 },
+  /* Chip identification.  */
+
+  { "trap_cause", 35, 0xd4 },
+  { "acc1_hi", 36, 0xd8 },
+  { "acc1_lo", 37, 0xdc },
+  { "previous_pc", 38, 0xe0 },
+
+  /* 0xd0 - 0xff  Reserved */
+  /* Chip identification.  */
+  { "chip_id", 39, 0x100 },
+  /* Low 32 bits of interrupt status.  */
+  { "int_stat0", 40, 0x104 },
+  /* High 32 bits of interrupt status.  */
+  { "int_stat1", 41, 0x108 },
+
+  /* 0x10c - 0x113 Reserved */
+  /* Set bits in int_stat0.  */
+  { "int_set0", 42, 0x114 },
+  /* Set bits in int_stat1.  */
+  { "int_set1", 43, 0x118 },
+
+  /* 0x11c - 0x123 Reserved */
+  /* Clear bits in int_stat0.  */
+  { "int_clr0", 44, 0x124 },
+  /* Clear bits in int_stat1.  */
+  { "int_clr1", 45, 0x128 },
+  
+  /* 0x12c - 0x133 Reserved */
+  /* Global control.  */
+  { "global_ctrl", 46, 0x134 },
+  /* Threads active status.  */
+  { "mt_active", 47, 0x138 },
+  /* Set bits in mt_active.  */
+  { "mt_active_set", 48, 0x13c },
+  /* Clear bits in mt_active.  */
+  { "mt_active_clr", 49, 0x140 },
+  /* Debugging threads active status.  */
+  { "mt_dbg_active", 50, 0x144 },
+  /* Set bits in mt_dbg_active.  */
+  { "mt_dbg_active_set", 51, 0x148 },
+  /* Threads enabled.  */
+  { "mt_en", 52, 0x14C },
+  /* Thread priorities.  */
+  { "mt_pri", 53, 0x150 },
+  /* Thread scheduling policies.  */
+  { "mt_sched", 54, 0x154 },
+  /* Threads stopped on a break condition.  */
+  { "mt_break", 55, 0x158 },
+  /* Clear bits in mt_break.  */
+  { "mt_break_clr", 56, 0x15C },
+  /* Single-step threads.  */
+  { "mt_single_step", 57, 0x160 },
+  /* Threads with minimum delay scheduling constraing.  */
+  { "mt_min_del_en", 58, 0x164 },
+  { "mt_break_set", 59, 0x168 },
+
+  /* 0x16c - 0x16f reserved */
+  /* Data capture address.  */
+  { "dcapt", 60, 0x170 },
+
+  /* 0x174 - 0x17b reserved */
+  /* Debugging threads active status clear register.  */
+  { "mt_dbg_active_clr", 61, 0x17c },
+  /* scratchpad registers */
+  { "scratchpad0", 62, 0x180 },
+  { "scratchpad1", 63, 0x184 },
+  { "scratchpad2", 64, 0x188 },
+  { "scratchpad3", 65, 0x18c },
+
+  /* 0x190 - 0x19f Reserved */
+  { "chip_cfg", 66, 0x1a0 },
+  { "mt_i_blocked", 67, 0x1a4 },
+  { "mt_d_blocked", 68, 0x1a8 },
+  { "mt_i_blocked_set", 69, 0x1ac },
+  { "mt_d_blocked_set", 70, 0x1b0 },
+  { "mt_blocked_clr", 71, 0x1b4 },
+  { "mt_trap_en", 72, 0x1b8 },
+  { "mt_trap", 73, 0x1bc },
+  { "mt_trap_set", 74, 0x1c0 },
+  { "mt_trap_clr", 75, 0x1c4 },
+
+  /* 0x1c8-0x1FF Reserved */
+  { "i_range0_hi", 76, 0x200 },
+  { "i_range1_hi", 77, 0x204 },
+  { "i_range2_hi", 78, 0x208 },
+  { "i_range3_hi", 79, 0x20c },
+
+  /* 0x210-0x21f Reserved */
+  { "i_range0_lo", 80, 0x220 },
+  { "i_range1_lo", 81, 0x224 },
+  { "i_range2_lo", 82, 0x228 },
+  { "i_range3_lo", 83, 0x22c },
+
+  /* 0x230-0x23f Reserved */
+  { "i_range0_en", 84, 0x240 },
+  { "i_range1_en", 85, 0x244 },
+  { "i_range2_en", 86, 0x248 },
+  { "i_range3_en", 87, 0x24c },
+  
+  /* 0x250-0x25f Reserved */
+  { "d_range0_hi", 88, 0x260 },
+  { "d_range1_hi", 89, 0x264 },
+  { "d_range2_hi", 90, 0x268 },
+  { "d_range3_hi", 91, 0x26c },
+  { "d_range4_hi", 92, 0x270 },
+
+  /* 0x274-0x27f Reserved */
+  { "d_range0_lo", 93, 0x280 },
+  { "d_range1_lo", 94, 0x284 },
+  { "d_range2_lo", 95, 0x288 },
+  { "d_range3_lo", 96, 0x28c },
+  { "d_range4_lo", 97, 0x290 },
+  
+  /* 0x294-0x29f Reserved */
+  { "d_range0_en", 98, 0x2a0 },
+  { "d_range1_en", 99, 0x2a4 },
+  { "d_range2_en", 100, 0x2a8 },
+  { "d_range3_en", 101, 0x2ac },
+  { "d_range4_en", 102, 0x2b0 },
+};
+
+struct ubicom32_regs *u32_regs[] = {
+  ubicom32v2_regs,
+  ubicom32v3_regs,
+  ubicom32v4_regs,
+  ubicom32v4_regs,
+};
 bus::status 
 ubicom32bf_mapped_bus::word_write(host_int_4 word_addr, big_int_4 be_mask, big_int_4 data)
 {
@@ -684,6 +1151,9 @@ ubicom32bf_cpu::ubicom32bf_cpu (const USI cpu) :
 
   // named attributes
   this->add_watchable_register(string("mpcontext"), &sidlibContext);
+  this->add_watchable_register (string("ubicom_thread_select"), &sidlibContext, this, 
+			 & ubicom32bf_cpu:: get_current_thread_attr,
+			 & ubicom32bf_cpu:: set_current_thread_attr);
   for (unsigned i = 0; i < NUM_CONTEXTS; ++i)
     {
       string context = string ("c") + make_numeric_attribute (i);
@@ -708,8 +1178,8 @@ ubicom32bf_cpu::ubicom32bf_cpu (const USI cpu) :
       this->add_watchable_register (context + string(":mac_lo"), dptr++);
       this->add_watchable_register (context + string(":mac_rc16"), dptr++);
       this->add_watchable_register (context + string(":source3"), dptr++);
-      this->add_watchable_ro_register (context + string(":inst_cnt"), &h_count[i]);
-      dptr++;
+
+      this->add_watchable_ro_register (context + string(":inst_cnt"), dptr++);
       this->add_watchable_register (context + string(":csr"), i, this, 
 			     & ubicom32bf_cpu:: get_csr_attr,
 			     & ubicom32bf_cpu:: set_csr_attr);
@@ -722,7 +1192,8 @@ ubicom32bf_cpu::ubicom32bf_cpu (const USI cpu) :
       this->add_watchable_register (context + string(":int_mask0"), (USI *)dptr++);
       this->add_watchable_register (context + string(":int_mask1"), (USI *)dptr++);
 
-      USI* value = &pc[i];
+      SI* value = &register_file[i][ubicom32bf_cpu_cgen::PC_INDEX];;
+      //USI* value = &pc[i];
       this->add_watchable_register (context + string(":pc"), value);
       if(cpu) 
 	{
@@ -743,8 +1214,8 @@ ubicom32bf_cpu::ubicom32bf_cpu (const USI cpu) :
   this->add_watchable_register (string("int_stat1"), IRQ_STATUS_1_ADDR, this, 
 			 & ubicom32bf_cpu:: get_generic_register_attr,
 			 & ubicom32bf_cpu:: set_stat_register_attr);
-  this->add_watchable_register (string("mt_en"), &h_mt_enable);
-  this->add_watchable_register (string("mt_hpri"), &h_mt_priority);
+  this->add_watchable_register (string("mt_en"), &(this->common_register_file[(ubicom32bf_cpu_cgen::MT_ENABLE_INDEX - ubicom32bf_cpu_cgen::ID_REVISION_INDEX)]));
+  this->add_watchable_register (string("mt_hpri"), &(this->common_register_file[(ubicom32bf_cpu_cgen::MT_PRIORITY_INDEX - ubicom32bf_cpu_cgen::ID_REVISION_INDEX)]));
   this->add_watchable_register (string("mt_hrt"), MT_SCHEDULE_ADDR, this, 
 			 & ubicom32bf_cpu:: get_generic_register_attr,
 			 & ubicom32bf_cpu:: set_generic_register_attr);
@@ -787,7 +1258,19 @@ ubicom32bf_cpu::ubicom32bf_cpu (const USI cpu) :
 		       & ubicom32bf_cpu::get_harvard_pc_attr,
 		       & ubicom32bf_cpu::set_harvard_pc_attr);
 
-  this->create_gdb_register_attrs (67, "0;21;22;23;30;34;45;47;48", & this->hardware.h_pc);
+  if (cpu == 0) {
+    printf("Registering 66 regs\n");
+    this->create_gdb_register_attrs (66, "0;21;22;23;30;34;45;47;48", & this->hardware.h_pc);
+  } else if (cpu == 1) {
+    printf("Registering 97 regs\n");
+    this->create_gdb_register_attrs (97, "0;21;22;23;30;34;47;50;52", & this->hardware.h_pc);
+  } else if (cpu == 2) {
+    printf("Registering 103 regs\n");
+    this->create_gdb_register_attrs (103, "0;21;22;23;30;34;47;50;52", & this->hardware.h_pc);
+  } else if (cpu == 3) {
+    printf("Registering 103 regs\n");
+    this->create_gdb_register_attrs (103, "0;21;22;23;30;34;47;50;52", & this->hardware.h_pc);
+  }
 
   leapdec = 0;
   no_active=false;
@@ -819,13 +1302,15 @@ ubicom32bf_cpu::reset()
       memset (register_file[i], 0, 256 * sizeof(SI));
       if(cpu_type)
 	{
-	  pc[i] = 0x60000000;
+	  register_file[i][ubicom32bf_cpu_cgen::PC_INDEX] = 0x60000000;
+	  //pc[i] = 0x60000000;
 	  common_register_file[0] = 1;
 	  //ubicom32bf_cpu_cgen::REVISION_ID_VALUE =1;
 	}
       else
 	{
-	  pc[i] = 0x20000000;
+	  register_file[i][ubicom32bf_cpu_cgen::PC_INDEX] = 0x20000000;
+	  //pc[i] = 0x20000000;
 	  common_register_file[0] = 0;
 	  //ubicom32bf_cpu_cgen::REVISION_ID_VALUE =0;
 	}
@@ -1122,7 +1607,7 @@ ubicom32bf_cpu::set_d_direct_mem (USI addr, SI value)
 USI
 ubicom32bf_cpu_cgen::get_h_pc () const
 {
-  return pc[context];
+  return register_file[context][ubicom32bf_cpu_cgen::PC_INDEX];;
 }
 
 void
@@ -1134,7 +1619,7 @@ ubicom32bf_cpu_cgen::set_h_pc (USI value)
 void
 ubicom32bf_cpu_cgen::set_h_pc_c (USI value, int context_num)
 {
-  pc[context_num] = value;
+  register_file[context_num][ubicom32bf_cpu_cgen::PC_INDEX] = value;
 }
 
 void
@@ -1229,13 +1714,15 @@ ubicom32bf_cpu_cgen::set_h_ar (UINT index, USI value)
 USI
 ubicom32bf_cpu_cgen::get_h_scratchpad (UINT index) const
 {
-  return h_scratchpad[index];
+  const SI *spad_ptr = &(this->common_register_file[(ubicom32bf_cpu_cgen::SCRATCHPAD0_INDEX - ubicom32bf_cpu_cgen::ID_REVISION_INDEX)]);
+  return spad_ptr[index];
 }
 
 void
 ubicom32bf_cpu_cgen::set_h_scratchpad (UINT index, USI value)
 {
-  h_scratchpad[index] = value;
+  SI *spad_ptr = &(this->common_register_file[(ubicom32bf_cpu_cgen::SCRATCHPAD0_INDEX - ubicom32bf_cpu_cgen::ID_REVISION_INDEX)]);
+  spad_ptr[index] = value;
 }
 
 SI
@@ -1677,13 +2164,15 @@ ubicom32bf_cpu_cgen::inc_h_glbl_timer ()
 USI
 ubicom32bf_cpu_cgen::get_h_irq_status_0 () const
 {
-  return this->h_irq_status_0;
+  SI data = (this->common_register_file[(ubicom32bf_cpu_cgen::IRQ_STATUS_0_INDEX - ubicom32bf_cpu_cgen::ID_REVISION_INDEX)]);
+
+  return (USI) data;
 }
 
 void
 ubicom32bf_cpu_cgen::set_h_irq_status_0 (USI value)
 {
-  this->h_irq_status_0 = value;
+  (this->common_register_file[(ubicom32bf_cpu_cgen::IRQ_STATUS_0_INDEX - ubicom32bf_cpu_cgen::ID_REVISION_INDEX)]) = value;
 }
 
 void
@@ -1691,16 +2180,17 @@ ubicom32bf_cpu_cgen::set_h_intset_0 (USI bit_mask)
 {
   // if changing the irq_status_0 register, check if any inactive contexts
   // are made active due to an unmasked interrupt condition
-  if (this->h_irq_status_0 ^ bit_mask)
+  USI *irq_status_0 = (USI *)&(this->common_register_file[(ubicom32bf_cpu_cgen::IRQ_STATUS_0_INDEX - ubicom32bf_cpu_cgen::ID_REVISION_INDEX)]);
+  if (*irq_status_0 ^ bit_mask)
     {
-      this->h_irq_status_0 |= bit_mask;
+      *irq_status_0 |= bit_mask;
       for (int i = 0; i < NUM_CONTEXTS; ++i)
 	{
 	  if (!is_active (i))
 	    {
 	      /* check if interrupts are enabled and we have triggered one */
 	      if (get_h_glbl_ctl_interrupt_enable_bit () &&
-		  (this->h_irq_status_0 & get_h_irq_mask_0_c (i)))
+		  (*irq_status_0 & get_h_irq_mask_0_c (i)))
 		try_to_activate (i);
 	    }
 	}
@@ -1711,19 +2201,22 @@ void
 ubicom32bf_cpu_cgen::set_h_intclr_0 (USI bit_mask)
 {
   /* clear bits specified as 1 in bit_mask */
-  this->h_irq_status_0 &= ~bit_mask;
+  USI *irq_status_0 = (USI *)&(this->common_register_file[(ubicom32bf_cpu_cgen::IRQ_STATUS_0_INDEX - ubicom32bf_cpu_cgen::ID_REVISION_INDEX)]);
+  *irq_status_0 &= ~bit_mask;
 }
 
 USI
 ubicom32bf_cpu_cgen::get_h_irq_status_1 () const
 {
-  return this->h_irq_status_1;
+  SI data = (this->common_register_file[(ubicom32bf_cpu_cgen::IRQ_STATUS_1_INDEX - ubicom32bf_cpu_cgen::ID_REVISION_INDEX)]);
+
+  return (USI) data;
 }
 
 void
 ubicom32bf_cpu_cgen::set_h_irq_status_1 (USI value)
 {
-  this->h_irq_status_1 = value;
+  (this->common_register_file[(ubicom32bf_cpu_cgen::IRQ_STATUS_1_INDEX - ubicom32bf_cpu_cgen::ID_REVISION_INDEX)]) = value;
 }
 
 void
@@ -1740,16 +2233,17 @@ ubicom32bf_cpu_cgen::set_h_intset_1 (USI bit_mask)
     }
   // else if changing the irq_status_1 register, check if any inactive contexts
   // are made active due to an unmasked interrupt condition
-  if (this->h_irq_status_1 ^ bit_mask)
+  USI *irq_status_1 = (USI *)&(this->common_register_file[(ubicom32bf_cpu_cgen::IRQ_STATUS_1_INDEX - ubicom32bf_cpu_cgen::ID_REVISION_INDEX)]);
+  if (*irq_status_1 ^ bit_mask)
     {
-      this->h_irq_status_1 |= bit_mask;
+      *irq_status_1 |= bit_mask;
       for (int i = 0; i < NUM_CONTEXTS; ++i)
 	{
 	  if (!is_active (i))
 	    {
 	      /* check if interrupts are enabled and we have triggered one */
 	      if (get_h_glbl_ctl_interrupt_enable_bit () &&
-		  (this->h_irq_status_1 & get_h_irq_mask_1_c (i)))
+		  (*irq_status_1 & get_h_irq_mask_1_c (i)))
 		try_to_activate (i);
 	    }
 	}
@@ -1760,13 +2254,14 @@ void
 ubicom32bf_cpu_cgen::set_h_intclr_1 (USI bit_mask)
 {
   /* clear bits specified as 1 in bit_mask */
-  this->h_irq_status_1 &= ~bit_mask;
+  USI *irq_status_1 = (USI *)&(this->common_register_file[(ubicom32bf_cpu_cgen::IRQ_STATUS_1_INDEX - ubicom32bf_cpu_cgen::ID_REVISION_INDEX)]);
+  *irq_status_1 &= ~bit_mask;
 }
 
 USI
 ubicom32bf_cpu_cgen::get_h_glbl_ctl () const
 {
-  return this->h_glbl_ctl;
+  return (USI )(this->common_register_file[(ubicom32bf_cpu_cgen::GLBL_CTL_INDEX - ubicom32bf_cpu_cgen::ID_REVISION_INDEX)]);
 }
 
 void
@@ -1818,7 +2313,7 @@ ubicom32bf_cpu_cgen::set_h_glbl_ctl (USI value)
 	    }
 	}
 
-      this->h_glbl_ctl = value;
+      (this->common_register_file[(ubicom32bf_cpu_cgen::GLBL_CTL_INDEX - ubicom32bf_cpu_cgen::ID_REVISION_INDEX)]) = value;
       this->current_delay = (value & GLBL_CTL_MIN_DELAY_MASK) >> GLBL_CTL_MIN_DELAY_SHIFT;
     }
 }
@@ -1905,25 +2400,25 @@ ubicom32bf_cpu::set_h_tctrl_w (USI value)
 USI
 ubicom32bf_cpu_cgen::get_h_mt_enable () const
 {
-  return this->h_mt_enable;
+  return (this->common_register_file[(ubicom32bf_cpu_cgen::MT_ENABLE_INDEX - ubicom32bf_cpu_cgen::ID_REVISION_INDEX)]);
 }
 
 void
 ubicom32bf_cpu_cgen::set_h_mt_enable (USI value)
 {
-  this->h_mt_enable = value&((1<<NUM_CONTEXTS)-1);
+  (this->common_register_file[(ubicom32bf_cpu_cgen::MT_ENABLE_INDEX - ubicom32bf_cpu_cgen::ID_REVISION_INDEX)]) = value&((1<<NUM_CONTEXTS)-1);
 }
 
 USI
 ubicom32bf_cpu_cgen::get_h_mt_active () const
 {
-  return this->h_mt_active;
+  return (this->common_register_file[(ubicom32bf_cpu_cgen::MT_ACTIVE_INDEX - ubicom32bf_cpu_cgen::ID_REVISION_INDEX)]);
 }
 
 void
 ubicom32bf_cpu_cgen::set_h_mt_active (USI value)
 {
-  this->h_mt_active = value&((1<<NUM_CONTEXTS)-1);
+  (this->common_register_file[(ubicom32bf_cpu_cgen::MT_ACTIVE_INDEX - ubicom32bf_cpu_cgen::ID_REVISION_INDEX)]) = value&((1<<NUM_CONTEXTS)-1);
 }
 
 void
@@ -1942,13 +2437,13 @@ ubicom32bf_cpu_cgen::set_h_mt_active_clr (USI bit_mask)
 USI
 ubicom32bf_cpu_cgen::get_h_mt_dbg_active () const
 {
-  return this->h_mt_dbg_active;
+  return (this->common_register_file[(ubicom32bf_cpu_cgen::MT_DBG_ACTIVE_INDEX - ubicom32bf_cpu_cgen::ID_REVISION_INDEX)]);
 }
 
 void
 ubicom32bf_cpu_cgen::set_h_mt_dbg_active (USI value)
 {
-  this->h_mt_dbg_active = value&((1<<NUM_CONTEXTS)-1);
+  (this->common_register_file[(ubicom32bf_cpu_cgen::MT_DBG_ACTIVE_INDEX - ubicom32bf_cpu_cgen::ID_REVISION_INDEX)]) = value&((1<<NUM_CONTEXTS)-1);
 
 }
 
@@ -1991,19 +2486,19 @@ ubicom32bf_cpu_cgen::suspend_context (int context_num)
 USI
 ubicom32bf_cpu_cgen::get_h_mt_priority () const
 {
-  return this->h_mt_priority;
+  return (this->common_register_file[(ubicom32bf_cpu_cgen::MT_PRIORITY_INDEX - ubicom32bf_cpu_cgen::ID_REVISION_INDEX)]);
 }
 
 void
 ubicom32bf_cpu_cgen::set_h_mt_priority (USI value)
 {
-  this->h_mt_priority = value&((1<<NUM_CONTEXTS)-1);
+  (this->common_register_file[(ubicom32bf_cpu_cgen::MT_PRIORITY_INDEX - ubicom32bf_cpu_cgen::ID_REVISION_INDEX)]) = value&((1<<NUM_CONTEXTS)-1);
 }
 
 USI
 ubicom32bf_cpu_cgen::get_h_mt_schedule () const
 {
-  return this->h_mt_schedule;
+  return (this->common_register_file[(ubicom32bf_cpu_cgen::MT_SCHEDULE_INDEX - ubicom32bf_cpu_cgen::ID_REVISION_INDEX)]);;
 }
 
 
@@ -2011,7 +2506,7 @@ void
 ubicom32bf_cpu_cgen::set_h_mt_schedule (USI value)
 {
   value&=((1<<NUM_CONTEXTS)-1);
-  if (value != this->h_mt_schedule)
+  if (value != (this->common_register_file[(ubicom32bf_cpu_cgen::MT_SCHEDULE_INDEX - ubicom32bf_cpu_cgen::ID_REVISION_INDEX)]))
     {
 #if 0
       if (value == 0)
@@ -2019,20 +2514,20 @@ ubicom32bf_cpu_cgen::set_h_mt_schedule (USI value)
       else
 	build_hrt_table ();
 #endif
-      this->h_mt_schedule = value;
+      (this->common_register_file[(ubicom32bf_cpu_cgen::MT_SCHEDULE_INDEX - ubicom32bf_cpu_cgen::ID_REVISION_INDEX)]) = value;
     }
 }
 
 USI
 ubicom32bf_cpu_cgen::get_h_mt_break () const
 {
-  return this->h_mt_break;
+  return (this->common_register_file[(ubicom32bf_cpu_cgen::MT_BREAK_INDEX - ubicom32bf_cpu_cgen::ID_REVISION_INDEX)]);
 }
 
 void
 ubicom32bf_cpu_cgen::set_h_mt_break (USI value)
 {
-  this->h_mt_break = value&((1<<NUM_CONTEXTS)-1);
+  (this->common_register_file[(ubicom32bf_cpu_cgen::MT_BREAK_INDEX - ubicom32bf_cpu_cgen::ID_REVISION_INDEX)]) = value&((1<<NUM_CONTEXTS)-1);
 
   if (value != 0)
     set_h_intset_1 (IRQ_1_BKPT_MASK);
@@ -2047,49 +2542,49 @@ ubicom32bf_cpu_cgen::set_h_mt_break_clr (USI mask)
 USI
 ubicom32bf_cpu_cgen::get_h_mt_single_step () const
 {
-  return this->h_mt_single_step;
+  return (this->common_register_file[(ubicom32bf_cpu_cgen::MT_SINGLESTEP_INDEX - ubicom32bf_cpu_cgen::ID_REVISION_INDEX)]);
 }
 
 void
 ubicom32bf_cpu_cgen::set_h_mt_single_step (USI value)
 {
-  this->h_mt_single_step = value&((1<<NUM_CONTEXTS)-1);
+  (this->common_register_file[(ubicom32bf_cpu_cgen::MT_SINGLESTEP_INDEX - ubicom32bf_cpu_cgen::ID_REVISION_INDEX)]) = value&((1<<NUM_CONTEXTS)-1);
 }
 
 USI
 ubicom32bf_cpu_cgen::get_h_dcapt () const
 {
-  return this->h_dcapt;
+  return (this->common_register_file[(ubicom32bf_cpu_cgen::DC_CAPTURE_INDEX - ubicom32bf_cpu_cgen::ID_REVISION_INDEX)]);
 }
 
 void
 ubicom32bf_cpu_cgen::set_h_dcapt (USI value)
 {
-  this->h_dcapt = value;
+  (this->common_register_file[(ubicom32bf_cpu_cgen::DC_CAPTURE_INDEX - ubicom32bf_cpu_cgen::ID_REVISION_INDEX)]) = value;
 }
 
 USI
 ubicom32bf_cpu_cgen::get_h_dcapt_pc () const
 {
-  return this->h_dcapt_pc;
+  return (this->common_register_file[(ubicom32bf_cpu_cgen::DC_CAPTURE_PC_INDEX - ubicom32bf_cpu_cgen::ID_REVISION_INDEX)]);
 }
 
 void
-ubicom32bf_cpu_cgen::set_h_dcapt_pc (USI value) const
+ubicom32bf_cpu_cgen::set_h_dcapt_pc (USI value)
 {
-  this->h_dcapt_pc = value;
+  (this->common_register_file[(ubicom32bf_cpu_cgen::DC_CAPTURE_PC_INDEX - ubicom32bf_cpu_cgen::ID_REVISION_INDEX)]) = value;
 }
 
 USI
 ubicom32bf_cpu_cgen::get_h_dcapt_thread () const
 {
-  return this->h_dcapt_thread;
+  return (this->common_register_file[(ubicom32bf_cpu_cgen::DC_CAPTURE_THREAD_INDEX - ubicom32bf_cpu_cgen::ID_REVISION_INDEX)]);
 }
 
 void
-ubicom32bf_cpu_cgen::set_h_dcapt_thread (USI value) const
+ubicom32bf_cpu_cgen::set_h_dcapt_thread (USI value)
 {
-  this->h_dcapt_thread = value;
+  (this->common_register_file[(ubicom32bf_cpu_cgen::DC_CAPTURE_THREAD_INDEX - ubicom32bf_cpu_cgen::ID_REVISION_INDEX)]) = value;
 }
 
 #if 0
@@ -2165,43 +2660,43 @@ ubicom32bf_cpu_cgen::set_h_random_seed (USI value)
 void
 ubicom32bf_cpu_cgen::set_h_perr_addr (USI value)
 {
-  this->h_perr_addr = value;
+  (this->common_register_file[(ubicom32bf_cpu_cgen::PERR_ADDR_INDEX - ubicom32bf_cpu_cgen::ID_REVISION_INDEX)]) = value;
 }
 
 USI
 ubicom32bf_cpu_cgen::get_h_perr_addr () const
 {
-  return this->h_perr_addr;;
+  return (this->common_register_file[(ubicom32bf_cpu_cgen::PERR_ADDR_INDEX - ubicom32bf_cpu_cgen::ID_REVISION_INDEX)]);
 }
 
 USI
 ubicom32bf_cpu_cgen::get_h_count () const
 {
-  return this->h_count[context];
+  return this->register_file[context][ubicom32bf_cpu_cgen::CONTEXT_COUNT_INDEX];
 }
 
 void
 ubicom32bf_cpu_cgen::set_h_count (int context_num, USI value)
 {
-  this->h_count[context_num] = value;
+  this->register_file[context_num][ubicom32bf_cpu_cgen::CONTEXT_COUNT_INDEX] = value;
 }
 
 void
 ubicom32bf_cpu_cgen::inc_h_count ()
 {
-  ++this->h_count[context];
+  ++this->register_file[context][ubicom32bf_cpu_cgen::CONTEXT_COUNT_INDEX];
 }
 
 USI
 ubicom32bf_cpu_cgen::get_h_mt_min_delay_enable () const
 {
-  return this->h_mt_min_delay_enable;
+  return (this->common_register_file[(ubicom32bf_cpu_cgen::MT_MIN_DELAY_INDEX - ubicom32bf_cpu_cgen::ID_REVISION_INDEX)]);
 }
 
 void
 ubicom32bf_cpu_cgen::set_h_mt_min_delay_enable (USI value)
 {
-  this->h_mt_min_delay_enable = value&((1<<NUM_CONTEXTS)-1);
+  (this->common_register_file[(ubicom32bf_cpu_cgen::MT_MIN_DELAY_INDEX - ubicom32bf_cpu_cgen::ID_REVISION_INDEX)]) = value&((1<<NUM_CONTEXTS)-1);
 }
 
 // thread routines
@@ -3004,6 +3499,43 @@ ubicom32bf_cpu::set_stat_register_attr (SI addr, const string& state)
   return rc;
 }
 
+string
+ubicom32bf_cpu::get_current_thread_attr (int *addr)
+{
+  string attr;
+  host_int_4 val4 = context;
+
+  // Change to "target endian".
+  big_int_4 v = val4;
+  for (unsigned i=0; i<4; i++)
+    attr += v.read_byte (i);
+
+  return attr;
+}
+
+component::status
+ubicom32bf_cpu::set_current_thread_attr (int *ignore, const string& attr)
+{
+  host_int_4 val4;
+
+  gdbAccess = 1;
+
+  // change from "target endian"
+  big_int_4 v;
+  for (unsigned i=0; i<4; i++)
+    v.write_byte (i, attr[i]);
+  val4 = v;
+
+
+  /* Save current context. */
+  set_h_pc (this->hardware.h_pc);
+  /* Change context. */
+  sidlibContext = context = val4 & 7;
+  this->hardware.h_pc = get_h_pc ();
+
+  gdbAccess = 0;
+  return component::ok;
+}
 
 component::status
 ubicom32bf_cpu::set_generic_register_attr (SI addr, const string& state)
@@ -3387,73 +3919,15 @@ ubicom32bf_cpu::dbg_get_reg (host_int_4 reg)
 {
   string attr;
   host_int_4 val4;
+  USI index = (u32_regs[cpu_type][reg].addr / 4);
 
-  // See gdb/ubicom32-tdep.c for register numbering.
+  if(index < ubicom32bf_cpu_cgen::ID_REVISION_INDEX)
+    val4 = register_file[context][index];
+  else
+    val4 = common_register_file[(index - ubicom32bf_cpu_cgen::ID_REVISION_INDEX)];
 
-  // Data registers.
-  if (reg < 16)
-    val4 = get_h_dr (reg);
-
-  // Address registers.
-  else if (reg < 24)
-    val4 = get_h_ar (reg - 16);
-
-  // All other implemented registers.
-  else switch (reg)
-    {
-    case 24:	val4 = get_h_mac_hi ();			break;
-    case 25:	val4 = get_h_mac_lo ();			break;
-    case 26:	val4 = get_h_mac_rc16 ();		break;
-    case 27:	val4 = get_h_src_3 ();			break;
-    case 28:	val4 = get_h_count ();			break;
-    case 29:	val4 = get_h_csr ();			break;
-    case 30:	val4 = get_h_rosr ();			break;
-    case 31:	val4 = get_h_iread ();			break;
-    case 32:	val4 = get_h_irq_mask_0 ();		break;
-    case 33:	val4 = get_h_irq_mask_1 ();		break;
-    case 34:	val4 = this->hardware.h_pc;		break;
-    case 35:	val4 = get_h_id_revision ();		break;
-    case 36:	val4 = get_h_irq_status_0 ();		break;
-    case 37:	val4 = get_h_irq_status_1 ();		break;
-    case 42:	val4 = get_h_glbl_ctl ();		break;
-    case 45:	val4 = get_h_mt_active ();		break;
-    case 47:	val4 = get_h_mt_dbg_active ();		break;
-    case 48:	val4 = get_h_mt_enable ();		break;
-    case 49:	val4 = get_h_mt_priority ();		break;
-    case 50:	val4 = get_h_mt_schedule ();		break;
-    case 52:	val4 = get_h_mt_break ();		break;
-    case 53:	val4 = get_h_mt_single_step ();		break;
-    case 54:	val4 = get_h_mt_min_delay_enable ();	break;
-
-#if 0
-    case 71:	val4 = get_h_pipe_busy ();		break;
-    case 72:	val4 = get_h_clock_ctl ();		break;
-#endif
-
-    case 56:	val4 = get_h_perr_addr ();		break;
-    case 57:	val4 = get_h_dcapt_thread ();		break;
-    case 58:	val4 = get_h_dcapt_pc ();		break;
-    case 59:	val4 = get_h_dcapt ();			break;
-    case 60:	val4 = get_h_scratchpad(0);		break;
-    case 61:	val4 = get_h_scratchpad(1);		break;
-    case 62:	val4 = get_h_scratchpad(2);		break;
-    case 63:	val4 = get_h_scratchpad(3);		break;
-    case 64:	val4 = get_h_acc1_hi();			break;
-    case 65:	val4 = get_h_acc1_lo();			break; 
-    case 66:	
-      {
-	val4 = context;
-	//printf("context = %d\n", context);
-	break;
-      }
-#if 0
-    case 76:	val4 = get_h_random_seed ();		break;
-    case 77:	val4 = get_h_tctrl ();			break;
-    case 78:	val4 = get_h_watchdog ();		break;
-    case 79:	val4 = get_h_glbl_timer ();		break;
-#endif
-    default:	val4 = 0;				break;
-    }
+  if (u32_regs[cpu_type][reg].addr == 0xd0)
+    val4 = this->hardware.h_pc;
 
   // Change to "target endian".
     big_int_4 v = val4;
@@ -3469,6 +3943,8 @@ ubicom32bf_cpu::dbg_set_reg (host_int_4 reg, const string& attr)
 {
   host_int_4 val4;
 
+  printf("Cpu type = %d\n", cpu_type);
+
   gdbAccess = 1;
 
   // change from "target endian"
@@ -3477,78 +3953,16 @@ ubicom32bf_cpu::dbg_set_reg (host_int_4 reg, const string& attr)
     v.write_byte (i, attr[i]);
   val4 = v;
 
-  // See gdb/ubicom32-tdep.c for register numbering.
+  USI index = (u32_regs[cpu_type][reg].addr / 4);
 
-  // Data registers.
-  if (reg < 16)
-    set_h_dr_internal (reg, val4);
+  if(index < ubicom32bf_cpu_cgen::ID_REVISION_INDEX)
+    register_file[context][index] = val4;
+  else
+    common_register_file[(index - ubicom32bf_cpu_cgen::ID_REVISION_INDEX)] = val4;
 
-  // Address registers.
-  else if (reg < 24)
-    set_h_ar (reg - 16, val4);
+  if (u32_regs[cpu_type][reg].addr == 0xd0)
+    this->hardware.h_pc = val4;
 
-  // Communication channel for GDB to change the current thread, for the
-  // purpose of querying registers in non-current threads.  This is in lieu
-  // of implementing the gdb/remote.c thread protocol in gdb.cxx and
-  // supporting it in this module. 
-  else if (reg == 66)
-    {
-      /* Save current context. */
-      set_h_pc (this->hardware.h_pc);
-      /* Change context. */
-      sidlibContext = context = val4 & 7;
-      this->hardware.h_pc = get_h_pc ();
-    }
-
-  // All other implemented registers.
-  else switch (reg)
-    {
-    case 24:	set_h_mac_hi (val4);			break;
-    case 25:	set_h_mac_lo (val4);			break;
-    case 26:	set_h_mac_rc16 (val4);			break;
-    case 27:	set_h_src_3 (val4);			break;
-    case 29:	set_h_csr (val4);			break;
-    case 31:	set_h_iread (val4);			break;
-    case 32:	set_h_irq_mask_0 (val4);		break;
-    case 33:	set_h_irq_mask_1 (val4);		break;
-    case 34:	set_pc (val4);				break;
-    case 36:	set_h_irq_status_0 (val4);		break;
-    case 37:	set_h_irq_status_1 (val4);		break;
-    case 38:	set_h_intset_0 (val4);			break;
-    case 39:	set_h_intset_1 (val4);			break;
-    case 40:	set_h_intclr_0 (val4);			break;
-    case 41:	set_h_intclr_1 (val4);			break;
-    case 42:	set_h_glbl_ctl (val4);			break;
-    case 43:	set_h_mt_active_set (val4);		break;
-    case 44:	set_h_mt_active_clr (val4);		break;
-    case 45:	set_h_mt_active (val4);			break;
-    case 46:	set_h_mt_dbg_active_set (val4);		break;
-    case 47:	set_h_mt_dbg_active (val4);		break;
-    case 48:	set_h_mt_enable (val4);			break;
-    case 49:	set_h_mt_priority (val4);		break;
-    case 50:	set_h_mt_schedule (val4);		break;
-    case 51:	set_h_mt_break_clr (val4);		break;
-    case 53:	set_h_mt_single_step (val4);		break;
-    case 54:	set_h_mt_min_delay_enable (val4);	break;
-    case 55:	set_h_mt_dbg_active_clr(val4);		break;
-
-#if 0
-    case 72:	set_h_clock_ctl (val4);			break;
-#endif
-    case 59:	set_h_dcapt (val4);			break;
-    case 60:	set_h_scratchpad(0, val4);		break;
-    case 61:	set_h_scratchpad(1, val4);		break;
-    case 62:	set_h_scratchpad(2, val4);		break;
-    case 63:	set_h_scratchpad(3, val4);		break;
-    case 64:	set_h_acc1_hi(val4);			break;
-    case 65:	set_h_acc1_lo(val4); 			break; 
-#if 0
-    case 76:	set_h_random_seed (val4);		break;
-    case 77:	set_h_tctrl (val4);			break;
-    case 78:	set_h_watchdog (val4);			break;
-    case 79:	set_h_glbl_timer (val4);		break;
-#endif
-    }
   gdbAccess = 0;
 
   return component::ok;
@@ -3569,7 +3983,8 @@ ubicom32bf_cpu::stream_state (ostream& o) const
   for (int j = 0; j < 192; ++j)
     o << " " <<  common_register_file[j];
   for (int j = 0; j < NUM_CONTEXTS; ++j)
-    o << " " <<  pc[j];
+    o << " " <<  register_file[j][ubicom32bf_cpu_cgen::PC_INDEX];
+  //o << " " <<  pc[j];
 #if 0
   for (int j = 0; j < NUM_CONTEXTS; ++j)
     o << " " <<  timer_alarm[j];
@@ -3578,29 +3993,30 @@ ubicom32bf_cpu::stream_state (ostream& o) const
     o << " " <<  s1_context[j]; 
   for (int j = 0; j < NUM_CONTEXTS; ++j)
     o << " " <<  d_context[j];
-  o << " " <<  h_irq_status_0;
-  o << " " <<  h_irq_status_1;
+  o << " " <<  (common_register_file[(ubicom32bf_cpu_cgen::IRQ_STATUS_0_INDEX - ubicom32bf_cpu_cgen::ID_REVISION_INDEX)]);
+  o << " " <<  (common_register_file[(ubicom32bf_cpu_cgen::IRQ_STATUS_1_INDEX - ubicom32bf_cpu_cgen::ID_REVISION_INDEX)]);;
 
 #if 0
   o << " " <<  h_glbl_timer;
   o << " " <<  h_tctrl_w;
 #endif
 
-  o << " " <<  h_glbl_ctl;
-  o << " " <<  h_mt_active;
-  o << " " <<  h_mt_dbg_active;
-  o << " " <<  h_mt_enable;
-  o << " " <<  h_mt_priority;
-  o << " " <<  h_mt_schedule;
-  o << " " <<  h_mt_break;
-  o << " " <<  h_mt_single_step;
-  o << " " <<  h_mt_min_delay_enable;
-  o << " " <<  h_dcapt;
-  o << " " <<  h_dcapt_pc;
-  o << " " <<  h_dcapt_thread;
+  o << " " <<  (common_register_file[(ubicom32bf_cpu_cgen::GLBL_CTL_INDEX - ubicom32bf_cpu_cgen::ID_REVISION_INDEX)]);
+  o << " " <<  (this->common_register_file[(ubicom32bf_cpu_cgen::MT_ACTIVE_INDEX - ubicom32bf_cpu_cgen::ID_REVISION_INDEX)]);
+  o << " " <<  (this->common_register_file[(ubicom32bf_cpu_cgen::MT_DBG_ACTIVE_INDEX - ubicom32bf_cpu_cgen::ID_REVISION_INDEX)]);
+  o << " " <<  (this->common_register_file[(ubicom32bf_cpu_cgen::MT_ENABLE_INDEX - ubicom32bf_cpu_cgen::ID_REVISION_INDEX)]);
+  o << " " <<  (this->common_register_file[(ubicom32bf_cpu_cgen::MT_PRIORITY_INDEX - ubicom32bf_cpu_cgen::ID_REVISION_INDEX)]);
+  o << " " <<  (this->common_register_file[(ubicom32bf_cpu_cgen::MT_SCHEDULE_INDEX - ubicom32bf_cpu_cgen::ID_REVISION_INDEX)]);
+  o << " " <<  (this->common_register_file[(ubicom32bf_cpu_cgen::MT_BREAK_INDEX - ubicom32bf_cpu_cgen::ID_REVISION_INDEX)]);
+  o << " " <<  (this->common_register_file[(ubicom32bf_cpu_cgen::MT_SINGLESTEP_INDEX - ubicom32bf_cpu_cgen::ID_REVISION_INDEX)]);
+  o << " " <<  (this->common_register_file[(ubicom32bf_cpu_cgen::MT_MIN_DELAY_INDEX - ubicom32bf_cpu_cgen::ID_REVISION_INDEX)]);
+  o << " " <<  (this->common_register_file[(ubicom32bf_cpu_cgen::DC_CAPTURE_INDEX - ubicom32bf_cpu_cgen::ID_REVISION_INDEX)]);
+  o << " " <<  (this->common_register_file[(ubicom32bf_cpu_cgen::DC_CAPTURE_PC_INDEX - ubicom32bf_cpu_cgen::ID_REVISION_INDEX)]);
+  o << " " <<  (this->common_register_file[(ubicom32bf_cpu_cgen::DC_CAPTURE_THREAD_INDEX - ubicom32bf_cpu_cgen::ID_REVISION_INDEX)]);
 
+  const SI *spad_ptr = &(this->common_register_file[(ubicom32bf_cpu_cgen::SCRATCHPAD0_INDEX - ubicom32bf_cpu_cgen::ID_REVISION_INDEX)]);
   for(int j = 0; j < 4 ; ++j)
-    o << " " << h_scratchpad[j];
+    o << " " << spad_ptr[j];;
 
 #if 0
   o << " " <<  h_pipe_busy;
@@ -3609,9 +4025,9 @@ ubicom32bf_cpu::stream_state (ostream& o) const
   o << " " <<  h_random_seed;
 #endif
 
-  o << " " <<  h_perr_addr;
+  o << " " <<  (this->common_register_file[(ubicom32bf_cpu_cgen::PERR_ADDR_INDEX - ubicom32bf_cpu_cgen::ID_REVISION_INDEX)]);
   for (int j = 0; j < NUM_CONTEXTS; ++j)
-    o << " " <<  h_count[j];
+    o << " " <<  this->register_file[j][ubicom32bf_cpu_cgen::CONTEXT_COUNT_INDEX];
 #if 0
   o << " " <<  hrt_index;
   o << " " <<  hrt_count;
@@ -3656,7 +4072,8 @@ ubicom32bf_cpu::destream_state (istream& i)
   for (int j = 0; j < 192; ++j)
     i >>  common_register_file[j];
   for (int j = 0; j < NUM_CONTEXTS; ++j)
-    i >>  pc[j];
+    i >>  register_file[j][ubicom32bf_cpu_cgen::PC_INDEX];
+  //i >>  pc[j];
 #if 0
   for (int j = 0; j < NUM_CONTEXTS; ++j)
     i >>  timer_alarm[j];
@@ -3665,40 +4082,35 @@ ubicom32bf_cpu::destream_state (istream& i)
     i >>  s1_context[j]; 
   for (int j = 0; j < NUM_CONTEXTS; ++j)
     i >>  d_context[j];
-  i >>  h_irq_status_0;
-  i >>  h_irq_status_1;
+  i >>  (common_register_file[(ubicom32bf_cpu_cgen::IRQ_STATUS_0_INDEX - ubicom32bf_cpu_cgen::ID_REVISION_INDEX)]);
+  i >>  (common_register_file[(ubicom32bf_cpu_cgen::IRQ_STATUS_1_INDEX - ubicom32bf_cpu_cgen::ID_REVISION_INDEX)]);
 
 #if 0
   i >>  h_glbl_timer;
   i >>  h_tctrl_w;
 #endif
 
-  i >>  h_glbl_ctl;
-  i >>  h_mt_active;
-  i >>  h_mt_dbg_active;
-  i >>  h_mt_enable;
-  i >>  h_mt_priority;
-  i >>  h_mt_schedule;
-  i >>  h_mt_break;
-  i >>  h_mt_single_step;
-  i >>  h_mt_min_delay_enable;
-  i >>  h_dcapt;
-  i >>  h_dcapt_pc;
-  i >>  h_dcapt_thread;
+  i >>  (this->common_register_file[(ubicom32bf_cpu_cgen::GLBL_CTL_INDEX - ubicom32bf_cpu_cgen::ID_REVISION_INDEX)]);
+  i >>  (this->common_register_file[(ubicom32bf_cpu_cgen::MT_ACTIVE_INDEX - ubicom32bf_cpu_cgen::ID_REVISION_INDEX)]);
+  i >>  (this->common_register_file[(ubicom32bf_cpu_cgen::MT_DBG_ACTIVE_INDEX - ubicom32bf_cpu_cgen::ID_REVISION_INDEX)]);
+  i >>  (this->common_register_file[(ubicom32bf_cpu_cgen::MT_ENABLE_INDEX - ubicom32bf_cpu_cgen::ID_REVISION_INDEX)]);
+  i >>  (this->common_register_file[(ubicom32bf_cpu_cgen::MT_PRIORITY_INDEX - ubicom32bf_cpu_cgen::ID_REVISION_INDEX)]);
+  i >>  (this->common_register_file[(ubicom32bf_cpu_cgen::MT_SCHEDULE_INDEX - ubicom32bf_cpu_cgen::ID_REVISION_INDEX)]);
+  i >>  (this->common_register_file[(ubicom32bf_cpu_cgen::MT_BREAK_INDEX - ubicom32bf_cpu_cgen::ID_REVISION_INDEX)]);
+  i >>  (this->common_register_file[(ubicom32bf_cpu_cgen::MT_SINGLESTEP_INDEX - ubicom32bf_cpu_cgen::ID_REVISION_INDEX)]);
+  i >>  (this->common_register_file[(ubicom32bf_cpu_cgen::MT_MIN_DELAY_INDEX - ubicom32bf_cpu_cgen::ID_REVISION_INDEX)]);
+  i >>  (this->common_register_file[(ubicom32bf_cpu_cgen::DC_CAPTURE_INDEX - ubicom32bf_cpu_cgen::ID_REVISION_INDEX)]);
+  i >>  (this->common_register_file[(ubicom32bf_cpu_cgen::DC_CAPTURE_PC_INDEX - ubicom32bf_cpu_cgen::ID_REVISION_INDEX)]);
+  i >>  (this->common_register_file[(ubicom32bf_cpu_cgen::DC_CAPTURE_THREAD_INDEX - ubicom32bf_cpu_cgen::ID_REVISION_INDEX)]);
 
+  SI *spad_ptr = &(this->common_register_file[(ubicom32bf_cpu_cgen::SCRATCHPAD0_INDEX - ubicom32bf_cpu_cgen::ID_REVISION_INDEX)]);
   for(int j =0 ; j < 4; j++)
-    i >> h_scratchpad[j];
+    i >> spad_ptr[j];
 
-#if 0
-  i >>  h_pipe_busy;
-  i >>  h_watchdog;
-  i >>  h_clock_ctl;
-  i >>  h_random_seed;
-#endif
-  i >>  h_perr_addr;
+  i >>  (this->common_register_file[(ubicom32bf_cpu_cgen::PERR_ADDR_INDEX - ubicom32bf_cpu_cgen::ID_REVISION_INDEX)]);
 
   for (int j = 0; j < NUM_CONTEXTS; ++j)
-    i >>  h_count[j];
+    i >>  this->register_file[j][ubicom32bf_cpu_cgen::CONTEXT_COUNT_INDEX];
 #if 0
   i >>  hrt_index;
   i >>  hrt_count;
