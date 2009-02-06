@@ -1628,8 +1628,10 @@ static const unsigned char *
 ubicom32_software_breakpoint_from_pc (CORE_ADDR *pcptr, int *lenptr)
 {
   /* Software Breakpoint 'instruction' (not actually a valid
-   * instruction) */
-  static unsigned char breakpoint[] = { 0xaa, 0xbb, 0xcc, 0xdd };
+   * instruction). Note that this used to be 0xaabbccdd, but in the mach
+   * v4 this now actually legal.
+   */
+  static unsigned char breakpoint[] = { 0xfa, 0xbb, 0xcc, 0xdd };
 
   /* REAL_MEM here is a temporary hack to make Z-packets work with SID.
      After that gets fixed, also revert the BREAKPOINT_FROM_PC move in

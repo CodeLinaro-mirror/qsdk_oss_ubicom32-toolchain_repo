@@ -100,6 +100,13 @@ static int ubicom32_posix_write_bytes (CORE_ADDR address, char *buffer, int leng
 struct ubicom32_posix_process gdb_proc;
 unsigned long text_start, text_size, data_start, data_size;
 
+/* Software Breakpoint 'instruction' (not actually a valid
+ * instruction). Note that this used to be 0xaabbccdd, but in the mach
+ * v4 this now actually legal.
+ */
+
+#define UBICOM32_V4_SOFTWARE_BREAKPOINT {0xfa, 0xbb, 0xcc, 0xdd}
+
 /* ubicom32_loadable_section.  */
 static int
 ubicom32_loadable_section(bfd *loadfile_bfd, asection *s)
@@ -181,7 +188,7 @@ posix_swizzled_supply_register (struct regcache *regcache, int regnum, const voi
 static int
 ubicom32_posix_insert_breakpoint (struct bp_target_info *bp_tgt)
 {
-  char bpToSend[] = {0xaa, 0xbb, 0xcc, 0xdd};
+  char bpToSend[] = UBICOM32_V4_SOFTWARE_BREAKPOINT;
   int ret, i;
 
   bp_tgt->placed_size = sizeof(bpToSend);
@@ -227,7 +234,7 @@ static int
 ubicom32_posix_remove_breakpoint (struct bp_target_info *bp_tgt)
 {
   char previous_contents[4];
-  char expected_contents[] = {0xaa, 0xbb, 0xcc, 0xdd};
+  char expected_contents[] = UBICOM32_V4_SOFTWARE_BREAKPOINT;
 
   int ret = ubicom32_posix_read_bytes(bp_tgt->placed_address, (char *)&previous_contents, bp_tgt->placed_size);
   
@@ -688,7 +695,7 @@ static int ubicom32_posix_setup_single_step(void)
 {
   CORE_ADDR pc = read_pc();
   unsigned char cptr[4];
-  char bpToSend[] = {0xaa, 0xbb, 0xcc, 0xdd};
+  char bpToSend[] = UBICOM32_V4_SOFTWARE_BREAKPOINT;
   int i;
 
   /* pull the current instruction from target. */
@@ -915,7 +922,7 @@ static int ubicom32_posix_setup_single_step(void)
 static int ubicom32_posix_cleanup_single_step(void)
 {
   char previous_contents[4];
-  char expected_contents[] = {0xaa, 0xbb, 0xcc, 0xdd};
+  char expected_contents[] = UBICOM32_V4_SOFTWARE_BREAKPOINT;
   int ret;
 
   if (ss_targets.target1_active)

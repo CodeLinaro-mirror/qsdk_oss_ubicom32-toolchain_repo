@@ -110,7 +110,7 @@ struct regset_info target_regsets[] = {
   { 0, 0, -1, -1, NULL, NULL }
 };
 
-static const unsigned char ubicom32_breakpoint[] = { 0xAA, 0xBB, 0xCC, 0xDD };
+static const unsigned char ubicom32_breakpoint[] = { 0xFA, 0xBB, 0xCC, 0xDD };
 #define UBICOM32_BREAKPOINT_LEN 4
 
 static CORE_ADDR

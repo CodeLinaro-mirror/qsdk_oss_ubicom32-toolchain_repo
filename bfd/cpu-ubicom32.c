@@ -21,6 +21,30 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA 02111-1307, USA.  */
 #include "sysdep.h"
 #include "libbfd.h"
 
+static const bfd_arch_info_type *
+ubicom32_arch_compatible (const bfd_arch_info_type *a,
+			const bfd_arch_info_type *b)
+{
+  if (a->arch != b->arch)
+    return NULL;
+
+  if (a->bits_per_word != b->bits_per_word)
+    return NULL;
+
+  if (a->mach > b->mach)
+    return a;
+
+  if (b->mach > a->mach)
+    return b;
+
+  if (b->mach == bfd_mach_ubicom32ver4  && 
+      strcmp("ubicom32uclinux", b->printable_name) == 0) {
+	  return b;
+  }
+  
+  return a;
+}
+
 const bfd_arch_info_type bfd_ubicom32_uclinux_arch =
 {
   32,				/* bits per word */
@@ -32,7 +56,7 @@ const bfd_arch_info_type bfd_ubicom32_uclinux_arch =
   "ubicom32uclinux",		/* printable name */
   3,				/* section align power */
   FALSE,			/* the default ? */
-  bfd_default_compatible,	/* architecture comparison fn */
+  ubicom32_arch_compatible,	/* architecture comparison fn */
   bfd_default_scan,		/* string to architecture convert fn */
   NULL				/* next in list */
 };
@@ -64,7 +88,7 @@ const bfd_arch_info_type bfd_ubicom32_ver4_arch =
   "ubicom32ver4",		/* printable name */
   3,				/* section align power */
   FALSE,			/* the default ? */
-  bfd_default_compatible,	/* architecture comparison fn */
+  ubicom32_arch_compatible,	/* architecture comparison fn */
   bfd_default_scan,		/* string to architecture convert fn */
   &bfd_ubicom32_posix_arch	/* next in list */
 };
