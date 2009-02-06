@@ -382,11 +382,12 @@ bfin_set_reloc (uint32_t *reloc,
 }
 #endif
 
+#if defined(TARGET_ubicom32)
 struct moveai_info {
-  arelent * lower_bits_rela; 
-  arelent * moveai_rela; 
-  unsigned long upper_bits;	
-  unsigned long lower_bits;	
+    arelent * lower_bits_rela; 
+    arelent * moveai_rela; 
+    unsigned long upper_bits;	
+    unsigned long lower_bits;	
 } moveai_relocations[8];
 
 int
@@ -680,6 +681,7 @@ ubicom32_flat_reloc(char *sectionp, uint32_t **flat_relocs, arelent **p, arelent
 
     return 0;
 }
+#endif
 
 uint32_t *
 output_relocs (
