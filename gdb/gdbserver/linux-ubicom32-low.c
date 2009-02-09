@@ -142,6 +142,35 @@ ubicom32_breakpoint_at (CORE_ADDR pc)
   return 0;
 }
 
+/* We only place breakpoints in empty marker functions, and thread locking
+   is outside of the function.  So rather than importing software single-step,
+   we can just run until exit. */
+
+static CORE_ADDR
+ubicom32_reinsert_addr ()
+{
+  static unsigned long last = 1; /* Could never be valid as it is odd */
+  unsigned long rp;
+  unsigned long pc;
+  collect_register_by_name ("a5", &rp);
+  collect_register_by_name ("pc", &pc);
+
+  /*
+   * Most other ISA's use the reverse pointer or link register here and
+   * because that doesn't change across a return this is ok.  But the
+   * ubicom32 compilers normally use calli over an actuall ret and this
+   * will normally change a5 so we need to temporarily save it away in 'last' on
+   * the first call.
+   */
+  if (last == pc) {
+    last = 1;
+    return pc;
+  }
+
+  last = rp;
+  return last;
+}
+
 struct linux_target_ops the_low_target = {
   UBICOM32_NUM_REGS,
   ubicom32_regmap,
@@ -151,7 +180,7 @@ struct linux_target_ops the_low_target = {
   ubicom32_set_pc,
   ubicom32_breakpoint,
   UBICOM32_BREAKPOINT_LEN,
-  0, /* breakpoint_reinsert_addr*/
+  ubicom32_reinsert_addr, /* breakpoint_reinsert_addr*/
   0, /* decr_pc_after_break*/
   ubicom32_breakpoint_at,
   NULL, /* insert_watchpoint */

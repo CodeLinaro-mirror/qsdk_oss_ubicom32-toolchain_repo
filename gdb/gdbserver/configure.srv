@@ -146,7 +146,7 @@ case "${target}" in
 			srv_tgtobj="linux-low.o linux-ubicom32-low.o"
 			srv_linux_usrregs=yes
 			srv_linux_regsets=yes
-			srv_linux_thread_db=no
+			srv_linux_thread_db=yes
 			;;
   *)			echo "Error: target not supported by gdbserver."
 			exit 1
