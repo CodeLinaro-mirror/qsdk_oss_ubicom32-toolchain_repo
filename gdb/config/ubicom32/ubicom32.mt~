@@ -1,1 +1,0 @@
-TDEPFILES=ubicom32-tdep.o remote-ubicom32-isd.o remote-ubicom32-dbginterface.o remote-ip5k-isd.o remote-ip5k-dbginterface.o ubicom32_dongle.o remote-ubicom32-posix.o remote-ubicom32-posix-backend.o
