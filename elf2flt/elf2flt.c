@@ -403,7 +403,7 @@ ubicom32_flat_reloc(char *sectionp, uint32_t **flat_relocs, arelent **p, arelent
     asection *sym_section;
     flagword flags;
     unsigned long insn;
-    unsigned long current_reg, address_bits, lo7_register;
+    unsigned long current_reg, address_bits, lo7_register, hi24_register;
     unsigned long top, bottom, ret;
     bfd_vma relocation;
     uint32_t *f_relocs = *flat_relocs;
@@ -450,7 +450,7 @@ ubicom32_flat_reloc(char *sectionp, uint32_t **flat_relocs, arelent **p, arelent
 		 * Extract the instruction from the contents.
 		 */
 		address_bits = (insn & 0x1fffff) | ((insn >> 3) & 0xe00000);
-		
+
 		moveai_relocations[current_reg].moveai_rela = q;
 		moveai_relocations[current_reg].lower_bits_rela = NULL;
 		moveai_relocations[current_reg].upper_bits = (address_bits << 7);
@@ -461,9 +461,23 @@ ubicom32_flat_reloc(char *sectionp, uint32_t **flat_relocs, arelent **p, arelent
 
 		    if (lo_q->howto->type == R_UBICOM32_HI24) {
 			/*
-			 * We have hit another HI24. There is no matching lo7
+			 * Hit another HI24, check that this HI24 supersedes the one we are currently searching for.
 			 */
-			break;
+			lo_mem = sectionp + lo_q->address;
+			insn = (lo_mem[0] << 24) | (lo_mem[1] << 16) | (lo_mem[2] << 8) | lo_mem[3];
+			hi24_register = (insn >> 21) & 0x7;
+
+			/*
+			 * If we set another HI24 with the same register, we cannot continue.
+			 */
+			if (current_reg == hi24_register) {
+			     break;
+			}
+
+			/*
+			 * No match. Keep looking.
+			 */
+			continue;
 		    } else if (lo_q->howto->type == R_UBICOM32_32) {
 			/*
 			 * No match. Keep looking.
