@@ -2390,7 +2390,7 @@ ubicom32v3_reset (char *args, int from_tty)
   ret= ubicom32v3restartProcessor(1);
   remote_ubicom32v3_state = UBICOM32V3_RUNNING;
 
-  for (i=0; i< 400; i++)
+  for (i=0; i< 1000; i++)
     {
       ret = ubicom32v3waitForBP(&reason);
   
