@@ -55,6 +55,9 @@ enum isd_command {
 #define M_BOX_OUT_Q_EMPTY	0x10000000
 #define M_BOX_OUT_Q_FULL	0x20000000
 
+extern int turnOnconsole(void);
+extern int turnOffconsole(void);
+
 extern unsigned int  rosr, pc, mt_active, mt_dbg_active, mt_en;
 unsigned int mt_sched, mt_pri;
 
@@ -155,6 +158,7 @@ extern unsigned int okToDoubleBuffer;
 extern unsigned int dongleHasMarsSupport;
 extern unsigned int dongleIsUbipod;
 extern unsigned int ubipodControl2wire;
+extern unsigned int ubipodControlconsole;
 extern unsigned int errorExpected;
 extern unsigned int doubleBuffer;
 extern struct ubicom32command_packet *pending_packet;
@@ -164,6 +168,9 @@ extern unsigned int pending_packet_opcode;
 extern int deviceId;
 extern int deviceVersion;
 extern int chipID;
+
+unsigned int send_console_data;	/* This will be non zero if mailbox data has to be sent after restart */
+unsigned int console_data[2];	/* This is the recovered console data. */
 
 #if defined(_WIN32)
 int ubicom32v3currentThread;
@@ -243,6 +250,7 @@ unsigned int move_memory_to_scratchpad0 = 0x01606221; 	//move.4 scratchpad0,(a1)
 unsigned int move_from_mailbox_to_register = 0x01006400; //move.4 d0, (a0) bits 16-23 is register address / 4 
 unsigned int move_from_mailbox_to_memory = 0x02216400; // move.4 (a1)4++, (a0)
 unsigned int move_from_memory_to_mailbox = 0x04016221; // move.4 4(a0), (a1)4++
+unsigned int move_from_mailbox_to_mailbox = 0x04016400; // move.4 4(a0),(a0)
 unsigned int move_dcache_base_to_a1 = 0xe022000c; // moveai a1, #%hi(0x01000600)
 unsigned int move_icache_base_to_a1 = 0xe022000a; // moveai a1, #%hi(0x01000500)
 unsigned int move_icache_base_to_a2 = 0xe042000a; 	// moveai a2,#%hi(0x01000500)
@@ -2243,6 +2251,79 @@ ubicom32v3readcachedata(unsigned int startAddr, unsigned int numdata, unsigned i
 static int single_step_thread=-1;
 
 int
+unclog_mailbox(void)
+{
+  send_console_data = 0;
+  if (ubipodControlconsole)
+    {
+      /*
+       * Read the mailbox status and see if we have to clean the mailbox interface.
+       */
+      int data;
+      struct ubicom32command *command;
+      int count, ret;
+      unsigned int reply;
+      struct ubicom32command_packet packet;
+      ret = readStatus(&data);
+      if(ret)
+	return ret;
+
+      while ((data & M_BOX_OUT_Q_EMPTY) == 0) {
+	/*
+	 * There is console data in outbound queue from target to host. Get the
+	 * dongle to pull it out and send it to the console.
+	 */
+	ubicom32command_packet_init_opcode(&packet, ISPISD_OPCODE_UBICOM32COMMAND_DONGLE_UNCLOG_MAILBOX);
+	ret = ubicom32command_packet_send(&packet);
+	if (ret)
+	  return ret;
+
+	/*
+	 * Wait till the Outbound Queue from target to host drains.
+	 */
+	ret = readStatus(&data);
+	if(ret)
+	  return ret;
+      }
+
+      while ((data & M_BOX_IN_Q_EMPTY) == 0) {
+	/*
+	 * There is console data in inbound queue from host to target. Get the
+	 * dongle to pull it out of the mailbox and ship it back to the host via mailbox..
+	 */
+	ubicom32command_packet_init(&packet);
+
+	/* Save Inbound Mailbox content to outbound mailbox. */
+	count = ubicom32command_packet_append(&packet, IBUF_CHECK, ISD_WR_IBUF, move_from_mailbox_to_mailbox);
+
+	/* pull the data out of mailbox. */
+	count = ubicom32command_packet_append(&packet, READ_CHECK, ISD_READ_MAIL_BOX, 0);
+	
+	/* Ship the packet down for execution */
+	ret = ubicom32command_packet_send(&packet);
+	if(ret)
+	  return ret;
+
+	command = &packet.commands[1];
+
+	reply = (command->operand0<<24)| (command->operand1<<16) | 
+	  (command->operand2<<8) | command->operand3;
+
+	console_data[send_console_data++] = reply;
+
+	/*
+	 * Recover Mail Status.
+	 */
+	ret = readStatus(&data);
+	if(ret)
+	  return ret;
+      }
+    }
+
+  return 0;
+}
+
+int
 ubicom32v3singleStep(unsigned int threadNo)
 {
   int ret, count;
@@ -2372,6 +2453,11 @@ ubicom32v3stopProcessor(void)
   /* setup the debugger thread */
   ret = ubicom32v3setupDebuggerThread(ubicom32v3currentThread);
   already_in_ubicom32v3StopProcessor = 0;
+  
+  ret = unclog_mailbox();
+  if(ret)
+    return ret;
+
   return 0;
 }
 
@@ -2407,8 +2493,18 @@ ubicom32v3restartProcessor(unsigned int stratch3value)
   // start all the threads
   count = ubicom32command_packet_append(&packet, 0, ISD_REL_MP, 0);
 
+  if (ubipodControlconsole && send_console_data) {
+    // append the console data to the mailbox.
+    int i;
+    for (i=0; i < send_console_data; i++) {
+      count = ubicom32command_packet_append(&packet, WRITE_CHECK, ISD_WRITE_MAIL_BOX, console_data[i]);
+    }
+  }
+
   /* Ship the packet down for execution */
   ret = ubicom32command_packet_send(&packet);
+
+  //
   return ret;
 }
 
@@ -2528,8 +2624,18 @@ ubicom32v3waitForBP(bpReason_t *reason)
 	    }
 	  else
 	    {
+	      if (ubipodControlconsole)
+		{
+		  ret = turnOnconsole();
+		}
+
 	      /* Sleep 10 ms and try again. */
 	      usleep(10000);
+
+	      if (ubipodControlconsole)
+		{
+		  ret = turnOffconsole();
+		}
 	    }
 	}
     }
@@ -2611,7 +2717,8 @@ ubicom32v3waitForBP(bpReason_t *reason)
 #endif
       return ubicom32v3_current_thread;
     }
-     
+
+#if 0     
   if (mt_trap)
     {
       may_be_posix_gdb_event = 0;
@@ -2649,6 +2756,7 @@ ubicom32v3waitForBP(bpReason_t *reason)
 	    }
 	}
     }
+#endif
 
 #ifdef DEBUG
   printf("Mt trap = 0x%x\n", mt_trap);
@@ -2936,6 +3044,7 @@ ubicom32v3isp_detach(void)
 
   /* Ship the packet down for execution */
   ret = ubicom32command_packet_send(&packet);
+
   if(ret)
     return ret;
 
@@ -2955,11 +3064,31 @@ ubicom32v3isp_connect(char *remote)
       dongle_close();
     }
 
-  if(dongle_open(remote) == -1)
-    return -1;
+  if(dongle_open(remote) == -1) {
+	return -1;
+  }
 
   pending_packet = NULL;
   doubleBuffer = 0;
+
+  /* See if we can control the console interface. */
+  ubicom32command_packet_init_opcode(&packet, ISPISD_OPCODE_UBICOM32COMMAND_DONGLE_STOP_CONSOLE);
+  errorExpected = 1;
+  ret = ubicom32command_packet_send(&packet);
+  errorExpected = 0;
+  
+  if(ret == 0)
+    {
+      ubipodControlconsole = 1;
+    }
+  else 
+    {
+      ubipodControlconsole = 0;
+      dongle_close();
+      
+      if(dongle_open(remote) == -1)
+	return -1;
+    }
 
   /* Test and see if we are hooked up to a Ubipod dongle. */
   ubicom32command_packet_init_opcode(&packet, ISPISD_OPCODE_UBICOM32COMMAND_DONGLE_CHECK_UBIPOD);
@@ -2989,7 +3118,7 @@ ubicom32v3isp_connect(char *remote)
 	  dongle_close();
 
 	  if(dongle_open(remote) == -1)
-	    return -1;
+ 	    return -1;
 	}
       return 0;
     }
@@ -3001,7 +3130,7 @@ ubicom32v3isp_connect(char *remote)
       if(dongle_open(remote) == -1)
 	return -1;
     }
-      
+    
   ubicom32command_packet_init_opcode(&packet, ISPISD_OPCODE_UBICOM32COMMAND_DONGLE_CHECK_MARS);
   errorExpected = 1;
   ret = ubicom32command_packet_send(&packet);
@@ -3019,7 +3148,7 @@ ubicom32v3isp_connect(char *remote)
       /* inform that the dongle has no Mars support */
       return -2;
     }
-      
+     
   okToDoubleBuffer = 1;
   return 0;
 }
@@ -3027,6 +3156,14 @@ ubicom32v3isp_connect(char *remote)
 int
 ubicom32v3isp_close(void)
 {
+
+  if (ubipodControlconsole)
+    {
+      /*
+       * call turnOnconsole after disconnect from dongle in ubicom32v3isp_close()
+       */
+      int ret = turnOnconsole();
+    }
   return (dongle_close());
 }
 
