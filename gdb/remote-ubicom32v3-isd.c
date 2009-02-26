@@ -276,6 +276,11 @@ ubicom32v3_open (char *args, int from_tty)
     error ("Dongle has no Ubicom32v3 support. Get a new dongle with Ubicom32v3 support and try again.");
 
 
+  /*
+   * control c turnOffconsole in ubicom32v3_open()
+   */
+  ret = turnOffconsole();
+
   /* Attach to target.  */
   ret = ubicom32v3isp_attach ();
   if(ret)
@@ -1027,6 +1032,11 @@ ubicom32v3_wait (ptid_t ptid, struct target_waitstatus *status)
     {
       if (ubicom32v3_cntrl_c_abort)
 	{
+	  /*
+	   * control c turnOffconsole in ubicom32v3_wait()
+	   */
+	  int ret2 = turnOffconsole();
+	  
 	  ret = ubicom32v3stopProcessor();
 	  if(ret)
 	    {
@@ -1034,6 +1044,7 @@ ubicom32v3_wait (ptid_t ptid, struct target_waitstatus *status)
 	      signal (SIGINT, prev_sigint);
 	      return null_ptid;
 	    }
+
 	  reason.reason = BREAKPOINT_HIT;
 	  break;
 	}
@@ -1041,11 +1052,21 @@ ubicom32v3_wait (ptid_t ptid, struct target_waitstatus *status)
 	{
 	  if (ignore_trap)
 	    {
+	      /*
+	       * waitForBPnoTrap turnOffconsole in ubicom32v3_wait()
+	       */
+	      int ret2 = turnOffconsole();
+	      
 	      /* call waitForBPNoTrap and see if we get anything */
 	      ret = ubicom32v3waitForBPNoTrap(&reason);
 	    }
 	  else
 	    {
+	      /*
+	       * waitForBP turnOffconsole in ubicom32v3_wait()
+	       */
+	      int ret2 = turnOffconsole();
+
 	      /* call waitForBP and see if we get anything */
 	      ret = ubicom32v3waitForBP(&reason);
 	    }
@@ -1058,6 +1079,13 @@ ubicom32v3_wait (ptid_t ptid, struct target_waitstatus *status)
 	    }
 	  if(ret == 0)
 	    {
+
+	      /*
+	       * not any BP hit turnOnconsole in ubicom32v3_wait()
+	       */
+	      int ret2 = turnOnconsole();
+	      
+
 	      /* wait for 10 ms before trying again */
 	      usleep(10000);
 	      continue;
@@ -1096,7 +1124,7 @@ ubicom32v3_wait (ptid_t ptid, struct target_waitstatus *status)
 	  printf_unfiltered("TRAP cause: Illegal instruction.\n");
 	}
 	else if (reason.status & (1 << 3)) {
-	  printf_unfiltered("TRAP cause: Soruce 1 address decode error.\n");
+	  printf_unfiltered("TRAP cause: Source 1 address decode error.\n");
 	}
 	else if (reason.status & (1 << 4)) {
 	  printf_unfiltered("TRAP cause: Destination address decode error.\n");
@@ -1120,7 +1148,7 @@ ubicom32v3_wait (ptid_t ptid, struct target_waitstatus *status)
 	  printf_unfiltered("TRAP cause: Instruction fetch memory protection error.\n");
 	}
 	else if (reason.status & (1 << 11)) {
-	  printf_unfiltered("TRAP cause: Source 1 memory proteciton error.\n");
+	  printf_unfiltered("TRAP cause: Source 1 memory protection error.\n");
 	}
 	else if (reason.status & (1 << 12)) {
 	  printf_unfiltered("TRAP cause: Destination memory protection error.\n");
@@ -1176,7 +1204,7 @@ ubicom32v3_wait (ptid_t ptid, struct target_waitstatus *status)
 	  printf_unfiltered("HALT cause: Write address watchpoint.\n");
 	}
 	if (reason.status & (1 << 17)) {
-	  printf_unfiltered("HALT cause: Source 1 memory proteciton error.\n");
+	  printf_unfiltered("HALT cause: Source 1 memory protection error.\n");
 	}
 	if (reason.status & (1 << 18)) {
 	  printf_unfiltered("TRAP cause: Destination memory protection error.\n");
@@ -1256,6 +1284,12 @@ ubicom32v3_resume (ptid_t ptid, int step, enum target_signal siggnal)
       /* let everything run */
       int ret;
       ret= ubicom32v3restartProcessor(1);
+
+      /*
+       * after resume command to run or continue call turnOnconsole in ubicom32v3_resume()
+       */
+      ret = turnOnconsole();
+      
       remote_ubicom32v3_state = UBICOM32V3_RUNNING;
     }
 }
