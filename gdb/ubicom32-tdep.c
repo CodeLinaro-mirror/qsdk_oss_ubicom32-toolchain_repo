@@ -1248,7 +1248,8 @@ ubicom32_unwind_dummy_id (struct gdbarch *gdbarch, struct frame_info *next_frame
   if (ubicom32_tdep_debug >= DEBUG_FRAME)
     fprintf_unfiltered (gdb_stdlog, "ubicom32_unwind_dummy_id\n");
 
-  frame_unwind_unsigned_register (next_frame, current_machine->sp_regnum, &base);
+  //frame_unwind_unsigned_register (next_frame, current_machine->sp_regnum, &base);
+  base = frame_unwind_register_unsigned (next_frame, current_machine->sp_regnum);
   return frame_id_build (base, frame_pc_unwind (next_frame));
 }
 
@@ -1440,7 +1441,8 @@ ubicom32_unwind_pc (struct gdbarch *gdbarch, struct frame_info *next_frame)
   if (ubicom32_tdep_debug >= DEBUG_FRAME)
     fprintf_unfiltered (gdb_stdlog, "ubicom32_unwind_pc\n");
 
-  frame_unwind_unsigned_register (next_frame, current_machine->pc_regnum, &pc);
+  //frame_unwind_unsigned_register (next_frame, current_machine->pc_regnum, &pc);
+  pc = frame_unwind_register_unsigned (next_frame, current_machine->pc_regnum);
   return (pc);
 }
 
@@ -1452,7 +1454,8 @@ ubicom32_unwind_sp (struct gdbarch *gdbarch, struct frame_info *next_frame)
   if (ubicom32_tdep_debug >= DEBUG_FRAME)
     fprintf_unfiltered (gdb_stdlog, "ubicom32_unwind_sp\n");
 
-  frame_unwind_unsigned_register (next_frame, current_machine->sp_regnum, &sp);
+  //frame_unwind_unsigned_register (next_frame, current_machine->sp_regnum, &sp);
+  sp = frame_unwind_register_unsigned (next_frame, current_machine->sp_regnum);
   return (sp);
 }
 
@@ -1602,6 +1605,28 @@ ubicom32_store_return_value (struct type *type, struct regcache *regcache, const
 
   if (TYPE_LENGTH (type) == 8)
     regcache_raw_write (regcache, UBICOM32_RET2_REGNUM, ((char *)valbuf + UBICOM32_REG_SIZE));
+}
+
+/* Handle the ubicom32 return value convention.  */
+
+static enum return_value_convention
+ubicom32_return_value (struct gdbarch *gdbarch, struct type *type,
+		       struct regcache *regcache, gdb_byte *readbuf,
+		       const gdb_byte *writebuf)
+{
+  if (TYPE_CODE (type) == TYPE_CODE_STRUCT 
+      || TYPE_CODE (type) == TYPE_CODE_UNION
+      || TYPE_LENGTH (type) > 8)
+    /* Structs, unions, and anything larger than 8 bytes (2 registers)
+       goes on the stack.  */
+    return RETURN_VALUE_STRUCT_CONVENTION;
+
+  if (readbuf)
+    ubicom32_extract_return_value (type, regcache, readbuf);
+  if (writebuf)
+    ubicom32_store_return_value (type, regcache, writebuf);
+
+  return RETURN_VALUE_REGISTER_CONVENTION;
 }
 
 /* Return an instruction to set a breakpoint at PCPTR, adjusting PCPTR if
@@ -2686,7 +2711,7 @@ ubicom32_arch_init_common(struct gdbarch *gdbarch)
 
   set_gdbarch_num_pseudo_regs (gdbarch, 0);
 
-  set_gdbarch_register_name (gdbarch, machine_register_name);
+  set_gdbarch_register_name (gdbarch, (gdbarch_register_name_ftype *)machine_register_name);
   set_gdbarch_register_type (gdbarch, machine_register_type);
   set_gdbarch_print_registers_info (gdbarch, machine_do_registers_info);
 
@@ -2707,8 +2732,13 @@ ubicom32_arch_init_common(struct gdbarch *gdbarch)
   set_gdbarch_integer_to_address (gdbarch, ubicom32_integer_to_address);
 
   set_gdbarch_call_dummy_location (gdbarch, AT_ENTRY_POINT);
+
+#if 0
   set_gdbarch_extract_return_value (gdbarch, ubicom32_extract_return_value);
   set_gdbarch_store_return_value (gdbarch, ubicom32_store_return_value);
+#endif
+
+  set_gdbarch_return_value (gdbarch, ubicom32_return_value);
 
   set_gdbarch_decr_pc_after_break (gdbarch, 0);
   set_gdbarch_inner_than (gdbarch, core_addr_lessthan);
