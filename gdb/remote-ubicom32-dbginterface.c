@@ -4635,7 +4635,8 @@ turnOffconsole(void)
   struct ubicom32command_packet packet;
   int ret = 0;
 
-  //printf("console turned off\n");
+  if (ubipodControlconsole == 0)
+    return ret;
 
   /* Turn off console interface. */
   ubicom32command_packet_init_opcode(&packet, ISPISD_OPCODE_UBICOM32COMMAND_DONGLE_STOP_CONSOLE);
@@ -4651,7 +4652,8 @@ turnOnconsole(void)
   struct ubicom32command_packet packet;
   int ret = 0;
 
-  //printf	("console turned on\n");
+  if (ubipodControlconsole == 0)
+    return ret;
 
   /* Turn on console interface. */
   ubicom32command_packet_init_opcode(&packet, ISPISD_OPCODE_UBICOM32COMMAND_DONGLE_START_CONSOLE);
