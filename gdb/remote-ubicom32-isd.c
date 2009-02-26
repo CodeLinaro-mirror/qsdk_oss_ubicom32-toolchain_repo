@@ -293,6 +293,12 @@ ubicom32_open (char *args, int from_tty)
   if (ubicom32isp_connect (args) != 0)
     error ("Unable to find dongle.");
 
+  /*
+   * Turn off the 2 wire interface if possible.
+   */
+  ret = turnOff2wire();
+  
+
   /* Attach to target.  */
   ret = ubicom32isp_attach ();
   if(ret)
