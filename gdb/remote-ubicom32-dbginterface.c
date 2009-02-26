@@ -27,6 +27,9 @@ extern unsigned int currentThread;
 extern unsigned int debugging_processor;
 #endif
 
+int turnOnconsole(void);
+int turnOffconsole(void);
+
 int rdBufCnt = 0;
 
 #define RDBUF_MAX 20
@@ -81,12 +84,6 @@ enum isd_command {
   ISD_RD_RST_HALT_MP,
 };
 
-/* Mail Box Queue Status bit defines XXXX Probably subject to change*/
-#define M_BOX_IN_Q_EMPTY	0x40000000
-#define M_BOX_IN_Q_FULL		0x80000000
-#define M_BOX_OUT_Q_EMPTY	0x10000000
-#define M_BOX_OUT_Q_FULL	0x20000000
-
 unsigned int  rosr, pc, mt_active, mt_dbg_active, mt_en;
 unsigned int mt_sched, mt_pri;
 
@@ -139,6 +136,7 @@ unsigned int okToDoubleBuffer = 0;
 unsigned int dongleHasMarsSupport=0;
 unsigned int dongleIsUbipod = 0;
 unsigned int ubipodControl2wire = 0;
+unsigned int ubipodControlconsole = 0;
 unsigned int errorExpected = 0;
 unsigned int doubleBuffer=0;
 struct ubicom32command_packet *pending_packet= NULL;
@@ -242,6 +240,9 @@ ubicom32ispisd_packet_send (struct ubicom32ispisd_packet *packet)
 	 opcode == ISPISD_OPCODE_UBICOM32COMMAND_DONGLE_CHECK_UBIPOD||
 	 opcode == ISPISD_OPCODE_UBICOM32COMMAND_DONGLE_STOP_2WIRE||
 	 opcode == ISPISD_OPCODE_UBICOM32COMMAND_DONGLE_START_2WIRE||
+	 opcode == ISPISD_OPCODE_UBICOM32COMMAND_DONGLE_STOP_CONSOLE||
+	 opcode == ISPISD_OPCODE_UBICOM32COMMAND_DONGLE_START_CONSOLE||
+	 opcode == ISPISD_OPCODE_UBICOM32COMMAND_DONGLE_UNCLOG_MAILBOX||
 	 opcode == ISPISD_OPCODE_UBICOM32COMMAND_WRITE_MAILBOX)
 	{
 	  /* we are expecting back only 16 bytes */
@@ -326,7 +327,10 @@ ubicom32command_packet_send (struct ubicom32command_packet *packet)
      packet->header.opcode == ISPISD_OPCODE_UBICOM32COMMAND_DONGLE_CHECK_UBIPOD||
      packet->header.opcode == ISPISD_OPCODE_UBICOM32COMMAND_DONGLE_STOP_2WIRE||
      packet->header.opcode == ISPISD_OPCODE_UBICOM32COMMAND_DONGLE_START_2WIRE||
-     packet->header.opcode == ISPISD_OPCODE_UBICOM32COMMAND_DONGLE_CHECK_MARS)
+     packet->header.opcode == ISPISD_OPCODE_UBICOM32COMMAND_DONGLE_STOP_CONSOLE||
+     packet->header.opcode == ISPISD_OPCODE_UBICOM32COMMAND_DONGLE_START_CONSOLE||
+     packet->header.opcode == ISPISD_OPCODE_UBICOM32COMMAND_DONGLE_UNCLOG_MAILBOX||
+    packet->header.opcode == ISPISD_OPCODE_UBICOM32COMMAND_DONGLE_CHECK_MARS)
     {
       packet->header.length =
 	sizeof (struct ubicom32ispisd_packet) +
@@ -3411,6 +3415,7 @@ waitForBP(bpReason_t *reason)
     }
   else if(reply == DCAPT_ERROR)
     {
+
       // got dcapt error, retrieve the status and pc from the mailbox
       ubicom32command_packet_init(&packet);
       count = ubicom32command_packet_append(&packet, READ_CHECK, ISD_READ_MAIL_BOX, 0);
@@ -3690,6 +3695,25 @@ ubicom32isp_connect(char *remote)
   pending_packet = NULL;
   doubleBuffer = 0;
 
+  /* See if we can control the console interface. */
+  ubicom32command_packet_init_opcode(&packet, ISPISD_OPCODE_UBICOM32COMMAND_DONGLE_STOP_CONSOLE);
+  errorExpected = 1;
+  ret = ubicom32command_packet_send(&packet);
+  errorExpected = 0;
+  
+  if(ret == 0)
+    {
+      ubipodControlconsole = 1;
+    }
+  else 
+    {
+      ubipodControlconsole = 0;
+      dongle_close();
+      
+      if(dongle_open(remote) == -1)
+	return -1;
+    }
+  
   /* Test and see if we are hooked up to a Ubipod dongle. */
   ubicom32command_packet_init_opcode(&packet, ISPISD_OPCODE_UBICOM32COMMAND_DONGLE_CHECK_UBIPOD);
   errorExpected = 1;
@@ -3720,6 +3744,7 @@ ubicom32isp_connect(char *remote)
 	  if(dongle_open(remote) == -1)
 	    return -1;
 	}
+
       return 0;
     }
   else
@@ -3773,6 +3798,14 @@ ubicom32isp_connect(char *remote)
 int
 ubicom32isp_close(void)
 {
+  if (ubipodControlconsole)
+    {
+      /*
+       * call turnOnconsole after disconnect from dongle in ubicom32isp_close()
+       */
+      int ret = turnOnconsole();
+    }
+
   return (dongle_close());
 }
 
@@ -4594,3 +4627,36 @@ turnOn2wire(void)
     }
   return ret;
 }
+
+int
+turnOffconsole(void)
+{
+
+  struct ubicom32command_packet packet;
+  int ret = 0;
+
+  //printf("console turned off\n");
+
+  /* Turn off console interface. */
+  ubicom32command_packet_init_opcode(&packet, ISPISD_OPCODE_UBICOM32COMMAND_DONGLE_STOP_CONSOLE);
+
+  ret = ubicom32command_packet_send(&packet);
+
+  return ret;
+}
+
+int
+turnOnconsole(void)
+{
+  struct ubicom32command_packet packet;
+  int ret = 0;
+
+  //printf	("console turned on\n");
+
+  /* Turn on console interface. */
+  ubicom32command_packet_init_opcode(&packet, ISPISD_OPCODE_UBICOM32COMMAND_DONGLE_START_CONSOLE);
+
+  ret = ubicom32command_packet_send(&packet);
+  return ret;
+}
+
