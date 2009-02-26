@@ -191,6 +191,8 @@ extern int readMailbox(int *mboxData);
 extern void ubicom32_erase_progress_callback(int total_length, int current_length, int block_size, void *param);
 extern int turnOff2wire(void);
 extern int turnOn2wire(void);
+extern int turnOffconsole(void);
+extern int turnOnconsole(void);
 enum threadState {
   OK,
   UNCONTROLLED,
