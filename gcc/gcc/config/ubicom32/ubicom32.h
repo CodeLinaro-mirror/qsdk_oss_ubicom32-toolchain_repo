@@ -137,13 +137,10 @@ extern int ubicom32_can_use_calli_to_ret;
   (TREE_CODE (EXP) == STRING_CST	\
    && (ALIGN) < BITS_PER_WORD ? BITS_PER_WORD : (ALIGN))
 
-#if 0
-/* DJH should we define these? */
 /* Define this macro as an expression for the alignment of a structure
    (given by STRUCT as a tree node) if the alignment computed in the
    usual way is COMPUTED and the alignment explicitly specified was
    SPECIFIED. */
-
 #define DATA_ALIGNMENT(TYPE, ALIGN)					\
   ((((ALIGN) < BITS_PER_WORD)						\
     && (TREE_CODE (TYPE) == ARRAY_TYPE					\
@@ -151,7 +148,6 @@ extern int ubicom32_can_use_calli_to_ret;
 	|| TREE_CODE (TYPE) == RECORD_TYPE)) ? BITS_PER_WORD : (ALIGN))
 
 #define LOCAL_ALIGNMENT(TYPE,ALIGN) DATA_ALIGNMENT(TYPE,ALIGN)
-#endif
 
 /* For Ubicom32 we default to unsigned chars.  */
 #define DEFAULT_SIGNED_CHAR 0
