@@ -413,16 +413,19 @@ ubicom32v3haltMPandRreadDirectRegisters(struct direct_read_registers *direct_reg
   // extract reply
   reply = (command->operand0<<24)| (command->operand1<<16) | (command->operand2<<8) | command->operand3;
   direct_regs->mt_active = reply;
+  mt_active = reply;
   command +=2;
   
   // extract reply
   reply = (command->operand0<<24)| (command->operand1<<16) | (command->operand2<<8) | command->operand3;
   direct_regs->mt_dbg_active = reply;
+  mt_dbg_active = reply;
   command +=2;
   
   // extract reply
   reply = (command->operand0<<24)| (command->operand1<<16) | (command->operand2<<8) | command->operand3;
   direct_regs->mt_en = reply;
+  mt_en = reply;
   command +=2;
   
   // extract reply
@@ -1261,12 +1264,12 @@ int ubicom32v3gdbGetallRegs(struct ubicom32_cpu *cpu, int threadNo)
 
       /* read global control */
       dptr = &mainRegs->globals.global_ctrl;
-      ret = ubicom32v3readRegisters(1, 46, dptr, 1);
+      ret = ubicom32v3readRegisters(1, 46, dptr, 2);
       if(ret)
 	return ret;
 
-      mainRegs->globals.mt_active = direct_regs->mt_active;
-
+      mt_active = direct_regs->mt_active = mainRegs->globals.mt_active;
+      
       /* read mt_dbg_active */
       mainRegs->globals.mt_dbg_active = direct_regs->mt_dbg_active;
 
@@ -1277,6 +1280,8 @@ int ubicom32v3gdbGetallRegs(struct ubicom32_cpu *cpu, int threadNo)
       ret = ubicom32v3readRegisters(1, 53, dptr, 2);
       if(ret)
 	return ret;
+      mt_pri = mainRegs->globals.mt_hpri;
+      mt_sched = mainRegs->globals.mt_hrt;
 
       mainRegs->globals.mt_break = direct_regs->mt_break;
 
@@ -1352,11 +1357,11 @@ ubicom32v4gdbGetallRegs(struct ubicom32_cpu *cpu, int threadNo)
 
       /* read global control */
       dptr = &mainRegs->globals.global_ctrl;
-      ret = ubicom32v3readRegisters(1, 46, dptr, 1);
+      ret = ubicom32v3readRegisters(1, 46, dptr, 2);
       if(ret)
 	return ret;
 
-      mainRegs->globals.mt_active = direct_regs->mt_active;
+      mt_active = direct_regs->mt_active = mainRegs->globals.mt_active;
 
       /* read mt_dbg_active */
       mainRegs->globals.mt_dbg_active = direct_regs->mt_dbg_active;
@@ -1368,6 +1373,8 @@ ubicom32v4gdbGetallRegs(struct ubicom32_cpu *cpu, int threadNo)
       ret = ubicom32v3readRegisters(1, 53, dptr, 2);
       if(ret)
 	return ret;
+      mt_pri = mainRegs->globals.mt_hpri;
+      mt_sched = mainRegs->globals.mt_hrt;
 
       mainRegs->globals.mt_break = direct_regs->mt_break;
 
