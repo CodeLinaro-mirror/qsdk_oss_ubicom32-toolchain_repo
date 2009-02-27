@@ -2681,6 +2681,11 @@ ubicom32v3_load (char *file, int from_tty)
       return;
     }
 
+  /*
+   * Turn off the 2 wire interface if possible.
+   */
+  ret = turnOff2wire();
+
   ret = ubicom32v3isp_initBackendToBootKernel(length, (unsigned int*)data, ocm_begin);
   if(ret)
     {
