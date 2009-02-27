@@ -725,13 +725,13 @@ ubicom32v3_core_open (char *args, int from_tty)
     case 0x20000:
     case 0x20001:
     case 0x20002:
-      ptr = "ip3kdsp";
+      ptr = "ubicom32dsp"; 
       current_cpu->supply_register_fn = ubicom32v3_supply_registers;
       current_cpu->supply_tpacket_regs_fn = ubicom32v3_tpacket_supply_registers;
       break;
     case 0x30000:
     case 0x30001:
-      ptr = "ip3kver4";
+      ptr = "ubicom32ver4";
       current_cpu->supply_register_fn = ubicom32v4_supply_registers;
       current_cpu->supply_tpacket_regs_fn = ubicom32v4_tpacket_supply_registers;
       break;
@@ -2211,6 +2211,7 @@ ubicom32v3_core_dump (char *args, int from_tty)
   int save_ubicom32v3_current_thread= ubicom32v3_current_thread;
   int save_ubicom32v3currentThread= ubicom32v3currentThread;
   CORE_ADDR begin_sdram, end_sdram;
+  const size_t buffer_size = 1024 * 1024;
 
   /*
    * Turn off the 2 wire interface if possible.
@@ -2244,7 +2245,7 @@ ubicom32v3_core_dump (char *args, int from_tty)
   ubicom32v3_set_thread(save_ubicom32v3_current_thread);
 
   /* malloc a 1 Meg buffer to move the data through */
-  buffer = malloc(1024*1024);
+  buffer = malloc(buffer_size);
 
   if(buffer == NULL)
     {
@@ -2285,24 +2286,23 @@ ubicom32v3_core_dump (char *args, int from_tty)
   coreHeader.ocmOffset = ftell(fp);
 
   begin = UBICOM32V3_OCM_ADDR;
-  end = UBICOM32V3_DDR_ADDR;
+  end = UBICOM32V3_DDR_ADDR; 
 
   /* write out the data memory size */
   mem_size = end - begin;
   (void) fwrite(&mem_size, 1, 4, fp);
 
-  printf_unfiltered("Dumping OCM\n");
+  printf_unfiltered("Dumping %dk OCM 0x%lx-0x%lx\n", mem_size / 1024, (long) begin, (long) end);
   /* now read and write out the ocm memory */
   while(mem_size)
     {
-      int length = 1024*1024;
+      int length = buffer_size;
 
       if(length > mem_size)
 	length = mem_size;
 
       /* read in the data */
-      //(void) ubicom32v3_fast_read_bytes(begin, buffer, length);
-      ret = ubicom32v3UltraFastReadMemoryRaw(begin, length/4, (int *)buffer);
+      ret = ubicom32v3UltraFastReadMemoryRaw(begin, length / 4, (int *)buffer);
       
       /* write out the data. */
       (void) fwrite(buffer, 1, length, fp);
@@ -2314,13 +2314,19 @@ ubicom32v3_core_dump (char *args, int from_tty)
   /* load ddr offset into coreHeader */
   coreHeader.ddrOffset = ftell(fp);
 
-  begin_sdram = ubicom32v3_lookup_symbol("__sdram_begin");
-  end_sdram = ubicom32v3_lookup_symbol("__sdram_limit");
-  if(begin_sdram == 0)
-    printf("begin_sdram not found\n");
-  
-  if(end_sdram == 0)
-    printf("end_sdram not found\n");
+  /* First see if there are explicit coredump limits */
+  begin_sdram = ubicom32v3_lookup_symbol("__sdram_coredump_begin");
+  end_sdram = ubicom32v3_lookup_symbol("__sdram_coredump_limit");
+  if (!begin_sdram || !end_sdram) {
+	  
+	  begin_sdram = ubicom32v3_lookup_symbol("__sdram_begin");
+	  end_sdram = ubicom32v3_lookup_symbol("__sdram_limit");
+	  if(begin_sdram == 0)
+		  printf("begin_sdram not found\n");
+	  
+	  if(end_sdram == 0)
+		  printf("end_sdram not found\n");
+  }
 
   total_size = mem_size = (end_sdram - begin_sdram);
   begin = begin_sdram;
@@ -2328,20 +2334,19 @@ ubicom32v3_core_dump (char *args, int from_tty)
   (void) fwrite(&mem_size, 1, 4, fp);
 
 
-  printf("Dumping DDR. This takes time.\n");
+  printf("Dumping %dk DDR 0x%lx-0x%lx. This takes time.\n", mem_size / 1024, (long)begin_sdram, (long)end_sdram);
   /* now read and write out the DDR memory */
   progress = 0;
   ubicom32v3_show_load_progress_default(NULL, 0, 0, progress, total_size);
 
   while(mem_size)
     {
-      int length = 1024*1024;
+      int length = buffer_size;
 
       if(length > mem_size)
 	length = mem_size;
 
       /* read in the data */
-      //(void) ubicom32v3_read_bytes(begin, buffer, length);
       ret = ubicom32v3UltraFastReadMemoryRaw(begin, length/4, (int *)buffer);
       
       /* write out the data. */
@@ -2351,15 +2356,14 @@ ubicom32v3_core_dump (char *args, int from_tty)
       mem_size -= length;
       progress += length;
       ubicom32v3_show_load_progress_default(NULL, 0, 0, progress, total_size);
-
     }
 
   /* read and write out the dynamic_non_volatile_section  */
   begin = UBICOM32V3_FLASH_ADDR;
-  end_sdram = ubicom32v3_lookup_symbol("__filemedia_end_addr");
-  total_size = mem_size = end_sdram - begin;
+  end = ubicom32v3_lookup_symbol("__filemedia_end_addr");
+  total_size = mem_size = end - begin;
 
-  printf_unfiltered("Dumping FLASH\n");
+  printf_unfiltered("Dumping %dk FLASH 0x%lx-0x%lx\n", mem_size / 1024, (long)begin,(long)end);
   progress = 0;
   ubicom32v3_show_load_progress_default(NULL, 0, 0, progress, total_size);
   /* load flash offset into coreHeader */
@@ -2371,13 +2375,12 @@ ubicom32v3_core_dump (char *args, int from_tty)
   /* now read and write out the data memory */
   while(mem_size)
     {
-      int length = 1024*1024;
+      int length = buffer_size;
 
       if(length > mem_size)
 	length = mem_size;
 
       /* read in the data */
-      //(void) ubicom32v3_read_bytes(begin, buffer, length);
       ret = ubicom32v3UltraFastReadMemoryRaw(begin, length/4, (int *)buffer);
       
       /* write out the data. */
