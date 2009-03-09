@@ -173,7 +173,7 @@ enum reg_class const ubicom32_regclass_map[FIRST_PSEUDO_REGISTER] =
   SOURCE3_REG,
   ACC_REGS,
   ACC_LO_REGS,
-  ALL_REGS
+  ADDRESS_REGS
 };
 
 /* Handle command line option overrides.  */
@@ -774,7 +774,7 @@ ubicom32_emit_add_movsi (int regno, int adj)
   if (adj > 8 * 4) 
     {
       x = emit_insn (gen_addsi3 (stack_pointer_rtx, stack_pointer_rtx,
-			         GEN_INT (-adj)));
+				 GEN_INT (-adj)));
       RTX_FRAME_RELATED_P (x) = 1;
       x = emit_move_insn (gen_rtx_MEM (SImode, stack_pointer_rtx), reg);
     }
@@ -821,8 +821,8 @@ ubicom32_expand_prologue (void)
 	  {
 	    x = gen_rtx_MEM (SImode,
 			     gen_rtx_PLUS (Pmode,
-				      stack_pointer_rtx,
-				      GEN_INT (i * 4 + outgoing_args_size)));
+					   stack_pointer_rtx,
+					   GEN_INT (i * 4 + outgoing_args_size)));
 	    x = emit_move_insn (x, gen_rtx_REG (SImode, regno));
 	    RTX_FRAME_RELATED_P (x) = 1;
 	    ++i;
@@ -831,8 +831,8 @@ ubicom32_expand_prologue (void)
 	{
 	  x = gen_rtx_MEM (SImode,
 			   gen_rtx_PLUS (Pmode,
-				    stack_pointer_rtx,
-				    GEN_INT (i * 4 + outgoing_args_size)));
+					 stack_pointer_rtx,
+					 GEN_INT (i * 4 + outgoing_args_size)));
 	  x = emit_move_insn (x, gen_rtx_REG (SImode, LINK_REGNO));
 	  RTX_FRAME_RELATED_P (x) = 1;
 	}
@@ -941,7 +941,7 @@ ubicom32_expand_epilogue (void)
       if (adj)
         {
           x = gen_addsi3 (stack_pointer_rtx, stack_pointer_rtx,
-		          GEN_INT (adj));
+			  GEN_INT (adj));
           x = emit_insn (x);
         }
 
@@ -1858,16 +1858,16 @@ ubicom32_can_remove_this_compare_insn_p (rtx compare_insn)
   return 0;
 }
 
-/* Reverse-propagate move instructions.  Scan backwards through a function,
-   looking at where we see a set between two regs where the source operand
-   goes dead.  When we do we look backwards further to see if the source
-   or destination operands are actually used before the source operand was
-   itself set.  If we discover that there's no uses then we update the
-   instruction where we set the source to set the final dest instead
-   and delete the now-redundant set between the two.  */
+/* Reverse-propagate reg move instructions.  Scan backwards through a
+   function, looking at where we see a set between two regs where the
+   source operand goes dead.  When we do we look backwards further to see
+   if the source or destination operands are actually used before the
+   source operand was itself set.  If we discover that there's no uses
+   then we update the instruction where we set the source to set the final
+   dest instead and delete the now-redundant set between the two.  */
 
 static void
-ubicom32_mdr_rev_propagate_move (void)
+ubicom32_mdr_rev_prop_reg (void)
 {
   rtx insn;
 
@@ -1930,10 +1930,10 @@ ubicom32_mdr_rev_propagate_move (void)
     }
 }
 
-/* Assist the following function, ubicom32_mdr_fwd_propagate_move().  */
+/* Assist the following function, ubicom32_mdr_fwd_prop_reg ().  */
 
 static void
-ubicom32_mdr_fwd_propagate_move_1 (rtx first_insn, rtx orig, rtx equiv)
+ubicom32_mdr_fwd_prop_reg_1 (rtx first_insn, rtx orig, rtx equiv)
 {
   rtx try_insn;
 
@@ -1960,7 +1960,7 @@ ubicom32_mdr_fwd_propagate_move_1 (rtx first_insn, rtx orig, rtx equiv)
 	      && nuses == 1
 	      && prev_nonnote_insn (target_insn)
 	      && BARRIER_P (prev_nonnote_insn (target_insn)))
-	    ubicom32_mdr_fwd_propagate_move_1 (target_insn, orig, equiv);
+	    ubicom32_mdr_fwd_prop_reg_1 (target_insn, orig, equiv);
 	}
 
       if ((! JUMP_P (try_insn)) && (! NONJUMP_INSN_P (try_insn)))
@@ -2000,13 +2000,13 @@ ubicom32_mdr_fwd_propagate_move_1 (rtx first_insn, rtx orig, rtx equiv)
     }
 }
 
-/* Try propagating move instructions forwards.  It may be that we can
-   replace a register use with an equivalent expression that already
+/* Try propagating register move instructions forwards.  It may be that we
+   can replace a register use with an equivalent expression that already
    holds the same value and thus allow one or more register loads to
    be eliminated. */
 
 static void
-ubicom32_mdr_fwd_propagate_move (void)
+ubicom32_mdr_fwd_prop_reg (void)
 {
   rtx insn;
 
@@ -2043,12 +2043,8 @@ ubicom32_mdr_fwd_propagate_move (void)
       if (! (REG_P (SET_SRC (set))
 	     || (MEM_P (SET_SRC (set))
 		 && ! MEM_VOLATILE_P (SET_SRC (set))
-		 && GET_CODE (XEXP (SET_SRC (set), 0)) != PRE_INC
-		 && GET_CODE (XEXP (SET_SRC (set), 0)) != POST_INC
-		 && GET_CODE (XEXP (SET_SRC (set), 0)) != PRE_DEC
-		 && GET_CODE (XEXP (SET_SRC (set), 0)) != POST_DEC
-		 && GET_CODE (XEXP (SET_SRC (set), 0)) != PRE_MODIFY
-		 && GET_CODE (XEXP (SET_SRC (set), 0)) != POST_MODIFY)))
+		 && ! ubicom32_mode_dependent_address (XEXP (SET_SRC (set),
+		 				       0)))))
 	continue;
 
       /* Is there an overlap between our destination and source?  If yes
@@ -2061,7 +2057,7 @@ ubicom32_mdr_fwd_propagate_move (void)
       if (GET_MODE_SIZE (GET_MODE (SET_SRC (set))) > GET_MODE_SIZE (SImode))
 	continue;
 
-      ubicom32_mdr_fwd_propagate_move_1 (insn, SET_DEST (set), SET_SRC (set));
+      ubicom32_mdr_fwd_prop_reg_1 (insn, SET_DEST (set), SET_SRC (set));
     }
 
   df_clear_flags (DF_NO_INSN_RESCAN);
@@ -2090,6 +2086,153 @@ ubicom32_mdr_fwd_propagate_move (void)
       note = find_regno_note (insn, REG_UNUSED, REGNO (SET_DEST (set)));
       if (note)
         SET_INSN_DELETED (insn);
+    }
+}
+
+static void
+ubicom32_mdr_rev_prop_volatile (void)
+{
+  rtx insn;
+
+  /* We need to make sure we have correct REG_DEAD notes before starting
+     here.  */
+  df_clear_flags (DF_NO_INSN_RESCAN);
+  df_note_add_problem ();
+  df_scan_alloc (NULL);
+  df_scan_blocks ();
+  df_analyze ();
+
+  for (insn = get_last_nonnote_insn ();
+       insn;
+       insn = prev_nonnote_insn (insn))
+    {
+      rtx set;
+      rtx set2;
+      rtx set2_src;
+      rtx insn2;
+
+      if (! NONJUMP_INSN_P (insn))
+	continue;
+
+      set = single_set (insn);
+      if (! set)
+	continue;
+
+      /* Look for a set of a simple volatile MEM from a REG where the REG
+         goes dead in the operation.  By simple MEM we mean one that
+	 doesn't use post/pre incrementing/decrementing/modification.  */
+      if (! REG_P (SET_SRC (set))
+	  || ! find_regno_note (insn, REG_DEAD, REGNO (SET_SRC (set)))
+          || ! MEM_P (SET_DEST (set))
+	  || ! MEM_VOLATILE_P (SET_DEST (set))
+	  || ubicom32_mode_dependent_address (XEXP (SET_DEST (set), 0)))
+	continue;
+
+      insn2 = prev_nonnote_insn (insn);
+      if (! insn2)
+	continue;
+
+      if (! NONJUMP_INSN_P (insn2))
+	continue;
+
+      set2 = single_set (insn2);
+      if (! set2)
+        continue;
+
+      set2_src = SET_SRC (set2);
+      if (GET_CODE (set2_src) != AND
+	  && GET_CODE (set2_src) != IOR
+	  && GET_CODE (set2_src) != XOR
+	  && GET_CODE (set2_src) != PLUS
+	  && GET_CODE (set2_src) != MINUS)
+	continue;
+
+      if (! rtx_equal_p (SET_DEST (set2), SET_SRC (set)))
+	continue;
+
+      if (validate_replace_rtx_part (SET_DEST (set2),
+				     SET_DEST (set),
+				     &XEXP (set2, 0), insn2))
+	SET_INSN_DELETED (insn);
+    }
+}
+
+/* Scan for loads and stores of volatile memory locations that immediately
+   preceed or follow simple set operations and where the register involved
+   immediately goes dead.  Where these occur see if we can replace the
+   register with the memory reference.  */
+
+static void
+ubicom32_mdr_fwd_prop_volatile (void)
+{
+  rtx insn;
+
+  /* We need to make sure we have correct REG_DEAD notes before starting
+     here.  */
+  df_clear_flags (DF_NO_INSN_RESCAN);
+  df_note_add_problem ();
+  df_scan_alloc (NULL);
+  df_scan_blocks ();
+  df_analyze ();
+
+  for (insn = get_first_nonnote_insn ();
+       insn;
+       insn = next_nonnote_insn (insn))
+    {
+      rtx set;
+      rtx set2;
+      rtx set2_src;
+      rtx insn2;
+      rtx note;
+
+      if (! NONJUMP_INSN_P (insn))
+	continue;
+
+      set = single_set (insn);
+      if (set == NULL_RTX)
+	continue;
+
+      /* Look for a set of a REG from a simple volatile MEM.  By simple MEM
+         we mean one that doesn't use post/pre incrementing/decrementing
+	 /modification.  */
+      if (! REG_P (SET_DEST (set))
+	  || GET_MODE (SET_DEST (set)) == QImode
+	  || GET_MODE (SET_DEST (set)) == HImode
+          || ! MEM_P (SET_SRC (set))
+	  || ! MEM_VOLATILE_P (SET_SRC (set))
+	  || ubicom32_mode_dependent_address (XEXP (SET_SRC (set), 0)))
+	continue;
+
+      insn2 = next_nonnote_insn (insn);
+      if (! insn2)
+	continue;
+
+      set2 = single_set (insn2);
+      if (set2 == NULL_RTX)
+	continue;
+
+      note = find_regno_note (insn2, REG_DEAD, REGNO (SET_DEST (set)));
+      if (!note)
+	continue;
+
+      set2_src = SET_SRC (set2);
+      if (GET_CODE (set2_src) != AND
+	  && GET_CODE (set2_src) != IOR
+	  && GET_CODE (set2_src) != XOR
+	  && GET_CODE (set2_src) != PLUS
+	  && GET_CODE (set2_src) != MINUS)
+	continue;
+
+      if (! rtx_equal_p (XEXP (set2_src, 0), SET_DEST (set))
+	  && ! rtx_equal_p (XEXP (set2_src, 1), SET_DEST (set)))
+	continue;
+
+      if (validate_replace_rtx_part (SET_DEST (set), SET_SRC (set),
+				     &XEXP (set2, 1), insn2))
+	{
+	  remove_note (insn2, note);
+	  SET_INSN_DELETED (insn);
+	}
     }
 }
 
@@ -2209,8 +2352,10 @@ ubicom32_machine_dependent_reorg (void)
 {
   if (optimize_size || optimize >= 1)
     {
-      ubicom32_mdr_rev_propagate_move ();
-      ubicom32_mdr_fwd_propagate_move ();
+      ubicom32_mdr_rev_prop_reg ();
+      ubicom32_mdr_fwd_prop_reg ();
+      ubicom32_mdr_rev_prop_volatile ();
+      ubicom32_mdr_fwd_prop_volatile ();
 
       /* Implement a few conditional jump peepholes.  It would be easier
          to do these with define_peephole patterns if we could get at the

@@ -249,7 +249,7 @@ extern int ubicom32_can_use_calli_to_ret;
     1, 1,			/* acc0 hi/lo */	\
     1,				/* source3 */		\
     1, 1,			/* acc1 hi/lo */	\
-    1				/* fp, arg */		\
+    1				/* arg */		\
   }
 
 /* How to refer to registers in assembler output.

@@ -118,7 +118,7 @@
 (define_predicate "ubicom32_mem_or_address_register_operand"
   (match_code "subreg, reg, mem")
 {
-  int regno;
+  unsigned int regno;
 
   if (GET_CODE (op) == MEM
       && memory_operand (op, mode))
@@ -148,7 +148,7 @@
 (define_predicate "ubicom32_data_register_operand"
   (match_code "subreg, reg")
 {
-  unsigned regno;
+  unsigned int regno;
 
   if (GET_CODE (op) == REG)
     regno = REGNO (op);
@@ -175,7 +175,7 @@
 (define_predicate "ubicom32_address_register_operand"
   (match_code "subreg, reg")
 {
-  int regno;
+  unsigned int regno;
 
   if (GET_CODE (op) == REG)
     regno = REGNO (op);
@@ -201,7 +201,7 @@
 (define_predicate "ubicom32_acc_lo_register_operand"
   (match_code "subreg, reg")
 {
-  int regno;
+  unsigned int regno;
 
   if (GET_CODE (op) == REG)
     regno = REGNO (op);
@@ -228,7 +228,7 @@
 (define_predicate "ubicom32_acc_hi_register_operand"
   (match_code "subreg, reg")
 {
-  int regno;
+  unsigned int regno;
 
   if (GET_CODE (op) == REG)
     regno = REGNO (op);
@@ -257,25 +257,4 @@
 {
   return (GET_CODE (op) == SYMBOL_REF || GET_CODE (op) == REG);
 })
-
-;(define_predicate "lea_operand"
-;  (match_code "const_int, subreg, reg")
-;{
-;  if (data_register_operand (op, mode))
-;    return true;
-;
-;  if (satisfies_constraint_L (op))
-;    return true;
-;
-;  if (satisfies_constraint_K (op))
-;    return true;
-;
-;  if (satisfies_constraint_J (op))
-;    return true;
-;
-;  if (satisfies_constraint_P (op))
-;    return true;
-;
-;  return false;
-;})
 
