@@ -646,10 +646,14 @@ ubicom32_flat_reloc(char *sectionp, uint32_t **flat_relocs, arelent **p, arelent
 	    current_reg = (insn >> 21) & 0x7;
 	    
 	    /*
-	     * Blowout the moveai_relocation for this register.
+	     * Extract the instruction from the contents.
 	     */
-	    moveai_relocations[current_reg].moveai_rela = NULL;
+	    address_bits = (insn & 0x1fffff) | ((insn >> 3) & 0xe00000);
+	    
+	    moveai_relocations[current_reg].moveai_rela = q;
 	    moveai_relocations[current_reg].lower_bits_rela = NULL;
+	    moveai_relocations[current_reg].upper_bits = (address_bits << 7);
+	    moveai_relocations[current_reg].lower_bits = 0;
 	}
     }
 
