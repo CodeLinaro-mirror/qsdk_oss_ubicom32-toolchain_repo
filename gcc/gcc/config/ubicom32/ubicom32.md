@@ -1,6 +1,7 @@
 ; GCC machine description for Ubicom32
 ;
-; Copyright (C) 2004-2009 Free Software Foundation, Inc.
+; Copyright (C) 2004, 2005, 2006, 2007, 2008, 2009 Free Software
+; Foundation, Inc.
 ; Contributed by Ubicom, Inc.
 ;
 ; This file is part of GCC.
@@ -615,7 +616,7 @@
 
 (define_insn_and_split "addsi3"
   [(set (match_operand:SI 0 "nonimmediate_operand"	   "=rm,rm,rm,rm,rm, rm,rm,rm,rm")
-	(plus:SI (match_operand:SI 1 "register_operand"	    "%a, a, a, a, a,  d, r, r, r")
+	(plus:SI (match_operand:SI 1 "nonimmediate_operand" "%a, a, a, a, a,  d,rm,rm,rm")
 		 (match_operand:SI 2 "ubicom32_move_operand" "L, K, J, P, d,rmI, n, d,rm")))]
   ""
   "@
@@ -629,8 +630,10 @@
    add.4\\t%0, %1, %2
    #"
   "(ubicom32_reorg_completed
-    && ((MEM_P (operands[2])
-         && ! ubicom32_data_register_operand (operands[1], SImode))
+    && ((MEM_P (operands[1])
+         && ! ubicom32_data_register_operand (operands[2], SImode))
+	|| (MEM_P (operands[2])
+            && ! ubicom32_data_register_operand (operands[1], SImode))
 	|| (REG_P (operands[2])
 	    && ! ubicom32_data_register_operand (operands[2], SImode)
 	    && ! ubicom32_data_register_operand (operands[1], SImode))

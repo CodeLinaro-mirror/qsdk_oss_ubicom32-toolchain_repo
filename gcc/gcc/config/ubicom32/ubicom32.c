@@ -1,7 +1,8 @@
 /* Subroutines for insn-output.c for Ubicom32
 
-   Copyright (C) 2000, 2001, 2002, 2003, 2004 Free Software Foundation, Inc.
-   Contributed by Red Hat Inc.
+   Copyright (C) 2000, 2001, 2002, 2003, 2004, 2005, 2006, 2007, 2008,
+   2009 Free Software Foundation, Inc.
+   Contributed by Ubicom, Inc.
 
    This file is part of GCC.
 
@@ -1225,7 +1226,7 @@ ubicom32_va_arg (tree valist, tree type)
 
   /* FIXME Nat's version - is it correct?  */
   tmp = fold_convert (ptr_type_node, size_int (rsize));
-  tmp = build2 (PLUS_EXPR,ptr_type_node,incr,tmp);
+  tmp = build2 (PLUS_EXPR, ptr_type_node, incr, tmp);
   incr = fold (tmp);
 
   /* FIXME Nat's version - is it correct? */

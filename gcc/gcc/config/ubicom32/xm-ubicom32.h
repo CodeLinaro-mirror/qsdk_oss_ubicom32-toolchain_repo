@@ -1,6 +1,7 @@
-/* Configuration for Ubicom IP3000.
-   Copyright (C) 2000 Free Software Foundation, Inc.
-   Contributed by Red Hat Inc.
+/* Configuration for Ubicom's Ubicom32 architecture.
+   Copyright (C) 2004, 2005, 2006, 2007, 2008, 2009 Free Software
+   Foundation, Inc.
+   Contributed by Ubicom Inc.
 
 This file is part of GNU CC.
 
