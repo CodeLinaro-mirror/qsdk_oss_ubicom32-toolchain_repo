@@ -115,7 +115,10 @@ ubicom32v3_loadable_section(bfd *loadfile_bfd, asection *s)
   long addr, length;
 
   if (!(s->flags & SEC_LOAD))
-    return 0;
+    {
+      if (strncmp(s->name, ".image", strlen(".image")))
+	return 0;
+    }
 
   length = bfd_get_section_size (s);
   if (length == 0)
@@ -2427,7 +2430,7 @@ ubicom32v3_reset (char *args, int from_tty)
   ret= ubicom32v3restartProcessor(1);
   remote_ubicom32v3_state = UBICOM32V3_RUNNING;
 
-  for (i=0; i< 1000; i++)
+  for (i=0; i< 500; i++)
     {
       ret = ubicom32v3waitForBP(&reason);
   
@@ -2449,8 +2452,8 @@ ubicom32v3_reset (char *args, int from_tty)
 	}
     }
 
-  //printf("Out of the loop i = %d\n", i);
-  if((i == 400) || (ret < 0))
+  printf("Out of the loop i = %d\n", i);
+  if((i == 500) || (ret < 0))
     {
       /* The processor is still running, we need to stop it. */
       ret = ubicom32v3stopProcessor();
@@ -2490,6 +2493,152 @@ ubicom32v3_kill (void)
 
   /* Detach from target.  */
   ubicom32v3_detach (NULL, 0);
+}
+
+/* ubicom32v3_ocm_load_run.  */
+static void
+ubicom32v3_ocm_load_run (char *arg, int from_tty)
+{
+  bfd *loadfile_bfd;
+  asection *s;
+  long total_length = 0;
+  long progress = 0;
+  long addr, length, offs, size, endaddr;
+  unsigned char *data, *verifybuf, *protect;
+  unsigned long last_address = 0;
+  unsigned long first_address = 0xffffffff;
+  int ret;
+
+  char *file;
+
+  size = UBICOM32V3_LOAD_BLOCK_SIZE;
+  data = malloc (size *2 );
+  if (!data)
+    {
+      printf_unfiltered ("error: unable to allocate memory for write\n");
+      return;
+    }
+  verifybuf = &data[size];
+
+  file = get_exec_file(1);
+
+  if (remote_debug)
+    printf_filtered ("ubicom32v3_load: %s (tty=%d)\n", file, from_tty);
+
+  /* Open the file.  */
+  loadfile_bfd = bfd_openr (file, gnutarget);
+  if (loadfile_bfd == NULL)
+    error ("Error: Unable to open file %s\n", file);
+
+  if (!bfd_check_format (loadfile_bfd, bfd_object))
+    {
+      bfd_close (loadfile_bfd);
+      error ("Error: File is not an object file\n");
+    }
+
+  endaddr = -1;
+  /* Loop through all the sections and find the OCM sections and get an estimate of how much we are loading. */
+  for (s = loadfile_bfd->sections; s; s = s->next)
+    {
+      if (ubicom32v3_loadable_section (loadfile_bfd, s) != UBICOM32V3_OCM_SECTION)
+	continue;
+
+      length = bfd_get_section_size (s);
+      addr = s->lma;
+      if ((addr + length) > endaddr) 
+	endaddr = addr + length;
+    }
+
+  /* round up endaddr to word boundary. */
+  endaddr += 7;
+  endaddr &= ~0x3;
+
+  /* Reset the system. */
+  ret = ubicom32v3isp_reset();
+
+  /* set up the fast downloader */
+  ret = ubicom32v3isp_download_fast_transfer_code(endaddr);
+
+  for (s = loadfile_bfd->sections; s; s = s->next)
+    {
+      if (ubicom32v3_loadable_section (loadfile_bfd, s) != UBICOM32V3_OCM_SECTION)
+	continue;
+
+      length = bfd_get_section_size (s);
+
+      if (remote_debug)
+	printf_filtered("%s: 0 / %ld\n", s->name, length);
+      
+      size = UBICOM32V3_LOAD_BLOCK_SIZE;
+
+      offs = 0;
+      while(length)
+	{
+	  unsigned int retlen;
+	  int readtransfer;
+	  if(size > length)
+	    size = length;
+
+	  /* read in the data size bytes at a time from the section */
+	  bfd_get_section_contents (loadfile_bfd, s, data, offs, size);
+	  
+	  addr = s->lma + offs;
+
+	  retlen = ubicom32v3_write_bytes(addr, (char *)data, size);
+
+	  /* read the data and verify */
+	  readtransfer = size;
+	  if (size %4) 
+	    {
+	      /* round up size to a 4 byte boundary */
+	      size += 3;
+	      size &= ~3;
+	    }
+
+	  ret = ubicom32v3UltraFastReadMemoryRaw(addr, size/4, (int *)verifybuf);
+	  if (memcmp (data, verifybuf, readtransfer) != 0)
+	    {
+	      int i;
+	      char *badblock = verifybuf;
+	      char *cmpblock = data;
+	      long currentaddress = addr;
+	      for(i = 0; i< readtransfer; i++, currentaddress++) {
+		if(badblock[i] != cmpblock[i]){
+		  printf("addr = 0x%08lx expect 0x%02hhx got 0x%02hhx\n", currentaddress, (unsigned)cmpblock[i], (unsigned)badblock[i]);
+		  break;
+		}
+	      }
+	    }
+	  
+	  offs += readtransfer;
+	  length -= readtransfer;
+
+	  if (remote_debug)
+	    printf_filtered("%s: 0 / %ld\n", s->name, length);
+	}
+    }
+
+  free(data);
+  if(s != NULL)
+    {
+      printf_filtered("Ocm download and run failed.\n");
+      return;
+    }
+
+  /* Code is downloaded and verified. */
+  /* guarantee that thread0 will be alive when we give it control. */
+  ret = ubicom32v3isp_make_thread0_alive();
+  
+  /* now transfer control to the .downloader section */
+  addr = 0x3ffc0000;
+
+  ret = current_cpu->write_register_fn(ubicom32v3currentThread, 34, (void *)&addr, 1);
+  ret= ubicom32v3restartProcessor(1);
+
+  if(ret)
+    {
+      printf_filtered("Ocm Run failed.\n");
+    }
 }
 
 /* ubicom32v3_verify.  */
@@ -3179,6 +3328,8 @@ _initialize_ubicom32v3 (void)
 	   "Flush D-cache and I-cache from for particular address gdb.");
   add_com ("verify5k", class_obscure, ubicom32v3_verify,
 	   "Used to verify contents of flash.");
+  add_com ("ocmrun", class_obscure, ubicom32v3_ocm_load_run,
+	   "Used to load code into OCM and run it.");
   add_com ("ubicom32v3coredump", class_obscure, ubicom32v3_core_dump,
 	   "Used to create a core dump of the machine state.\n\
 Usage:\n\
