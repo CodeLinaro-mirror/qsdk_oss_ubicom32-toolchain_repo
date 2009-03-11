@@ -2452,7 +2452,6 @@ ubicom32v3_reset (char *args, int from_tty)
 	}
     }
 
-  printf("Out of the loop i = %d\n", i);
   if((i == 500) || (ret < 0))
     {
       /* The processor is still running, we need to stop it. */
