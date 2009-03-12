@@ -2365,7 +2365,7 @@ ubicom32v3singleStep(unsigned int threadNo)
 
   single_step_thread = threadNo;
 
-  memset((void *)&ubicom32v3Registers, 0, sizeof(ubicom32v3Registers));
+  memset(current_cpu->registers, 0, current_cpu->reg_area_size);
 
   /* All the single step manipulations take place via some other thread. 
    * Restore the current thread and setup a second thread do the manipulations.
