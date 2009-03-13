@@ -1827,8 +1827,8 @@ ubicom32_can_remove_this_compare_insn_p (rtx compare_insn)
 
       if (JUMP_P (insn))
         {
-          set = (GET_CODE (PATTERN (insn)) == SET) ? PATTERN (insn) : NULL;
-	  if (set
+          set = (GET_CODE (PATTERN (insn)) == SET) ? PATTERN (insn) : NULL_RTX;
+	  if (set != NULL_RTX
 	      && GET_CODE (XEXP (set, 0)) == PC
 	      && GET_CODE (XEXP (set, 1)) == IF_THEN_ELSE
 	      && GET_CODE (XEXP (XEXP (XEXP (set, 1), 0), 0)) == CC0
@@ -1843,8 +1843,8 @@ ubicom32_can_remove_this_compare_insn_p (rtx compare_insn)
       if (! NONJUMP_INSN_P (insn))
 	return 0;
 
-      set = (GET_CODE (PATTERN (insn)) == SET) ? PATTERN (insn) : NULL;
-      if (! set)
+      set = (GET_CODE (PATTERN (insn)) == SET) ? PATTERN (insn) : NULL_RTX;
+      if (set == NULL_RTX)
 	return 0;
 
       if (GET_CODE (SET_DEST (set)) != CC0)
@@ -1890,8 +1890,8 @@ ubicom32_mdr_rev_prop_reg (void)
       if (! NONJUMP_INSN_P (insn))
 	continue;
 
-      set = single_set (insn);
-      if (! set)
+      set = (GET_CODE (PATTERN (insn)) == SET) ? PATTERN (insn) : NULL_RTX;
+      if (set == NULL_RTX)
 	continue;
 
       if (! REG_P (SET_DEST (set))
@@ -1908,12 +1908,15 @@ ubicom32_mdr_rev_prop_reg (void)
 	  if (! NONJUMP_INSN_P (insn2))
 	    break;
 
-	  set2 = single_set (insn2);
-	  if (! set2)
+          set2 = (GET_CODE (PATTERN (insn2)) == SET) ? PATTERN (insn2) : NULL_RTX;
+	  if (set2 == NULL_RTX)
 	    break;
 
 	  if (rtx_equal_p (SET_DEST (set2), SET_SRC (set)))
 	    {
+	      if (reg_overlap_mentioned_p (SET_DEST (set), SET_SRC (set2)))
+		break;
+
 	      if (validate_replace_rtx_part (SET_DEST (set2),
 				      	     SET_DEST (set),
 					     &XEXP (set2, 0), insn2))
@@ -1967,7 +1970,7 @@ ubicom32_mdr_fwd_prop_reg_1 (rtx first_insn, rtx orig, rtx equiv)
       if ((! JUMP_P (try_insn)) && (! NONJUMP_INSN_P (try_insn)))
 	break;
 
-      set = single_set (try_insn);
+      set = (GET_CODE (PATTERN (try_insn)) == SET) ? PATTERN (try_insn) : NULL_RTX;
       if (set == NULL_RTX)
 	break;
 
@@ -2115,8 +2118,8 @@ ubicom32_mdr_rev_prop_volatile (void)
       if (! NONJUMP_INSN_P (insn))
 	continue;
 
-      set = single_set (insn);
-      if (! set)
+      set = (GET_CODE (PATTERN (insn)) == SET) ? PATTERN (insn) : NULL_RTX;
+      if (set == NULL_RTX)
 	continue;
 
       /* Look for a set of a simple volatile MEM from a REG where the REG
@@ -2136,8 +2139,8 @@ ubicom32_mdr_rev_prop_volatile (void)
       if (! NONJUMP_INSN_P (insn2))
 	continue;
 
-      set2 = single_set (insn2);
-      if (! set2)
+      set2 = (GET_CODE (PATTERN (insn2)) == SET) ? PATTERN (insn2) : NULL_RTX;
+      if (set2 == NULL_RTX)
         continue;
 
       set2_src = SET_SRC (set2);
@@ -2189,7 +2192,7 @@ ubicom32_mdr_fwd_prop_volatile (void)
       if (! NONJUMP_INSN_P (insn))
 	continue;
 
-      set = single_set (insn);
+      set = (GET_CODE (PATTERN (insn)) == SET) ? PATTERN (insn) : NULL_RTX;
       if (set == NULL_RTX)
 	continue;
 
@@ -2208,7 +2211,10 @@ ubicom32_mdr_fwd_prop_volatile (void)
       if (! insn2)
 	continue;
 
-      set2 = single_set (insn2);
+      if (! INSN_P (insn2))
+	continue;
+
+      set2 = (GET_CODE (PATTERN (insn2)) == SET) ? PATTERN (insn2) : NULL_RTX;
       if (set2 == NULL_RTX)
 	continue;
 
@@ -2353,8 +2359,8 @@ ubicom32_machine_dependent_reorg (void)
 {
   if (optimize_size || optimize >= 1)
     {
-      ubicom32_mdr_rev_prop_reg ();
-      ubicom32_mdr_fwd_prop_reg ();
+//      ubicom32_mdr_rev_prop_reg ();
+//      ubicom32_mdr_fwd_prop_reg ();
       ubicom32_mdr_rev_prop_volatile ();
       ubicom32_mdr_fwd_prop_volatile ();
 
