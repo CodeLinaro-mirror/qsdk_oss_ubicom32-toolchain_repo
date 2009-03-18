@@ -3219,7 +3219,7 @@ Invoke as ubicom32-elf-gdb elffile corefile.\n\
   ubicom32v3_core_ops.to_resume = NULL;
   ubicom32v3_core_ops.to_wait = ubicom32v3_wait;
   ubicom32v3_core_ops.to_fetch_registers = ubicom32v3_fetch_register;
-  ubicom32v3_core_ops.to_store_registers = NULL;
+  ubicom32v3_core_ops.to_store_registers = ubicom32v3_store_register;;
   ubicom32v3_core_ops.to_prepare_to_store = ubicom32v3_prepare_to_store;
   ubicom32v3_core_ops.deprecated_xfer_memory = ubicom32v3_core_xfer_memory;
   ubicom32v3_core_ops.to_files_info = ubicom32v3_files_info;
