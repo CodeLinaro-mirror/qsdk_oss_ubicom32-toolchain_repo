@@ -1084,6 +1084,10 @@ ubicom32_parse_prologue (struct frame_info *next_frame,
       
       trad_frame_set_value (ubicom32_frame_info->saved_regs, current_machine->pc_regnum, reg_val);
     }
+  else 
+    {
+      ubicom32_frame_info->entry_sp = ubicom32_frame_info->current_sp;
+    }
 
   return ubicom32_frame_info;
 }
