@@ -3207,6 +3207,358 @@ ubicom32bf_cpu::finish_lshift_2(SI tmp_result, USI tmp_uresult)
     return tmp_result;
 }
 
+UHI
+ubicom32bf_cpu::pixel_convert(SI truncate, SI data)
+{
+  /* Convert ARGB 8888 to RGB 565 */
+  UHI red = (data >> 18) & 0x3f;
+
+  if (truncate == 0)
+    {
+      red ++;
+    }
+  red >>= 1;
+  if (red > 31)
+    {
+      red = 31;
+    }
+
+  UHI green = (data >> 9) & 0x7f;
+
+  if (truncate == 0)
+    {
+      green ++;
+    }
+  green >>= 1;
+  if (green > 63)
+    {
+      green = 63;
+    }
+
+  UHI blue = (data >> 2) & 0x3f;
+
+  if (truncate == 0)
+    {
+      blue ++;
+    }
+  blue >>= 1;
+  if (blue > 31)
+    {
+      blue = 31;
+    }
+
+  /* construct the reply */
+  UHI result;
+  result = (red << 11) | (green << 5) | blue;
+
+  return result;
+}
+
+USI
+ubicom32bf_cpu::pixel_blend(SI truncate, SI data, SI s2, SI src3)
+{
+  /* extract Pixel 0 and 1  R G B from data */
+  USI p0_r, p0_g, p0_b, p1_r, p1_g, p1_b;
+  
+  p0_r = (((USI) data) >> 27) & 0x1f;
+  p0_g = (((USI) data) >> 21) & 0x3f;
+  p0_b = (((USI) data) >> 16) & 0x1f;
+
+  p1_r = (((USI) data) >> 11) & 0x1f;
+  p1_g = (((USI) data) >> 5) & 0x3f;
+  p1_b = (((USI) data) >> 0) & 0x1f;
+
+  /* extract Pixel 2 and 3  R G B from s2 */
+  USI p2_r, p2_g, p2_b, p3_r, p3_g, p3_b;
+  
+  p2_r = (((USI) s2) >> 27) & 0x1f;
+  p2_g = (((USI) s2) >> 21) & 0x3f;
+  p2_b = (((USI) s2) >> 16) & 0x1f;
+
+  p3_r = (((USI) s2) >> 11) & 0x1f;
+  p3_g = (((USI) s2) >> 5) & 0x3f;
+  p3_b = (((USI) s2) >> 0) & 0x1f;
+
+  /* extract Alpha A */
+  USI Alpha_Arb, Alpha_Ag;
+
+  Alpha_Arb = (src3 >> 10) & 0x3f;
+  Alpha_Ag = (src3 >> 9) & 0x7f;
+
+  /* extract Alpha B */
+  USI Alpha_Brb, Alpha_Bg;
+
+  Alpha_Brb = (src3 >> 2) & 0x3f;
+  Alpha_Bg = (src3 >> 1) & 0x7f;
+
+  /* Calculate the blended A pixel */
+  USI blendA_r, blendA_g, blendA_b;
+
+  blendA_r = p2_r * Alpha_Arb + (64 - Alpha_Arb) * p0_r;
+  if (truncate == 0)
+    {
+      /* do rounding */
+      blendA_r += 0x20;
+    }
+  blendA_r >>= 6;
+  
+  if (blendA_r > 31)
+    {
+      blendA_r = 31;
+    }
+
+  blendA_g = p2_g * Alpha_Ag + (128 - Alpha_Ag) * p0_g;
+  if (truncate == 0)
+    {
+      /* do rounding */
+      blendA_g += 0x40;
+    }
+  blendA_g >>= 7;
+
+  if (blendA_g > 63)
+    {
+      blendA_g = 63;
+    }
+
+  blendA_b = p2_b * Alpha_Arb + (64 - Alpha_Arb) * p0_b;
+  if (truncate == 0)
+    {
+      /* do rounding */
+      blendA_b += 0x20;
+    }
+  blendA_b >>= 6;
+  
+  if (blendA_b > 31)
+    {
+      blendA_b = 31;
+    }
+
+  /* Calculate the blended B pixel */
+  USI blendB_r, blendB_g, blendB_b;
+
+  blendB_r = p3_r * Alpha_Brb + (64 - Alpha_Brb) * p1_r;
+  if (truncate == 0)
+    {
+      /* do rounding */
+      blendB_r += 0x20;
+    }
+  blendB_r >>= 6;
+
+  if (blendB_r > 31)
+    {
+      blendB_r = 31;
+    }
+
+  //blendB_g = p3_g * Alpha_Bg + (128 - Alpha_Bg) * p1_g;
+  blendB_g = 128 * p1_g - (Alpha_Bg * p1_g) + (p3_g * Alpha_Bg);
+
+  if (truncate == 0)
+    {
+      /* do rounding */
+      blendB_g += 0x40;
+    }
+  blendB_g >>= 7;
+
+  if (blendB_g > 63)
+    {
+      blendB_g = 63;
+    }
+
+  blendB_b = p3_b * Alpha_Brb + (64 - Alpha_Brb) * p1_b;
+  if (truncate == 0)
+    {
+      /* do rounding */
+      blendB_b += 0x20;
+    }
+  blendB_b >>= 6;
+
+  if (blendB_b > 31)
+    {
+      blendB_b = 31;
+    }
+
+  /* Construct the result */
+  USI result;
+  result = (blendA_r << 27) | (blendA_g << 21) | (blendA_b << 16) | (blendB_r << 11) | (blendB_g << 5) | (blendB_b << 0);
+  return result;
+}
+
+USI
+ubicom32bf_cpu::vertical_interpolation(SI order, SI data, SI s2, SI src3)
+{
+  /* Extract interpolation specifier.*/
+  USI pos = (src3 >> 16) & 0x7;
+ 
+  /* Extract rounding control. */
+  USI rnd_ctl=(src3 & (1<<28))>>26;
+
+  USI hi, lo;
+
+  if (order)
+    {
+      /* swap s1 and s2 order */
+      hi = s2;
+      lo = data;
+    }
+  else
+    {
+      hi = data;
+      lo = s2;
+    }
+
+  USI p_0, p_1;
+  USI result = 0;
+  int i;
+  for (i=0; i<4; i++) 
+    {
+      p_0 = (hi >> i*8) & 0xff;
+      p_1 = (lo >> i*8) & 0xff;
+      
+      USI tmp = p_0 * (8 - pos) + p_1 * pos + rnd_ctl;
+      tmp >>= 3;
+      if (tmp > 255)
+	{
+	  tmp = 255;
+	}
+      
+      result |= (tmp << i*8);
+    }
+
+  return result;
+}
+
+
+USI
+ubicom32bf_cpu::horizontal_interpolation(SI order, SI data, SI s2, SI src3)
+{
+  /* extract offset for the starting byte. */
+  USI byte_offset = (src3>>8) & 0x3;
+
+  /* extract rounding control. */
+  USI rnd_ctl=(src3 & (1<<24))>>22;
+
+  /* Extract interpolation position. */
+  USI pos = src3 & 0x7;
+
+  unsigned char p_data[8], p[5];
+  int i;
+
+  /* if swap s1 and s2 order. */
+  if (order)
+    {
+      /* s2 is before s1 */
+      for (i=0; i<4; i++) 
+	{
+	  p_data[i] = (s2 >> (3-i)*8) & 0xff;
+	} 
+      
+      for (i=4; i<8; i++) 
+	{
+	  p_data[i] = (data >> (7-i)*8) & 0xff;
+	}
+    }
+  else
+    {
+      /* s1 is before s2 */
+      for (i=0; i<4; i++)
+	{
+	  p_data[i] = (data >> (3-i)*8) & 0xff;
+	}
+
+      for (i=4; i<8; i++)
+	{
+	  p_data[i] = (s2 >> (7-i)*8) & 0xff;
+	}
+    }
+
+  /* get 5 pixel bytes for interpolation. */
+  for (i=0; i<5; i++)
+    {
+      p[i] = p_data[i+byte_offset];
+    }
+
+  /*  horizontal interpolation. */
+  USI result = 0;
+  for (i=0; i<4; i++) {
+    USI tmp = p[i] * (8 - pos) + p[i+1] * pos + rnd_ctl;
+    tmp >>= 3;
+    
+    if (tmp > 255)
+      {
+	tmp = 255;
+      }
+
+    result |= (tmp << (3-i)*8);
+  }
+
+  return result;
+}
+
+UHI
+ubicom32bf_cpu::add_and_saturate(SI upper, SI s1, SI s2, SI src3)
+{
+  int s1_a, s1_b;
+
+  /* Extract the signed addends from s1. */
+  s1_a = (s1) & 0x1ff;
+  if (s1_a & 0x100) 
+    {
+      /* sign bit is set so sign extend it. */
+      s1_a |= 0xffffff00;
+    }
+
+  s1_b = (s1 >> 16) & 0x1ff;
+  if (s1_b & 0x100) 
+    {
+      /* sign bit is set so sign extend it. */
+      s1_b |= 0xffffff00;
+    }
+
+  /* Extract the unsigned data form s2 */
+  int s2_a, s2_b;
+  if (upper)
+    {
+      s2_a = (s2 >> 16) & 0xff;
+      s2_b = (s2 >> 24) & 0xff;
+    }
+  else
+    {
+      s2_a = (s2) & 0xff;
+      s2_b = (s2 >> 8) & 0xff;
+    }
+
+  /* Extract the limits from src3 */
+  int hi_limit, lo_limit;
+  hi_limit = (src3 >> 8) & 0xff;
+  lo_limit = (src3) & 0xff;
+
+  /* Compute A and B values. */
+  s2_a += s1_a;
+  s2_b += s1_b;
+
+  if (s2_a > hi_limit)
+    {
+      s2_a = hi_limit;
+    }
+  else if (s2_a < lo_limit) 
+    {
+      s2_a = lo_limit;
+    }
+
+  if (s2_b > hi_limit)
+    {
+      s2_b = hi_limit;
+    }
+  else if (s2_b < lo_limit) 
+    {
+      s2_b = lo_limit;
+    }
+
+  UHI result = (s2_b << 8) | s2_a;
+
+  return result;
+}
+
 void
 ubicom32bf_cpu::finish_multiply ()
 {
