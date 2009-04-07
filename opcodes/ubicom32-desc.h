@@ -1,4 +1,4 @@
-/* CPU data header for ubicom32
+/* CPU data header for ubicom32.
 
 THIS FILE IS MACHINE GENERATED WITH CGEN.
 
@@ -51,7 +51,7 @@ This file is part of the GNU Binutils and/or GDB, the GNU debugger.
 #define CGEN_INT_INSN_P 1
 
 /* Maximum number of syntax elements in an instruction.  */
-#define CGEN_ACTUAL_MAX_SYNTAX_ELEMENTS 23
+#define CGEN_ACTUAL_MAX_SYNTAX_ELEMENTS 27
 
 /* CGEN_MNEMONIC_OPERANDS is defined if mnemonics have operands.
    e.g. In "b,a foo" the ",a" is an operand.  If mnemonics have operands
@@ -70,7 +70,7 @@ typedef enum insn_op1 {
  , OP_AND_2, OP_AND_4, OP_OR_2, OP_OR_4
  , OP_XOR_2, OP_XOR_4, OP_ADD_2, OP_ADD_4
  , OP_ADDC, OP_SUB_2, OP_SUB_4, OP_SUBC
- , OP_UNUSED_14, OP_UNUSED_15, OP_UNUSED_16, OP_UNUSED_17
+ , OP_PXBLEND, OP_PXVI, OP_PXADDS, OP_UNUSED_17
  , OP_CMPI, OP_MOVEI, OP_JMP, OP_CALL
  , OP_MOVEAI, OP_UNUSED_1D, OP_CALLI, OP_UNUSED_1F
 } INSN_OP1;
@@ -83,13 +83,13 @@ typedef enum insn_op2 {
  , OPX0_MOVE_4, OPX0_MOVE_2, OPX0_MOVEA, OPX0_MOVE_1
  , OPX0_IWRITE, OPX0_UNUSED_11, OPX0_SETCSR, OPX0_UNUSED_13
  , OPX0_UNUSED_14, OPX0_EXT_2, OPX0_UNUSED_16, OPX0_EXT_1
- , OPX0_SWAPB_2, OPX0_SWAPB_4, OPX0_UNUSED_1A, OPX0_UNUSED_1B
+ , OPX0_SWAPB_2, OPX0_SWAPB_4, OPX0_PXCNV, OPX0_PXCNV_T
  , OPX0_LEA_4, OPX0_LEA_2, OPX0_PDEC, OPX0_LEA_1
 } INSN_OP2;
 
 /* Enum declaration for insn x2 opcode ext enums.  */
 typedef enum insn_opext {
-  OPX2_UNUSED_00, OPX2_MULS, OPX2_UNUSED_02, OPX2_MULU
+  OPX2_PXHI, OPX2_MULS, OPX2_PXHI_S, OPX2_MULU
  , OPX2_UNUSED_04, OPX2_MULF, OPX2_BTST, OPX2_UNUSED_07
  , OPX2_CRCGEN, OPX2_MAC, OPX2_LSL_1, OPX2_LSR_1
  , OPX2_ASR_1, OPX2_UNUSED_0D, OPX2_UNUSED_0E, OPX2_UNUSED_0F
