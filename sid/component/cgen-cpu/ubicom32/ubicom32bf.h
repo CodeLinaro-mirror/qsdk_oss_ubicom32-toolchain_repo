@@ -671,6 +671,11 @@ namespace ubicom32bf
       int  check_mask (UINT flag_type, UINT cc);
       void finish_multiply ();
       SI finish_lshift_2(SI tmp_result, USI tmp_uresult);
+      UHI pixel_convert(SI truncate, SI data);
+      USI pixel_blend(SI truncate, SI data, SI s2, SI src3);
+      USI vertical_interpolation(SI order, SI data, SI s2, SI src3);
+      USI horizontal_interpolation(SI order, SI data, SI s2, SI src3);
+      UHI add_and_saturate(SI upper, SI data, SI s2, SI src3);
       SI   bfrvrs (SI s1, SI s2);
       void suspend ();
       void bkpt (UINT context_mask);
