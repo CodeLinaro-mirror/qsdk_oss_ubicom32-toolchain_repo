@@ -2316,6 +2316,12 @@ ubicom32-*-elf)
 	xm_file=ubicom32/xm-ubicom32.h
 	tmake_file=ubicom32/t-ubicom32
 	;;
+ubicom32-*-uclinux*)
+	xm_file=ubicom32/xm-ubicom32.h
+	tm_file="${tm_file} ubicom32/uclinux.h"
+	tmake_file=ubicom32/t-ubicom32-uclinux
+	use_collect2=no
+	;;
 v850e1-*-*)
 	target_cpu_default="TARGET_CPU_v850e1"
 	tm_file="dbxelf.h elfos.h svr4.h v850/v850.h"

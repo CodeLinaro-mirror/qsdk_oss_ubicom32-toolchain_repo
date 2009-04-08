@@ -1432,7 +1432,7 @@ case "${targ}" in
     targ_underscore=yes
     ;;
 
-  ubicom32-*-elf)
+  ubicom32-*-*)
     targ_defvec=bfd_elf32_ubicom32_vec
     ;;
 

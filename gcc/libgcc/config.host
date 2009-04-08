@@ -553,6 +553,8 @@ sparc64-*-netbsd*)
 spu-*-elf*)
 	;;
 ubicom32*-*-elf*)
+	;;
+ubicom32*-*-uclinux*)
         ;;
 v850e1-*-*)
 	;;
