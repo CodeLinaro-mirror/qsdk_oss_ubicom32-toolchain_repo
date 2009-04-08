@@ -84,4 +84,8 @@ set GDB_TESTCASE_OPTIONS -DPROTOTYPES
 set_board_info gcc,stack_size 32760
 set_board_info ldscript "-Tubicom32-sid.ld"
 #set_board_info uses_underscores 1
+if {[info exists uclinux_path]} {
+	set_board_info cflags "-march=ubicom32v4 --spec $uclinux_path/vendors/config/ubicom32nommu/spec -Wl,-elf2flt -static -fomit-frame-pointer -fno-common -fno-builtin -I$uclinux_path/include -I$uclinux_path/uClibc/include -I$uclinux_path/linux-2.6.x/include"
+}
+
 load_generic_config "sid"
