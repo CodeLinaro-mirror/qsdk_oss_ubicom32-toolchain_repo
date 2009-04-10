@@ -1,0 +1,242 @@
+#!/bin/bash
+
+# set to false for testing individual parts
+CONFIG_BUILD_HOST_LIBS=true
+CONFIG_BUILD_ELF_TOOLCHAIN=true
+CONFIG_BUILD_UCLINUX_C_TOOLCHAIN=true
+CONFIG_BUILD_UCLIBC=true
+CONFIG_BUILD_UCLINUX_CXX_TOOLCHAIN=true
+
+PROCESSORS=$(grep -c processor /proc/cpuinfo)
+MAKE_JOBS=$(($PROCESSORS + 1))
+MAKE="nice make"
+
+
+######################################################################
+
+function Info() {
+    echo "Info: " $@
+}
+
+function Status() {
+    echo
+    Info "$@"
+    echo
+}
+
+######################################################################
+
+function error_and_exit() {
+    echo "Error: $@" >&2
+    echo "    in PWD=$PWD" >&2
+    exit 1
+}
+
+######################################################################
+# set_dir
+#   changes the current dir to $BUILD/$1
+
+function set_dir() {
+    local DIR="$BUILD/$1"
+    mkdir -p "$DIR"  || error_and_exit "Failed to mkdir dir=$DIR"
+    cd "$DIR" || error_and_exit "Failed to cd dir=$DIR"
+    Info "Set dir=$DIR"
+}
+
+######################################################################
+
+function make_and_install() {
+    Info "Build $PWD"
+    rm -f build_log.txt
+    rm -f build_log2.txt
+    rm -f install_log.txt
+    Info "Logging to $PWD/build_log.txt"
+    $MAKE -sj$MAKE_JOBS > build_log.txt 2>&1
+    Info "Logging to $PWD/build_log2.txt"
+    $MAKE -s > build_log2.txt 2>&1 || error_and_exit "Failed building"
+    Info "Install $PWD"
+    Info "Logging to $PWD/install_log.txt"
+    $MAKE -s install > install_log.txt 2>&1 || error_and_exit "Failed installing"
+}
+
+
+######################################################################
+# configure_and_build()
+
+function configure_and_build()
+{
+    local DIR=$1; shift
+    local SCRIPT=$1; shift
+
+    Info "Configure in $DIR with $SCRIPT"
+    set_dir $DIR
+
+    Info "Running ...."
+    Info "$SCRIPT $@"
+    $SCRIPT $@ > /dev/null || error_and_exit "Failed to configure"
+
+    make_and_install
+
+}
+
+######################################################################
+# set_target()
+function set_target
+{
+    TARGET_ARCH=ubicom32
+    TARGET_OS=$1
+    TARGET=${TARGET_ARCH}-${TARGET_OS}
+    CROSS_COMPILER=$INSTALL/bin/$TARGET-
+    CROSS_PREFIX=$INSTALL/$TARGET/
+}
+
+######################################################################
+# configure_and_build_toolchain(dir, languages)
+# builds the $TARGET tool chain in $TARGET-$1
+function configure_and_build_toolchain()
+{
+    local languages=$2
+
+    if [ "$languages" = "" ]; then
+	$languages=c
+    fi
+
+    # clean folder
+    if [ "$1" != "" ]; then
+	local DIR=$TARGET-$1
+    else
+	local DIR=$TARGET
+    fi
+
+    # clean the folder
+    rm $BUILD/$DIR -rf
+    Status "Build $languages Toolchain for $TARGET in $DIR"
+
+    # build toolchain
+    configure_and_build $DIR $SRC/configure --target=$TARGET --enable-gdbmi \
+	--enable-install-libbfd --prefix=$INSTALL --enable-languages=$languages \
+	--enable-libssp=no --enable-libada=no --enable-rda=no --disable-werror \
+	--with-gmp=$INSTALL --with-mpfr=$INSTALL
+
+    Status "Build elf2flt for $TARGET in $DIR"
+    # add elf2flt
+    configure_and_build $DIR/elf2flt  $SRC/elf2flt/configure \
+	--target=$TARGET --prefix=$INSTALL \
+	--with-libbfd=$INSTALL/i686-pc-linux-gnu/$TARGET/lib/libbfd.a \
+	--with-libiberty=$INSTALL/lib/libiberty.a \
+	--with-binutils-include-dir=$SRC/include \
+	--with-bfd-include-dir=$INSTALL/i686-pc-linux-gnu/ubicom32-elf/include \
+	--with-bfd-src-dir=$SRC/bfd
+}
+
+######################################################################
+#
+# main script starts here
+#
+if [ "$1" == "" ]; then
+    error_and_exit "No install folder specified"
+fi
+
+BUILD=$PWD
+SRC=$(cd $(dirname $0); pwd)
+mkdir -p $1
+INSTALL=$(cd $1; pwd)
+
+UCLIBC=uClibc
+KERNEL_SRC=kernel_src
+
+Status "Configuration Parameters"
+Info "Source    = $SRC"
+Info "Install   = $INSTALL"
+Info "Build     = $BUILD"
+Info "uClibc    = $UCLIBC"
+Info "kernel    = $KERNEL_SRC"
+
+
+######################################################################
+if $CONFIG_BUILD_UCLIBC; then
+
+    Status "Get uClibc and Kernel from gitserver"
+
+    function git_it() {
+	local DIR=$2
+	local GIT=$1
+	git clone $GIT $BUILD/$DIR
+	set_dir $DIR
+	git checkout master
+	git pull
+	git clean -fxd > /dev/null
+    }
+
+    git_it gitserver.scenix.com:/home/scm/central/uClinux/uClinux_uClibc    $UCLIBC
+    git_it gitserver.scenix.com:/home/scm/central/kernel/ubicom/v2.6.28-ubi $KERNEL_SRC
+
+    set_dir $KERNEL_SRC; git pull; git clean -fxd > /dev/null
+fi
+
+######################################################################
+
+if $CONFIG_BUILD_HOST_LIBS; then
+    Status "Build Support Librarys"
+    configure_and_build gmp $SRC/gmp-4.2.2/configure --prefix="$INSTALL"
+    configure_and_build mpfr $SRC/mpfr-2.3.1/configure --prefix="$INSTALL"
+fi
+
+######################################################################
+
+# set elf target!!
+set_target elf
+
+if $CONFIG_BUILD_ELF_TOOLCHAIN; then
+    configure_and_build_toolchain c_only c
+fi
+
+######################################################################
+
+# set uClinux target!!
+set_target uclinux
+
+if $CONFIG_BUILD_UCLINUX_C_TOOLCHAIN; then
+    # now build the c toolchain, well need it for building uClibc
+    configure_and_build_toolchain c_only c
+fi
+
+######################################################################
+if $CONFIG_BUILD_UCLIBC; then
+    Status "Build uClibc CROSS_COMPILER=$CROSS_COMPILER"
+
+    set_dir $UCLIBC
+    mkdir -p "$CROSS_PREFIX"
+    cp $SRC/uClibc.config .config
+
+    function make_uClibc {
+	UCLIBC_EXTRA_CFLAGS="-I$BUILD/$KERNEL_SRC/include"
+	KERNEL_HEADERS="$BUILD/$KERNEL_SRC/arch/$TARGET_ARCH/include"
+
+	$MAKE -C "$BUILD/$UCLIBC" CROSS="$CROSS_COMPILER" \
+	    PREFIX="$CROSS_PREFIX" \
+	    DEVEL_PREFIX="" V=1 CONFIG_UBICOM32_V4=y \
+	    KERNEL_HEADERS="$KERNEL_HEADERS" \
+	    UCLIBC_EXTRA_CFLAGS="$UCLIBC_EXTRA_CFLAGS" $@ 2>&1 \
+	    || error_and_exit "Issue building uClibc $@"
+    }
+
+    make_uClibc clean > clean_log.txt
+    make_uClibc > build_log.txt || error_and_exit "Error Building uClibc"
+
+    Status "Install Kernel Headers to $CROSS_PREFIX"
+
+    $MAKE -C "$BUILD/$KERNEL_SRC" headers_install INSTALL_HDR_PATH="$CROSS_PREFIX" ARCH="$TARGET_ARCH"
+
+    Status "Install uClibc to $CROSS_PREFIX"
+    make_uClibc install > install_log.txt
+
+fi
+######################################################################
+if $CONFIG_BUILD_UCLINUX_CXX_TOOLCHAIN; then
+    # now build the c++ toolchain (in a different folder, because otherwise it barfs)
+    configure_and_build_toolchain cplusplus c,c++
+fi
+######################################################################
+Status "BUILD COMPLETE"
+######################################################################
