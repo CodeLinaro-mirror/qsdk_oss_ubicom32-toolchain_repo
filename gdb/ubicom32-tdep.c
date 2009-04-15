@@ -1289,7 +1289,7 @@ ubicom32_frame_chain_valid (struct frame_info *fi)
     return ubicom32v3_frame_chain_valid(fi);
 
   if (ubicom32_tdep_debug >= DEBUG_FRAME)
-    fprintf_unfiltered (gdb_stdlog, "ubicom32_frame_chain_valid pc = 0x%lx sp = 0x%lx\n", (unsigned long)pc, (unsigned long)sp);
+    fprintf_unfiltered (gdb_stdlog, "ubicom32_frame_chain_valid pc = 0x%lx sp = 0x%lx\n", (unsigned int)pc, (unsigned int)sp);
 
   if(pc < UBICOM32_FLASH_ADDR ||
      (UBICOM32_FLASH_END < pc && pc < UBICOM32_PRAM_START) ||
@@ -2410,7 +2410,7 @@ ubicom32v3_frame_chain_valid (struct frame_info *fi)
   CORE_ADDR sp = frame_sp_unwind(fi);
 
   if (ubicom32_tdep_debug >= DEBUG_FRAME)
-    fprintf_unfiltered (gdb_stdlog, "ubicom32v3_frame_chain_valid pc = 0x%lx sp = 0x%lx\n", (unsigned long)pc, (unsigned long)sp);
+    fprintf_unfiltered (gdb_stdlog, "ubicom32v3_frame_chain_valid pc = 0x%lx sp = 0x%lx\n", (unsigned int)pc, (unsigned int)sp);
 
   if(pc < UBICOM32V3_DATARAM_START ||
      (UBICOM32V3_PRAM_END < pc && pc < UBICOM32V3_FLASH_START) ||
@@ -2469,7 +2469,7 @@ ubicom32_posix_frame_chain_valid (struct frame_info *fi)
   CORE_ADDR sp = frame_sp_unwind(fi);
 
   if (ubicom32_tdep_debug >= DEBUG_FRAME)
-    fprintf_unfiltered (gdb_stdlog, "ubicom32_posix_frame_chain_valid pc = 0x%lx sp = 0x%lx\n", (unsigned long)pc, (unsigned long)sp);
+    fprintf_unfiltered (gdb_stdlog, "ubicom32_posix_frame_chain_valid pc = 0x%lx sp = 0x%lx\n", (unsigned int)pc, (unsigned int)sp);
 
   if(pc < UBICOM32V3_PRAM_START ||
      pc > UBICOM32V3_PRAM_END)

@@ -19,7 +19,7 @@
    You should have received a copy of the GNU General Public License
    along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
-typedef unsigned long int u32_t;
+typedef unsigned int u32_t;
 
 struct posix_context {
   /*
@@ -83,8 +83,8 @@ struct posix_syscall_frame {
 extern int ubicom32_remote_posix_detach(void);
 extern int ubicom32_remote_posix_connect(char *remote);
 extern int ubicom32_remote_posix_close(void);
-extern int ubicom32_remote_posix_attach(unsigned long text_start, unsigned long text_size, unsigned long data_start, 
-					unsigned long data_size, struct ubicom32_posix_process *gdb_proc);
+extern int ubicom32_remote_posix_attach(unsigned int text_start, unsigned int text_size, unsigned int data_start, 
+					unsigned int data_size, struct ubicom32_posix_process *gdb_proc);
 extern int ubicom32_remote_fetch_registers(struct ubicom32_posix_process *gdb_proc);
 extern int ubicom32_remote_posix_read_memory(unsigned int leadaddr, unsigned int toreadwords, int *recvbuffer);
 extern int ubicom32_remote_posix_write_memory(unsigned int leadaddr, unsigned int towritewords, int *sendbuffer);

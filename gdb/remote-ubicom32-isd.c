@@ -133,7 +133,7 @@ ubicom32_loadable_section(bfd *loadfile_bfd, asection *s)
 }
 
 /* ubicom32_lookup_symbol.  */
-static unsigned long
+static unsigned int
 ubicom32_lookup_symbol (char *name)
 {
   struct symbol *sym;
@@ -2054,10 +2054,10 @@ ubicom32_kill (void)
 /* ubicom32_show_load_progress_default.  */
 static void
 ubicom32_show_load_progress_default (const char *section,
-			    unsigned long section_sent, 
-			    unsigned long section_size, 
-			    unsigned long total_sent, 
-			    unsigned long total_size)
+			    unsigned int section_sent, 
+			    unsigned int section_size, 
+			    unsigned int total_sent, 
+			    unsigned int total_size)
 {
   static int progress;
   int current;
@@ -2114,8 +2114,8 @@ ubicom32_load (char *file, int from_tty)
   long progress = 0;
   long addr, length, offs, size;
   unsigned char *data, *protect, *foundK;
-  unsigned long last_address = 0;
-  unsigned long first_address = 0xffffffff;
+  unsigned int last_address = 0;
+  unsigned int first_address = 0xffffffff;
   int ret;
   unsigned protectStart, protectEnd;
   extern unsigned char dkmajor, dkminro, dkstate, dkincrement;
@@ -2192,7 +2192,7 @@ ubicom32_load (char *file, int from_tty)
 	  unsigned char buf[4];
 	  CORE_ADDR length;
 	  int sec;
-	  unsigned long section_last_address;
+	  unsigned int section_last_address;
 	  size_t len;
 	  
 	  if(strcmp(s->name, ".downloader"))
@@ -2277,7 +2277,7 @@ ubicom32_load (char *file, int from_tty)
       unsigned char buf[4];
       CORE_ADDR length;
       int sec;
-      unsigned long section_last_address;
+      unsigned int section_last_address;
       size_t len;
 
       sec = ubicom32_loadable_section (loadfile_bfd, s);
@@ -2363,7 +2363,7 @@ ubicom32_load (char *file, int from_tty)
       unsigned char buf[4];
       CORE_ADDR length;
       int sec;
-      unsigned long section_last_address;
+      unsigned int section_last_address;
 
       sec = ubicom32_loadable_section (loadfile_bfd, s);
       if (sec != UBICOM32_FLASH_SECTION)
@@ -2576,8 +2576,8 @@ ubicom32_load_protect (char *arg, int from_tty)
   long progress = 0;
   long addr, length, offs, size;
   unsigned char *data, *verifybuf, *protect, *version, *foundK;
-  unsigned long last_address = 0;
-  unsigned long first_address = 0xffffffff;
+  unsigned int last_address = 0;
+  unsigned int first_address = 0xffffffff;
   int ret;
   int dontLoadProtect = 1;
 
@@ -2620,7 +2620,7 @@ ubicom32_load_protect (char *arg, int from_tty)
       CORE_ADDR length;
       int sec, len;
       unsigned psStart, psEnd;
-      unsigned long section_last_address;
+      unsigned int section_last_address;
       int bkendtobk = 1;
 
       sec = ubicom32_loadable_section (loadfile_bfd, s);
@@ -2641,7 +2641,7 @@ ubicom32_load_protect (char *arg, int from_tty)
       CORE_ADDR length;
       int sec, len;
       unsigned psStart, psEnd;
-      unsigned long section_last_address;
+      unsigned int section_last_address;
       int bkendtobk = 1;
 
       sec = ubicom32_loadable_section (loadfile_bfd, s);
@@ -2804,7 +2804,7 @@ box under \"ipHAL-ubicom32 GDB Support\" is turned on.\n\
 	  unsigned char buf[4];
 	  CORE_ADDR length;
 	  int sec;
-	  unsigned long section_last_address;
+	  unsigned int section_last_address;
 	  size_t len;
 
 	  if(strcmp(s->name, ".loadprotect"))
@@ -3317,8 +3317,8 @@ ubicom32_verify (char *arg, int from_tty)
   long progress = 0;
   long addr, length, offs, size;
   unsigned char *data, *verifybuf, *protect;
-  unsigned long last_address = 0;
-  unsigned long first_address = 0xffffffff;
+  unsigned int last_address = 0;
+  unsigned int first_address = 0xffffffff;
   int ret;
 
   char *file;
@@ -3410,8 +3410,8 @@ ubicom32_fix_protect (char *arg, int from_tty)
   long progress = 0;
   long addr, length, offs, size;
   unsigned char *data, *verifybuf, *protect, *version, *foundK;
-  unsigned long last_address = 0;
-  unsigned long first_address = 0xffffffff;
+  unsigned int last_address = 0;
+  unsigned int first_address = 0xffffffff;
   int ret;
   int dontLoadProtect = 1;
 
@@ -3452,7 +3452,7 @@ ubicom32_fix_protect (char *arg, int from_tty)
       CORE_ADDR length;
       int sec, len;
       unsigned psStart, psEnd;
-      unsigned long section_last_address;
+      unsigned int section_last_address;
 
       sec = ubicom32_loadable_section (loadfile_bfd, s);
 

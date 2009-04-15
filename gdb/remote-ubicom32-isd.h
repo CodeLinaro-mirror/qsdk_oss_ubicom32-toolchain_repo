@@ -158,10 +158,10 @@
 
 
 struct ubicom32ispisd_packet {
-	unsigned long magic;
-	unsigned long length;
-	unsigned long opcode;
-	unsigned long operand;
+	unsigned int magic;
+	unsigned int length;
+	unsigned int opcode;
+	unsigned int operand;
 };
 
 /*
@@ -197,11 +197,11 @@ struct ubicom32command_packet {
 extern void retrieve_pending_packet(void);
 extern int ubicom32ispisd_packet_send (struct ubicom32ispisd_packet *packet);
 extern void ubicom32command_packet_init (struct ubicom32command_packet *packet);
-extern void ubicom32command_packet_init_opcode (struct ubicom32command_packet *packet, unsigned long opcode);
+extern void ubicom32command_packet_init_opcode (struct ubicom32command_packet *packet, unsigned int opcode);
 extern int ubicom32command_packet_send (struct ubicom32command_packet *packet);
 extern int ubicom32command_packet_append (struct ubicom32command_packet *packet,
 				      unsigned char options, unsigned char opcode,
-				      unsigned long operand);
+				      unsigned int operand);
 extern int ubicom32command_packet_get_next (struct ubicom32command_packet *packet);
 extern int ubicom32command_packet_get_free (struct ubicom32command_packet *packet);
 extern int debugOpen(void);

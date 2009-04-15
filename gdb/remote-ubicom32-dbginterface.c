@@ -193,7 +193,7 @@ compareVersion(unsigned char maj, unsigned char min, unsigned char st,
 void
 retrieve_pending_packet(void)
 {
-  unsigned long count;
+  unsigned int count;
   unsigned char *ptr;
   struct ubicom32ispisd_packet *pending_packet_header = &pending_packet->header;
 
@@ -223,7 +223,7 @@ retrieve_pending_packet(void)
 int
 ubicom32ispisd_packet_send (struct ubicom32ispisd_packet *packet)
 {
-  unsigned long length, count, opcode, operand;
+  unsigned int length, count, opcode, operand;
   unsigned char *ptr;
 
   if(dongle_interface_status() == 0)
@@ -321,7 +321,7 @@ ubicom32command_packet_init (struct ubicom32command_packet *packet)
 
 /* ubicom32command_packet_init.  */
 void
-ubicom32command_packet_init_opcode (struct ubicom32command_packet *packet, unsigned long opcode)
+ubicom32command_packet_init_opcode (struct ubicom32command_packet *packet, unsigned int opcode)
 {
   packet->header.magic = ISPISD_PACKET_MAGIC;
   packet->header.length = 0;
@@ -333,7 +333,7 @@ ubicom32command_packet_init_opcode (struct ubicom32command_packet *packet, unsig
 int
 ubicom32command_packet_send (struct ubicom32command_packet *packet)
 {
-  unsigned long count;
+  unsigned int count;
   int ret;
 
   count = packet->header.operand;
@@ -383,7 +383,7 @@ ubicom32command_packet_send (struct ubicom32command_packet *packet)
 int
 ubicom32command_packet_append (struct ubicom32command_packet *packet,
 			   unsigned char options, unsigned char opcode,
-			   unsigned long operand)
+			   unsigned int operand)
 {
   struct ubicom32command *command;
   int count;
@@ -726,7 +726,7 @@ writeRegisters( int threadNo,
       for(i=0; i< transferLength; i++)
 	{
 	  count = ubicom32command_packet_append(&packet, WRITE_CHECK, ISD_WRITE_MAIL_BOX, 
-					    (unsigned long)(*inBuf++));
+					    (unsigned int)(*inBuf++));
 	}
 
       if(length || (ubicom32command_packet_get_free(&packet) == 0))
@@ -1494,7 +1494,7 @@ writeDataMemory(unsigned int destAddr, unsigned int length, int *data)
 
       for(i=0; i< transferLength; i++)
 	{
-	  count = ubicom32command_packet_append(&packet, WRITE_CHECK, ISD_WRITE_MAIL_BOX, (unsigned long)(*data++));
+	  count = ubicom32command_packet_append(&packet, WRITE_CHECK, ISD_WRITE_MAIL_BOX, (unsigned int)(*data++));
 	}
 
       if(length || (ubicom32command_packet_get_free(&packet) == 0))
@@ -2044,7 +2044,7 @@ crcPgmMemory(unsigned int destAddr, unsigned int length, int *data)
   int ret, count, commandEchoIndex, crcResultIndex;
   struct ubicom32command *command;
   unsigned int reply;
-  unsigned long crc, actual_crc;
+  unsigned int crc, actual_crc;
   unsigned char *ptr;
       
   struct ubicom32command_packet packet;
@@ -2165,7 +2165,7 @@ writePgmMemory(unsigned int destAddr, unsigned int length, int *data)
       while(length)
 	{
 	  unsigned int transferLength = 256;
-	  unsigned long *dest;
+	  unsigned int *dest;
 	  
 	  // initialize packet for writing mailbox
 	  ubicom32command_packet_init_opcode(packet, ISPISD_OPCODE_UBICOM32COMMAND_WRITE_MAILBOX);
@@ -2181,7 +2181,7 @@ writePgmMemory(unsigned int destAddr, unsigned int length, int *data)
 	  length -= transferLength;
 
 	  /* copy the data into the command data space */
-	  dest = (unsigned long *)&packet->commands[0];
+	  dest = (unsigned int *)&packet->commands[0];
 	  for(i=0; i< transferLength; i++, dest++, data++)
 	    {
 	      unsigned char *s, *d;
@@ -2286,7 +2286,7 @@ writePgmMemory(unsigned int destAddr, unsigned int length, int *data)
 	  
 	  for(i=0; i< transferLength; i++)
 	    {
-	      count = ubicom32command_packet_append(&packet, WRITE_CHECK|OPTION_IGNORE_RESPONSE, ISD_WRITE_MAIL_BOX, (unsigned long)(*data++));
+	      count = ubicom32command_packet_append(&packet, WRITE_CHECK|OPTION_IGNORE_RESPONSE, ISD_WRITE_MAIL_BOX, (unsigned int)(*data++));
 	    }
 	  
 	  if(length || (ubicom32command_packet_get_free(&packet) == 0))
@@ -3579,7 +3579,7 @@ setDebuggerDontDebugMask(unsigned int mask)
 }
 
 int
-getDebuggerStaticBpAddrs(int *data, unsigned long numEntries)
+getDebuggerStaticBpAddrs(int *data, unsigned int numEntries)
 {
   int ret, count;
   unsigned int i;
@@ -3626,7 +3626,7 @@ getDebuggerStaticBpAddrs(int *data, unsigned long numEntries)
 }
 
 int
-getDebuggerThreadPcs(int *data, unsigned long numEntries)
+getDebuggerThreadPcs(int *data, unsigned int numEntries)
 {
   int ret, count;
   unsigned int i;

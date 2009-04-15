@@ -98,7 +98,7 @@ static int ubicom32_posix_read_bytes (CORE_ADDR address, char *buffer, int lengt
 static int ubicom32_posix_write_bytes (CORE_ADDR address, char *buffer, int length);
 
 struct ubicom32_posix_process gdb_proc;
-unsigned long text_start, text_size, data_start, data_size;
+unsigned int text_start, text_size, data_start, data_size;
 
 /* Software Breakpoint 'instruction' (not actually a valid
  * instruction). Note that this used to be 0xaabbccdd, but in the mach
@@ -130,7 +130,7 @@ ubicom32_loadable_section(bfd *loadfile_bfd, asection *s)
 }
 
 /* ubicom32_lookup_symbol.  */
-static unsigned long
+static unsigned int
 ubicom32_lookup_symbol (char *name)
 {
   struct symbol *sym;

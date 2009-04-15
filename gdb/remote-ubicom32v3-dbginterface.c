@@ -1106,7 +1106,7 @@ ubicom32v3writeRegisters( int threadNo,
 	      {
 		must_send = 1;
 		count = ubicom32command_packet_append(&packet, WRITE_CHECK, ISD_WRITE_MAIL_BOX, 
-						  (unsigned long)(*inBuf++));
+						  (unsigned int)(*inBuf++));
 		count = ubicom32command_packet_append(&packet, IBUF_CHECK, ISD_WR_IBUF, (move_reg | (( *regAddrMap++>>2) << 16)));
 	      }
 	    }
@@ -1234,7 +1234,7 @@ ubicom32v4writeRegisters( int threadNo,
 	      {
 		must_send = 1;
 		count = ubicom32command_packet_append(&packet, WRITE_CHECK, ISD_WRITE_MAIL_BOX, 
-						  (unsigned long)(*inBuf++));
+						  (unsigned int)(*inBuf++));
 		count = ubicom32command_packet_append(&packet, IBUF_CHECK, ISD_WR_IBUF, (move_reg | (( *regAddrMap++>>2) << 16)));
 	      }
 	    }
@@ -1558,7 +1558,7 @@ ubicom32v3readMemory(unsigned int destAddr, unsigned int length, int *data)
   ubicom32command_packet_init(&packet);
 
   /* setup a1 with the destination address */
-  count = ubicom32command_packet_append(&packet, WRITE_CHECK, ISD_WRITE_MAIL_BOX, (unsigned long)(destAddr));
+  count = ubicom32command_packet_append(&packet, WRITE_CHECK, ISD_WRITE_MAIL_BOX, (unsigned int)(destAddr));
   count = ubicom32command_packet_append(&packet, 0, ISD_RD_IPORT_STAT, 0);
   count = ubicom32command_packet_append(&packet, 0, ISD_RD_IPORT_STAT, 0);
   count = ubicom32command_packet_append(&packet, IBUF_CHECK, ISD_WR_IBUF, move_from_mailbox_to_a1);
@@ -1635,7 +1635,7 @@ ubicom32v3writeMemory(unsigned int destAddr, unsigned int length, int *data)
   ubicom32command_packet_init(&packet);
 
   /* Set up a1 with destination address */
-  count = ubicom32command_packet_append(&packet, WRITE_CHECK, ISD_WRITE_MAIL_BOX, (unsigned long)(destAddr));
+  count = ubicom32command_packet_append(&packet, WRITE_CHECK, ISD_WRITE_MAIL_BOX, (unsigned int)(destAddr));
   //count = ubicom32command_packet_append(&packet, 0, ISD_RD_IPORT_STAT, 0);
   count = ubicom32command_packet_append(&packet, IBUF_CHECK, ISD_WR_IBUF, move_from_mailbox_to_a1);
   
@@ -1652,7 +1652,7 @@ ubicom32v3writeMemory(unsigned int destAddr, unsigned int length, int *data)
       
       for(i=0; i< transferLength; i++)
 	{
-	  count = ubicom32command_packet_append(&packet, WRITE_CHECK, ISD_WRITE_MAIL_BOX, (unsigned long)(*data++));
+	  count = ubicom32command_packet_append(&packet, WRITE_CHECK, ISD_WRITE_MAIL_BOX, (unsigned int)(*data++));
 	  count = ubicom32command_packet_append(&packet, IBUF_CHECK, ISD_WR_IBUF, move_from_mailbox_to_memory);
 	}
 
@@ -1715,12 +1715,12 @@ ubicom32v3UltraFastReadMemoryRaw(unsigned int destAddr, unsigned int length, int
   ubicom32command_packet_init(packet);
 
   /* Set up a1 with destination address */
-  count = ubicom32command_packet_append(packet, WRITE_CHECK, ISD_WRITE_MAIL_BOX, (unsigned long)(destAddr));
+  count = ubicom32command_packet_append(packet, WRITE_CHECK, ISD_WRITE_MAIL_BOX, (unsigned int)(destAddr));
   //count = ubicom32command_packet_append(packet, 0, ISD_RD_IPORT_STAT, 0);
   count = ubicom32command_packet_append(packet, IBUF_CHECK, ISD_WR_IBUF, move_from_mailbox_to_a1);
   
   /* set up d0 with the length */
-  count = ubicom32command_packet_append(packet, WRITE_CHECK, ISD_WRITE_MAIL_BOX, (unsigned long)(length));
+  count = ubicom32command_packet_append(packet, WRITE_CHECK, ISD_WRITE_MAIL_BOX, (unsigned int)(length));
   count = ubicom32command_packet_append(packet, IBUF_CHECK, ISD_WR_IBUF, move_from_mailbox_to_register);
 
   // Ship the packet for processing
@@ -1825,12 +1825,12 @@ ubicom32v3UltrafastWriteMemory(unsigned int destAddr, unsigned int length, int *
   ubicom32command_packet_init(packet);
 
   /* Set up a1 with destination address */
-  count = ubicom32command_packet_append(packet, WRITE_CHECK, ISD_WRITE_MAIL_BOX, (unsigned long)(destAddr));
+  count = ubicom32command_packet_append(packet, WRITE_CHECK, ISD_WRITE_MAIL_BOX, (unsigned int)(destAddr));
   //count = ubicom32command_packet_append(&packet, 0, ISD_RD_IPORT_STAT, 0);
   count = ubicom32command_packet_append(packet, IBUF_CHECK, ISD_WR_IBUF, move_from_mailbox_to_a1);
   
   /* set up d0 with the length */
-  count = ubicom32command_packet_append(packet, WRITE_CHECK, ISD_WRITE_MAIL_BOX, (unsigned long)(length));
+  count = ubicom32command_packet_append(packet, WRITE_CHECK, ISD_WRITE_MAIL_BOX, (unsigned int)(length));
   count = ubicom32command_packet_append(packet, IBUF_CHECK, ISD_WR_IBUF, move_from_mailbox_to_register);
 
   // Ship the packet for processing
@@ -1851,7 +1851,7 @@ ubicom32v3UltrafastWriteMemory(unsigned int destAddr, unsigned int length, int *
   while(length)
     {
       unsigned int transferLength = 256;
-      long *dest;
+      int *dest;
 
       // initialize packet for writing mailbox
       ubicom32command_packet_init_opcode(packet, ISPISD_OPCODE_UBICOM32COMMAND_WRITE_MAILBOX);
@@ -1867,7 +1867,7 @@ ubicom32v3UltrafastWriteMemory(unsigned int destAddr, unsigned int length, int *
       length -= transferLength;
 
       /* copy the data into the command data space */
-      dest = (unsigned long *)&packet->commands[0];
+      dest = (unsigned int *)&packet->commands[0];
       for(i=0; i< transferLength; i++, dest++, data++)
 	{
 	  unsigned char *s, *d;
@@ -3921,7 +3921,7 @@ void verify_reg_read(void)
 }
 
 static int
-ubicom32v3_fast_write_bytes (unsigned long address, char *buffer, unsigned int length)
+ubicom32v3_fast_write_bytes (unsigned int address, char *buffer, unsigned int length)
 {
   // split the transfer into lead, aligned middle and end
   unsigned truncBytes = (address & 0x3);
@@ -4017,7 +4017,7 @@ ubicom32v3_fast_write_bytes (unsigned long address, char *buffer, unsigned int l
 }
 
 static int
-ubicom32v3_fast_read_bytes (unsigned long address, char *buffer, unsigned int length)
+ubicom32v3_fast_read_bytes (unsigned int address, char *buffer, unsigned int length)
 {
   // split the transfer into lead, aligned middle and end
   unsigned truncBytes = (address & 0x3);
@@ -4097,7 +4097,7 @@ ubicom32v3_fast_read_bytes (unsigned long address, char *buffer, unsigned int le
   return (leadBytes + midBytes + endBytes);
 }
 
-int ubicom32v3isp_initBackendToBootKernel( unsigned int downloader_len, int *downloader_data, unsigned long vma)
+int ubicom32v3isp_initBackendToBootKernel( unsigned int downloader_len, int *downloader_data, unsigned int vma)
 {
   int ret;
   char *verifybuf;

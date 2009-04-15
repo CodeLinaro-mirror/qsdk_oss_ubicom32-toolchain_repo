@@ -70,7 +70,7 @@ posix_packet_init(struct posix_gdb_packet *packet, unsigned int gdb_command)
   packet->data[2] = gdb_command;
 }
 
-static unsigned long
+static unsigned int
 posix_packet_append(struct posix_gdb_packet *packet, unsigned int pkt_data)
 {
   packet->data[packet->data[1]/4] = pkt_data;
@@ -206,11 +206,11 @@ ubicom32_remote_posix_get_status(struct ubicom32_posix_process *gdb_proc)
  * Attach to a specific posix process.
  */
 int
-ubicom32_remote_posix_attach(unsigned long text_start, unsigned long text_size, unsigned long data_start, unsigned long data_size, struct ubicom32_posix_process *gdb_proc)
+ubicom32_remote_posix_attach(unsigned int text_start, unsigned int text_size, unsigned int data_start, unsigned int data_size, struct ubicom32_posix_process *gdb_proc)
 {
   int ret;
   struct posix_gdb_packet packet;
-  unsigned long count;
+  unsigned int count;
 
   /* Create a POSIX_GDB_ATTACH packet. */
   posix_packet_init(&packet, POSIX_GDB_ATTACH);
@@ -233,7 +233,7 @@ ubicom32_remote_fetch_registers(struct ubicom32_posix_process *gdb_proc)
 {
   int ret;
   struct posix_gdb_packet packet;
-  unsigned long count;
+  unsigned int count;
 
   /* Create a POSIX_GDB_READ_REGISTER packet. */
   posix_packet_init(&packet, POSIX_GDB_READ_REGISTER);
@@ -294,7 +294,7 @@ ubicom32_remote_posix_read_memory(unsigned int leadaddr, unsigned int toreadword
 {
   int ret;
   struct posix_gdb_packet packet;
-  unsigned long count;
+  unsigned int count;
 
   while (toreadwords)
     {
@@ -336,7 +336,7 @@ ubicom32_remote_posix_write_memory(unsigned int leadaddr, unsigned int towritewo
 {
   int ret;
   struct posix_gdb_packet packet;
-  unsigned long count;
+  unsigned int count;
 
   while (towritewords)
     {
@@ -378,7 +378,7 @@ int
 ubicom32_remote_posix_restart(unsigned int signal)
 {
   struct posix_gdb_packet packet;
-  unsigned long count;
+  unsigned int count;
 
   posix_packet_init(&packet, POSIX_GDB_RESTART);
   count = posix_packet_append(&packet, signal);
@@ -391,7 +391,7 @@ int
 ubicom32_remote_posix_restart_thread(unsigned int signal, struct ubicom32_posix_process *gdb_proc)
 {
   struct posix_gdb_packet packet;
-  unsigned long count;
+  unsigned int count;
 
   posix_packet_init(&packet, POSIX_GDB_RESTART_A_THREAD);
   count = posix_packet_append(&packet, signal);
@@ -418,7 +418,7 @@ ubicom32_remote_posix_get_gdb_event(struct ubicom32_posix_process *gdb_proc)
   struct posix_gdb_packet packet;
   char *ptr = (char *)&packet;
   unsigned int i, *src, *dst;
-  unsigned long count;
+  unsigned int count;
 
   /*
    * We are going to get at least 12 bytes (MAGIC, length and gdb command).
@@ -491,7 +491,7 @@ int
 ubicom32_remote_posix_reset(struct ubicom32_posix_process *gdb_proc)
 {
   struct posix_gdb_packet packet;
-  unsigned long count;
+  unsigned int count;
 
   posix_packet_init(&packet, POSIX_GDB_RESET);
   count = posix_packet_append(&packet, gdb_proc->current_thread);

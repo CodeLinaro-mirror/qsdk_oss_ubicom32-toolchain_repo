@@ -112,7 +112,7 @@ static int ignore_trap = 0;
 static int
 ubicom32v3_loadable_section(bfd *loadfile_bfd, asection *s)
 {
-  long addr, length;
+  int addr, length;
 
   if (!(s->flags & SEC_LOAD))
     {
@@ -134,7 +134,7 @@ ubicom32v3_loadable_section(bfd *loadfile_bfd, asection *s)
 }
 
 /* ubicom32v3_lookup_symbol.  */
-static unsigned long
+static unsigned int
 ubicom32v3_lookup_symbol (char *name)
 {
   struct symbol *sym;
@@ -2029,10 +2029,10 @@ ubicom32v3_pll_test (char *args, int from_tty)
 /* ubicom32v3_show_load_progress_default.  */
 static void
 ubicom32v3_show_load_progress_default (const char *section,
-			    unsigned long section_sent, 
-			    unsigned long section_size, 
-			    unsigned long total_sent, 
-			    unsigned long total_size)
+			    unsigned int section_sent, 
+			    unsigned int section_size, 
+			    unsigned int total_sent, 
+			    unsigned int total_size)
 {
   static int progress;
   int current;
@@ -2295,7 +2295,7 @@ ubicom32v3_core_dump (char *args, int from_tty)
   mem_size = end - begin;
   (void) fwrite(&mem_size, 1, 4, fp);
 
-  printf_unfiltered("Dumping %dk OCM 0x%lx-0x%lx\n", mem_size / 1024, (long) begin, (long) end);
+  printf_unfiltered("Dumping %dk OCM 0x%lx-0x%lx\n", mem_size / 1024, (int) begin, (int) end);
   /* now read and write out the ocm memory */
   while(mem_size)
     {
@@ -2337,7 +2337,7 @@ ubicom32v3_core_dump (char *args, int from_tty)
   (void) fwrite(&mem_size, 1, 4, fp);
 
 
-  printf("Dumping %dk DDR 0x%lx-0x%lx. This takes time.\n", mem_size / 1024, (long)begin_sdram, (long)end_sdram);
+  printf("Dumping %dk DDR 0x%lx-0x%lx. This takes time.\n", mem_size / 1024, (int)begin_sdram, (int)end_sdram);
   /* now read and write out the DDR memory */
   progress = 0;
   ubicom32v3_show_load_progress_default(NULL, 0, 0, progress, total_size);
@@ -2366,7 +2366,7 @@ ubicom32v3_core_dump (char *args, int from_tty)
   end = ubicom32v3_lookup_symbol("__filemedia_end_addr");
   total_size = mem_size = end - begin;
 
-  printf_unfiltered("Dumping %dk FLASH 0x%lx-0x%lx\n", mem_size / 1024, (long)begin,(long)end);
+  printf_unfiltered("Dumping %dk FLASH 0x%lx-0x%lx\n", mem_size / 1024, (int)begin,(int)end);
   progress = 0;
   ubicom32v3_show_load_progress_default(NULL, 0, 0, progress, total_size);
   /* load flash offset into coreHeader */
@@ -2500,12 +2500,12 @@ ubicom32v3_ocm_load_run (char *arg, int from_tty)
 {
   bfd *loadfile_bfd;
   asection *s;
-  long total_length = 0;
-  long progress = 0;
-  long addr, length, offs, size, endaddr;
+  int total_length = 0;
+  int progress = 0;
+  int addr, length, offs, size, endaddr;
   unsigned char *data, *verifybuf, *protect;
-  unsigned long last_address = 0;
-  unsigned long first_address = 0xffffffff;
+  unsigned int last_address = 0;
+  unsigned int first_address = 0xffffffff;
   int ret;
 
   char *file;
@@ -2600,7 +2600,7 @@ ubicom32v3_ocm_load_run (char *arg, int from_tty)
 	      int i;
 	      char *badblock = verifybuf;
 	      char *cmpblock = data;
-	      long currentaddress = addr;
+	      int currentaddress = addr;
 	      for(i = 0; i< readtransfer; i++, currentaddress++) {
 		if(badblock[i] != cmpblock[i]){
 		  printf("addr = 0x%08lx expect 0x%02hhx got 0x%02hhx\n", currentaddress, (unsigned)cmpblock[i], (unsigned)badblock[i]);
@@ -2646,12 +2646,12 @@ ubicom32v3_verify (char *arg, int from_tty)
 {
   bfd *loadfile_bfd;
   asection *s;
-  long total_length = 0;
-  long progress = 0;
-  long addr, length, offs, size;
+  int total_length = 0;
+  int progress = 0;
+  int addr, length, offs, size;
   unsigned char *data, *verifybuf, *protect;
-  unsigned long last_address = 0;
-  unsigned long first_address = 0xffffffff;
+  unsigned int last_address = 0;
+  unsigned int first_address = 0xffffffff;
   int ret;
 
   char *file;
@@ -2724,7 +2724,7 @@ ubicom32v3_verify (char *arg, int from_tty)
 	      int i;
 	      char *badblock = verifybuf;
 	      char *cmpblock = data;
-	      long currentaddress = addr;
+	      int currentaddress = addr;
 	      for(i = 0; i< readtransfer; i++, currentaddress++) {
 		if(badblock[i] != cmpblock[i]){
 		  printf("addr = 0x%08lx expect 0x%02hhx got 0x%02hhx\n", currentaddress, (unsigned)cmpblock[i], (unsigned)badblock[i]);
@@ -2751,12 +2751,12 @@ ubicom32v3_load (char *file, int from_tty)
 {
   bfd *loadfile_bfd;
   asection *s, *downloadersection;
-  long total_length = 0;
-  long progress = 0;
-  long addr, length, offs, size;
+  int total_length = 0;
+  int progress = 0;
+  int addr, length, offs, size;
   unsigned char *data, *protect, *foundK;
-  unsigned long last_address = 0;
-  unsigned long first_address = 0xffffffff;
+  unsigned int last_address = 0;
+  unsigned int first_address = 0xffffffff;
   int ret;
   int has_downloader = 0;
   unsigned int reply;
@@ -2785,7 +2785,7 @@ ubicom32v3_load (char *file, int from_tty)
       unsigned char buf[4];
       CORE_ADDR length;
       int sec;
-      unsigned long section_last_address;
+      unsigned int section_last_address;
       size_t len;
 	  
       if(strcmp(s->name, ".downloader"))
@@ -2859,7 +2859,7 @@ ubicom32v3_load (char *file, int from_tty)
       unsigned char buf[4];
       CORE_ADDR length;
       int sec;
-      unsigned long section_last_address;
+      unsigned int section_last_address;
 
       sec = ubicom32v3_loadable_section (loadfile_bfd, s);
       if (sec != UBICOM32V3_FLASH_SECTION)
@@ -2928,7 +2928,7 @@ ubicom32v3_load (char *file, int from_tty)
 	  if(addr & 0xff) 
 	    {
 	      /* the start is misaligned */
-	      long endaddr = addr + size;
+	      int endaddr = addr + size;
 		
 	      if((endaddr & 0xff) > addr)
 		{

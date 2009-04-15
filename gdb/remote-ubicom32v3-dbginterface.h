@@ -67,7 +67,7 @@ extern int ubicom32v3hw_monitor_setup(unsigned int addr, unsigned int needEvent,
 				unsigned int eventMask, unsigned int runCounter);
 extern int ubicom32v3isp_hw_monitor_status(unsigned int *status, 
 				     unsigned int *resBuf, unsigned int runCounter);
-extern int ubicom32v3isp_initBackendToBootKernel( unsigned int downloader_len, int *downloader_data, unsigned long vma);
+extern int ubicom32v3isp_initBackendToBootKernel( unsigned int downloader_len, int *downloader_data, unsigned int vma);
 
 extern int ubicom32v3_write_flash_bytes (unsigned int address, char *buffer, int length);
 extern int ubicom32v3_verify_bytes (unsigned int address, char *buffer, unsigned int length);

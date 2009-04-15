@@ -95,7 +95,7 @@ dongle_read(char *pkt, unsigned int numbytes)
 }
       
 int
-dongle_write (char *packet, unsigned long length)
+dongle_write (char *packet, unsigned int length)
 {
   if (serial_write (ubicom32ispisd_desc, (char *) packet, length) != 0)
     return -1;
