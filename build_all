@@ -25,6 +25,12 @@ function Status() {
 
 ######################################################################
 
+function warn() {
+    echo "Warning: $@" >&2
+    echo "    in PWD=$PWD" >&2
+}
+######################################################################
+
 function error_and_exit() {
     echo "Error: $@" >&2
     echo "    in PWD=$PWD" >&2
@@ -105,20 +111,29 @@ function configure_and_build_toolchain()
     rm $BUILD/$DIR -rf
     Status "Build $languages Toolchain for $TARGET in $DIR"
 
+    # we never build the toolchain shared as it isn't useable
+    local SHARED=no
+
     # build toolchain
     configure_and_build $DIR $SRC/configure --target=$TARGET --enable-gdbmi \
 	--enable-install-libbfd --prefix=$INSTALL --enable-languages=$languages \
+	--enable-shared=$SHARED \
 	--enable-libssp=no --enable-libada=no --enable-rda=no --disable-werror \
 	--with-gmp=$INSTALL --with-mpfr=$INSTALL $@
 
-    Status "Build elf2flt for $TARGET in $DIR"
+    local HOST=$($INSTALL/bin/$TARGET-gcc -v 2>&1 | grep "Configured" | sed "s/.* --host=\([^ ]*\) .*/\1/")
+
+    [ "$HOST" != "" ] || error_and_exit "Could not detect host dir"
+
+    Status "Build elf2flt for $TARGET in $DIR HOST=$HOST"
     # add elf2flt
     configure_and_build $DIR/elf2flt  $SRC/elf2flt/configure \
 	--target=$TARGET --prefix=$INSTALL \
-	--with-libbfd=$INSTALL/i686-pc-linux-gnu/$TARGET/lib/libbfd.a \
+	--with-libbfd="$INSTALL/$HOST/$TARGET/lib/libbfd.a" \
 	--with-libiberty=$INSTALL/lib/libiberty.a \
+	--enable-shared=$SHARED \
 	--with-binutils-include-dir=$SRC/include \
-	--with-bfd-include-dir=$INSTALL/i686-pc-linux-gnu/ubicom32-elf/include \
+	--with-bfd-include-dir=$INSTALL/$HOST/$TARGET/include \
 	--with-bfd-src-dir=$SRC/bfd
 }
 
@@ -126,7 +141,7 @@ function make_uClibc {
     UCLIBC_EXTRA_CFLAGS="-I$BUILD/$KERNEL_SRC/include"
     KERNEL_HEADERS="$BUILD/$KERNEL_SRC/arch/$TARGET_ARCH/include"
 
-    $MAKE -C "$BUILD/$UCLIBC" CROSS="$CROSS_COMPILER" \
+    $MAKE -C "$BUILD/$UCLIBC" CROSS="$CROSS_COMPILE" \
 	RUNTIME_PREFIX="/" \
 	ARCH_CFLAGS='-g -O2' \
 	DEVEL_PREFIX="/" V=1 CONFIG_UBICOM32_V4=y \
@@ -160,28 +175,32 @@ Info "uClibc    = $UCLIBC"
 Info "kernel    = $KERNEL_SRC"
 
 # always use elf toolchain
-CROSS_COMPILER=$INSTALL/bin/ubicom32-elf-
+CROSS_COMPILE=$INSTALL/bin/ubicom32-elf-
 
 
 ######################################################################
 if $CONFIG_BUILD_UCLIBC; then
 
-    Status "Get uClibc and Kernel from gitserver"
-
     function git_it() {
 	local DIR=$2
 	local GIT=$1
-	git clone $GIT $BUILD/$DIR
+	if [ ! -e "$BUILD/$DIR" ]; then
+	    git clone $GIT "$BUILD/$DIR" 2>&1 || error_and_exit "Unable to clone $GIT to $BUILD/$DIR"
+	fi
 	set_dir $DIR
-	git checkout master
-	git pull
-	git clean -fxd > /dev/null
+	git checkout master || error_and_exit "Unable to checkout master"
+	git pull || warn "Unable to git pull (gitserver down?)"
+	# clean out everything not in git
+	git clean -fxd > /dev/null || error_and_exit "Unable to git clean"
     }
 
-    git_it gitserver.scenix.com:/home/scm/central/uClinux/uClinux_uClibc    $UCLIBC
+    Status "Get uClibc and Kernel from gitserver"
+
+    if $CONFIG_BUILD_UCLIBC; then
+	git_it gitserver.scenix.com:/home/scm/central/uClinux/uClinux_uClibc $UCLIBC
+    fi
     git_it gitserver.scenix.com:/home/scm/central/kernel/ubicom/v2.6.28-ubi $KERNEL_SRC
 
-    set_dir $KERNEL_SRC; git pull; git clean -fxd > /dev/null
 fi
 
 ######################################################################
@@ -203,13 +222,13 @@ fi
 
 ######################################################################
 if $CONFIG_BUILD_UCLIBC; then
-    Status "Build uClibc CROSS_COMPILER=$CROSS_COMPILER"
+    Status "Build uClibc CROSS_COMPILE=$CROSS_COMPILE"
 
     set_dir $UCLIBC
     mkdir -p "$CROSS_PREFIX"
-    cp $SRC/uClibc.config .config
-    make_uClibc clean > clean_log.txt
-    make_uClibc > build_log.txt || error_and_exit "Error Building uClibc"
+    cp $SRC/uClibc.config .config || error_and_exit "Couldn't copy uClibc.config"
+    make_uClibc clean > clean_log.txt || warn "Issue Cleaning uClibc"
+    make_uClibc > build_log.txt || error_and_exit "Building uClibc"
 fi
 
 
@@ -219,13 +238,18 @@ set_target uclinux
 ######################################################################
 if $CONFIG_BUILD_UCLINUX_CXX_TOOLCHAIN; then
 
+    set_dir $UCLIBC
     Status "Install Kernel Headers to $CROSS_PREFIX"
-    $MAKE -C "$BUILD/$KERNEL_SRC" headers_install INSTALL_HDR_PATH="$CROSS_PREFIX" ARCH="$TARGET_ARCH"
+    $MAKE -C "$BUILD/$KERNEL_SRC" INSTALL_HDR_PATH="$CROSS_PREFIX" \
+	ARCH="$TARGET_ARCH" CROSS_COMPILE="$CROSS_COMPILE" \
+	headers_install \
+	|| error_and_exit "Error Installing Kernel Headers"
+
     Status "Install uClibc to $CROSS_PREFIX"
     make_uClibc install DESTDIR="$CROSS_PREFIX" > install_log.txt
 
     # now build the c++ toolchain (in a different folder, because otherwise it barfs)
-    configure_and_build_toolchain c,c++  --enable-threads=posix 
+    configure_and_build_toolchain c,c++ --enable-threads=posix
 #bfin also adds this .. --with-sysroot=$DIR_LINUX_OUTPUT/bfin-linux-uclibc/runtime"
 #bfin can also do multilib.
 
