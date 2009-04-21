@@ -1759,7 +1759,8 @@ eelf32i370.c: $(srcdir)/emulparams/elf32i370.sh \
   $(ELF_DEPS) $(srcdir)/scripttempl/elfi370.sc ${GEN_DEPENDS}
 	${GENSCRIPTS} elf32i370 "$(tdir_elf32i370)"
 eelf32ubicom32.c: $(srcdir)/emulparams/elf32ubicom32.sh \
-  $(srcdir)/emultempl/elf32.em $(srcdir)/scripttempl/ubicom32.sc ${GEN_DEPENDS}
+  $(ELF_DEPS) \
+  $(srcdir)/scripttempl/elf.sc ${GEN_DEPENDS}
 	${GENSCRIPTS} elf32ubicom32 "$(tdir_ubicom32)"
 eelf32ip2k.c: $(srcdir)/emulparams/elf32ip2k.sh \
   $(ELF_DEPS) $(srcdir)/scripttempl/ip2k.sc ${GEN_DEPENDS}
