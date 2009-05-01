@@ -28,22 +28,21 @@ extern void ubicom32_va_start (tree, rtx);
 
 extern void ubicom32_print_operand (FILE *, rtx, int);
 extern void ubicom32_print_operand_address (FILE *, rtx);
-extern void notice_update_cc (rtx, rtx);
 
 extern enum reg_class ubicom32_preferred_reload_class (rtx, enum reg_class);
 extern int ubicom32_regno_ok_for_index_p (int, int);
+extern void ubicom32_expand_addsi3 (rtx *);
 extern int ubicom32_emit_mult_sequence (rtx *);
 extern void ubicom32_emit_move_const_int (rtx, rtx);
 extern int ubicom32_legitimate_address (enum machine_mode, rtx, int);
-extern rtx legitimize_address (rtx, rtx, enum machine_mode);
+extern rtx ubicom32_legitimize_address (rtx, rtx, enum machine_mode);
+extern rtx ubicom32_legitimize_reload_address (rtx, enum machine_mode, int, int);
 extern int ubicom32_mode_dependent_address (rtx);
 extern int ubicom32_check_split (rtx, enum machine_mode);
-extern int ubicom32_can_remove_this_compare_insn_p (rtx);
 extern void ubicom32_output_cond_jump (rtx, rtx, rtx);
-extern void ubicom32_output_if_then_else_jcc (rtx insn, rtx cond,
-					      enum machine_mode jcc_mode,
-					      rtx target);
 extern void ubicom32_expand_eh_return (rtx *);
+extern enum machine_mode ubicom32_select_cc_mode (RTX_CODE, rtx, rtx);
+extern rtx ubicom32_gen_compare_reg (RTX_CODE, rtx, rtx);
 #endif /* RTX_CODE */
 
 #ifdef TREE_CODE

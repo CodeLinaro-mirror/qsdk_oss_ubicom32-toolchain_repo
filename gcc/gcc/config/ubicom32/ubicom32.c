@@ -122,6 +122,9 @@ const struct attribute_spec ubicom32_attribute_table[] =
 #undef TARGET_RETURN_IN_MEMORY
 #define TARGET_RETURN_IN_MEMORY ubicom32_return_in_memory
 
+// XXX - we want to be able to use this to eliminate unecessary compare ops.
+//#undef TARGET_CC_MODES_COMPATIBLE
+//#define TARGET_CC_MODES_COMPATIBLE ubicom32_cc_modes_compatible
 
 struct gcc_target targetm = TARGET_INITIALIZER;
 
@@ -174,8 +177,12 @@ enum reg_class const ubicom32_regclass_map[FIRST_PSEUDO_REGISTER] =
   SOURCE3_REG,
   ACC_REGS,
   ACC_LO_REGS,
-  ADDRESS_REGS
+  ADDRESS_REGS,
+  NO_REGS			/* CC_REG must be NO_REGS */
 };
+
+rtx ubicom32_compare_op0;
+rtx ubicom32_compare_op1;
 
 /* Handle command line option overrides.  */
 
@@ -217,7 +224,9 @@ ubicom32_optimization_options (int level ATTRIBUTE_UNUSED,
 
   /* Copy prop can leave bad REG_DEAD notes that screws up the machine
      -dependent reorg pass.  */
-  flag_cprop_registers = 0;
+// XXX - should be safe now as we no longer rely on REG_DEAD notes in the
+// same way.
+//  flag_cprop_registers = 0;
 
   /* We have problems where DSE at the RTL level misses partial stores
      to the stack.  For now we disable it to avoid this.  */
@@ -485,7 +494,84 @@ ubicom32_print_operand_address (FILE *file, rtx addr)
     }
 }
 
+/* X and Y are two things to compare using CODE.  Emit the compare insn and
+   return the rtx for the cc reg in the proper mode.  */
+
+rtx
+ubicom32_gen_compare_reg (enum rtx_code code, rtx x, rtx y)
+{
+  enum machine_mode mode = SELECT_CC_MODE (code, x, y);
+  rtx cc_reg;
+
+  cc_reg = gen_rtx_REG (mode, CC_REGNUM);
+
+  emit_insn (gen_rtx_SET (VOIDmode, cc_reg,
+			  gen_rtx_COMPARE (mode, x, y)));
+
+  return cc_reg;
+}
+
+/* Given a comparison code (EQ, NE, etc.) and the first operand of a COMPARE,
+   return the mode to be used for the comparison.  */
+
+enum machine_mode
+ubicom32_select_cc_mode (enum rtx_code op, rtx x, rtx y)
+{
+  /* Is this a short compare?  */
+  if (GET_MODE (x) == QImode
+      || GET_MODE (x) == HImode
+      || GET_MODE (y) == QImode
+      || GET_MODE (y) == HImode)
+    {
+      switch (op)
+	{
+	case EQ :
+	case NE :
+	  return CCSZmode;
+
+	default :
+	  return CCSmode;
+	}
+    }
+
+  /* We have a word compare.  */
+  switch (op)
+    {
+    case EQ :
+    case NE :
+      return CCWZmode;
+
+    default :
+      return CCWmode;
+    }
+}
+
 /* Code generation.  */
+
+/* Emit code for addsi3.  */
+
+void
+ubicom32_expand_addsi3 (rtx *operands)
+{
+  rtx op, clob;
+
+  /* Emit the instruction.  */
+
+  op = gen_rtx_SET (VOIDmode, operands[0],
+		    gen_rtx_PLUS (SImode, operands[1], operands[2]));
+
+  if (reload_in_progress)
+    {
+      /* Reload doesn't know about the flags register, and doesn't know that
+         it doesn't want to clobber it.  We can only do this with PLUS.  */
+      emit_insn (op);
+    }
+  else
+    {
+      clob = gen_rtx_CLOBBER (VOIDmode, gen_rtx_REG (CCmode, CC_REGNUM));
+      emit_insn (gen_rtx_PARALLEL (VOIDmode, gen_rtvec (2, op, clob)));
+    }
+}
 
 /* Emit code for mulsi3.  Return 1 if we have generated all the code
    necessary to do the multiplication.  */
@@ -630,8 +716,8 @@ ubicom32_emit_move_const_int (rtx dest, rtx imm)
       rtx low_hword_mem;
       rtx low_hword_addr;
 
-      /* Emit shorter sequence for unsigned 7-bit quantities.  */
-      if (satisfies_constraint_J (imm))
+      /* Emit shorter sequence for signed 7-bit quantities.  */
+      if (satisfies_constraint_I (imm))
 	{
           output_asm_insn ("move.4\t%0, %1", xoperands);
           return;
@@ -699,20 +785,27 @@ ubicom32_emit_move_const_int (rtx dest, rtx imm)
       return;
     }
 
-  if (REGNO_REG_CLASS (REGNO (xoperands[0])) == DATA_REGS
-      && exact_log2(val) != -1)
-    {
-      output_asm_insn ("lsl.4\t%0, #1, #%d1", xoperands);
-      return;
-    }
+//  if (REGNO_REG_CLASS (REGNO (xoperands[0])) == DATA_REGS
+//      && exact_log2(val) != -1)
+//    {
+//      output_asm_insn ("lsl.4\t%0, #1, #%d1", xoperands);
+//      return;
+//    }
 
-  if (REGNO_REG_CLASS (REGNO (xoperands[0])) == DATA_REGS
-      && ((INTVAL (xoperands[1]) & 0xffe00000) == 0))
+//  if (REGNO_REG_CLASS (REGNO (xoperands[0])) == DATA_REGS
+//      && ((INTVAL (xoperands[1]) & 0xffe00000) == 0))
+//    {
+//      /* We have a 21-bit unsigned constant.  */
+//      output_asm_insn ("movei\t%0,#%%lo(%E1)", xoperands);
+//      xoperands[1] = GEN_INT ((INTVAL (xoperands[1]) >> 16) & 0xffff);
+//      output_asm_insn ("shmrg.2\t%0, %0, %1", xoperands);
+//      return;
+//    }
+
+  if ((INTVAL (xoperands[1]) & 0xffff0000) == 0)
     {
-      /* We have a 21-bit unsigned constant.  */
-      output_asm_insn ("movei\t%0,#%%lo(%E1)", xoperands);
-      xoperands[1] = GEN_INT ((INTVAL (xoperands[1]) >> 16) & 0xffff);
-      output_asm_insn ("shmrg.2\t%0, %0, %1", xoperands);
+      output_asm_insn ("movei\t%0, #%%lo(%E1)", xoperands);
+      output_asm_insn ("move.2\t%0, %0", xoperands);
       return;
     }
 
@@ -1067,58 +1160,6 @@ ubicom32_handle_fndecl_attribute (tree *node, tree name,
     }
 
   return NULL_TREE;
-}
-
-/* Update the condition code from the insn.  */
-
-void
-notice_update_cc (rtx exp, rtx insn)
-{
-  rtx set;
-
-  CC_STATUS_INIT;
-  return;
-
-  switch (get_attr_cc (insn))
-    {
-    case CC_NONE:
-      /* Insn does not affect CC at all.  */
-      break;
-
-    case CC_SET_Z:
-      /* Insn sets the Z flag of CC to recog_data.operand[0].
-	 N, V and C are unusable.  */
-      CC_STATUS_INIT;
-      set = single_set (insn);
-      cc_status.value1 = SET_SRC (set);
-      if (SET_DEST (set) != cc0_rtx)
-	cc_status.value2 = SET_DEST (set);
-      break;
-
-    case CC_SET_ZN:
-      /* Insn sets the Z and N flags of CC to recog_data.operand[0].
-	 V and C are unusable.  */
-      CC_STATUS_INIT;
-      set = single_set (insn);
-      cc_status.value1 = SET_SRC (set);
-      if (SET_DEST (set) != cc0_rtx)
-	cc_status.value2 = SET_DEST (set);
-      break;
-
-    case CC_COMPARE:
-      /* The insn is a compare instruction.  */
-      CC_STATUS_INIT;
-      cc_status.value1 = SET_SRC (exp);
-      break;
-
-    case CC_CLOBBER:
-      /* Insn doesn't leave CC in a usable state.  */
-      CC_STATUS_INIT;
-      break;
-
-    default:
-      abort ();
-    }
 }
 
 /* A C expression that places additional restrictions on the register class to
@@ -1515,7 +1556,52 @@ ubicom32_is_index_expr (enum machine_mode mode, rtx x, int strict)
   return false;
 }
 
-/* Returns 1 if X is a valid index register.  STRICT is 1 if only hard
+static bool
+ubicom32_is_valid_offset (enum machine_mode mode, HOST_WIDE_INT offs)
+{
+  if (offs < 0)
+    return false;
+
+  switch (mode)
+    {
+    case QImode:
+      return offs < 128;
+
+    case HImode:
+      return offs < 256;
+
+    case SImode:
+    case DImode:
+    case SFmode:
+      return offs < 512;
+
+    default:
+      return false;
+    }
+}
+
+static bool
+ubicom32_get_valid_offset_mask (enum machine_mode mode)
+{
+  switch (mode)
+    {
+    case QImode:
+      return 127;
+
+    case HImode:
+      return 255;
+
+    case SImode:
+    case DImode:
+    case SFmode:
+      return 511;
+
+    default:
+      return 0;
+    }
+}
+
+/* Returns 1 if X is a valid base register.  STRICT is 1 if only hard
    registers should be accepted.  Accept either REG or SUBREG where a
    register is valid.  */
 
@@ -1612,52 +1698,95 @@ ubicom32_legitimate_address (enum machine_mode mode, rtx x, int strict)
 }
 
 rtx
-legitimize_address (rtx x, rtx oldx ATTRIBUTE_UNUSED,
-		    enum machine_mode mode)
+ubicom32_legitimize_address (rtx x, rtx oldx ATTRIBUTE_UNUSED,
+			     enum machine_mode mode)
 {
-  rtx newx = NULL;
+  if (mode == BLKmode)
+    return NULL_RTX;
 
-  /* Since the ubicom32 does not accept base+index addresses, we re-write them
-     as base+index*scale and emit a shift operation to nullify the explicit
-     scaling generated by the initial code generation phase.
-
-     When optimizing, the two shift operations will be optimized away.  But
-     at -O0 the code will still have them.  */
-  if (GET_CODE (x) == PLUS)
+  if (GET_CODE (x) == PLUS
+      && GET_CODE (XEXP (x, 0)) == REG
+      && ! REGNO_PTR_FRAME_P (REGNO (XEXP (x, 0))) 
+      && GET_CODE (XEXP (x, 1)) == CONST_INT
+      && ! ubicom32_is_valid_offset (mode, INTVAL (XEXP (x, 1))))
     {
-      if (REG_P (XEXP (x, 0)) && REG_P (XEXP (x, 1))
-	  && (mode == SImode || mode == HImode))
-	{
-	  rtx undo_scale, new_base, new_index, old_base, old_index;
-	  enum machine_mode addr_mode;
+      rtx base;
+      rtx plus;
+      rtx new_rtx;
+      HOST_WIDE_INT val = INTVAL (XEXP (x, 1));
+      HOST_WIDE_INT low = val & ubicom32_get_valid_offset_mask (mode);
+      HOST_WIDE_INT high = val ^ low;
 
-	  addr_mode = GET_MODE (x);
-	  old_base = XEXP (x, 0);
-	  old_index = XEXP (x, 1);
+      if (val < 0)
+	return NULL_RTX;
 
-	  /* Create a new base+index*scale address.  */
-	  newx = copy_rtx (x);
-	  new_base = old_base;
-	  new_index = gen_rtx_MULT (addr_mode, old_index,
-				    GEN_INT (GET_MODE_SIZE (mode)));
-	  XEXP (newx, 0) = new_base;
-	  XEXP (newx, 1) = new_index;
+      if (! low)
+	return NULL_RTX;
 
-	  /* Generate code to undo the explict scaling initially generated.  */
-	  undo_scale
-	    = gen_rtx_ASHIFTRT (addr_mode, old_index,
-				GEN_INT (exact_log2 (GET_MODE_SIZE (mode))));
-	  emit_insn (gen_rtx_SET (addr_mode, old_index, undo_scale));
-	}
+      /* Reload the high part into a base reg; leave the low part
+	 in the mem directly.  */
+      base = XEXP (x, 0);
+      if (! ubicom32_is_base_reg (base, 0))
+	base = copy_to_mode_reg (Pmode, base);
+
+      plus = expand_simple_binop (Pmode, PLUS,
+				  gen_int_mode (high, Pmode),
+				  base, NULL, 0, OPTAB_WIDEN);
+      new_rtx = plus_constant (plus, low);
+
+      return new_rtx;
     }
-  else if (GET_CODE (x) == SYMBOL_REF)
+
+  return NULL_RTX;
+}
+
+/* Try a machine-dependent way of reloading an illegitimate address AD
+   operand.  If we find one, push the reload and and return the new address.
+
+   MODE is the mode of the enclosing MEM.  OPNUM is the operand number
+   and TYPE is the reload type of the current reload.  */
+
+rtx 
+ubicom32_legitimize_reload_address (rtx ad, enum machine_mode mode,
+				    int opnum, int type)
+{
+  if (GET_CODE (ad) == PLUS
+      && GET_CODE (XEXP (ad, 0)) == PLUS
+      && GET_CODE (XEXP (XEXP (ad, 0), 0)) == REG
+      && GET_CODE (XEXP (XEXP (ad, 0), 1)) == CONST_INT
+      && GET_CODE (XEXP (ad, 1)) == CONST_INT)
     {
-      rtx tem = gen_reg_rtx (Pmode);
-      
-      emit_insn (gen_movsi_high (tem, x));
-      newx = gen_rtx_LO_SUM (Pmode, tem, x);
+      push_reload (XEXP (ad, 0), NULL_RTX, &XEXP (ad, 0), NULL,
+		   BASE_REG_CLASS, Pmode, VOIDmode, 0, 0,
+		   opnum, (enum reload_type) type);
+      return ad;
     }
-  return newx;
+
+  if (GET_CODE (ad) == PLUS
+      && GET_CODE (XEXP (ad, 0)) == REG
+      && REGNO (XEXP (ad, 0)) < FIRST_PSEUDO_REGISTER
+      && REGNO_OK_FOR_BASE_P (REGNO (XEXP (ad, 0)))
+      && GET_CODE (XEXP (ad, 1)) == CONST_INT
+      && ! ubicom32_is_valid_offset (mode, INTVAL (XEXP (ad, 1))))
+    {
+      rtx temp;
+      rtx new_rtx;
+      HOST_WIDE_INT val = INTVAL (XEXP (ad, 1));
+      HOST_WIDE_INT low = val & ubicom32_get_valid_offset_mask (mode);
+      HOST_WIDE_INT high = val ^ low;
+
+      /* Reload the high part into a base reg; leave the low part
+	 in the mem directly.  */
+      temp = gen_rtx_PLUS (Pmode, XEXP (ad, 0), GEN_INT (high));
+      new_rtx = gen_rtx_PLUS (Pmode, temp, GEN_INT (low));
+
+      push_reload (XEXP (new_rtx, 0), NULL_RTX, &XEXP (new_rtx, 0), NULL,
+		   BASE_REG_CLASS, Pmode, VOIDmode, 0, 0,
+		   opnum, (enum reload_type) type);
+      return new_rtx;
+    }
+
+  return NULL_RTX;
 }
 
 /* Compute a (partial) cost for rtx X.  Return true if the complete
@@ -1679,7 +1808,7 @@ ubicom32_rtx_costs (rtx x, int code, int outer_code, int *total,
 	  return true;
 	}
 
-      *total = COSTS_N_INSNS (2);
+      *total = COSTS_N_INSNS (3);
       return true;
 
     case CONST_DOUBLE:
@@ -1695,12 +1824,7 @@ ubicom32_rtx_costs (rtx x, int code, int outer_code, int *total,
       return true;
 
     case IF_THEN_ELSE:
-      /* Conditional branches based on CC0 are default cost, but
-         ones based on anything else cost 2 instructions.  */
-      if (GET_CODE (XEXP (XEXP (x, 0), 0)) == CC0)
-        *total = COSTS_N_INSNS (1);
-      else
-        *total = COSTS_N_INSNS (2);
+      *total = COSTS_N_INSNS (1);
       return true;
 
     case LABEL_REF:
@@ -1720,7 +1844,6 @@ ubicom32_rtx_costs (rtx x, int code, int outer_code, int *total,
     case ZERO_EXTEND:
     case ZERO_EXTRACT:
     case COMPARE:
-    case NE:
       if (outer_code == SET)
         *total = COSTS_N_INSNS (1);
       return true;
@@ -1810,289 +1933,6 @@ ubicom32_function_epilogue (FILE *file ATTRIBUTE_UNUSED,
   ubicom32_reorg_completed = 0;  
 }
 
-/* See if we can remove this compare instruction because we've just
-   executed a similar comparison. */
-
-int
-ubicom32_can_remove_this_compare_insn_p (rtx compare_insn)
-{
-  rtx comp_rtx;
-  rtx insn;
-
-  comp_rtx = PATTERN (compare_insn);
-
-  for (insn = prev_nonnote_insn (compare_insn); insn; insn = prev_nonnote_insn (insn))
-    {
-      rtx set;
-
-      if (JUMP_P (insn))
-        {
-          set = (GET_CODE (PATTERN (insn)) == SET) ? PATTERN (insn) : NULL_RTX;
-	  if (set != NULL_RTX
-	      && GET_CODE (XEXP (set, 0)) == PC
-	      && GET_CODE (XEXP (set, 1)) == IF_THEN_ELSE
-	      && GET_CODE (XEXP (XEXP (XEXP (set, 1), 0), 0)) == CC0
-	      && CONST_INT_P (XEXP (XEXP (XEXP (set, 1), 0), 1))
-	      && GET_CODE (XEXP (XEXP (set, 1), 1)) == LABEL_REF
-	      && GET_CODE (XEXP (XEXP (set, 1), 2)) == PC)
-	    continue;
-
-	  return 0;
-	}
-
-      if (! NONJUMP_INSN_P (insn))
-	return 0;
-
-      set = (GET_CODE (PATTERN (insn)) == SET) ? PATTERN (insn) : NULL_RTX;
-      if (set == NULL_RTX)
-	return 0;
-
-      if (GET_CODE (SET_DEST (set)) != CC0)
-	return 0;
-
-      if (rtx_equal_p (set, comp_rtx))
-	return 1;
-
-      return 0;
-    }
-
-  return 0;
-}
-
-/* Reverse-propagate reg move instructions.  Scan backwards through a
-   function, looking at where we see a set between two regs where the
-   source operand goes dead.  When we do we look backwards further to see
-   if the source or destination operands are actually used before the
-   source operand was itself set.  If we discover that there's no uses
-   then we update the instruction where we set the source to set the final
-   dest instead and delete the now-redundant set between the two.  */
-
-static void
-ubicom32_mdr_rev_prop_reg (void)
-{
-  rtx insn;
-
-  /* We need to make sure we have correct REG_DEAD notes before starting
-     here.  */
-  df_clear_flags (DF_NO_INSN_RESCAN);
-  df_note_add_problem ();
-  df_scan_alloc (NULL);
-  df_scan_blocks ();
-  df_analyze ();
-
-  for (insn = get_last_nonnote_insn ();
-       insn;
-       insn = prev_nonnote_insn (insn))
-    {
-      rtx set;
-      rtx insn2;
-
-      if (! NONJUMP_INSN_P (insn))
-	continue;
-
-      set = (GET_CODE (PATTERN (insn)) == SET) ? PATTERN (insn) : NULL_RTX;
-      if (set == NULL_RTX)
-	continue;
-
-      if (! REG_P (SET_DEST (set))
-	  || ! REG_P (SET_SRC (set))
-	  || ! find_regno_note (insn, REG_DEAD, REGNO (SET_SRC (set))))
-	continue;
-
-      for (insn2 = prev_nonnote_insn (insn);
-	   insn2;
-	   insn2 = prev_nonnote_insn (insn2))
-        {
-	  rtx set2;
-
-	  if (! NONJUMP_INSN_P (insn2))
-	    break;
-
-          set2 = (GET_CODE (PATTERN (insn2)) == SET) ? PATTERN (insn2) : NULL_RTX;
-	  if (set2 == NULL_RTX)
-	    break;
-
-	  if (rtx_equal_p (SET_DEST (set2), SET_SRC (set)))
-	    {
-	      if (reg_overlap_mentioned_p (SET_DEST (set), SET_SRC (set2)))
-		break;
-
-	      if (validate_replace_rtx_part (SET_DEST (set2),
-				      	     SET_DEST (set),
-					     &XEXP (set2, 0), insn2))
-	        SET_INSN_DELETED (insn);
-
-	      break;
-	    }
-
-	  if (reg_overlap_mentioned_p (SET_DEST (set), set2))
-	    break;
-
-	  if (reg_overlap_mentioned_p (SET_SRC (set), set2))
-	    break;
-	}
-    }
-}
-
-/* Assist the following function, ubicom32_mdr_fwd_prop_reg ().  */
-
-static void
-ubicom32_mdr_fwd_prop_reg_1 (rtx first_insn, rtx orig, rtx equiv)
-{
-  rtx try_insn;
-
-  for (try_insn = next_nonnote_insn (first_insn);
-       try_insn;
-       try_insn = next_nonnote_insn (try_insn))
-    {
-      rtx set;
-      rtx note;
-      rtx dest;
-
-      /* Look at if we a jump of some form.  If we do then try to continue
-         propagating the move at the jump target too.  */
-      if (JUMP_P (try_insn) && JUMP_LABEL (try_insn))
-	{
-	  rtx target_insn = JUMP_LABEL (try_insn);
-	  rtx pat = PATTERN (try_insn);
-	  int nuses = LABEL_NUSES (target_insn);
-
-	  /* We need to look at continuing our move propagation at our branch
-	     target site, but must be careful that it's not disappeared!  */
-	  if (! NOTE_P (target_insn)
-	      && GET_CODE (pat) == SET
-	      && nuses == 1
-	      && prev_nonnote_insn (target_insn)
-	      && BARRIER_P (prev_nonnote_insn (target_insn)))
-	    ubicom32_mdr_fwd_prop_reg_1 (target_insn, orig, equiv);
-	}
-
-      if ((! JUMP_P (try_insn)) && (! NONJUMP_INSN_P (try_insn)))
-	break;
-
-      set = (GET_CODE (PATTERN (try_insn)) == SET) ? PATTERN (try_insn) : NULL_RTX;
-      if (set == NULL_RTX)
-	break;
-
-      if (GET_MODE_SIZE (GET_MODE (SET_DEST (set))) > GET_MODE_SIZE (SImode))
-	break;
-
-      validate_replace_rtx_part (orig, equiv, &XEXP (set, 1), try_insn);
-
-      note = find_regno_note (try_insn, REG_DEAD, REGNO (orig));
-      if (note)
-        remove_note (try_insn, note);
-
-      /* Decide if that's as far as we go now! */
-      dest = SET_DEST (set);
-
-      if (GET_CODE (dest) == ZERO_EXTRACT
-	  || GET_CODE (dest) == SIGN_EXTRACT)
-	dest = XEXP (dest, 0);
-
-      /* If our destination RTX is mentioned or equivalent to our equivalent
-         or original register then we can't continue.  */
-      if (reg_overlap_mentioned_p (dest, equiv)
-	  || reg_overlap_mentioned_p (dest, orig))
-	break;
-
-      /* If we've just written to memory and our equivalence is a memory
-         expression then make a defensive assumption that we must stop here.
-	 Proper alias analysis would allow us to make more progress.  */
-      if (MEM_P (equiv) && MEM_P (SET_DEST (set)))
-	break;
-    }
-}
-
-/* Try propagating register move instructions forwards.  It may be that we
-   can replace a register use with an equivalent expression that already
-   holds the same value and thus allow one or more register loads to
-   be eliminated. */
-
-static void
-ubicom32_mdr_fwd_prop_reg (void)
-{
-  rtx insn;
-
-  for (insn = get_first_nonnote_insn ();
-       insn;
-       insn = next_nonnote_insn (insn))
-    {
-      rtx set;
-
-      if (! NONJUMP_INSN_P (insn))
-	continue;
-
-      set = (GET_CODE (PATTERN (insn)) == SET) ? PATTERN (insn) : NULL_RTX;
-      if (set == NULL_RTX)
-	continue;
-
-      /* If we're not setting a data register then we're not interested.  */
-      if (! ubicom32_data_register_operand (SET_DEST (set),
-					    GET_MODE (SET_SRC (set))))
-	continue;
-
-      /* If we've got an address register as our equivalent then we're not
-         interested at the moment because of the potential for uses of an
-	 address register with post/pre
-	 incrementing/decrementing/modification.  */
-      if (ubicom32_address_register_operand (SET_SRC (set),
-					     GET_MODE (SET_SRC (set))))
-	continue;
-
-      /* If our data register isn't being set to another REG or a simple MEM
-         then we're also not interested.  By simple MEM we mean one that
-	 doesn't use post/pre incrementing/decrementing/modification and
-	 isn't volatile.  */
-      if (! (REG_P (SET_SRC (set))
-	     || (MEM_P (SET_SRC (set))
-		 && ! MEM_VOLATILE_P (SET_SRC (set))
-		 && ! ubicom32_mode_dependent_address (XEXP (SET_SRC (set),
-		 				       0)))))
-	continue;
-
-      /* Is there an overlap between our destination and source?  If yes
-         then that's no good either.  */
-      if (reg_overlap_mentioned_p (SET_DEST (set), SET_SRC (set)))
-	continue;
-
-      /* If we're dealing with more than a word then that's a problem
-         too.  */
-      if (GET_MODE_SIZE (GET_MODE (SET_SRC (set))) > GET_MODE_SIZE (SImode))
-	continue;
-
-      ubicom32_mdr_fwd_prop_reg_1 (insn, SET_DEST (set), SET_SRC (set));
-    }
-
-  df_clear_flags (DF_NO_INSN_RESCAN);
-  df_note_add_problem ();
-  df_scan_alloc (NULL);
-  df_scan_blocks ();
-  df_analyze ();
-
-  for (insn = get_first_nonnote_insn ();
-       insn;
-       insn = next_nonnote_insn (insn))
-    {
-      rtx set;
-      rtx note;
-
-      if (! NONJUMP_INSN_P (insn))
-	continue;
-
-      set = (GET_CODE (PATTERN (insn)) == SET) ? PATTERN (insn) : NULL_RTX;
-      if (set == NULL_RTX)
-	continue;
-
-      if (!nonimmediate_operand (SET_SRC (set), GET_MODE (set)))
-	continue;
-
-      note = find_regno_note (insn, REG_UNUSED, REGNO (SET_DEST (set)));
-      if (note)
-        SET_INSN_DELETED (insn);
-    }
-}
-
 static void
 ubicom32_mdr_rev_prop_volatile (void)
 {
@@ -2111,6 +1951,7 @@ ubicom32_mdr_rev_prop_volatile (void)
        insn = prev_nonnote_insn (insn))
     {
       rtx set;
+      rtx par;
       rtx set2;
       rtx set2_src;
       rtx insn2;
@@ -2139,9 +1980,13 @@ ubicom32_mdr_rev_prop_volatile (void)
       if (! NONJUMP_INSN_P (insn2))
 	continue;
 
-      set2 = (GET_CODE (PATTERN (insn2)) == SET) ? PATTERN (insn2) : NULL_RTX;
-      if (set2 == NULL_RTX)
-        continue;
+      par = (GET_CODE (PATTERN (insn2)) == PARALLEL) ? PATTERN (insn2) : NULL_RTX;
+      if (par == NULL_RTX)
+	continue;
+
+      set2 = XVECEXP (par, 0, 0);
+      if (GET_CODE (set2) != SET)
+	continue;
 
       set2_src = SET_SRC (set2);
       if (GET_CODE (set2_src) != AND
@@ -2184,6 +2029,7 @@ ubicom32_mdr_fwd_prop_volatile (void)
        insn = next_nonnote_insn (insn))
     {
       rtx set;
+      rtx par;
       rtx set2;
       rtx set2_src;
       rtx insn2;
@@ -2214,8 +2060,12 @@ ubicom32_mdr_fwd_prop_volatile (void)
       if (! INSN_P (insn2))
 	continue;
 
-      set2 = (GET_CODE (PATTERN (insn2)) == SET) ? PATTERN (insn2) : NULL_RTX;
-      if (set2 == NULL_RTX)
+      par = (GET_CODE (PATTERN (insn2)) == PARALLEL) ? PATTERN (insn2) : NULL_RTX;
+      if (par == NULL_RTX)
+	continue;
+
+      set2 = XVECEXP (par, 0, 0);
+      if (GET_CODE (set2) != SET)
 	continue;
 
       note = find_regno_note (insn2, REG_DEAD, REGNO (SET_DEST (set)));
@@ -2243,131 +2093,13 @@ ubicom32_mdr_fwd_prop_volatile (void)
     }
 }
 
-/* Replace some code sequences with others that set condition code bits
-   in useful ways so that we can eliminate instructions.  */
-
-static void
-ubicom32_mdr_cond_jump_peephole (void)
-{
-  rtx insn;
-
-  for (insn = get_first_nonnote_insn ();
-       insn;
-       insn = next_nonnote_insn (insn))
-    {
-      rtx set;
-      rtx insn2;
-      rtx set2;
-      rtx set2src;
-      rtx insn3;
-      rtx set3;
-      rtx set3op;
-
-      /* All of the patterns we're interested in involve a set instruction,
-	 followed by a CC0 setter and then a conditional jump so we may as
-	 well just look for those sequences first.  */
-      if (! NONJUMP_INSN_P (insn))
-	continue;
-
-      set = single_set (insn);
-      if (! set)
-	continue;
-
-      insn2 = next_nonnote_insn (insn);
-      if (! insn2)
-	continue;
-
-      set2 = single_set (insn2);
-      if (! set2)
-	continue;
-
-      if (! sets_cc0_p (set2))
-	continue;
-
-      set2src = SET_SRC (set2);
-
-      insn3 = next_nonnote_insn (insn2);
-      if (! insn3)
-	continue;
-
-      if (! any_condjump_p (insn3))
-	continue;
-
-      set3 = single_set (insn3);
-      set3op = XEXP (SET_SRC (set3), 0);
-
-      /* Look for another type of movsi followed by a compare
-         with zero of either the source or destination operand.  */
-      if (nonimmediate_operand (SET_DEST (set), SImode)
-	  && GET_MODE (SET_DEST (set)) == SImode
-	  && ubicom32_data_register_operand (SET_SRC (set), SImode)
-	  && (rtx_equal_p (SET_DEST (set), set2src)
-	      || rtx_equal_p (SET_SRC (set), set2src))
-	  && (GET_CODE (set3op) == EQ
-	      || GET_CODE (set3op) == NE)
-	  && GET_CODE (XEXP (set3op, 0)) == CC0
-	  && rtx_equal_p (XEXP (set3op, 1), const0_rtx))
-	{
-	  emit_insn_before (gen_movsi_and_cmpsi_const_int_0_2 (
-			      SET_SRC (set),
-			      SET_DEST (set)),
-			    insn3);
-	  delete_insn (insn2);
-	  delete_insn (insn);
-	  continue;
-	}
-
-      /* Look for an addsi3 followed by a compare with zero.  The add.4
-	 opcode sets all flags in the same way as the compare.  */
-// XXX - we've restricted this to NE and EQ for now - need to look at condition codes!
-      if (nonimmediate_operand (SET_DEST (set), SImode)
-	  && GET_MODE (SET_DEST (set)) == SImode
-	  && GET_CODE (SET_SRC (set)) == PLUS
-	  && ubicom32_data_register_operand (XEXP (SET_SRC (set), 0), SImode)
-	  && ubicom32_arith_operand (XEXP (SET_SRC (set), 1), SImode)
-	  && rtx_equal_p (SET_DEST (set), set2src)
-	  && (GET_CODE (set3op) == EQ
-	      || GET_CODE (set3op) == NE)
-	  && GET_CODE (XEXP (set3op, 0)) == CC0
-	  && rtx_equal_p (XEXP (set3op, 1), const0_rtx))
-	{
-	  rtx note = NULL_RTX;
-
-	  if (REG_P (SET_DEST (set2)))
-	    note = find_regno_note (insn2, REG_DEAD,
-			    	    REGNO (SET_DEST (set2)));
-	  if (note != NULL_RTX)
-	    emit_insn_before (gen_addsi3_and_cmpsi_const_int_0_1 (
-			        XEXP (SET_SRC (set), 0),
-			        XEXP (SET_SRC (set), 1)),
-			      insn3);
-	  else
-	    emit_insn_before (gen_addsi3_and_cmpsi_const_int_0_2 (
-			        SET_DEST (set),
-			        XEXP (SET_SRC (set), 0),
-			        XEXP (SET_SRC (set), 1)),
-			      insn3);
-	  delete_insn (insn2);
-	  delete_insn (insn);
-	  continue;
-	}
-    }
-}
-
 static void
 ubicom32_machine_dependent_reorg (void)
 {
   if (optimize_size || optimize >= 1)
     {
-//      ubicom32_mdr_rev_prop_reg ();
-//      ubicom32_mdr_fwd_prop_reg ();
       ubicom32_mdr_rev_prop_volatile ();
       ubicom32_mdr_fwd_prop_volatile ();
-
-      /* Implement a few conditional jump peepholes.  It would be easier
-         to do these with define_peephole patterns if we could get at the
-         branch probabilities but unfortunately we can't!  */
-      ubicom32_mdr_cond_jump_peephole ();
 
       delete_trivially_dead_insns (get_insns(), max_reg_num());
     }
@@ -2380,40 +2112,8 @@ ubicom32_output_cond_jump (rtx insn, rtx cond, rtx target)
 {
   rtx note;
   int mostly_false_jump;
-  rtx pattern;
-  rtx cc_setter;
   rtx xoperands[2];
-  rtx x = NULL;
-  enum machine_mode cc0_mode0;
-  enum machine_mode cc0_mode1;
-  rtx set_src;
-
-  cc_setter = prev_cc0_setter (insn);
-  if (! cc_setter)
-    abort ();
-
-  pattern = PATTERN (cc_setter);
-  if (GET_CODE (pattern) == PARALLEL)
-    {
-      int j;
-
-      for (j = 0; j < XVECLEN (pattern, 0); j++)
-	{
-	  rtx px = XVECEXP (pattern, 0, j);
-
-	  if (GET_CODE (px) == SET
-	      && GET_CODE (SET_DEST (px)) == CC0)
-	    {
-	      x = px;
-	      break;
-	    }
-	}
-    }
-  else
-    x = pattern;
-
-  if (! x)
-    abort ();
+  rtx cc_reg;
 
   note = find_reg_note (insn, REG_BR_PROB, 0);
   mostly_false_jump = !note || (INTVAL (XEXP (note, 0))
@@ -2421,23 +2121,11 @@ ubicom32_output_cond_jump (rtx insn, rtx cond, rtx target)
 
   xoperands[0] = target;
   xoperands[1] = cond;
+  cc_reg = XEXP (cond, 0);
 
-  /* Look at the source of the CC0 setter.  We need to work out what mode
-    we're basing our comparisons on.  */
-  set_src = SET_SRC (x);
-  if (GET_CODE (set_src) != COMPARE)
-    {
-      cc0_mode0 = GET_MODE (set_src);
-      cc0_mode1 = VOIDmode;
-    }
-  else
-    {
-      cc0_mode0 = GET_MODE (XEXP (set_src, 0));
-      cc0_mode1 = GET_MODE (XEXP (set_src, 1));
-    }
-
-  if (cc0_mode0 == DImode || cc0_mode1 == DImode
-      || cc0_mode0 == SImode || cc0_mode1 == SImode)
+  if (GET_MODE (cc_reg) == CCWmode
+      || GET_MODE (cc_reg) == CCWZmode
+      || GET_MODE (cc_reg) == CCWZNmode)
     {
       if (mostly_false_jump)
         output_asm_insn ("jmp%b1.w.f\t%0", xoperands);
@@ -2446,43 +2134,9 @@ ubicom32_output_cond_jump (rtx insn, rtx cond, rtx target)
       return;
     }
 
-  if (cc0_mode0 == HImode || cc0_mode1 == HImode
-      || cc0_mode0 == QImode || cc0_mode1 == QImode)
-    {
-      if (mostly_false_jump)
-        output_asm_insn ("jmp%b1.s.f\t%0", xoperands);
-      else
-        output_asm_insn ("jmp%b1.s.t\t%0", xoperands);
-      return;
-    }
-
-  abort ();
-}
-
-void
-ubicom32_output_if_then_else_jcc (rtx insn, rtx cond, enum machine_mode jcc_mode, rtx target)
-{
-  rtx note;
-  int mostly_false_jump;
-  rtx xoperands[2];
-
-  note = find_reg_note (insn, REG_BR_PROB, 0);
-  mostly_false_jump = !note || (INTVAL (XEXP (note, 0))
-				<= REG_BR_PROB_BASE / 2);
-
-  xoperands[0] = target;
-  xoperands[1] = cond;
-
-  if (jcc_mode == DImode || jcc_mode == SImode)
-    {
-      if (mostly_false_jump)
-        output_asm_insn ("jmp%b1.w.f\t%0", xoperands);
-      else
-        output_asm_insn ("jmp%b1.w.t\t%0", xoperands);
-      return;
-    }
-
-  if (jcc_mode == HImode || jcc_mode == QImode)
+  if (GET_MODE (cc_reg) == CCSmode
+      || GET_MODE (cc_reg) == CCSZmode
+      || GET_MODE (cc_reg) == CCSZNmode)
     {
       if (mostly_false_jump)
         output_asm_insn ("jmp%b1.s.f\t%0", xoperands);

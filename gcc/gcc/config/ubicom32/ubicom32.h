@@ -202,10 +202,13 @@ extern int ubicom32_can_use_calli_to_ret;
    arrange to be able to eliminate it.  */
 #define ARG_POINTER_REGNUM 29
 
+/* Pseudo-reg for condition code.  */
+#define CC_REGNUM 30
+
 /* Number of hardware registers known to the compiler.  They receive numbers 0
    through `FIRST_PSEUDO_REGISTER-1'; thus, the first pseudo register's number
    really is assigned the number `FIRST_PSEUDO_REGISTER'.  */
-#define FIRST_PSEUDO_REGISTER 30
+#define FIRST_PSEUDO_REGISTER 31
 
 /* An initializer that says which registers are used for fixed purposes all
    throughout the compiled code and are therefore not available for general
@@ -231,7 +234,8 @@ extern int ubicom32_can_use_calli_to_ret;
     0, 0, 			/* acc0 hi/lo */	\
     0,				/* source3 */		\
     0, 0,			/* acc1 hi/lo */	\
-    1				/* arg */		\
+    1,				/* arg */		\
+    1				/* cc */		\
   }
 
 /* Like `FIXED_REGISTERS' but has 1 for each register that is clobbered (in
@@ -250,7 +254,8 @@ extern int ubicom32_can_use_calli_to_ret;
     1, 1,			/* acc0 hi/lo */	\
     1,				/* source3 */		\
     1, 1,			/* acc1 hi/lo */	\
-    1				/* arg */		\
+    1,				/* arg */		\
+    1				/* cc */		\
   }
 
 /* How to refer to registers in assembler output.
@@ -267,7 +272,8 @@ extern int ubicom32_can_use_calli_to_ret;
     "acc0_hi", "acc0_lo",					\
     "source3",							\
     "acc1_hi", "acc1_lo",					\
-    "arg"							\
+    "arg",							\
+    "cc"							\
   }
 
 /* A C expression to determine whether it is worthwhile to consider
@@ -343,6 +349,7 @@ enum reg_class
   ADDRESS_REGS,
   ACC_LO_REGS, 
   ACC_REGS,
+  CC_REG,
   DATA_ACC_REGS,
   SOURCE3_REG,
   GENERAL_REGS,
@@ -363,6 +370,7 @@ enum reg_class
   "ADDRESS_REGS",		\
   "ACC_LO_REGS",		\
   "ACC_REGS",			\
+  "CC_REG",			\
   "DATA_ACC_REGS",		\
   "SOURCE3_REG",		\
   "GENERAL_REGS",		\
@@ -387,6 +395,7 @@ enum reg_class
   {0x20fe0000},			/* ADDRESS_REGS */		\
   {0x12000000},			/* ACC_LO_REGS */		\
   {0x1b000000},			/* ACC_REGS */			\
+  {0x40000000},			/* CC_REG */			\
   {0x1b00ffff},			/* DATA_ACC_REGS */		\
   {0x04000000},			/* SOURGE3_REG */		\
   {0x3bfeffff},			/* GENERAL_REGS */		\
@@ -402,8 +411,7 @@ extern enum reg_class const ubicom32_regclass_map[FIRST_PSEUDO_REGISTER];
 
 #define IRA_COVER_CLASSES               \
 {                                       \
-  DATA_ACC_REGS,			\
-  ADDRESS_REGS,				\
+  GENERAL_REGS,				\
   SOURCE3_REG,				\
   LIM_REG_CLASSES 		        \
 }
@@ -982,6 +990,52 @@ struct cum_arg
   if (ubicom32_legitimate_address (MODE, X, 0)) goto ADDR;
 #endif
 
+/* Try machine-dependent ways of modifying an illegitimate address
+   to be legitimate.  If we find one, return the new, valid address.
+   This macro is used in only one place: `memory_address' in explow.c.
+
+   OLDX is the address as it was before break_out_memory_refs was called.
+   In some cases it is useful to look at this to decide what needs to be done.
+
+   MODE and WIN are passed so that this macro can use
+   GO_IF_LEGITIMATE_ADDRESS.
+
+   It is always safe for this macro to do nothing.  It exists to recognize
+   opportunities to optimize the output.
+
+   On RS/6000, first check for the sum of a register with a constant
+   integer that is out of range.  If so, generate code to add the
+   constant with the low-order 16 bits masked to the register and force
+   this result into another register (this can be done with `cau').
+   Then generate an address of REG+(CONST&0xffff), allowing for the
+   possibility of bit 16 being a one.
+
+   Then check for the sum of a register and something not constant, try to
+   load the other things into a register and return the sum.  */
+
+#define LEGITIMIZE_ADDRESS(X, OLDX, MODE, WIN)			\
+{								\
+   rtx result = ubicom32_legitimize_address (X, OLDX, MODE);	\
+   if (result != NULL_RTX)					\
+     {								\
+       (X) = result;						\
+       goto WIN;						\
+     }								\
+}
+
+/* Try a machine-dependent way of reloading an illegitimate address
+   operand.  If we find one, push the reload and jump to WIN.  This
+   macro is used in only one place: `find_reloads_address' in reload.c.  */
+#define LEGITIMIZE_RELOAD_ADDRESS(AD, MODE, OPNUM, TYPE, IND, WIN)	\
+{									\
+  rtx new_rtx = ubicom32_legitimize_reload_address (AD, MODE, OPNUM, (int)(TYPE));	\
+  if (new_rtx)								\
+    {									\
+      (AD) = new_rtx;							\
+      goto WIN;								\
+    }									\
+}
+
 /* A C compound statement that attempts to replace X, which is an
    address that needs reloading, with a valid memory address for an
    operand of mode MODE.  WIN will be a C statement label elsewhere
@@ -1025,6 +1079,7 @@ struct cum_arg
    top level, you'll need to replace first the top leve It is not
    necessary for this macro to come up with a legitimate address;
    but often a machine-dependent strategy can generate better code.  */
+#if 0
 #define LEGITIMIZE_RELOAD_ADDRESS(X, MODE, OPNUM, TYPE, IND_LEVELS, WIN)      \
 do {									      \
   /* We must recognize output that we have already generated ourselves.  */ \
@@ -1068,6 +1123,7 @@ do {									      \
       goto WIN;								\
     }									\
 } while (0)
+#endif
 
 /* A C statement or compound statement with a conditional `goto LABEL;'
    executed if memory address X (an RTX) can have different meanings depending
@@ -1091,45 +1147,12 @@ do {									      \
    `CONSTANT_P' is valid.  */
 #define LEGITIMATE_CONSTANT_P(X) (1)
 
-/* A C compound statement to set the components of `cc_status' appropriately
-   for an insn INSN whose body is EXP.  It is this macro's responsibility to
-   recognize insns that set the condition code as a byproduct of other activity
-   as well as those that explicitly set `(cc0)'.
-
-   This macro is not used on machines that do not use `cc0'.
-
-   If there are insns that do not set the condition code but do alter other
-   machine registers, this macro must check to see whether they invalidate the
-   expressions that the condition code is recorded as reflecting.  For example,
-   on the 68000, insns that store in address registers do not set the condition
-   code, which means that usually `NOTICE_UPDATE_CC' can leave `cc_status'
-   unaltered for such insns.  But suppose that the previous insn set the
-   condition code based on location `a4@(102)' and the current insn stores a
-   new value in `a4'.  Although the condition code is not changed by this, it
-   will no longer be true that it reflects the contents of `a4@(102)'.
-   Therefore, `NOTICE_UPDATE_CC' must alter `cc_status' in this case to say
-   that nothing is known about the condition code value.
-
-   The definition of `NOTICE_UPDATE_CC' must be prepared to deal with the
-   results of peephole optimization: insns whose patterns are `parallel' RTXs
-   containing various `reg', `mem' or constants which are just the operands.
-   The RTL structure of these insns is not sufficient to indicate what the
-   insns actually do.  What `NOTICE_UPDATE_CC' should do when it sees one is
-   just to run `CC_STATUS_INIT'.
-
-   A possible definition of `NOTICE_UPDATE_CC' is to call a function that looks
-   at an attribute named, for example, `cc'.  This avoids having detailed
-   information about patterns in two places, the `md' file and in
-   `NOTICE_UPDATE_CC'.  */
-#define NOTICE_UPDATE_CC(EXP, INSN) notice_update_cc(EXP, INSN)
-
-/* Store in cc_status the expressions
-   that the condition codes will describe
-   after execution of an instruction whose pattern is EXP.
-   Do not alter them if the instruction would not alter the cc's.  */
-
 /* Moves between registers are pretty-much single instructions for Ubicom32.  */
 #define REGISTER_MOVE_COST(MODE, FROM, TO) 2
+
+/* This is a little bit of magic from the S390 port that wins 2% on code
+   size when building the Linux kernel!  */
+#define IRA_HARD_REGNO_ADD_COST_MULTIPLIER(regno) 0.5
 
 #define MEMORY_MOVE_COST(MODE, CLASS, IN) \
   (2 + memory_move_secondary_cost ((MODE), (CLASS), (IN)))
@@ -1160,6 +1183,10 @@ do {									      \
    let the compiler extract function addresses as common subexpressions
    into an address register.  */
 #define NO_FUNCTION_CSE
+
+#define SELECT_CC_MODE(OP, X, Y) ubicom32_select_cc_mode (OP, X, Y)
+
+#define REVERSIBLE_CC_MODE(MODE) 1
 
 /* Dividing the output into sections.  */
 
@@ -1579,3 +1606,6 @@ do {									\
 #endif
 
 #define DTORS_SECTION_ASM_OP   "\t.section .dtors,\"aw\""
+
+extern rtx ubicom32_compare_op0;
+extern rtx ubicom32_compare_op1; 

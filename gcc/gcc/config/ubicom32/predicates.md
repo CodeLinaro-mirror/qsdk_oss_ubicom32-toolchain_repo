@@ -258,3 +258,7 @@
   return (GET_CODE (op) == SYMBOL_REF || GET_CODE (op) == REG);
 })
 
+(define_special_predicate "ubicom32_cc_register"
+  (and (match_code "reg")
+       (match_test "REGNO (op) == CC_REGNUM")))
+
