@@ -1,4 +1,5 @@
-This is bfd.info, produced by makeinfo version 4.8 from bfd.texinfo.
+This is bfd.info, produced by makeinfo version 4.8 from
+/scratch/natg/ubicom32toolchain/bfd/doc/bfd.texinfo.
 
 START-INFO-DIR-ENTRY
 * Bfd: (bfd).                   The Binary File Descriptor library.
@@ -6273,6 +6274,11 @@ i960 KB, and 68020 and 68030 for Motorola 68020 and 68030.
        bfd_arch_ip2k,      /* Ubicom IP2K microcontrollers. */
      #define bfd_mach_ip2022        1
      #define bfd_mach_ip2022ext     2
+       bfd_arch_ubicom32,
+     #define bfd_mach_ubicom32          0
+     #define bfd_mach_ubicom32dsp       1
+     #define bfd_mach_ubicom32ver4      2
+     #define bfd_mach_ubicom32posix     3
       bfd_arch_iq2000,     /* Vitesse IQ2000.  */
      #define bfd_mach_iq2000        1
      #define bfd_mach_iq10          2
@@ -9329,11 +9335,11 @@ BFD Index
 * bfd_alloc2:                            Opening and Closing.
                                                              (line  219)
 * bfd_alt_mach_code:                     BFD front end.      (line  681)
-* bfd_arch_bits_per_address:             Architectures.      (line  501)
-* bfd_arch_bits_per_byte:                Architectures.      (line  493)
-* bfd_arch_get_compatible:               Architectures.      (line  436)
-* bfd_arch_list:                         Architectures.      (line  427)
-* bfd_arch_mach_octets_per_byte:         Architectures.      (line  570)
+* bfd_arch_bits_per_address:             Architectures.      (line  506)
+* bfd_arch_bits_per_byte:                Architectures.      (line  498)
+* bfd_arch_get_compatible:               Architectures.      (line  441)
+* bfd_arch_list:                         Architectures.      (line  432)
+* bfd_arch_mach_octets_per_byte:         Architectures.      (line  575)
 * BFD_ARELOC_BFIN_ADD:                   howto manager.      (line  966)
 * BFD_ARELOC_BFIN_ADDR:                  howto manager.      (line 1017)
 * BFD_ARELOC_BFIN_AND:                   howto manager.      (line  987)
@@ -9383,11 +9389,11 @@ BFD Index
                                                              (line  312)
 * bfd_decode_symclass:                   symbol handling functions.
                                                              (line  111)
-* bfd_default_arch_struct:               Architectures.      (line  448)
-* bfd_default_compatible:                Architectures.      (line  510)
+* bfd_default_arch_struct:               Architectures.      (line  453)
+* bfd_default_compatible:                Architectures.      (line  515)
 * bfd_default_reloc_type_lookup:         howto manager.      (line 2115)
-* bfd_default_scan:                      Architectures.      (line  519)
-* bfd_default_set_arch_mach:             Architectures.      (line  466)
+* bfd_default_scan:                      Architectures.      (line  524)
+* bfd_default_set_arch_mach:             Architectures.      (line  471)
 * bfd_demangle:                          BFD front end.      (line  779)
 * bfd_elf_find_section:                  elf.                (line   13)
 * bfd_emul_get_commonpagesize:           BFD front end.      (line  759)
@@ -9411,13 +9417,13 @@ BFD Index
 * bfd_generic_is_group_section:          section prototypes. (line  273)
 * bfd_generic_merge_sections:            howto manager.      (line 2156)
 * bfd_generic_relax_section:             howto manager.      (line 2133)
-* bfd_get_arch:                          Architectures.      (line  477)
-* bfd_get_arch_info:                     Architectures.      (line  529)
+* bfd_get_arch:                          Architectures.      (line  482)
+* bfd_get_arch_info:                     Architectures.      (line  534)
 * bfd_get_arch_size:                     BFD front end.      (line  444)
 * bfd_get_error:                         BFD front end.      (line  306)
 * bfd_get_error_handler:                 BFD front end.      (line  376)
 * bfd_get_gp_size:                       BFD front end.      (line  485)
-* bfd_get_mach:                          Architectures.      (line  485)
+* bfd_get_mach:                          Architectures.      (line  490)
 * bfd_get_mtime:                         BFD front end.      (line  820)
 * bfd_get_next_mapent:                   Archives.           (line   52)
 * bfd_get_reloc_code_name:               howto manager.      (line 2124)
@@ -9462,7 +9468,7 @@ BFD Index
 * bfd_link_split_section:                Writing the symbol table.
                                                              (line   44)
 * bfd_log2:                              Internal.           (line  164)
-* bfd_lookup_arch:                       Architectures.      (line  537)
+* bfd_lookup_arch:                       Architectures.      (line  542)
 * bfd_make_debug_symbol:                 symbol handling functions.
                                                              (line  102)
 * bfd_make_empty_symbol:                 symbol handling functions.
@@ -9479,7 +9485,7 @@ BFD Index
 * bfd_malloc_and_get_section:            section prototypes. (line  245)
 * bfd_map_over_sections:                 section prototypes. (line  155)
 * bfd_merge_private_bfd_data:            BFD front end.      (line  555)
-* bfd_octets_per_byte:                   Architectures.      (line  560)
+* bfd_octets_per_byte:                   Architectures.      (line  565)
 * bfd_open_file:                         File Caching.       (line   52)
 * bfd_openr:                             Opening and Closing.
                                                              (line   30)
@@ -9497,8 +9503,8 @@ BFD Index
 * bfd_preserve_save:                     BFD front end.      (line  703)
 * bfd_print_symbol_vandf:                symbol handling functions.
                                                              (line   70)
-* bfd_printable_arch_mach:               Architectures.      (line  548)
-* bfd_printable_name:                    Architectures.      (line  408)
+* bfd_printable_arch_mach:               Architectures.      (line  553)
+* bfd_printable_name:                    Architectures.      (line  413)
 * bfd_put_size:                          Internal.           (line   22)
 * BFD_RELOC_12_PCREL:                    howto manager.      (line   39)
 * BFD_RELOC_14:                          howto manager.      (line   31)
@@ -10699,14 +10705,14 @@ BFD Index
 * BFD_RELOC_Z8K_CALLR:                   howto manager.      (line 2095)
 * BFD_RELOC_Z8K_DISP7:                   howto manager.      (line 2092)
 * BFD_RELOC_Z8K_IMM4L:                   howto manager.      (line 2098)
-* bfd_scan_arch:                         Architectures.      (line  417)
+* bfd_scan_arch:                         Architectures.      (line  422)
 * bfd_scan_vma:                          BFD front end.      (line  505)
 * bfd_seach_for_target:                  bfd_target.         (line  464)
 * bfd_section_already_linked:            Writing the symbol table.
                                                              (line   55)
 * bfd_section_list_clear:                section prototypes. (line    8)
 * bfd_sections_find_if:                  section prototypes. (line  176)
-* bfd_set_arch_info:                     Architectures.      (line  458)
+* bfd_set_arch_info:                     Architectures.      (line  463)
 * bfd_set_archive_head:                  Archives.           (line   69)
 * bfd_set_default_target:                bfd_target.         (line  429)
 * bfd_set_error:                         BFD front end.      (line  315)
@@ -10757,67 +10763,67 @@ BFD Index
 
 
 Tag Table:
-Node: Top1045
-Node: Overview1384
-Node: History2435
-Node: How It Works3381
-Node: What BFD Version 2 Can Do4924
-Node: BFD information loss6239
-Node: Canonical format8771
-Node: BFD front end13143
-Node: Memory Usage43650
-Node: Initialization44878
-Node: Sections45337
-Node: Section Input45820
-Node: Section Output47185
-Node: typedef asection49671
-Node: section prototypes74252
-Node: Symbols83932
-Node: Reading Symbols85527
-Node: Writing Symbols86634
-Node: Mini Symbols88343
-Node: typedef asymbol89317
-Node: symbol handling functions94682
-Node: Archives100024
-Node: Formats103750
-Node: Relocations106698
-Node: typedef arelent107425
-Node: howto manager123236
-Node: Core Files191032
-Node: Targets192849
-Node: bfd_target194819
-Node: Architectures215124
-Node: Opening and Closing237607
-Node: Internal248871
-Node: File Caching255204
-Node: Linker Functions257118
-Node: Creating a Linker Hash Table258791
-Node: Adding Symbols to the Hash Table260529
-Node: Differing file formats261429
-Node: Adding symbols from an object file263154
-Node: Adding symbols from an archive265305
-Node: Performing the Final Link267719
-Node: Information provided by the linker268961
-Node: Relocating the section contents270115
-Node: Writing the symbol table271866
-Node: Hash Tables274908
-Node: Creating and Freeing a Hash Table276106
-Node: Looking Up or Entering a String277356
-Node: Traversing a Hash Table278609
-Node: Deriving a New Hash Table Type279398
-Node: Define the Derived Structures280464
-Node: Write the Derived Creation Routine281545
-Node: Write Other Derived Routines284169
-Node: BFD back ends285484
-Node: What to Put Where285754
-Node: aout285934
-Node: coff292252
-Node: elf317003
-Node: mmo317866
-Node: File layout318794
-Node: Symbol-table324441
-Node: mmo section mapping328210
-Node: GNU Free Documentation License331862
-Node: BFD Index351591
+Node: Top1085
+Node: Overview1424
+Node: History2475
+Node: How It Works3421
+Node: What BFD Version 2 Can Do4964
+Node: BFD information loss6279
+Node: Canonical format8811
+Node: BFD front end13183
+Node: Memory Usage43690
+Node: Initialization44918
+Node: Sections45377
+Node: Section Input45860
+Node: Section Output47225
+Node: typedef asection49711
+Node: section prototypes74292
+Node: Symbols83972
+Node: Reading Symbols85567
+Node: Writing Symbols86674
+Node: Mini Symbols88383
+Node: typedef asymbol89357
+Node: symbol handling functions94722
+Node: Archives100064
+Node: Formats103790
+Node: Relocations106738
+Node: typedef arelent107465
+Node: howto manager123276
+Node: Core Files191072
+Node: Targets192889
+Node: bfd_target194859
+Node: Architectures215164
+Node: Opening and Closing237841
+Node: Internal249105
+Node: File Caching255438
+Node: Linker Functions257352
+Node: Creating a Linker Hash Table259025
+Node: Adding Symbols to the Hash Table260763
+Node: Differing file formats261663
+Node: Adding symbols from an object file263388
+Node: Adding symbols from an archive265539
+Node: Performing the Final Link267953
+Node: Information provided by the linker269195
+Node: Relocating the section contents270349
+Node: Writing the symbol table272100
+Node: Hash Tables275142
+Node: Creating and Freeing a Hash Table276340
+Node: Looking Up or Entering a String277590
+Node: Traversing a Hash Table278843
+Node: Deriving a New Hash Table Type279632
+Node: Define the Derived Structures280698
+Node: Write the Derived Creation Routine281779
+Node: Write Other Derived Routines284403
+Node: BFD back ends285718
+Node: What to Put Where285988
+Node: aout286168
+Node: coff292486
+Node: elf317237
+Node: mmo318100
+Node: File layout319028
+Node: Symbol-table324675
+Node: mmo section mapping328444
+Node: GNU Free Documentation License332096
+Node: BFD Index351825
 
 End Tag Table

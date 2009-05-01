@@ -576,6 +576,12 @@ parse_direct_addr (CGEN_CPU_DESC cd,
 	  return _("parentheses are reserved for indirect addressing");
 	}
 
+      if (strncasecmp(*strp, "%f", 2) == 0)
+	{
+	  *valuep = 0;
+	  return NULL;
+	}
+
       /* we want to avoid parsing a negative post-increment expression as a numeric
 	 expression because the parser assumes zeroes exist between the pluses and
 	 issues an extraneous warning message. */
@@ -636,11 +642,86 @@ parse_imm7_basic (CGEN_CPU_DESC cd,
   const char *errmsg;
   enum cgen_parse_operand_result result_type = CGEN_PARSE_OPERAND_RESULT_NUMBER;
   bfd_vma value;
+  int newreloc;
 
   /* in this case we want low 7-bits to accompany the 24-bit immediate of a moveai instruction */
   if (strncasecmp (*strp, "%lo(", 4) == 0)
     {
       *strp += 4;
+      errmsg = cgen_parse_address (cd, strp, opindex, reloc,
+				   &result_type, &value);
+      if (**strp != ')')
+	return _("missing `)'");
+      ++*strp;
+      if (errmsg == NULL
+  	  && result_type == CGEN_PARSE_OPERAND_RESULT_NUMBER)
+	value &= 0x7f;  /* always want 7 bits, regardless of imm7 type */
+      *valuep = value;
+      return errmsg;
+    }
+  else if (strncasecmp (*strp, "%got_lo(", strlen("%got_lo(")) == 0)
+    {
+      *strp += strlen("%got_lo(");
+
+      /* Switch the relocation to the GOT relocation. */
+      switch(reloc)
+	{
+	case BFD_RELOC_UBICOM32_LO7_S:
+	  reloc = BFD_RELOC_UBICOM32_GOT_LO7_S;
+	  break;
+	case BFD_RELOC_UBICOM32_LO7_2_S:
+	  reloc = BFD_RELOC_UBICOM32_GOT_LO7_2_S;
+	  break;
+	case BFD_RELOC_UBICOM32_LO7_4_S:
+	  reloc = BFD_RELOC_UBICOM32_GOT_LO7_4_S;
+	  break;
+	case BFD_RELOC_UBICOM32_LO7_D:
+	  reloc = BFD_RELOC_UBICOM32_GOT_LO7_D;
+	  break;
+	case BFD_RELOC_UBICOM32_LO7_2_D:
+	  reloc = BFD_RELOC_UBICOM32_GOT_LO7_2_D;
+	  break;
+	case BFD_RELOC_UBICOM32_LO7_4_D:
+	  reloc = BFD_RELOC_UBICOM32_GOT_LO7_4_D;
+	  break;
+	}
+      errmsg = cgen_parse_address (cd, strp, opindex, reloc,
+				   &result_type, &value);
+      if (**strp != ')')
+	return _("missing `)'");
+      ++*strp;
+      if (errmsg == NULL
+  	  && result_type == CGEN_PARSE_OPERAND_RESULT_NUMBER)
+	value &= 0x7f;  /* always want 7 bits, regardless of imm7 type */
+      *valuep = value;
+      return errmsg;
+    }
+  else if (strncasecmp (*strp, "%funcdesc_got_lo(", strlen("%funcdesc_got_lo(")) == 0)
+    {
+      *strp += strlen("%funcdesc_got_lo(");
+
+      /* Switch the relocation to the GOT relocation. */
+      switch(reloc)
+	{
+	case BFD_RELOC_UBICOM32_LO7_S:
+	  reloc = BFD_RELOC_UBICOM32_FUNCDESC_GOT_LO7_S;
+	  break;
+	case BFD_RELOC_UBICOM32_LO7_2_S:
+	  reloc = BFD_RELOC_UBICOM32_FUNCDESC_GOT_LO7_2_S;
+	  break;
+	case BFD_RELOC_UBICOM32_LO7_4_S:
+	  reloc = BFD_RELOC_UBICOM32_FUNCDESC_GOT_LO7_4_S;
+	  break;
+	case BFD_RELOC_UBICOM32_LO7_D:
+	  reloc = BFD_RELOC_UBICOM32_FUNCDESC_GOT_LO7_D;
+	  break;
+	case BFD_RELOC_UBICOM32_LO7_2_D:
+	  reloc = BFD_RELOC_UBICOM32_FUNCDESC_GOT_LO7_2_D;
+	  break;
+	case BFD_RELOC_UBICOM32_LO7_4_D:
+	  reloc = BFD_RELOC_UBICOM32_FUNCDESC_GOT_LO7_4_D;
+	  break;
+	}
       errmsg = cgen_parse_address (cd, strp, opindex, reloc,
 				   &result_type, &value);
       if (**strp != ')')
@@ -904,6 +985,34 @@ parse_imm24 (CGEN_CPU_DESC cd,
       *valuep = value;
       return errmsg;
     }
+  else if (strncasecmp (*strp, "%got_hi(", strlen("%got_hi(")) == 0)
+    {
+      *strp += strlen("%got_hi(");
+      errmsg = cgen_parse_address (cd, strp, opindex, BFD_RELOC_UBICOM32_GOT_HI24,
+				   &result_type, &value);
+      if (**strp != ')')
+	return _("missing `)'");
+      ++*strp;
+      if (errmsg == NULL
+  	  && result_type == CGEN_PARSE_OPERAND_RESULT_NUMBER)
+	value >>= 7;
+      *valuep = value;
+      return errmsg;
+    }
+  else if (strncasecmp (*strp, "%funcdesc_got_hi(", strlen("%funcdesc_got_hi(")) == 0)
+    {
+      *strp += strlen("%funcdesc_got_hi(");
+      errmsg = cgen_parse_address (cd, strp, opindex, BFD_RELOC_UBICOM32_FUNCDESC_GOT_HI24,
+				   &result_type, &value);
+      if (**strp != ')')
+	return _("missing `)'");
+      ++*strp;
+      if (errmsg == NULL
+  	  && result_type == CGEN_PARSE_OPERAND_RESULT_NUMBER)
+	value >>= 7;
+      *valuep = value;
+      return errmsg;
+    }
   else
     {
       errmsg = cgen_parse_unsigned_integer (cd, strp, opindex, &value);
@@ -964,6 +1073,42 @@ parse_offset16 (CGEN_CPU_DESC cd,
     {
       *strp += 4;
       errmsg = cgen_parse_address (cd, strp, opindex, BFD_RELOC_UBICOM32_LO7_CALLI,
+				   &result_type, &value);
+      if (errmsg != NULL)
+        return errmsg;
+
+      if (**strp != ')')
+	return _("missing `)'");
+      ++*strp;
+
+      if (result_type == CGEN_PARSE_OPERAND_RESULT_NUMBER)
+        *valuep = value & 0x7c;
+
+      return NULL;
+    }
+
+  if (strncasecmp (*strp, "%got_lo(", 4) == 0)
+    {
+      *strp += strlen("%got_lo(");
+      errmsg = cgen_parse_address (cd, strp, opindex, BFD_RELOC_UBICOM32_GOT_LO7_CALLI,
+				   &result_type, &value);
+      if (errmsg != NULL)
+        return errmsg;
+
+      if (**strp != ')')
+	return _("missing `)'");
+      ++*strp;
+
+      if (result_type == CGEN_PARSE_OPERAND_RESULT_NUMBER)
+        *valuep = value & 0x7c;
+
+      return NULL;
+    }
+
+  if (strncasecmp (*strp, "%funcdesc_got_lo(", 4) == 0)
+    {
+      *strp += strlen("%funcdesc_got_lo(");
+      errmsg = cgen_parse_address (cd, strp, opindex, BFD_RELOC_UBICOM32_FUNCDESC_GOT_LO7_CALLI,
 				   &result_type, &value);
       if (errmsg != NULL)
         return errmsg;
