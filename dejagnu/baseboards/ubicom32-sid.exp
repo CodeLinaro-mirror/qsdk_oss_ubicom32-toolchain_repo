@@ -69,7 +69,8 @@ proc find_rawsid { } {
     return $try
 }
 
-set_board_info sim [find_rawsid]
+#set_board_info sim [find_rawsid]
+set_board_info sim "ubicom32ares-elf-sid";
 set_board_info sim,protocol "sid";
 if { ${tool} == "gdb" } {
     set_board_info sim,options "-f [find_sid_conf ubicom32-gdb]"
@@ -83,10 +84,12 @@ set_board_info gdb,start_symbol "_start"
 set GDB_TESTCASE_OPTIONS -DPROTOTYPES
 set_board_info gcc,stack_size 32760
 set_board_info ldscript "-Tubicom32-sid.ld"
+set_board_info gcc,timeout 1200
+set timeout 1200
 #set_board_info uses_underscores 1
 if {[info exists ubicom_config]} {
-	set_board_info cflags "-march=ubicom32v4 --spec $uclinux_path/vendors/config/ubicom32nommu/spec -Wl,-elf2flt -static -fomit-frame-pointer -fno-common -fno-builtin -I$kernel_src_path/include -I$uclibc_path/include"
-	set_board_info ldflags "-march=ubicom32v4 --spec $uclinux_path/vendors/config/ubicom32nommu/spec -L$toolchain_install/lib/gcc/ubicom32-elf/4.4.0/march-ubicom32v4 -L$uclibc_path/lib -L/scratch/ultra/toolchain-build/ubicom32toolchain/libgloss/ubicom32/ubicom32-sid.ld"
+	set_board_info cflags "-march=ubicom32v4 -Wl,-elf2flt -static -fomit-frame-pointer -fno-common -fno-builtin -I$kernel_src_path/include -I$uclibc_path/include"
+	set_board_info ldflags "-march=ubicom32v4 -L$toolchain_install/lib/gcc/ubicom32-elf/4.4.0/march-ubicom32v4 -L$uclibc_path/lib -L/scratch/ultra/toolchain-build/ubicom32toolchain/libgloss/ubicom32/ubicom32-sid.ld"
 }
 
 load_generic_config "sid"
