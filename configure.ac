@@ -915,6 +915,9 @@ case "${target}" in
   xtensa*-*-*)
     noconfigdirs="$noconfigdirs ${libgcj}"
     ;;
+  ubicom32-*-*linux*)
+    noconfigdirs="$noconfigdirs target-libffi target-newlib"
+    ;;
   ubicom32-*-*)
     noconfigdirs="$noconfigdirs target-libffi"
     ;;
