@@ -12,6 +12,11 @@ CONFIG_BUILD_HOST_LIBS=true
 CONFIG_BUILD_ELF_TOOLCHAIN=true
 CONFIG_BUILD_UCLIBC=true
 CONFIG_BUILD_UCLINUX_CXX_TOOLCHAIN=true
+CONFIG_BUILD_LINUX_CXX_TOOLCHAIN=false
+
+
+GIT_KERNEL_REF=origin/master
+GIT_UCLIBC_REF=origin/master
 
 PROCESSORS=$(grep -c processor /proc/cpuinfo)
 MAKE_JOBS=$(($PROCESSORS + 1))
@@ -62,12 +67,12 @@ function make_and_install() {
     rm -f build_log2.txt
     rm -f install_log.txt
     Info "Logging to $PWD/build_log.txt"
-    $MAKE -sj$MAKE_JOBS > build_log.txt 2>&1
+    $MAKE -j$MAKE_JOBS > build_log.txt 2>&1
     Info "Logging to $PWD/build_log2.txt"
-    $MAKE -s > build_log2.txt 2>&1 || error_and_exit "Failed building"
+    $MAKE  > build_log2.txt 2>&1 || error_and_exit "Failed building"
     Info "Install $PWD"
     Info "Logging to $PWD/install_log.txt"
-    $MAKE -s install > install_log.txt 2>&1 || error_and_exit "Failed installing"
+    $MAKE  install > install_log.txt 2>&1 || error_and_exit "Failed installing"
 }
 
 
@@ -112,14 +117,12 @@ function configure_and_build_toolchain()
 	$languages=c
     fi
 
-    local DIR=$TARGET
-
     # clean the folder
-    rm $BUILD/$DIR -rf
-    Status "Build $languages Toolchain for $TARGET in $DIR"
+    rm $BUILD/$TARGET -rf
+    Status "Build $languages Toolchain for $TARGET"
 
     # build toolchain
-    configure_and_build $DIR $SRC/configure \
+    configure_and_build $TARGET $SRC/configure \
 	--disable-werror \
 	--enable-gdbmi \
 	--enable-install-libbfd \
@@ -133,23 +136,6 @@ function configure_and_build_toolchain()
 	--with-gmp=$INSTALL \
 	--with-mpfr=$INSTALL \
 	"$@"
-
-    local HOST=$($INSTALL/bin/$TARGET-gcc -v 2>&1 | grep "Configured" |
-	sed "s/.* --host=\([^ ]*\) .*/\1/")
-
-    [ "$HOST" != "" ] || error_and_exit "Could not detect host dir"
-
-    Status "Build elf2flt for $TARGET in $DIR HOST=$HOST"
-    # add elf2flt
-    configure_and_build $DIR/elf2flt $SRC/elf2flt/configure \
-	--enable-shared=no \
-	--prefix=$INSTALL \
-	--target=$TARGET \
-	--with-bfd-include-dir=$INSTALL/$HOST/$TARGET/include \
-	--with-bfd-src-dir=$SRC/bfd \
-	--with-binutils-include-dir=$SRC/include \
-	--with-libbfd="$INSTALL/$HOST/$TARGET/lib/libbfd.a" \
-	--with-libiberty=$INSTALL/lib/libiberty.a
 
 }
 
@@ -229,17 +215,20 @@ Status "Configuration Parameters"
 Info "Source    = $SRC"
 Info "Install   = $INSTALL"
 Info "Build     = $BUILD"
-Info "uClibc    = $UCLIBC"
-Info "kernel    = $KERNEL_SRC"
+Info "uClibc    = $UCLIBC - $GIT_UCLIBC_REF"
+Info "kernel    = $KERNEL_SRC - $GIT_KERNEL_REF"
 
 # always use elf toolchain
 CROSS_COMPILE=$INSTALL/bin/ubicom32-elf-
+
+# Info Fixing broken cvs install scripts (chmod
+find $SRC -name install-sh | xargs chmod +x
 
 ######################################################################
 if $CONFIG_BUILD_UCLIBC; then
 
     function git_it() {
-	local BRANCH=$3
+	local REF=$3
 	local DIR=$2
 	local GIT=$1
 	if [ ! -e "$BUILD/$DIR" ]; then
@@ -247,18 +236,15 @@ if $CONFIG_BUILD_UCLIBC; then
 	fi
 	set_dir $DIR
 	git fetch || warn "Unable to git fetch (gitserver down?)"
-	git checkout origin/$BRANCH || error_and_exit "Unable to checkout $BRANCH"
+	git checkout $REF || error_and_exit "Unable to checkout $REF"
 
 	# clean out everything not in git
 	git clean -fxd > /dev/null || error_and_exit "Unable to git clean"
     }
 
     Status "Get uClibc and Kernel from gitserver"
-
-    if $CONFIG_BUILD_UCLIBC; then
-	git_it gitserver.scenix.com:/home/scm/central/uClinux/uClinux_uClibc $UCLIBC b0.9.30.1-ubi
-	git_it gitserver.scenix.com:/home/scm/central/kernel/ubicom/v2.6.28-ubi $KERNEL_SRC master
-    fi
+    git_it gitserver.scenix.com:/home/scm/central/uClinux/uClinux_uClibc $UCLIBC $GIT_KERNEL_REF
+    git_it gitserver.scenix.com:/home/scm/central/kernel/ubicom/v2.6.28-ubi $KERNEL_SRC $GIT_UCLIBC_REF
 
 fi
 
@@ -299,16 +285,54 @@ if $CONFIG_BUILD_UCLINUX_CXX_TOOLCHAIN; then
 
     set_target uclinux
 
-    build_and_install_uClibc "" ""
-    build_and_install_uClibc march-ubicom32v4 -march=ubicom32v4
-    build_and_install_uClibc march-ubicom32v3 -march=ubicom32v3
+    if $CONFIG_BUILD_UCLIBC; then
+	build_and_install_uClibc "" ""
+	build_and_install_uClibc march-ubicom32v4 -march=ubicom32v4
+	build_and_install_uClibc march-ubicom32v3 -march=ubicom32v3
 
-    Status "Copy kernel headers to $CROSS_RUNTIME"
-    set_dir .
-    cp -rv "$BUILD/$KERNEL_HDR/usr" $CROSS_RUNTIME > khdr_copy.txt ||  error_and_exit "Error Copying Kernel Headers"
+	Status "Copy kernel headers to $CROSS_RUNTIME"
+	set_dir .
+	cp -rv "$BUILD/$KERNEL_HDR/usr" $CROSS_RUNTIME > khdr_copy.txt || error_and_exit "Error Copying Kernel Headers"
+    fi
 
-    # now build the c++ toolchain (in a different folder, because otherwise it barfs)
+    # now build the c++ toolchain
     configure_and_build_toolchain c,c++ --enable-threads=posix --with-sysroot=$CROSS_RUNTIME
+
+    HOST=$($INSTALL/bin/$TARGET-gcc -v 2>&1 | grep "Configured" |
+	sed "s/.* --host=\([^ ]*\) .*/\1/")
+
+    [ "$HOST" != "" ] || error_and_exit "Could not detect host dir"
+
+    Status "Build elf2flt for $TARGET HOST=$HOST"
+    # add elf2flt
+    configure_and_build $TARGET/elf2flt $SRC/elf2flt/configure \
+	--enable-shared=no \
+	--prefix=$INSTALL \
+	--target=$TARGET \
+	--with-bfd-include-dir=$INSTALL/$HOST/$TARGET/include \
+	--with-bfd-src-dir=$SRC/bfd \
+	--with-binutils-include-dir=$SRC/include \
+	--with-libbfd="$INSTALL/$HOST/$TARGET/lib/libbfd.a" \
+	--with-libiberty=$INSTALL/lib/libiberty.a
+fi
+
+######################################################################
+if $CONFIG_BUILD_LINUX_CXX_TOOLCHAIN; then
+
+    set_target linux-uclibc
+    if $CONFIG_BUILD_UCLIBC; then
+
+	build_and_install_uClibc "" ""
+	build_and_install_uClibc march-ubicom32v4 -march=ubicom32v4
+	build_and_install_uClibc march-ubicom32v3 -march=ubicom32v3
+
+	Status "Copy kernel headers to $CROSS_RUNTIME"
+	set_dir .
+	cp -rv "$BUILD/$KERNEL_HDR/usr" $CROSS_RUNTIME > khdr_copy.txt || error_and_exit "Error Copying Kernel Headers"
+    fi
+    # now build the c++ toolchain
+    configure_and_build_toolchain c --enable-threads=posix --with-sysroot=$CROSS_RUNTIME
+
 fi
 ######################################################################
 Status "BUILD COMPLETE"
