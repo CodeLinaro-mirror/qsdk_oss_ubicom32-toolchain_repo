@@ -1,5 +1,5 @@
 
-ENTRY (start)
+ENTRY (_start)
 
 MEMORY {
 	flatmem : ORIGIN = 0x0, LENGTH = 0xfffffff
