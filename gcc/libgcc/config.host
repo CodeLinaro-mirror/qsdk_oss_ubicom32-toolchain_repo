@@ -556,6 +556,11 @@ ubicom32*-*-elf*)
 	;;
 ubicom32*-*-uclinux*)
         ;;
+ubicom32*-*-linux*)
+	# No need to build crtbeginT.o on uClibc systems.  Should probably
+	# be moved to the OS specific section above.
+	extra_parts="crtbegin.o crtbeginS.o crtend.o crtendS.o"
+        ;;
 v850e1-*-*)
 	;;
 v850e-*-*)
