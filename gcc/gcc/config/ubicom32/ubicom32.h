@@ -27,12 +27,18 @@
 /* Run-time target specifications. */
 
 /* Target CPU builtins.  */
-#define TARGET_CPU_CPP_BUILTINS()		\
-  do						\
-    {						\
-      builtin_define_std ("__UBICOM32__");	\
-      builtin_define_std ("__ubicom32__");	\
-    }						\
+#define TARGET_CPU_CPP_BUILTINS()			\
+  do							\
+    {							\
+      builtin_define_std ("__UBICOM32__");		\
+      builtin_define_std ("__ubicom32__");		\
+							\
+      if (TARGET_FDPIC)					\
+	{						\
+	  builtin_define ("__UBICOM32_FDPIC__");	\
+	  builtin_define ("__FDPIC__");			\
+	}						\
+    }							\
   while (0)
 
 #ifndef TARGET_DEFAULT
@@ -205,10 +211,25 @@ extern int ubicom32_can_use_calli_to_ret;
 /* Pseudo-reg for condition code.  */
 #define CC_REGNUM 30
 
+/* Interrupt set/clear registers.  */
+#define INT_SET0_REGNUM 31
+#define INT_SET1_REGNUM 32
+#define INT_CLR0_REGNUM 33
+#define INT_CLR1_REGNUM 34
+
+/* Scratchpad registers.  */
+#define SCRATCHPAD0_REGNUM 35
+#define SCRATCHPAD1_REGNUM 36
+#define SCRATCHPAD2_REGNUM 37
+#define SCRATCHPAD3_REGNUM 38
+
+/* FDPIC register.  */
+#define FDPIC_REGNUM 16
+
 /* Number of hardware registers known to the compiler.  They receive numbers 0
    through `FIRST_PSEUDO_REGISTER-1'; thus, the first pseudo register's number
    really is assigned the number `FIRST_PSEUDO_REGISTER'.  */
-#define FIRST_PSEUDO_REGISTER 31
+#define FIRST_PSEUDO_REGISTER 39
 
 /* An initializer that says which registers are used for fixed purposes all
    throughout the compiled code and are therefore not available for general
@@ -230,12 +251,15 @@ extern int ubicom32_can_use_calli_to_ret;
   {							\
     0, 0, 0, 0, 0, 0, 0, 0,	/* d0 - d7 */		\
     0, 0, 0, 0, 0, 0, 0, 1,	/* d8 - d15 */		\
-    1, 0, 0, 0, 0, 0, 0, 1,	/* a0 - a7 */		\
+    0, 0, 0, 0, 0, 0, 0, 1,	/* a0 - a7 */		\
     0, 0, 			/* acc0 hi/lo */	\
     0,				/* source3 */		\
     0, 0,			/* acc1 hi/lo */	\
     1,				/* arg */		\
-    1				/* cc */		\
+    1,				/* cc */		\
+    1, 1,			/* int_set[01] */	\
+    1, 1,			/* int_clr[01] */	\
+    1, 1, 1, 1			/* scratchpad[0123] */	\
   }
 
 /* Like `FIXED_REGISTERS' but has 1 for each register that is clobbered (in
@@ -255,7 +279,10 @@ extern int ubicom32_can_use_calli_to_ret;
     1,				/* source3 */		\
     1, 1,			/* acc1 hi/lo */	\
     1,				/* arg */		\
-    1				/* cc */		\
+    1,				/* cc */		\
+    1, 1,			/* int_set[01] */	\
+    1, 1,			/* int_clr[01] */	\
+    1, 1, 1, 1			/* scratchpad[0123] */	\
   }
 
 /* How to refer to registers in assembler output.
@@ -273,8 +300,14 @@ extern int ubicom32_can_use_calli_to_ret;
     "source3",							\
     "acc1_hi", "acc1_lo",					\
     "arg",							\
-    "cc"							\
+    "cc",							\
+    "int_set0", "int_set1",					\
+    "int_clr0", "int_clr1",					\
+    "scratchpad0", "scratchpad1", "scratchpad2", "scratchpad3"	\
   }
+
+#define CONDITIONAL_REGISTER_USAGE				\
+  ubicom32_conditional_register_usage ();
 
 /* A C expression to determine whether it is worthwhile to consider
    placing a pseudo-register in a call-clobbered hard register and
@@ -305,13 +338,13 @@ extern int ubicom32_can_use_calli_to_ret;
     3, 2, 1, 0, 4, 5, 6, 7,	/* d0 - d7 */			\
     8, 9, 10, 11, 12, 13, 14,	/* d8 - d14 */			\
     19, 20, 21,			/* a3 - a5 */			\
-    17, 18, 22,			/* a1, a2, a6 */		\
+    17, 18, 22,	16,		/* a1, a2, a6, a0 */		\
     24, 25,			/* acc0 hi/lo */		\
     27, 28,			/* acc0 hi/lo */		\
     26				/* source3 */			\
   }
 
-/* C expression for the number of consecutive hard registers, startign at
+/* C expression for the number of consecutive hard registers, starting at
    register number REGNO, required to hold a value of mode MODE.  */
 #define HARD_REGNO_NREGS(REGNO, MODE) \
   ((GET_MODE_SIZE (MODE) + UNITS_PER_WORD - 1) / UNITS_PER_WORD)
@@ -323,6 +356,10 @@ extern int ubicom32_can_use_calli_to_ret;
     (ubicom32_v4 \
      ? 1 : ((REGNO) == ACC0_HI_REGNUM \
 	    ? (MODE) == QImode || (MODE) == HImode : 1))
+
+/* We can rename most registers aside from the FDPIC register if we're using
+   FDPIC.  */
+#define HARD_REGNO_RENAME_OK(from, to) (TARGET_FDPIC ? ((to) != FDPIC_REGNUM) : 1)
 
 /* A C expression that is nonzero if it is desirable to choose register
    allocation so as to avoid move instructions between a value of mode MODE1
@@ -347,11 +384,13 @@ enum reg_class
   NO_REGS,
   DATA_REGS,
   ADDRESS_REGS,
+  FDPIC_REG,
   ACC_LO_REGS, 
   ACC_REGS,
   CC_REG,
   DATA_ACC_REGS,
   SOURCE3_REG,
+  SPECIAL_REGS,
   GENERAL_REGS,
   ALL_REGS,
   LIM_REG_CLASSES
@@ -368,11 +407,13 @@ enum reg_class
   "NO_REGS",			\
   "DATA_REGS",			\
   "ADDRESS_REGS",		\
+  "FDPIC_REG",			\
   "ACC_LO_REGS",		\
   "ACC_REGS",			\
   "CC_REG",			\
   "DATA_ACC_REGS",		\
   "SOURCE3_REG",		\
+  "SPECIAL_REGS",		\
   "GENERAL_REGS",		\
   "ALL_REGS",			\
   "LIM_REGS"			\
@@ -390,16 +431,18 @@ enum reg_class
    `hard-reg-set.h'.  */
 #define REG_CLASS_CONTENTS					\
 {								\
-  {0},				/* No regs */			\
-  {0x0000ffff},			/* DATA_REGS */			\
-  {0x20fe0000},			/* ADDRESS_REGS */		\
-  {0x12000000},			/* ACC_LO_REGS */		\
-  {0x1b000000},			/* ACC_REGS */			\
-  {0x40000000},			/* CC_REG */			\
-  {0x1b00ffff},			/* DATA_ACC_REGS */		\
-  {0x04000000},			/* SOURGE3_REG */		\
-  {0x3bfeffff},			/* GENERAL_REGS */		\
-  {0x3bfeffff}			/* ALL_REGS 	*/		\
+  {0x00000000, 0x00000000},	/* No regs */			\
+  {0x0000ffff, 0x00000000},	/* DATA_REGS */			\
+  {0x20fe0000, 0x00000000},	/* ADDRESS_REGS */		\
+  {0x00010000, 0x00000000},	/* FDPIC_REGS */		\
+  {0x12000000, 0x00000000},	/* ACC_LO_REGS */		\
+  {0x1b000000, 0x00000000},	/* ACC_REGS */			\
+  {0x40000000, 0x00000000},	/* CC_REG */			\
+  {0x1b00ffff, 0x00000000},	/* DATA_ACC_REGS */		\
+  {0x04000000, 0x00000000},	/* SOURGE3_REG */		\
+  {0x80000000, 0x0000007f},	/* SPECIAL_REGS */		\
+  {0xbfffffff, 0x0000007f},	/* GENERAL_REGS */		\
+  {0xbfffffff, 0x0000007f}	/* ALL_REGS 	*/		\
 }
 
 extern enum reg_class const ubicom32_regclass_map[FIRST_PSEUDO_REGISTER];
@@ -412,7 +455,6 @@ extern enum reg_class const ubicom32_regclass_map[FIRST_PSEUDO_REGISTER];
 #define IRA_COVER_CLASSES               \
 {                                       \
   GENERAL_REGS,				\
-  SOURCE3_REG,				\
   LIM_REG_CLASSES 		        \
 }
 
@@ -469,6 +511,7 @@ extern enum reg_class const ubicom32_regclass_map[FIRST_PSEUDO_REGISTER];
    so far is that this can improve a small number of cases but pessimizes
    more.  It's possible this will change given other optimizations though */
 /*#define SMALL_REGISTER_CLASSES 1*/
+#define SMALL_REGISTER_CLASSES 1
 
 /* A C expression for the maximum number of consecutive registers of
    class CLASS needed to hold a value of mode MODE.  For Ubicom32 this
@@ -1036,95 +1079,6 @@ struct cum_arg
     }									\
 }
 
-/* A C compound statement that attempts to replace X, which is an
-   address that needs reloading, with a valid memory address for an
-   operand of mode MODE.  WIN will be a C statement label elsewhere
-   in the code.  It is not necessary to define this macro, but it
-   might be useful for performance reasons.
-
-   For example, on the i386, it is sometimes possible to use a single
-   reload register instead of two by reloading a sum of two pseudo
-   registers into a register.  On the other hand, for number of RISC
-   processors offsets are limited so that often an intermediate
-   address needs to be generated in order to address a stack slot.
-   By defining LEGITIMIZE_RELOAD_ADDRESS appropriately, the
-   intermediate addresses generated for adjacent some stack slots can
-   be made identical, and thus be shared.
-
-   *Note*: This macro should be used with caution.  It is necessary
-   to know something of how reload works in order to effectively use
-   this, and it is quite easy to produce macros that build in too
-   much knowledge of reload internals.
-
-   *Note*: This macro must be able to reload an address created by a
-   previous invocation of this macro.  If it fails to handle such
-   addresses then the compiler may generate incorrect code or abort.
-
-   The macro definition should use `push_reload' to indicate parts
-   that need reloading; OPNUM, TYPE and IND_LEVELS are usually
-   suitable to be passed unaltered to `push_reload'.
-
-   The code generated by this macro must not alter the substructure of
-   X.  If it transforms X into a more legitimate form, it should
-   assign X (which will always be a C variable) a new value.  This
-   also applies to parts that you change indirectly by calling
-   `push_reload'.
-
-   The macro definition may use `strict_memory_address_p' to test if
-   the address has become legitimate.
-
-   If you want to change only a part of X, one standard way of doing
-   this is to use `copy_rtx'.  Note, however, that is unshares only a
-   single level of rtl.  Thus, if the part to be changed is not at the
-   top level, you'll need to replace first the top leve It is not
-   necessary for this macro to come up with a legitimate address;
-   but often a machine-dependent strategy can generate better code.  */
-#if 0
-#define LEGITIMIZE_RELOAD_ADDRESS(X, MODE, OPNUM, TYPE, IND_LEVELS, WIN)      \
-do {									      \
-  /* We must recognize output that we have already generated ourselves.  */ \
-  if (GET_CODE (X) == PLUS						\
-      && GET_CODE (XEXP (X, 0)) == PLUS					\
-      && GET_CODE (XEXP (XEXP (X, 0), 0)) == REG			\
-      && GET_CODE (XEXP (XEXP (X, 0), 1)) == CONST_INT			\
-      && GET_CODE (XEXP (X, 1)) == CONST_INT)				\
-    {									\
-      push_reload (XEXP (X, 0), NULL_RTX, &XEXP (X, 0), NULL,		\
-		   BASE_REG_CLASS, GET_MODE (X), VOIDmode, 0, 0,	\
-		   OPNUM, TYPE);					\
-      goto WIN;								\
-    }									\
-  if (GET_CODE (X) == PLUS						\
-      && GET_CODE (XEXP (X, 0)) == REG					\
-      && REGNO (XEXP (X, 0)) < FIRST_PSEUDO_REGISTER			\
-      && REGNO_OK_FOR_BASE_P (REGNO (XEXP (X, 0)))			\
-      && GET_CODE (XEXP (X, 1)) == CONST_INT)				\
-    {									\
-      HOST_WIDE_INT val = INTVAL (XEXP (X, 1));				\
-      HOST_WIDE_INT low = val & 0x7f;					\
-      HOST_WIDE_INT high						\
-	= (((val - low) & 0xffffffff) ^ 0x80000000) - 0x80000000;	\
-									\
-      /* Check for 32-bit overflow.  */					\
-      if (high + low != val)						\
-	break;								\
-									\
-      /* Reload the high part into a base reg; leave the low part	\
-	 in the mem directly.  */					\
-									\
-      X = gen_rtx_PLUS (GET_MODE (X),					\
-			gen_rtx_PLUS (GET_MODE (X), XEXP (X, 0),	\
-				      GEN_INT (high)),			\
-			GEN_INT (low));					\
-	  								\
-      push_reload (XEXP (X, 0), NULL_RTX, &XEXP (X, 0), NULL,		\
-		   BASE_REG_CLASS, GET_MODE (X), VOIDmode, 0, 0,	\
-		   OPNUM, TYPE);					\
-      goto WIN;								\
-    }									\
-} while (0)
-#endif
-
 /* A C statement or compound statement with a conditional `goto LABEL;'
    executed if memory address X (an RTX) can have different meanings depending
    on the machine mode of the memory reference it is used for or if the address
@@ -1187,6 +1141,10 @@ do {									      \
 #define SELECT_CC_MODE(OP, X, Y) ubicom32_select_cc_mode (OP, X, Y)
 
 #define REVERSIBLE_CC_MODE(MODE) 1
+
+/* Canonicalize a comparison from one we don't have to one we do have.  */
+#define CANONICALIZE_COMPARISON(CODE, OP0, OP1) \
+  ubicom32_canonicalize_comparison (&(CODE), &(OP0), &(OP1))
 
 /* Dividing the output into sections.  */
 

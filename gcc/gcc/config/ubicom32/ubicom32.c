@@ -122,10 +122,6 @@ const struct attribute_spec ubicom32_attribute_table[] =
 #undef TARGET_RETURN_IN_MEMORY
 #define TARGET_RETURN_IN_MEMORY ubicom32_return_in_memory
 
-// XXX - we want to be able to use this to eliminate unecessary compare ops.
-//#undef TARGET_CC_MODES_COMPATIBLE
-//#define TARGET_CC_MODES_COMPATIBLE ubicom32_cc_modes_compatible
-
 struct gcc_target targetm = TARGET_INITIALIZER;
 
 static char save_regs[FIRST_PSEUDO_REGISTER];
@@ -164,7 +160,7 @@ enum reg_class const ubicom32_regclass_map[FIRST_PSEUDO_REGISTER] =
   DATA_REGS, 
   DATA_REGS, 
   DATA_REGS, 
-  ADDRESS_REGS, 
+  FDPIC_REG, 
   ADDRESS_REGS, 
   ADDRESS_REGS, 
   ADDRESS_REGS, 
@@ -178,7 +174,15 @@ enum reg_class const ubicom32_regclass_map[FIRST_PSEUDO_REGISTER] =
   ACC_REGS,
   ACC_LO_REGS,
   ADDRESS_REGS,
-  NO_REGS			/* CC_REG must be NO_REGS */
+  NO_REGS,			/* CC_REG must be NO_REGS */
+  SPECIAL_REGS,
+  SPECIAL_REGS,
+  SPECIAL_REGS,
+  SPECIAL_REGS,
+  SPECIAL_REGS,
+  SPECIAL_REGS,
+  SPECIAL_REGS,
+  SPECIAL_REGS
 };
 
 rtx ubicom32_compare_op0;
@@ -207,6 +211,14 @@ ubicom32_override_options (void)
     ubicom32_v3 = 1;
     ubicom32_v4 = 1;
   }
+}
+
+void
+ubicom32_conditional_register_usage (void)
+{
+// XXX - ipOS is broken if A0 is allowed right now :-(
+  if (! TARGET_FDPIC)
+    fixed_regs[FDPIC_REGNUM] = 1;
 }
 
 /* We have some number of optimizations that don't really work for the Ubicom32
@@ -241,151 +253,171 @@ ubicom32_print_operand (FILE *file, rtx x, int code)
 {
   switch (code)
     {
-      case 'A':
-	/* Identify the correct accumulator to use.  */
-	if (REGNO (x) == ACC0_HI_REGNUM || REGNO (x) == ACC0_LO_REGNUM)
-	  fprintf (file, "acc0");
-	else if (REGNO (x) == ACC1_HI_REGNUM || REGNO (x) == ACC1_LO_REGNUM)
-	  fprintf (file, "acc1");
-	else
+    case 'A':
+      /* Identify the correct accumulator to use.  */
+      if (REGNO (x) == ACC0_HI_REGNUM || REGNO (x) == ACC0_LO_REGNUM)
+	fprintf (file, "acc0");
+      else if (REGNO (x) == ACC1_HI_REGNUM || REGNO (x) == ACC1_LO_REGNUM)
+	fprintf (file, "acc1");
+      else
+	abort ();
+      break;
+
+    case 'b':
+    case 'B':
+      /* These are normal and reversed branches.  */
+      switch (code == 'b' ? GET_CODE (x) : reverse_condition (GET_CODE (x)))
+	{
+	case NE:
+	  fprintf (file, "ne");
+	  break;
+
+	case EQ:
+	  fprintf (file, "eq");
+	  break;
+
+	case GE:
+	  fprintf (file, "ge");
+	  break;
+
+	case GT:
+	  fprintf (file, "gt");
+	  break;
+
+	case LE:
+	  fprintf (file, "le");
+	  break;
+
+	case LT:
+	  fprintf (file, "lt");
+	  break;
+
+	case GEU:
+	  fprintf (file, "cs");
+	  break;
+
+	case GTU:
+	  fprintf (file, "hi");
+	  break;
+
+	case LEU:
+	  fprintf (file, "ls");
+	  break;
+
+	case LTU:
+	  fprintf (file, "cc");
+	  break;
+
+	default:
 	  abort ();
-	break;
+	}
+      break;
 
-      case 'b':
-      case 'B':
-	/* These are normal and reversed branches.  */
-	switch (code == 'b' ? GET_CODE (x) : reverse_condition (GET_CODE (x)))
-	  {
-	  case NE:
-	    fprintf (file, "ne");
-	    break;
-
-	  case EQ:
-	    fprintf (file, "eq");
-	    break;
-
-	  case GE:
-	    fprintf (file, "ge");
-	    break;
-
-	  case GT:
-	    fprintf (file, "gt");
-	    break;
-
-	  case LE:
-	    fprintf (file, "le");
-	    break;
-
-	  case LT:
-	    fprintf (file, "lt");
-	    break;
-
-	  case GEU:
-	    fprintf (file, "cs");
-	    break;
-
-	  case GTU:
-	    fprintf (file, "hi");
-	    break;
-
-	  case LEU:
-	    fprintf (file, "ls");
-	    break;
-
-	  case LTU:
-	    fprintf (file, "cc");
-	    break;
-
-	  default:
-	    abort ();
-	  }
-	break;
-
-      case 'C':
-	/* This is used for the operand to a call instruction;
-	   if it's a REG, enclose it in parens, else output
-	   the operand normally.  */
-	if (GET_CODE (x) == REG)
-	  {
-	    fputc ('(', file);
-	    ubicom32_print_operand (file, x, 0);
-	    fputc (')', file);
-	  }
-	else
+    case 'C':
+      /* This is used for the operand to a call instruction;
+	 if it's a REG, enclose it in parens, else output
+	 the operand normally.  */
+      if (GET_CODE (x) == REG)
+	{
+	  fputc ('(', file);
 	  ubicom32_print_operand (file, x, 0);
-	break;
+	  fputc (')', file);
+	}
+      else
+	ubicom32_print_operand (file, x, 0);
+      break;
 
-      case 'd':
-	/* Bit operations we need bit numbers. */
-	fprintf (file, "%d", exact_log2 (INTVAL (x)));
-	break;
+    case 'd':
+      /* Bit operations we need bit numbers. */
+      fprintf (file, "%d", exact_log2 (INTVAL (x)));
+      break;
 
-      case 'D':
-	/* Bit operations we need bit numbers. */
-	fprintf (file, "%d", exact_log2 (~ INTVAL (x)));
-	break;
+    case 'D':
+      /* Bit operations we need bit numbers. */
+      fprintf (file, "%d", exact_log2 (~ INTVAL (x)));
+      break;
 
-      case 'E':
-        /* For lea, which we use to add address registers.
-	   We don't want the '#' on a constant. */
-	if (CONST_INT_P (x))
+    case 'E':
+      /* For lea, which we use to add address registers.
+	 We don't want the '#' on a constant. */
+      if (CONST_INT_P (x))
+	{
+	  fprintf (file, "%ld", INTVAL (x));
+	  break;
+	}
+      /* FALL THROUGH */
+
+    default:
+      switch (GET_CODE (x))
+	{
+	case MEM:
+	  output_memory_reference_mode = GET_MODE (x);
+	  output_address (XEXP (x, 0));
+	  break;
+
+	case PLUS:
+	  output_address (x);
+	  break;
+
+	case REG:
+	  fprintf (file, "%s", reg_names[REGNO (x)]);
+	  break;
+
+	case SUBREG:
+	  fprintf (file, "%s", reg_names[subreg_regno (x)]);
+	  break;
+
+	/* This will only be single precision....  */
+	case CONST_DOUBLE:
 	  {
-	    fprintf (file, "%ld", INTVAL (x));
+	    unsigned long val;
+	    REAL_VALUE_TYPE rv;
+
+	    REAL_VALUE_FROM_CONST_DOUBLE (rv, x);
+	    REAL_VALUE_TO_TARGET_SINGLE (rv, val);
+	    fprintf (file, "0x%lx", val);
 	    break;
 	  }
-	/* FALL THROUGH */
 
-      default:
-	switch (GET_CODE (x))
-	  {
-	  case MEM:
-	    output_memory_reference_mode = GET_MODE (x);
-	    output_address (XEXP (x, 0));
-	    break;
+	case CONST_INT:
+	case SYMBOL_REF:
+	case CONST:
+	case LABEL_REF:
+	case CODE_LABEL:
+	case LO_SUM:
+	  ubicom32_print_operand_address (file, x);
+	  break;
 
-	  case PLUS:
-	    output_address (x);
-	    break;
+	case HIGH:
+	  fprintf (file, "#%%hi(");
+	  ubicom32_print_operand_address (file, XEXP (x, 0));
+	  fprintf (file, ")");
+	  break;
 
-	  case REG:
-	    fprintf (file, "%s", reg_names[REGNO (x)]);
-	    break;
-
-	  case SUBREG:
-	    fprintf (file, "%s",
-		     reg_names[subreg_regno (x)]);
-	    break;
-
-	  /* This will only be single precision....  */
-	  case CONST_DOUBLE:
+	case UNSPEC:
+	  switch (XINT (x, 1))
 	    {
-	      unsigned long val;
-	      REAL_VALUE_TYPE rv;
-
-	      REAL_VALUE_FROM_CONST_DOUBLE (rv, x);
-	      REAL_VALUE_TO_TARGET_SINGLE (rv, val);
-	      fprintf (file, "0x%lx", val);
+	    case UNSPEC_FDPIC_GOT:
+	      fprintf (file, "#%%got_lo(");
+	      ubicom32_print_operand_address (file, XVECEXP (x, 0, 0));
+	      fprintf (file, ")");
 	      break;
+
+	    case UNSPEC_FDPIC_GOT_FUNCDESC:
+	      fprintf (file, "#%%got_funcdesc_lo(");
+	      ubicom32_print_operand_address (file, XVECEXP (x, 0, 0));
+	      fprintf (file, ")");
+	      break;
+
+	    default:
+	      abort ();
 	    }
+          break;
 
-	  case CONST_INT:
-	  case SYMBOL_REF:
-	  case CONST:
-	  case LABEL_REF:
-	  case CODE_LABEL:
-	  case LO_SUM:
-	    ubicom32_print_operand_address (file, x);
-	    break;
-
-	  case HIGH:
-	    fprintf (file, "#%%hi(");
-	    ubicom32_print_operand_address (file, XEXP (x, 0));
-	    fprintf (file, ")");
-	    break;
-	  default:
-	    abort ();
-	  }
-	break;
+	default:
+	  abort ();
+	}
+      break;
    }
 }
 
@@ -479,10 +511,6 @@ ubicom32_print_operand_address (FILE *file, rtx addr)
       fprintf (file, ")");
       break;
 
-    case SYMBOL_REF:
-      output_addr_const (file, addr);
-      break;
-
     case CONST_INT:
       fputc ('#', file);
       output_addr_const (file, addr); 
@@ -546,7 +574,155 @@ ubicom32_select_cc_mode (enum rtx_code op, rtx x, rtx y)
     }
 }
 
+/* Replace the comparison OP0 CODE OP1 by a semantically equivalent one
+   that we can implement more efficiently.  */
+
+void
+ubicom32_canonicalize_comparison (enum rtx_code *code, rtx *op0, rtx *op1)
+{
+  /* If we have a REG and a MEM then compare the MEM with the REG and not
+     the other way round.  */
+  if (REG_P (*op0) && MEM_P (*op1))
+    {
+      rtx tem = *op0;
+      *op0 = *op1;
+      *op1 = tem;
+      *code = swap_condition (*code);
+      return;
+    }
+
+  /* If we have a REG and a CONST_INT then we may want to reverse things
+     if the constant can be represented as an "I" constraint.  */
+  if (REG_P (*op0) && CONST_INT_P (*op1) && satisfies_constraint_I (*op1))
+    {
+      rtx tem = *op0;
+      *op0 = *op1;
+      *op1 = tem;
+      *code = swap_condition (*code);
+      return;
+    }
+}
+
+static rtx
+legitimize_fdpic_address (rtx orig, rtx reg, rtx fdpic_reg)
+{
+  rtx addr = orig;
+  rtx new_rtx = orig;
+
+  if (GET_CODE (addr) == SYMBOL_REF || GET_CODE (addr) == LABEL_REF)
+    {
+      int unspec;
+      rtx got_offs;
+      rtx got_offs_scaled;
+      rtx plus_scaled;
+      rtx tmp;
+
+      if (GET_CODE (addr) == SYMBOL_REF
+	  && SYMBOL_REF_FUNCTION_P (addr))
+	unspec = UNSPEC_FDPIC_GOT_FUNCDESC;
+      else
+	unspec = UNSPEC_FDPIC_GOT;
+
+      got_offs = can_create_pseudo_p () ? gen_reg_rtx (SImode)
+					: gen_rtx_REG (SImode, LAST_DATA_REGNUM);
+      if (reg == 0)
+	{
+	  gcc_assert (can_create_pseudo_p ());
+	  reg = gen_reg_rtx (Pmode);
+	}
+
+      tmp = gen_rtx_UNSPEC (Pmode, gen_rtvec (1, addr), unspec);
+      emit_move_insn (got_offs, tmp);
+
+      got_offs_scaled = gen_rtx_MULT (SImode, got_offs, GEN_INT (4));
+      plus_scaled = gen_rtx_PLUS (Pmode, fdpic_reg, got_offs_scaled);
+      new_rtx = gen_const_mem (Pmode, plus_scaled);
+      emit_move_insn (reg, new_rtx);
+
+      return reg;
+    }
+
+  if (GET_CODE (addr) == CONST || GET_CODE (addr) == PLUS)
+    {
+      rtx base;
+
+      if (GET_CODE (addr) == CONST)
+	{
+	  addr = XEXP (addr, 0);
+	  gcc_assert (GET_CODE (addr) == PLUS);
+	}
+
+      if (XEXP (addr, 0) == fdpic_reg)
+	return orig;
+
+      if (reg == 0)
+	{
+	  gcc_assert (can_create_pseudo_p ());
+	  reg = gen_reg_rtx (Pmode);
+	}
+
+      base = legitimize_fdpic_address (XEXP (addr, 0), reg, fdpic_reg);
+      addr = legitimize_fdpic_address (XEXP (addr, 1),
+				       base == reg ? NULL_RTX : reg,
+				       fdpic_reg);
+
+      if (GET_CODE (addr) == CONST_INT)
+	{
+	  gcc_assert (can_create_pseudo_p ());
+	  addr = force_reg (Pmode, addr);
+	}
+
+      if (GET_CODE (addr) == PLUS && CONSTANT_P (XEXP (addr, 1)))
+	{
+	  base = gen_rtx_PLUS (Pmode, base, XEXP (addr, 0));
+	  addr = XEXP (addr, 1);
+	}
+
+      return gen_rtx_PLUS (Pmode, base, addr);
+    }
+
+  return new_rtx;
+}
+
 /* Code generation.  */
+
+void
+ubicom32_expand_movsi (rtx *operands)
+{
+  if (GET_CODE (operands[1]) == SYMBOL_REF
+      || (GET_CODE (operands[1]) == CONST
+	  && GET_CODE (XEXP (operands[1], 0)) == PLUS
+	  && GET_CODE (XEXP (XEXP (operands[1], 0), 0)) == SYMBOL_REF)
+      || CONSTANT_ADDRESS_P (operands[1]))
+    {
+      rtx tmp;
+
+      /* We want to avoid reusing operand 0 if we can because it limits
+         our ability to optimize later.  */
+      tmp = ! can_create_pseudo_p () ? operands[0] : gen_reg_rtx (Pmode);
+
+      if (TARGET_FDPIC)
+	{
+	  rtx fdpic_reg;
+
+	  fdpic_reg = get_hard_reg_initial_val (SImode, FDPIC_REGNUM);
+	  operands[1] = legitimize_fdpic_address (operands[1], tmp, fdpic_reg);
+        }
+      else
+	{
+	  enum machine_mode mode = GET_MODE (operands[0]);
+	  emit_insn (gen_rtx_SET (VOIDmode, tmp,
+				  gen_rtx_HIGH (mode, operands[1])));
+	  operands[1] = gen_rtx_LO_SUM (mode, tmp, operands[1]);
+	  if (can_create_pseudo_p() && ! REG_P (operands[0]))
+	    {
+	      tmp = gen_reg_rtx (mode);
+	      emit_insn (gen_rtx_SET (VOIDmode, tmp, operands[1]));
+	      operands[1] = tmp;
+	    }
+	}
+    }
+}
 
 /* Emit code for addsi3.  */
 
@@ -555,12 +731,24 @@ ubicom32_expand_addsi3 (rtx *operands)
 {
   rtx op, clob;
 
+  if (can_create_pseudo_p ())
+    {
+      /* If we have a non-data reg for operand 1 then prefer that over
+         a CONST_INT in operand 2.  */
+      if (! ubicom32_data_register_operand (operands[1], GET_MODE (operands[1]))
+	  && CONST_INT_P (operands[2]))
+	operands[2] = copy_to_mode_reg (SImode, operands[2]);
+
+      if (CONST_INT_P (operands[2]) && ! satisfies_constraint_I (operands[2]))
+	operands[2] = copy_to_mode_reg (SImode, operands[2]);
+    }
+
   /* Emit the instruction.  */
 
   op = gen_rtx_SET (VOIDmode, operands[0],
 		    gen_rtx_PLUS (SImode, operands[1], operands[2]));
 
-  if (reload_in_progress)
+  if (! can_create_pseudo_p ())
     {
       /* Reload doesn't know about the flags register, and doesn't know that
          it doesn't want to clobber it.  We can only do this with PLUS.  */
@@ -690,7 +878,7 @@ ubicom32_emit_mult_sequence (rtx *operands)
 	  operands[2] = op2;
 	}
 
-      acc_rtx = gen_rtx_REG (DImode, ACC0_HI_REGNUM);
+      acc_rtx = gen_reg_rtx (DImode);
       emit_insn (gen_umulsidi3 (acc_rtx, operands[1], operands[2]));
       emit_move_insn (operands[0], gen_lowpart (SImode, acc_rtx));
 
@@ -785,23 +973,6 @@ ubicom32_emit_move_const_int (rtx dest, rtx imm)
       return;
     }
 
-//  if (REGNO_REG_CLASS (REGNO (xoperands[0])) == DATA_REGS
-//      && exact_log2(val) != -1)
-//    {
-//      output_asm_insn ("lsl.4\t%0, #1, #%d1", xoperands);
-//      return;
-//    }
-
-//  if (REGNO_REG_CLASS (REGNO (xoperands[0])) == DATA_REGS
-//      && ((INTVAL (xoperands[1]) & 0xffe00000) == 0))
-//    {
-//      /* We have a 21-bit unsigned constant.  */
-//      output_asm_insn ("movei\t%0,#%%lo(%E1)", xoperands);
-//      xoperands[1] = GEN_INT ((INTVAL (xoperands[1]) >> 16) & 0xffff);
-//      output_asm_insn ("shmrg.2\t%0, %0, %1", xoperands);
-//      return;
-//    }
-
   if ((INTVAL (xoperands[1]) & 0xffff0000) == 0)
     {
       output_asm_insn ("movei\t%0, #%%lo(%E1)", xoperands);
@@ -829,13 +1000,13 @@ ubicom32_layout_frame (void)
   nregs = 0;
   frame_size = get_frame_size ();
 
-    if (frame_pointer_needed || df_regs_ever_live_p (FRAME_POINTER_REGNUM))
+  if (frame_pointer_needed || df_regs_ever_live_p (FRAME_POINTER_REGNUM))
     {
       save_regs[FRAME_POINTER_REGNUM] = 1;
       ++nregs;
     }
 
-    if (current_function_is_leaf && ! df_regs_ever_live_p (LINK_REGNO))
+  if (current_function_is_leaf && ! df_regs_ever_live_p (LINK_REGNO))
     ubicom32_can_use_calli_to_ret = 1;
   else
     {
@@ -1082,6 +1253,56 @@ ubicom32_expand_epilogue (void)
 }
 
 void
+ubicom32_expand_call_fdpic (rtx *operands)
+{
+  rtx c;
+  rtx addr;
+  rtx fdpic_reg = get_hard_reg_initial_val (SImode, FDPIC_REGNUM);
+
+  addr = XEXP (operands[0], 0);
+
+/*
+  if (GET_CODE (addr) == SYMBOL_REF
+      && ! SYMBOL_REF_LOCAL_P (addr))
+    {
+      rtx fn_addr = addr;;
+      rtx picreg;
+
+      addr = gen_reg_rtx (SImode);
+      emit_insn (gen_load_fdpic (addr, fn_addr));
+    }
+*/
+
+  c = gen_call_fdpic (addr, operands[1], fdpic_reg);
+  emit_call_insn (c);
+}
+
+void
+ubicom32_expand_call_value_fdpic (rtx *operands)
+{
+  rtx c;
+  rtx addr;
+  rtx fdpic_reg = get_hard_reg_initial_val (SImode, FDPIC_REGNUM);
+
+  addr = XEXP (operands[1], 0);
+
+/*
+  if (GET_CODE (addr) == SYMBOL_REF
+      && ! SYMBOL_REF_LOCAL_P (addr))
+    {
+      rtx fn_addr = addr;;
+      rtx picreg;
+
+      addr = gen_reg_rtx (SImode);
+      emit_insn (gen_load_fdpic (addr, fn_addr));
+    }
+*/
+
+  c = gen_call_value_fdpic (operands[0], addr, operands[2], fdpic_reg);
+  emit_call_insn (c);
+}
+
+void
 ubicom32_expand_eh_return (rtx *operands)
 {
   if (GET_CODE (operands[0]) != REG
@@ -1154,7 +1375,7 @@ ubicom32_handle_fndecl_attribute (tree *node, tree name,
 {
   if (TREE_CODE (*node) != FUNCTION_DECL)
     {
-      warning ("`%s' attribute only applies to functions",
+      warning ("'%s' attribute only applies to functions",
 	       IDENTIFIER_POINTER (name));
       *no_add_attrs = true;
     }
@@ -1571,8 +1792,8 @@ ubicom32_is_valid_offset (enum machine_mode mode, HOST_WIDE_INT offs)
       return offs < 256;
 
     case SImode:
-    case DImode:
     case SFmode:
+    case DImode:
       return offs < 512;
 
     default:
@@ -1580,7 +1801,7 @@ ubicom32_is_valid_offset (enum machine_mode mode, HOST_WIDE_INT offs)
     }
 }
 
-static bool
+static int
 ubicom32_get_valid_offset_mask (enum machine_mode mode)
 {
   switch (mode)
@@ -1592,8 +1813,8 @@ ubicom32_get_valid_offset_mask (enum machine_mode mode)
       return 255;
 
     case SImode:
-    case DImode:
     case SFmode:
+    case DImode:
       return 511;
 
     default:
@@ -1679,17 +1900,20 @@ ubicom32_legitimate_address (enum machine_mode mode, rtx x, int strict)
       && ubicom32_is_index_expr (mode, XEXP (x, 0), strict))
     return 1;
 
-  /* Accept (lo_sum (reg) (symbol_ref)) that can be used as a mem+7bits
-     displacement operand:
+  if (! TARGET_FDPIC)
+    {
+      /* Accept (lo_sum (reg) (symbol_ref)) that can be used as a mem+7bits
+	 displacement operand:
 
-     moveai a1, #%hi(SYM)
-     move.4 d3, %lo(SYM)(a1)  */
-  if (GET_CODE (x) == LO_SUM
-      && ubicom32_is_base_reg (XEXP (x, 0), strict)
-      && (GET_CODE (XEXP (x, 1)) == SYMBOL_REF
-	  || GET_CODE (XEXP (x, 1)) == LABEL_REF /* FIXME: wrong */)
-      && mode != DImode)
-    return 1;
+	 moveai a1, #%hi(SYM)
+	 move.4 d3, %lo(SYM)(a1)  */
+      if (GET_CODE (x) == LO_SUM
+	  && ubicom32_is_base_reg (XEXP (x, 0), strict)
+	  && (GET_CODE (XEXP (x, 1)) == SYMBOL_REF
+	      || GET_CODE (XEXP (x, 1)) == LABEL_REF /* FIXME: wrong */)
+	  && mode != DImode)
+	return 1;
+    }
 
   if (TARGET_DEBUG_ADDRESS)
     fprintf (stderr, "\nNot a legitimate address.\n");
@@ -1797,18 +2021,38 @@ static bool
 ubicom32_rtx_costs (rtx x, int code, int outer_code, int *total,
 		    bool speed ATTRIBUTE_UNUSED)
 {
+  enum machine_mode mode = GET_MODE (x);
+
   switch (code)
     {
     case CONST_INT:
+      /* Very short constants often fold into instructions so
+         we pretend that they don't cost anything!  This is
+	 really important as regards zero values as otherwise
+	 the compiler has a nasty habit of wanting to reuse
+	 zeroes that are in regs but that tends to pessimize
+	 the code.  */
+      if (satisfies_constraint_I (x))
+	{
+	  *total = 0;
+	  return true;
+	}
+
       /* Larger constants that can be loaded via movei aren't too
          bad.  If we're just doing a set they cost nothing extra.  */
       if (satisfies_constraint_N (x))
 	{
-	  *total = COSTS_N_INSNS (1);
+	  if (mode == DImode)
+	    *total = COSTS_N_INSNS (2);
+	  else 
+	    *total = COSTS_N_INSNS (1);
 	  return true;
 	}
 
-      *total = COSTS_N_INSNS (3);
+      if (mode == DImode)
+	*total = COSTS_N_INSNS (5);
+      else
+        *total = COSTS_N_INSNS (3);
       return true;
 
     case CONST_DOUBLE:
@@ -1843,9 +2087,24 @@ ubicom32_rtx_costs (rtx x, int code, int outer_code, int *total,
     case SIGN_EXTEND:
     case ZERO_EXTEND:
     case ZERO_EXTRACT:
+      if (outer_code == SET)
+	{
+	  if (mode == DImode)
+	    *total = COSTS_N_INSNS (2);
+	  else
+	    *total = COSTS_N_INSNS (1);
+	}
+      return true;
+
     case COMPARE:
       if (outer_code == SET)
-        *total = COSTS_N_INSNS (1);
+	{
+	  if (GET_MODE (XEXP (x, 0)) == DImode
+	      || GET_MODE (XEXP (x, 1)) == DImode)
+	    *total = COSTS_N_INSNS (2);
+	  else
+	    *total = COSTS_N_INSNS (1);
+	}
       return true;
 
     case UMOD:
@@ -1853,17 +2112,38 @@ ubicom32_rtx_costs (rtx x, int code, int outer_code, int *total,
     case MOD:
     case DIV:
       if (outer_code == SET)
-	*total = COSTS_N_INSNS (200);
+	{
+	  if (mode == DImode)
+	    *total = COSTS_N_INSNS (600);
+	  else
+	    *total = COSTS_N_INSNS (200);
+	}
       return true;
 
     case MULT:
       if (outer_code == SET)
 	{
 	  if (! ubicom32_v4)
-	    *total = COSTS_N_INSNS (5);
+	    {
+	      if (mode == DImode)
+		*total = COSTS_N_INSNS (15);
+	      else
+		*total = COSTS_N_INSNS (5);
+	    }
 	  else
-	    *total = COSTS_N_INSNS (2);
+	    {
+	      if (mode == DImode)
+		*total = COSTS_N_INSNS (6);
+	      else
+		*total = COSTS_N_INSNS (2);
+	    }
 	}
+      return true;
+
+    case UNSPEC:
+      if (XINT (x, 1) == UNSPEC_FDPIC_GOT
+	  || XINT (x, 1) == UNSPEC_FDPIC_GOT_FUNCDESC)
+	*total = 0;
       return true;
 
     default:
@@ -1897,26 +2177,6 @@ ubicom32_mode_dependent_address (rtx addr)
   return 0;
 }
 
-/* Miscellaneous.  */
-
-int
-ubicom32_check_split (rtx address, enum machine_mode mode)
-{
-  /* ??? This is the same check used in simple_memory_operand.
-     We use it here because LO_SUM is not offsettable.  */
-  if (GET_MODE_SIZE (mode) > (unsigned) UNITS_PER_WORD)
-    return 0;
-
-  if (GET_CODE (address) == SYMBOL_REF
-      || (GET_CODE (address) == CONST
-	  && GET_CODE (XEXP (address, 0)) == PLUS
-	  && GET_CODE (XEXP (XEXP (address, 0), 0)) == SYMBOL_REF)
-      || CONSTANT_ADDRESS_P (address))
-    return 1;
-
-  return 0;
-}
-
 static void
 ubicom32_function_prologue (FILE *file, HOST_WIDE_INT size ATTRIBUTE_UNUSED)
 {
@@ -1934,176 +2194,8 @@ ubicom32_function_epilogue (FILE *file ATTRIBUTE_UNUSED,
 }
 
 static void
-ubicom32_mdr_rev_prop_volatile (void)
-{
-  rtx insn;
-
-  /* We need to make sure we have correct REG_DEAD notes before starting
-     here.  */
-  df_clear_flags (DF_NO_INSN_RESCAN);
-  df_note_add_problem ();
-  df_scan_alloc (NULL);
-  df_scan_blocks ();
-  df_analyze ();
-
-  for (insn = get_last_nonnote_insn ();
-       insn;
-       insn = prev_nonnote_insn (insn))
-    {
-      rtx set;
-      rtx par;
-      rtx set2;
-      rtx set2_src;
-      rtx insn2;
-
-      if (! NONJUMP_INSN_P (insn))
-	continue;
-
-      set = (GET_CODE (PATTERN (insn)) == SET) ? PATTERN (insn) : NULL_RTX;
-      if (set == NULL_RTX)
-	continue;
-
-      /* Look for a set of a simple volatile MEM from a REG where the REG
-         goes dead in the operation.  By simple MEM we mean one that
-	 doesn't use post/pre incrementing/decrementing/modification.  */
-      if (! REG_P (SET_SRC (set))
-	  || ! find_regno_note (insn, REG_DEAD, REGNO (SET_SRC (set)))
-          || ! MEM_P (SET_DEST (set))
-	  || ! MEM_VOLATILE_P (SET_DEST (set))
-	  || ubicom32_mode_dependent_address (XEXP (SET_DEST (set), 0)))
-	continue;
-
-      insn2 = prev_nonnote_insn (insn);
-      if (! insn2)
-	continue;
-
-      if (! NONJUMP_INSN_P (insn2))
-	continue;
-
-      par = (GET_CODE (PATTERN (insn2)) == PARALLEL) ? PATTERN (insn2) : NULL_RTX;
-      if (par == NULL_RTX)
-	continue;
-
-      set2 = XVECEXP (par, 0, 0);
-      if (GET_CODE (set2) != SET)
-	continue;
-
-      set2_src = SET_SRC (set2);
-      if (GET_CODE (set2_src) != AND
-	  && GET_CODE (set2_src) != IOR
-	  && GET_CODE (set2_src) != XOR
-	  && GET_CODE (set2_src) != PLUS
-	  && GET_CODE (set2_src) != MINUS)
-	continue;
-
-      if (! rtx_equal_p (SET_DEST (set2), SET_SRC (set)))
-	continue;
-
-      if (validate_replace_rtx_part (SET_DEST (set2),
-				     SET_DEST (set),
-				     &XEXP (set2, 0), insn2))
-	SET_INSN_DELETED (insn);
-    }
-}
-
-/* Scan for loads and stores of volatile memory locations that immediately
-   preceed or follow simple set operations and where the register involved
-   immediately goes dead.  Where these occur see if we can replace the
-   register with the memory reference.  */
-
-static void
-ubicom32_mdr_fwd_prop_volatile (void)
-{
-  rtx insn;
-
-  /* We need to make sure we have correct REG_DEAD notes before starting
-     here.  */
-  df_clear_flags (DF_NO_INSN_RESCAN);
-  df_note_add_problem ();
-  df_scan_alloc (NULL);
-  df_scan_blocks ();
-  df_analyze ();
-
-  for (insn = get_first_nonnote_insn ();
-       insn;
-       insn = next_nonnote_insn (insn))
-    {
-      rtx set;
-      rtx par;
-      rtx set2;
-      rtx set2_src;
-      rtx insn2;
-      rtx note;
-
-      if (! NONJUMP_INSN_P (insn))
-	continue;
-
-      set = (GET_CODE (PATTERN (insn)) == SET) ? PATTERN (insn) : NULL_RTX;
-      if (set == NULL_RTX)
-	continue;
-
-      /* Look for a set of a REG from a simple volatile MEM.  By simple MEM
-         we mean one that doesn't use post/pre incrementing/decrementing
-	 /modification.  */
-      if (! REG_P (SET_DEST (set))
-	  || GET_MODE (SET_DEST (set)) == QImode
-	  || GET_MODE (SET_DEST (set)) == HImode
-          || ! MEM_P (SET_SRC (set))
-	  || ! MEM_VOLATILE_P (SET_SRC (set))
-	  || ubicom32_mode_dependent_address (XEXP (SET_SRC (set), 0)))
-	continue;
-
-      insn2 = next_nonnote_insn (insn);
-      if (! insn2)
-	continue;
-
-      if (! INSN_P (insn2))
-	continue;
-
-      par = (GET_CODE (PATTERN (insn2)) == PARALLEL) ? PATTERN (insn2) : NULL_RTX;
-      if (par == NULL_RTX)
-	continue;
-
-      set2 = XVECEXP (par, 0, 0);
-      if (GET_CODE (set2) != SET)
-	continue;
-
-      note = find_regno_note (insn2, REG_DEAD, REGNO (SET_DEST (set)));
-      if (!note)
-	continue;
-
-      set2_src = SET_SRC (set2);
-      if (GET_CODE (set2_src) != AND
-	  && GET_CODE (set2_src) != IOR
-	  && GET_CODE (set2_src) != XOR
-	  && GET_CODE (set2_src) != PLUS
-	  && GET_CODE (set2_src) != MINUS)
-	continue;
-
-      if (! rtx_equal_p (XEXP (set2_src, 0), SET_DEST (set))
-	  && ! rtx_equal_p (XEXP (set2_src, 1), SET_DEST (set)))
-	continue;
-
-      if (validate_replace_rtx_part (SET_DEST (set), SET_SRC (set),
-				     &XEXP (set2, 1), insn2))
-	{
-	  remove_note (insn2, note);
-	  SET_INSN_DELETED (insn);
-	}
-    }
-}
-
-static void
 ubicom32_machine_dependent_reorg (void)
 {
-  if (optimize_size || optimize >= 1)
-    {
-      ubicom32_mdr_rev_prop_volatile ();
-      ubicom32_mdr_fwd_prop_volatile ();
-
-      delete_trivially_dead_insns (get_insns(), max_reg_num());
-    }
-
   ubicom32_reorg_completed = 1;
 }
 

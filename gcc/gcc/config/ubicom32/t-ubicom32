@@ -28,7 +28,10 @@ fp-bit.c: $(srcdir)/config/fp-bit.c
 dp-bit.c: $(srcdir)/config/fp-bit.c
 	cat $(srcdir)/config/fp-bit.c > dp-bit.c
 
-# For now we're only supporting v3 and v4 ISAs.
+# Commented out to speed up compiler development!
+#
+# MULTILIB_OPTIONS = march=ubicom32v1/march=ubicom32v2/march=ubicom32v3/march=ubicom32v4
+# MULTILIB_DIRNAMES = ubicom32v1 ubicom32v2 ubicom32v3 ubicom32v4
 
 MULTILIB_OPTIONS = march=ubicom32v3/march=ubicom32v4
 MULTILIB_OPTIONS += fno-leading-underscore/fleading-underscore

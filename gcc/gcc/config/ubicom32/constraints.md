@@ -31,10 +31,23 @@
 (define_register_constraint "l" "ACC_LO_REGS"
   "An accn_lo register.")
 
+(define_register_constraint "Z" "FDPIC_REG"
+  "The FD-PIC GOT pointer: A0.")
+
 (define_constraint "I"
   "An 8-bit signed constant value."
   (and (match_code "const_int")
        (match_test "(ival >= -128) && (ival <= 127)")))
+
+(define_constraint "Q"
+  "An 8-bit signed constant value represented as unsigned."
+  (and (match_code "const_int")
+       (match_test "(ival >= 0x00) && (ival <= 0xff)")))
+
+(define_constraint "R"
+  "An 8-bit signed constant value represented as unsigned."
+  (and (match_code "const_int")
+       (match_test "((ival >= 0x0000) && (ival <= 0x007f)) || ((ival >= 0xff80) && (ival <= 0xffff))")))
 
 (define_constraint "J"
   "A 7-bit unsigned constant value."
@@ -46,12 +59,10 @@
   (and (match_code "const_int")
        (match_test "(ival >= 0) && (ival <= 254) && ((ival & 1) == 0)")))
 
-; XXX do we need to keep this at 504
-;
 (define_constraint "L"
   "A 7-bit unsigned constant value shifted << 2."
   (and (match_code "const_int")
-       (match_test "(ival >= 0) && (ival <= 504) && ((ival & 3) == 0)")))
+       (match_test "(ival >= 0) && (ival <= 508) && ((ival & 3) == 0)")))
 
 (define_constraint "M"
   "A 5-bit unsigned constant value."
@@ -74,8 +85,15 @@
        (match_test "(ival >= -504) && (ival <= 0) && ((ival & 3) == 0)")))
 
 (define_constraint "S"
-  "A SYMBOL_REF."
+  "A symbolic reference."
   (match_code "symbol_ref"))
+
+(define_constraint "Y"
+  "An FD-PIC symbolic reference."
+  (and (match_test "TARGET_FDPIC")
+       (match_test "GET_CODE (op) == UNSPEC")
+       (ior (match_test "XINT (op, 1) == UNSPEC_FDPIC_GOT")
+	    (match_test "XINT (op, 1) == UNSPEC_FDPIC_GOT_FUNCDESC"))))
 
 (define_memory_constraint "T1"
   "A memory operand that can be used for .1 instruction."
