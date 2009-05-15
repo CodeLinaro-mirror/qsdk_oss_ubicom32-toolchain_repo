@@ -79,6 +79,42 @@
     }
 })
 
+;; Return true if operand is the uClinux PIC register.
+
+(define_predicate "ubicom32_fdpic_operand"
+  (match_code "reg")
+{
+  if (! TARGET_FDPIC)
+    return false;
+
+  if (GET_CODE (op) != REG)
+    return false;
+
+  if (GET_MODE (op) != mode && mode != VOIDmode)
+    return false;
+
+  if (REGNO (op) != FDPIC_REGNUM && REGNO (op) < FIRST_PSEUDO_REGISTER)
+    return false;
+
+  return true;
+})
+
+(define_predicate "ubicom32_fdpic_got_offset_operand"
+  (match_code "unspec")
+{
+  if (! TARGET_FDPIC)
+    return false;
+
+  if (GET_CODE (op) != UNSPEC)
+    return false;
+
+  if (XINT (op, 1) != UNSPEC_FDPIC_GOT
+      && XINT (op, 1) != UNSPEC_FDPIC_GOT_FUNCDESC)
+    return false;
+
+  return true;
+})
+
 (define_predicate "ubicom32_arith_operand"
   (match_code "subreg, reg, const_int, lo_sum, mem")
 {
@@ -86,6 +122,24 @@
 	  && !ubicom32_symbolic_address_operand (op, mode)
 	  && (GET_CODE (op) != CONST_INT
 	      || satisfies_constraint_I (op)));
+})
+
+(define_predicate "ubicom32_arith_operand_dot1"
+  (match_code "subreg, reg, const_int, lo_sum, mem")
+{
+  return (ubicom32_move_operand (op, mode)
+	  && !ubicom32_symbolic_address_operand (op, mode)
+	  && (GET_CODE (op) != CONST_INT
+	      || satisfies_constraint_Q (op)));
+})
+
+(define_predicate "ubicom32_arith_operand_dot2"
+  (match_code "subreg, reg, const_int, lo_sum, mem")
+{
+  return (ubicom32_move_operand (op, mode)
+	  && !ubicom32_symbolic_address_operand (op, mode)
+	  && (GET_CODE (op) != CONST_INT
+	      || satisfies_constraint_R (op)));
 })
 
 (define_predicate "ubicom32_compare_operand"
