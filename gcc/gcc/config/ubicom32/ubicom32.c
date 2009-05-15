@@ -604,7 +604,7 @@ ubicom32_canonicalize_comparison (enum rtx_code *code, rtx *op0, rtx *op1)
 }
 
 static rtx
-legitimize_fdpic_address (rtx orig, rtx reg, rtx fdpic_reg)
+ubicom32_legitimize_fdpic_address (rtx orig, rtx reg, rtx fdpic_reg)
 {
   rtx addr = orig;
   rtx new_rtx = orig;
@@ -661,10 +661,10 @@ legitimize_fdpic_address (rtx orig, rtx reg, rtx fdpic_reg)
 	  reg = gen_reg_rtx (Pmode);
 	}
 
-      base = legitimize_fdpic_address (XEXP (addr, 0), reg, fdpic_reg);
-      addr = legitimize_fdpic_address (XEXP (addr, 1),
-				       base == reg ? NULL_RTX : reg,
-				       fdpic_reg);
+      base = ubicom32_legitimize_fdpic_address (XEXP (addr, 0), reg, fdpic_reg);
+      addr = ubicom32_legitimize_fdpic_address (XEXP (addr, 1),
+					        base == reg ? NULL_RTX : reg,
+					        fdpic_reg);
 
       if (GET_CODE (addr) == CONST_INT)
 	{
@@ -706,7 +706,7 @@ ubicom32_expand_movsi (rtx *operands)
 	  rtx fdpic_reg;
 
 	  fdpic_reg = get_hard_reg_initial_val (SImode, FDPIC_REGNUM);
-	  operands[1] = legitimize_fdpic_address (operands[1], tmp, fdpic_reg);
+	  operands[1] = ubicom32_legitimize_fdpic_address (operands[1], tmp, fdpic_reg);
         }
       else
 	{
