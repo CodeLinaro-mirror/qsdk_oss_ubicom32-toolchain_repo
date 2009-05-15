@@ -1041,7 +1041,8 @@ combine_instructions (rtx f, unsigned int nregs)
 
   VEC_safe_grow_cleared (reg_stat_type, heap, reg_stat, nregs);
 
-  init_recog_no_volatile ();
+// XXX - Another Dave hack :-)
+//  init_recog_no_volatile ();
 
   /* Allocate array for insn info.  */
   max_uid_known = get_max_uid ();
@@ -6631,9 +6632,11 @@ make_extraction (enum machine_mode mode, rtx inner, HOST_WIDE_INT pos,
 	 is EXTRACTION_MODE.  */
       if (inner_mode != wanted_inner_mode
 	  && (mode_dependent_address_p (XEXP (inner, 0))
+|| (wanted_inner_mode == QImode) || (wanted_inner_mode == HImode)
 	      || MEM_VOLATILE_P (inner)
 	      || pos_rtx))
 	wanted_inner_mode = extraction_mode;
+// XXX - Dave's hack to avoid unecessary zero extracting in QImode
     }
 
   orig_pos = pos;
