@@ -193,7 +193,7 @@
          if (ubicom32_v4)
 	   return \"movea\\t%0, %1\";
 
-         return \"move.4\\%0, %1\";
+         return \"move.4\\t%0, %1\";
        }
 
      return \"move.4\\t%0, %1\";
