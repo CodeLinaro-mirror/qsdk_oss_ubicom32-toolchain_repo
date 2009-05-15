@@ -490,7 +490,7 @@
   [(set (reg:CC CC_REGNO)
 	(compare:CC (match_operand:QI 0 "ubicom32_arith_operand" "")
 		    (match_operand:QI 1 "ubicom32_data_register_operand" "")))]
-  ""
+  "(ubicom32_v4)"
   "{
      ubicom32_compare_op0 = operands[0];
      ubicom32_compare_op1 = operands[1];
