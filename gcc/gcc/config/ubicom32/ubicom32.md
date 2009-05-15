@@ -938,43 +938,31 @@
      DONE;
    }")
 
-(define_insn "addsi3_1"
+; We start with an instruction pattern that can do all sorts of interesting
+; things but we split out any uses of lea or pdec instructions because
+; those instructions don't clobber the condition codes.
+;
+(define_insn_and_split "addsi3_1"
   [(set (match_operand:SI 0 "nonimmediate_operand"	   "=rm,rm,rm,rm,rm, rm,rm")
 	(plus:SI (match_operand:SI 1 "nonimmediate_operand" "%a, a, a, a, a,  d,rm")
 		 (match_operand:SI 2 "ubicom32_move_operand" "L, K, J, P, d,rmI, d")))
    (clobber (reg:CC CC_REGNO))]
   ""
   "@
-   lea.4\\t%0, %E2(%1)
-   lea.2\\t%0, %E2(%1)
-   lea.1\\t%0, %E2(%1)
-   pdec\\t%0, %n2(%1)
-   lea.1\\t%0, (%1,%2)
+   #
+   #
+   #
+   #
+   #
    add.4\\t%0, %2, %1
    add.4\\t%0, %1, %2"
+  "(reload_completed
+    && ubicom32_address_register_operand (operands[1], GET_MODE (operands[1])))"
+  [(set (match_dup 0)
+	(plus:SI (match_dup 1)
+		 (match_dup 2)))]
+  ""
 )
-
-;(define_insn_and_split "addsi3_1"
-;  [(set (match_operand:SI 0 "nonimmediate_operand"	   "=rm,rm,rm,rm,rm, rm,rm")
-;	(plus:SI (match_operand:SI 1 "nonimmediate_operand" "%a, a, a, a, a,  d,rm")
-;		 (match_operand:SI 2 "ubicom32_move_operand" "L, K, J, P, d,rmI, d")))
-;   (clobber (reg:CC CC_REGNO))]
-;  ""
-;  "@
-;   #
-;   #
-;   #
-;   #
-;   #
-;   add.4\\t%0, %2, %1
-;   add.4\\t%0, %1, %2"
-;  "(reload_completed
-;    && ubicom32_address_register_operand (operands[1], GET_MODE (operands[1])))"
-;  [(set (match_dup 0)
-;	(plus:SI (match_dup 1)
-;		 (match_dup 2)))]
-;  ""
-;)
 
 (define_insn "addsi3_1_ccwz"
   [(set (reg:CCWZ CC_REGNO)
