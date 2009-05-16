@@ -3941,6 +3941,10 @@ instructions  */
   BFD_RELOC_UBICOM32_FUNCDESC_GOT_LO7_4_D,
   BFD_RELOC_UBICOM32_GOT_LO7_CALLI,
   BFD_RELOC_UBICOM32_FUNCDESC_GOT_LO7_CALLI,
+  BFD_RELOC_UBICOM32_FUNCDESC_VALUE,
+  BFD_RELOC_UBICOM32_FUNCDESC,
+  BFD_RELOC_UBICOM32_GOTOFFSET_LO,
+  BFD_RELOC_UBICOM32_GOTOFFSET_HI,
 
 /* These two relocations are used by the linker to determine which of
 the entries in a C++ virtual function table are actually used.  When
