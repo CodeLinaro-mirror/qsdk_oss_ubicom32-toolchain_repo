@@ -947,6 +947,20 @@ parse_imm16 (CGEN_CPU_DESC cd,
       *valuep = value;
       return errmsg;
     }
+  else if (strncasecmp (*strp, "%got_funcdesc_hi(", strlen("%got_funcdesc_hi(")) == 0)
+    {
+      *strp += strlen("%got_funcdesc_hi(");
+      errmsg = cgen_parse_address (cd, strp, opindex, BFD_RELOC_UBICOM32_FUNCDESC_GOTOFFSET_HI,
+				   &result_type, &value);
+      if (**strp != ')')
+	return _("missing `)'");
+      ++*strp;
+      if (errmsg == NULL
+  	  && result_type == CGEN_PARSE_OPERAND_RESULT_NUMBER)
+	value >>= 16;
+      *valuep = value;
+      return errmsg;
+    }
   else if (strncasecmp (*strp, "%lo(", 4) == 0)
     {
       *strp += 4;
@@ -961,10 +975,24 @@ parse_imm16 (CGEN_CPU_DESC cd,
       *valuep = value;
       return errmsg;
     }
-  else if (strncasecmp (*strp, "%got_lo(", 4) == 0)
+  else if (strncasecmp (*strp, "%got_lo(", strlen("%got_lo(")) == 0)
     {
       *strp += strlen("%got_lo(");
       errmsg = cgen_parse_address (cd, strp, opindex, BFD_RELOC_UBICOM32_GOTOFFSET_LO,
+				   &result_type, &value);
+      if (**strp != ')')
+	return _("missing `)'");
+      ++*strp;
+      if (errmsg == NULL
+  	  && result_type == CGEN_PARSE_OPERAND_RESULT_NUMBER)
+	value &= 0xffff;
+      *valuep = value;
+      return errmsg;
+    }
+  else if (strncasecmp (*strp, "%got_funcdesc_lo(", 4) == 0)
+    {
+      *strp += strlen("%got_funcdesc_lo(");
+      errmsg = cgen_parse_address (cd, strp, opindex, BFD_RELOC_UBICOM32_FUNCDESC_GOTOFFSET_LO,
 				   &result_type, &value);
       if (**strp != ')')
 	return _("missing `)'");
@@ -1115,7 +1143,7 @@ parse_offset16 (CGEN_CPU_DESC cd,
       return NULL;
     }
 
-  if (strncasecmp (*strp, "%got_lo(", 4) == 0)
+  if (strncasecmp (*strp, "%got_lo(", strlen("%got_lo(")) == 0)
     {
       *strp += strlen("%got_lo(");
       errmsg = cgen_parse_address (cd, strp, opindex, BFD_RELOC_UBICOM32_GOT_LO7_CALLI,
@@ -1133,7 +1161,7 @@ parse_offset16 (CGEN_CPU_DESC cd,
       return NULL;
     }
 
-  if (strncasecmp (*strp, "%funcdesc_got_lo(", 4) == 0)
+  if (strncasecmp (*strp, "%funcdesc_got_lo(", strlen("%funcdesc_got_lo(")) == 0)
     {
       *strp += strlen("%funcdesc_got_lo(");
       errmsg = cgen_parse_address (cd, strp, opindex, BFD_RELOC_UBICOM32_FUNCDESC_GOT_LO7_CALLI,
