@@ -62,11 +62,64 @@ const char line_separator_chars[] = "";
 const char EXP_CHARS[]            = "eE";
 const char FLT_CHARS[]            = "dD";
 
+/* Ubicom32 specific function to handle FD-PIC pointer initializations.  */
+
+static void
+ubicom32_pic_ptr (int nbytes)
+{
+  expressionS exp;
+  char *p;
+
+  if (nbytes != 4)
+    abort ();
+
+#ifdef md_flush_pending_output
+  md_flush_pending_output ();
+#endif
+
+  if (is_it_end_of_statement ())
+    {
+      demand_empty_rest_of_line ();
+      return;
+    }
+
+#ifdef md_cons_align
+  md_cons_align (nbytes);
+#endif
+
+  do
+    {
+      bfd_reloc_code_real_type reloc_type = BFD_RELOC_UBICOM32_FUNCDESC;
+      
+      if (strncasecmp (input_line_pointer, "funcdesc(", 9) == 0)
+	{
+	  input_line_pointer += 9;
+	  expression (&exp);
+	  if (*input_line_pointer == ')')
+	    input_line_pointer++;
+	  else
+	    as_bad (_("missing ')'"));
+	}
+      else
+	error ("missing funcdesc in picptr");
+
+      p = frag_more (4);
+      memset (p, 0, 4);
+      fix_new_exp (frag_now, p - frag_now->fr_literal, 4, &exp, 0,
+		   reloc_type);
+    }
+  while (*input_line_pointer++ == ',');
+
+  input_line_pointer--;			/* Put terminator back into stream. */
+  demand_empty_rest_of_line ();
+}
+
 /* The target specific pseudo-ops which we support.  */
 const pseudo_typeS md_pseudo_table[] =
 {
     { "file",	(void (*)(int))dwarf2_directive_file,	0 },
     { "loc",	dwarf2_directive_loc,	0 },
+    { "picptr", ubicom32_pic_ptr,	4 },
     { "word",	cons,			4 },
     { NULL, 	NULL,			0 }
 };
@@ -80,6 +133,9 @@ static symbolS *ubicom32_register_table[40];	/* 32 data & 8 address */
 #define OPTION_CPU_IP3035    (OPTION_MD_BASE)
 #define OPTION_CPU_UBICOM32DSP   (OPTION_MD_BASE+1)
 #define OPTION_CPU_UBICOM32VER4  (OPTION_MD_BASE+2)
+#define OPTION_CPU_UBICOM32VER3PIC  (OPTION_MD_BASE+3)
+#define OPTION_CPU_UBICOM32VER4PIC  (OPTION_MD_BASE+4)
+#define OPTION_CPU_UBICOM32_PIC  (OPTION_MD_BASE+5)
 
 struct option md_longopts[] = 
 {
@@ -87,6 +143,9 @@ struct option md_longopts[] =
   { "mubicom32v2",     no_argument, NULL, OPTION_CPU_UBICOM32DSP },
   { "mubicom32v3",     no_argument, NULL, OPTION_CPU_UBICOM32DSP },
   { "mubicom32v4",     no_argument, NULL, OPTION_CPU_UBICOM32VER4 },
+  { "mubicom32v3pic",     no_argument, NULL, OPTION_CPU_UBICOM32VER3PIC },
+  { "mubicom32v4pic",     no_argument, NULL, OPTION_CPU_UBICOM32VER4PIC },
+  { "mpic",     no_argument, NULL, OPTION_CPU_UBICOM32_PIC },
   { NULL,          no_argument, NULL, 0 },
 };
 size_t md_longopts_size = sizeof (md_longopts);
@@ -102,6 +161,7 @@ md_parse_option (c, arg)
     int c ATTRIBUTE_UNUSED;
     char * arg ATTRIBUTE_UNUSED;
 {
+  int pic_state = ubicom32_mach & 0xffff0000;
   switch (c)
     {
     case OPTION_CPU_IP3035:
@@ -119,9 +179,24 @@ md_parse_option (c, arg)
       ubicom32_mach_bitmask = (1 << MACH_UBICOM32DSP)| (1 << MACH_IP3023COMPATIBILITY) | (1 << MACH_UBICOM32_VER4);
       break;
 
+    case OPTION_CPU_UBICOM32VER3PIC:
+      ubicom32_mach = bfd_mach_ubicom32dsp | 0x80000000;
+      ubicom32_mach_bitmask = (1 << MACH_UBICOM32DSP)| (1 << MACH_IP3023COMPATIBILITY);
+      break;
+
+    case OPTION_CPU_UBICOM32VER4PIC:
+      ubicom32_mach = bfd_mach_ubicom32ver4 | 0x80000000;
+      ubicom32_mach_bitmask = (1 << MACH_UBICOM32DSP)| (1 << MACH_IP3023COMPATIBILITY) | (1 << MACH_UBICOM32_VER4);
+      break;
+
+    case OPTION_CPU_UBICOM32_PIC:
+      ubicom32_mach |= 0x80000000;
+      break;
+
     default:
       return 0;
     }
+  ubicom32_mach |= pic_state;
 
   return 1;
 }
@@ -135,6 +210,7 @@ md_show_usage (stream)
   fprintf (stream, _("  -mubicom32v1               restrict to IP3023 insns \n"));
   fprintf (stream, _("  -mubicom32v3               permit DSP extended insn\n"));
   fprintf (stream, _("  -mubicom32v4               permit DSP extended insn and additional .1 instructions.\n"));
+  fprintf (stream, _("  -mpic                      This in addition to the v3 or v4 flags will produce a PIC .o.\n"));
 }
 
 
@@ -183,7 +259,7 @@ md_begin ()
   cgen_set_parse_operand_fn (gas_cgen_cpu_desc, gas_cgen_parse_operand);
 
   /* Set the machine type */
-  bfd_default_set_arch_mach (stdoutput, bfd_arch_ubicom32, ubicom32_mach);
+  bfd_default_set_arch_mach (stdoutput, bfd_arch_ubicom32, ubicom32_mach & 0xffff);
 
   /* Cuz our bit fields are shifted from their values */
   flag_signed_overflow_ok = 1;
