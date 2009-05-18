@@ -1323,9 +1323,10 @@
 	(mult:DI
 	  (zero_extend:DI (match_dup 0))
 	  (zero_extend:DI (match_operand:SI 3 "ubicom32_data_register_operand" ""))))]
-  "peep2_reg_dead_p (2, operands[0])
-   || REGNO (operands[0]) == REGNO (operands[2])
-   || REGNO (operands[0]) == REGNO (operands[2]) + 1"
+  "(peep2_reg_dead_p (2, operands[0])
+    || REGNO (operands[0]) == REGNO (operands[2])
+    || REGNO (operands[0]) == REGNO (operands[2]) + 1)
+   && ! rtx_equal_p (operands[0], operands[3])"
   [(set (match_dup 2)
 	(mult:DI
 	  (zero_extend:DI (match_dup 1))
@@ -1339,9 +1340,10 @@
 	(mult:DI
 	  (zero_extend:DI (match_operand:SI 3 "ubicom32_data_register_operand" ""))
 	  (zero_extend:DI (match_dup 0))))]
-  "peep2_reg_dead_p (2, operands[0])
-   || REGNO (operands[0]) == REGNO (operands[2])
-   || REGNO (operands[0]) == REGNO (operands[2]) + 1"
+  "(peep2_reg_dead_p (2, operands[0])
+    || REGNO (operands[0]) == REGNO (operands[2])
+    || REGNO (operands[0]) == REGNO (operands[2]) + 1)
+   && ! rtx_equal_p (operands[0], operands[3])"
   [(set (match_dup 2)
 	(mult:DI
 	  (zero_extend:DI (match_dup 1))
@@ -1375,9 +1377,10 @@
 	(mult:DI
 	  (sign_extend:DI (match_dup 0))
 	  (sign_extend:DI (match_operand:SI 3 "ubicom32_data_register_operand" ""))))]
-  "peep2_reg_dead_p (2, operands[0])
-   || REGNO (operands[0]) == REGNO (operands[2])
-   || REGNO (operands[0]) == REGNO (operands[2]) + 1"
+  "(peep2_reg_dead_p (2, operands[0])
+    || REGNO (operands[0]) == REGNO (operands[2])
+    || REGNO (operands[0]) == REGNO (operands[2]) + 1)
+   && ! rtx_equal_p (operands[0], operands[3])"
   [(set (match_dup 2)
 	(mult:DI
 	  (sign_extend:DI (match_dup 1))
@@ -1391,9 +1394,10 @@
 	(mult:DI
 	  (sign_extend:DI (match_operand:SI 3 "ubicom32_data_register_operand" ""))
 	  (sign_extend:DI (match_dup 0))))]
-  "peep2_reg_dead_p (2, operands[0])
-   || REGNO (operands[0]) == REGNO (operands[2])
-   || REGNO (operands[0]) == REGNO (operands[2]) + 1"
+  "(peep2_reg_dead_p (2, operands[0])
+    || REGNO (operands[0]) == REGNO (operands[2])
+    || REGNO (operands[0]) == REGNO (operands[2]) + 1)
+   && ! rtx_equal_p (operands[0], operands[3])"
   [(set (match_dup 2)
 	(mult:DI
 	  (sign_extend:DI (match_dup 1))
