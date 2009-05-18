@@ -306,10 +306,10 @@
   ""
   "*
    {
-     operands[4] = gen_highpart (SImode, operands[0]);
-     operands[5] = gen_highpart (SImode, operands[1]);
      operands[2] = gen_lowpart (SImode, operands[0]);
      operands[3] = gen_lowpart (SImode, operands[1]);
+     operands[4] = gen_highpart (SImode, operands[0]);
+     operands[5] = gen_highpart (SImode, operands[1]);
 
      if (ubicom32_data_register_operand (operands[0], VOIDmode))
        return \"add.4\\t%3, #0, %2\;addc\\t%5, #0, %4\";
@@ -326,10 +326,10 @@
   ""
   "*
    {
-     operands[4] = gen_highpart (SImode, operands[0]);
-     operands[5] = gen_highpart (SImode, operands[1]);
      operands[2] = gen_lowpart (SImode, operands[0]);
      operands[3] = gen_lowpart (SImode, operands[1]);
+     operands[4] = gen_highpart (SImode, operands[0]);
+     operands[5] = gen_highpart (SImode, operands[1]);
 
      if (ubicom32_data_register_operand (operands[0], VOIDmode))
        return \"add.4\\t%3, #0, %2\;addc\\t%5, #0, %4\";
@@ -1865,21 +1865,21 @@
   ""
   "#"
   "reload_completed"
-  [(parallel [(set (match_dup 0)
-		   (and:SI (match_dup 1)
-			   (match_dup 2)))
-	      (clobber (reg:CC CC_REGNO))])
-   (parallel [(set (match_dup 3)
+  [(parallel [(set (match_dup 3)
 		   (and:SI (match_dup 4)
 			   (match_dup 5)))
+	      (clobber (reg:CC CC_REGNO))])
+   (parallel [(set (match_dup 6)
+		   (and:SI (match_dup 7)
+			   (match_dup 8)))
 	      (clobber (reg:CC CC_REGNO))])]
   "{
-     operands[3] = gen_highpart (SImode, operands[0]);
-     operands[0] = gen_lowpart (SImode, operands[0]);
-     operands[4] = gen_highpart (SImode, operands[1]);
-     operands[1] = gen_lowpart (SImode, operands[1]);
-     operands[5] = gen_highpart_mode (SImode, DImode, operands[2]);
-     operands[2] = gen_lowpart (SImode, operands[2]);
+     operands[3] = gen_lowpart (SImode, operands[0]);
+     operands[4] = gen_lowpart (SImode, operands[1]);
+     operands[5] = gen_lowpart (SImode, operands[2]);
+     operands[6] = gen_highpart (SImode, operands[0]);
+     operands[7] = gen_highpart (SImode, operands[1]);
+     operands[8] = gen_highpart_mode (SImode, DImode, operands[2]);
    }")
 
 (define_expand "iorqi3"
@@ -2034,21 +2034,21 @@
   ""
   "#"
   "reload_completed"
-  [(parallel [(set (match_dup 0)
-		   (ior:SI (match_dup 1)
-			   (match_dup 2)))
-	      (clobber (reg:CC CC_REGNO))])
-   (parallel [(set (match_dup 3)
+  [(parallel [(set (match_dup 3)
 		   (ior:SI (match_dup 4)
 			   (match_dup 5)))
+	      (clobber (reg:CC CC_REGNO))])
+   (parallel [(set (match_dup 6)
+		   (ior:SI (match_dup 7)
+			   (match_dup 8)))
 	      (clobber (reg:CC CC_REGNO))])]
   "{
-     operands[3] = gen_highpart (SImode, operands[0]);
-     operands[0] = gen_lowpart (SImode, operands[0]);
-     operands[4] = gen_highpart (SImode, operands[1]);
-     operands[1] = gen_lowpart (SImode, operands[1]);
-     operands[5] = gen_highpart_mode (SImode, DImode, operands[2]);
-     operands[2] = gen_lowpart (SImode, operands[2]);
+     operands[3] = gen_lowpart (SImode, operands[0]);
+     operands[4] = gen_lowpart (SImode, operands[1]);
+     operands[5] = gen_lowpart (SImode, operands[2]);
+     operands[6] = gen_highpart (SImode, operands[0]);
+     operands[7] = gen_highpart (SImode, operands[1]);
+     operands[8] = gen_highpart_mode (SImode, DImode, operands[2]);
    }")
 
 (define_expand "xorqi3"
@@ -2295,21 +2295,21 @@
   ""
   "#"
   "reload_completed"
-  [(parallel [(set (match_dup 0)
-		   (xor:SI (match_dup 1)
-			   (match_dup 2)))
-	      (clobber (reg:CC CC_REGNO))])
-   (parallel [(set (match_dup 3)
+  [(parallel [(set (match_dup 3)
 		   (xor:SI (match_dup 4)
 			   (match_dup 5)))
+	      (clobber (reg:CC CC_REGNO))])
+   (parallel [(set (match_dup 6)
+		   (xor:SI (match_dup 7)
+			   (match_dup 8)))
 	      (clobber (reg:CC CC_REGNO))])]
   "{
-     operands[3] = gen_highpart (SImode, operands[0]);
-     operands[0] = gen_lowpart (SImode, operands[0]);
-     operands[4] = gen_highpart (SImode, operands[1]);
-     operands[1] = gen_lowpart (SImode, operands[1]);
-     operands[5] = gen_highpart_mode (SImode, DImode, operands[2]);
-     operands[2] = gen_lowpart (SImode, operands[2]);
+     operands[3] = gen_lowpart (SImode, operands[0]);
+     operands[4] = gen_lowpart (SImode, operands[1]);
+     operands[5] = gen_lowpart (SImode, operands[2]);
+     operands[6] = gen_highpart (SImode, operands[0]);
+     operands[7] = gen_highpart (SImode, operands[1]);
+     operands[8] = gen_highpart_mode (SImode, DImode, operands[2]);
    }")
 
 (define_insn "not2_2"
@@ -2335,17 +2335,17 @@
   ""
   "#"
   ""
-  [(parallel [(set (match_dup 0)
-		   (not:SI (match_dup 1)))
-	      (clobber (reg:CC CC_REGNO))])
-   (parallel [(set (match_dup 2)
+  [(parallel [(set (match_dup 2)
 		   (not:SI (match_dup 3)))
+	      (clobber (reg:CC CC_REGNO))])
+   (parallel [(set (match_dup 4)
+		   (not:SI (match_dup 5)))
 	      (clobber (reg:CC CC_REGNO))])]
   "{
-     operands[0] = gen_lowpart (SImode, operands[0]);
-     operands[1] = gen_lowpart (SImode, operands[1]);
-     operands[2] = gen_highpart (SImode, operands[0]);
-     operands[3] = gen_highpart (SImode, operands[1]);
+     operands[2] = gen_lowpart (SImode, operands[0]);
+     operands[3] = gen_lowpart (SImode, operands[1]);
+     operands[4] = gen_highpart (SImode, operands[0]);
+     operands[5] = gen_highpart (SImode, operands[1]);
    }")
 
 ; Conditional jump instructions
