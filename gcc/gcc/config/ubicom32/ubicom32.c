@@ -1786,15 +1786,17 @@ ubicom32_is_valid_offset (enum machine_mode mode, HOST_WIDE_INT offs)
   switch (mode)
     {
     case QImode:
-      return offs < 128;
+      return offs <= 127;
 
     case HImode:
-      return offs < 256;
+      return offs < 254;
 
     case SImode:
     case SFmode:
+      return offs < 508;
+
     case DImode:
-      return offs < 512;
+      return offs < 504;
 
     default:
       return false;
@@ -1814,8 +1816,10 @@ ubicom32_get_valid_offset_mask (enum machine_mode mode)
 
     case SImode:
     case SFmode:
-    case DImode:
       return 511;
+
+    case DImode:
+      return 255;
 
     default:
       return 0;
