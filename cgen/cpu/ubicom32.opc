@@ -1059,7 +1059,7 @@ parse_imm16 (CGEN_CPU_DESC cd,
       *valuep = value;
       return errmsg;
     }
-  else if (strncasecmp (*strp, "%got_funcdesc_lo(", 4) == 0)
+  else if (strncasecmp (*strp, "%got_funcdesc_lo(", strlen("%got_funcdesc_lo(")) == 0)
     {
       *strp += strlen("%got_funcdesc_lo(");
       errmsg = cgen_parse_address (cd, strp, opindex, BFD_RELOC_UBICOM32_FUNCDESC_GOTOFFSET_LO,
