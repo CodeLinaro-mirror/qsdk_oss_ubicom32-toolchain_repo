@@ -2731,13 +2731,6 @@ ubicom32pic_elf_copy_private_bfd_data (bfd *ibfd, bfd *obfd)
 #define ELF_MACHINE_CODE EM_UBICOM32
 #define ELF_MAXPAGESIZE  0x1000
 
-#define elf_backend_can_refcount 1
-#define elf_backend_want_got_plt 0
-#define elf_backend_plt_readonly 1
-#define elf_backend_want_plt_sym 0
-#define elf_backend_got_header_size     12
-#define elf_backend_rela_normal         1
-
 #include "elf32-target.h"
 
 #undef TARGET_BIG_SYM
@@ -2804,5 +2797,23 @@ ubicom32pic_elf_copy_private_bfd_data (bfd *ibfd, bfd *obfd)
 
 #undef elf_backend_omit_section_dynsym
 #define elf_backend_omit_section_dynsym ubicom32pic_elf_link_omit_section_dynsym
+
+#undef elf_backend_can_refcount 1
+#define elf_backend_can_refcount 1
+
+#undef elf_backend_want_got_plt 0
+#define elf_backend_want_got_plt 0
+
+#undef elf_backend_plt_readonly 1
+#define elf_backend_plt_readonly 1
+
+#undef elf_backend_want_plt_sym 0
+#define elf_backend_want_plt_sym 0
+
+#undef elf_backend_got_header_size     12
+#define elf_backend_got_header_size     12
+
+#undef elf_backend_rela_normal         1
+#define elf_backend_rela_normal         1
 
 #include "elf32-target.h"
