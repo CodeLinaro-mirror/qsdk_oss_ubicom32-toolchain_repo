@@ -44,6 +44,10 @@
    we want to support both flat and ELF output.  */
 #define OBJECT_FORMAT_FLAT
 
+#undef DRIVER_SELF_SPECS
+#define DRIVER_SELF_SPECS \
+  "%{!mno-fastcall:-mfastcall}"
+
 /* taken from linux.h */
 /* The GNU C++ standard library requires that these macros be defined.  */
 #undef CPLUSPLUS_CPP_SPEC

@@ -62,9 +62,9 @@
 #define OBJECT_FORMAT_ELF
 
 
-#undef SUBTARGET_DRIVER_SELF_SPECS
-#define SUBTARGET_DRIVER_SELF_SPECS \
-  "%{!mno-fdpic:-mfdpic} -micplb",
+#undef DRIVER_SELF_SPECS
+#define DRIVER_SELF_SPECS \
+  "%{!mno-fdpic:-mfdpic}"
 
 #if 0
 #undef LINK_SPEC

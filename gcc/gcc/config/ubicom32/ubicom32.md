@@ -82,11 +82,11 @@
 ; Combiner-generated 8-bit move with the zero flag set accordingly.
 ;
 (define_insn "movqi_ccsz"
-  [(parallel [(set (reg:CCSZ CC_REGNO)
-		   (compare:CCSZ (match_operand:QI 0 "nonimmediate_operand" "rm")
-			         (const_int 0)))
-	      (set (match_operand:QI 1 "nonimmediate_operand"		   "=rm")
-		   (match_dup 0))])]
+  [(set (reg:CCSZ CC_REGNO)
+	(compare:CCSZ (match_operand:QI 0 "nonimmediate_operand" "rm")
+		      (const_int 0)))
+   (set (match_operand:QI 1 "nonimmediate_operand"		"=rm")
+	(match_dup 0))]
   ""
   "ext.1\\t%1, %0")
 
@@ -118,11 +118,11 @@
 ; Combiner-generated 16-bit move with the zero flag set accordingly.
 ;
 (define_insn "movhi_ccsz"
-  [(parallel [(set (reg:CCSZ CC_REGNO)
-		   (compare:CCSZ (match_operand:HI 0 "nonimmediate_operand" "rm")
-			         (const_int 0)))
-	      (set (match_operand:HI 1 "nonimmediate_operand"		   "=rm")
-		   (match_dup 0))])]
+  [(set (reg:CCSZ CC_REGNO)
+	(compare:CCSZ (match_operand:HI 0 "nonimmediate_operand" "rm")
+		      (const_int 0)))
+   (set (match_operand:HI 1 "nonimmediate_operand"		"=rm")
+	(match_dup 0))]
   ""
   "ext.2\\t%1, %0")
 
@@ -201,7 +201,7 @@
    }")
 
 (define_insn "movsi_fdpic_got_offset"
-  [(set (match_operand:SI 0 "ubicom32_data_register_operand" "=d")
+  [(set (match_operand:SI 0 "ubicom32_data_register_operand"   "=d")
 	(match_operand:SI 1 "ubicom32_fdpic_got_offset_operand" "Y"))]
   ""
   "movei\\t%0, %1")
@@ -222,11 +222,11 @@
 ; Combiner-generated 32-bit move with the zero flag set accordingly.
 ;
 (define_insn "movsi_ccwz"
-  [(parallel [(set (reg:CCWZ CC_REGNO)
-		   (compare:CCWZ (match_operand:SI 0 "nonimmediate_operand" "rm, d")
-			         (const_int 0)))
-	      (set (match_operand:SI 1 "nonimmediate_operand"		    "=d,rm")
-		   (match_dup 0))])]
+  [(set (reg:CCWZ CC_REGNO)
+	(compare:CCWZ (match_operand:SI 0 "nonimmediate_operand" "rm, d")
+		      (const_int 0)))
+   (set (match_operand:SI 1 "nonimmediate_operand"		 "=d,rm")
+	(match_dup 0))]
   ""
   "@
    lsl.4\\t%1, %0, #0
@@ -235,11 +235,11 @@
 ; Combiner-generated 32-bit move with all flags set accordingly.
 ;
 (define_insn "movsi_ccw"
-  [(parallel [(set (reg:CCW CC_REGNO)
-		   (compare:CCW (match_operand:SI 0 "ubicom32_data_register_operand" "d")
-			        (const_int 0)))
-	      (set (match_operand:SI 1 "nonimmediate_operand"			   "=rm")
-		   (match_dup 0))])]
+  [(set (reg:CCW CC_REGNO)
+	(compare:CCW (match_operand:SI 0 "ubicom32_data_register_operand" "d")
+		     (const_int 0)))
+   (set (match_operand:SI 1 "nonimmediate_operand"			"=rm")
+	(match_dup 0))]
   ""
   "add.4\\t%1, #0, %0")
 
@@ -298,11 +298,12 @@
 ; Combiner-generated 64-bit move with all flags set accordingly.
 ;
 (define_insn "movdi_ccwz"
-  [(parallel [(set (reg:CCWZ CC_REGNO)
-		   (compare:CCWZ (match_operand:DI 0 "nonimmediate_operand" "d, m,   r")
-			         (const_int 0)))
-	      (set (match_operand:DI 1 "nonimmediate_operand"		 "=&rm,rm,!&rm")
-		   (match_dup 0))])]
+  [(set (reg:CCWZ CC_REGNO)
+	(compare:CCWZ (match_operand:DI 0 "nonimmediate_operand" "d, m,   r")
+		      (const_int 0)))
+   (set (match_operand:DI 1 "nonimmediate_operand"	      "=&rm,rm,!&rm")
+	(match_dup 0))
+   (clobber (reg:SI AUX_DATA_REGNO))]
   ""
   "*
    {
@@ -318,11 +319,12 @@
    }")
 
 (define_insn "movdi_ccw"
-  [(parallel [(set (reg:CCW CC_REGNO)
-		   (compare:CCW (match_operand:DI 0 "nonimmediate_operand" "d, m,   r")
-			        (const_int 0)))
-	      (set (match_operand:DI 1 "nonimmediate_operand"		"=&rm,rm,!&rm")
-		   (match_dup 0))])]
+  [(set (reg:CCW CC_REGNO)
+	(compare:CCW (match_operand:DI 0 "nonimmediate_operand" "d, m,   r")
+		     (const_int 0)))
+   (set (match_operand:DI 1 "nonimmediate_operand"	     "=&rm,rm,!&rm")
+	(match_dup 0))
+   (clobber (reg:SI AUX_DATA_REGNO))]
   ""
   "*
    {
@@ -653,12 +655,27 @@
 				   const0_rtx);
    }")
 
-(define_insn "tstsi_lsl4"
+(define_insn "tstsi_lsl4_d15"
+  [(set (reg:CCWZ CC_REGNO)
+	(compare:CCWZ (match_operand:SI 0 "nonimmediate_operand" "rm")
+		      (const_int 0)))
+   (clobber (reg:SI AUX_DATA_REGNO))]
+  ""
+  "lsl.4\\td15, %0, #0")
+
+(define_insn_and_split "tstsi_lsl4"
   [(set (reg:CCWZ CC_REGNO)
 	(compare:CCWZ (match_operand:SI 0 "nonimmediate_operand" "rm")
 		      (const_int 0)))]
   ""
-  "lsl.4\\td15, %0, #0")
+  "#"
+  ""
+  [(parallel
+     [(set (reg:CCWZ CC_REGNO)
+	   (compare:CCWZ (match_dup 0)
+			 (const_int 0)))
+      (clobber (reg:SI AUX_DATA_REGNO))])]
+  "")
 
 (define_expand "cmpsi"
   [(set (reg:CC CC_REGNO)
@@ -752,10 +769,11 @@
 				   const0_rtx);
    }")
 
-(define_insn "tstdi_or4"
+(define_insn "tstdi_or4_d15"
   [(set (reg:CCWZ CC_REGNO)
 	(compare:CCWZ (match_operand:DI 0 "nonimmediate_operand" "rm")
-		      (const_int 0)))]
+		      (const_int 0)))
+   (clobber (reg:SI AUX_DATA_REGNO))]
   ""
   "*
    {
@@ -764,6 +782,20 @@
 
      return \"move.4\\td15, %1\;or.4\\td15, %2, d15\";
    }")
+
+(define_insn_and_split "tstdi_or4"
+  [(set (reg:CCWZ CC_REGNO)
+	(compare:CCWZ (match_operand:DI 0 "nonimmediate_operand" "rm")
+		      (const_int 0)))]
+  ""
+  "#"
+  ""
+  [(parallel
+     [(set (reg:CCWZ CC_REGNO)
+	   (compare:CCWZ (match_dup 0)
+			 (const_int 0)))
+      (clobber (reg:SI AUX_DATA_REGNO))])]
+  "")
 
 (define_expand "cmpdi"
   [(set (reg CC_REGNO)
@@ -845,7 +877,8 @@
 	    (match_operand:SI 0 "nonimmediate_operand" "rm")
 	    (match_operand 1 "const_int_operand"        "M")
 	    (const_int 0))
-	  (const_int 0)))]
+	  (const_int 0)))
+   (clobber (reg:SI AUX_DATA_REGNO))]
   ""
   "bfextu\\td15, %0, %1")
 
@@ -1665,7 +1698,8 @@
 	(compare:CCWZ
 	  (and:SI (match_operand:SI 0 "nonimmediate_operand" "%rm")
 		  (match_operand:SI 1 "const_int_operand"      "O"))
-	  (const_int 0)))]
+	  (const_int 0)))
+   (clobber (reg:SI AUX_DATA_REGNO))]
   "(satisfies_constraint_O (operands[1]))"
   "*
    {
@@ -1722,7 +1756,8 @@
 	(compare:CCWZ
 	  (and:SI (match_operand:SI 0 "nonimmediate_operand" "%rm")
 		  (match_operand:SI 1 "const_int_operand"      "n"))
-	  (const_int 0)))]
+	  (const_int 0)))
+   (clobber (reg:SI AUX_DATA_REGNO))]
   "(exact_log2 ((~(INTVAL (operands[1]))) + 1) != -1)"
   "*
    {
@@ -2525,9 +2560,9 @@
   "")
 
 (define_insn "indirect_jump_internal"
-  [(parallel [(set (pc)
-  		   (match_operand:SI 0 "register_operand" "a"))
-	      (clobber (match_dup 0))])]
+  [(set (pc)
+ 	(match_operand:SI 0 "register_operand" "a"))
+  (clobber (match_dup 0))]
   ""
   "calli\\t%0,0(%0)")
 
@@ -2571,14 +2606,23 @@
        XEXP (operands[0], 0) = force_reg (SImode, XEXP (operands[0], 0));
    }")
 
-(define_insn "call_internal"
+(define_insn "call_slow"
   [(call (mem:QI (match_operand:SI 0 "ubicom32_call_address_operand" "a,S"))
 	 (match_operand:SI 1 "general_operand"			     "g,g"))
    (clobber (reg:SI LINK_REGNO))]
-  "! TARGET_FDPIC"
+  "(! TARGET_FDPIC && ! TARGET_FASTCALL)"
   "@
    calli\\ta5, 0(%0)
    moveai\\ta5, #%%hi(%C0)\;calli\\ta5, %%lo(%C0)(a5)")
+
+(define_insn "call_fast"
+  [(call (mem:QI (match_operand:SI 0 "ubicom32_call_address_operand" "a,S"))
+	 (match_operand:SI 1 "general_operand"			     "g,g"))
+   (clobber (reg:SI LINK_REGNO))]
+  "(! TARGET_FDPIC && TARGET_FASTCALL)"
+  "@
+   calli\\ta5, 0(%0)
+   call\\ta5, %C0")
 
 (define_insn "call_fdpic"
   [(call (mem:QI (match_operand:SI 0 "ubicom32_call_address_operand" "a,S"))
@@ -2610,15 +2654,25 @@
        XEXP (operands[1], 0) = force_reg (SImode, XEXP (operands[1], 0));
    }")
 
-(define_insn "call_value_internal"
+(define_insn "call_value_slow"
   [(set (match_operand 0 "register_operand"				 "=r,r")
 	(call (mem:QI (match_operand:SI 1 "ubicom32_call_address_operand" "a,S"))
 	      (match_operand:SI 2 "general_operand"			  "g,g")))
    (clobber (reg:SI LINK_REGNO))]
-  "! TARGET_FDPIC"
+  "(! TARGET_FDPIC && ! TARGET_FASTCALL)"
   "@
    calli\\ta5, 0(%1)
    moveai\\ta5, #%%hi(%C1)\;calli\\ta5, %%lo(%C1)(a5)")
+
+(define_insn "call_value_fast"
+  [(set (match_operand 0 "register_operand"				 "=r,r")
+	(call (mem:QI (match_operand:SI 1 "ubicom32_call_address_operand" "a,S"))
+	      (match_operand:SI 2 "general_operand"			  "g,g")))
+   (clobber (reg:SI LINK_REGNO))]
+  "(! TARGET_FDPIC && TARGET_FASTCALL)"
+  "@
+   calli\\ta5, 0(%1)
+   call\\ta5, %C1")
 
 (define_insn "call_value_fdpic"
   [(set (match_operand 0 "register_operand"				 "=r,r")
@@ -2695,7 +2749,8 @@
 	(compare:CCWZ
 	  (ashift:SI (match_operand:SI 0 "ubicom32_arith_operand" "rmJ")
 		     (match_operand:SI 1 "ubicom32_arith_operand"  "dM"))
-	  (const_int 0)))]
+	  (const_int 0)))
+   (clobber (reg:SI AUX_DATA_REGNO))]
   ""
   "lsl.4\\td15, %0, %1")
 
@@ -2724,7 +2779,8 @@
 	(compare:CCWZ
 	  (ashiftrt:SI (match_operand:SI 0 "ubicom32_arith_operand" "rmJ")
 		       (match_operand:SI 1 "ubicom32_arith_operand"  "dM"))
-	  (const_int 0)))]
+	  (const_int 0)))
+   (clobber (reg:SI AUX_DATA_REGNO))]
   ""
   "asr.4\\td15, %0, %1")
 
@@ -2773,7 +2829,8 @@
 	(compare:CCWZ
 	  (lshiftrt:SI (match_operand:SI 0 "ubicom32_arith_operand" "rmJ")
 		       (match_operand:SI 1 "ubicom32_arith_operand"  "dM"))
-	  (const_int 0)))]
+	  (const_int 0)))
+   (clobber (reg:SI AUX_DATA_REGNO))]
   ""
   "lsr.4\\td15, %0, %1")
 
