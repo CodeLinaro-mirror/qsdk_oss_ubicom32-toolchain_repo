@@ -6097,6 +6097,8 @@ find_reloads_subreg_address (rtx x, int force_replace, int opnum,
 	      if (MEM_OFFSET (tem))
 		set_mem_offset (tem, plus_constant (MEM_OFFSET (tem), offset));
 
+	      set_mem_size (tem, GEN_INT (outer_size));
+
 	      /* If this was a paradoxical subreg that we replaced, the
 		 resulting memory must be sufficiently aligned to allow
 		 us to widen the mode of the memory.  */

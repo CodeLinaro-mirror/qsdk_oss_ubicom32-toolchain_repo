@@ -2033,7 +2033,6 @@ nonoverlapping_memrefs_p (const_rtx x, const_rtx y)
   rtx rtlx, rtly;
   rtx basex, basey;
   rtx moffsetx, moffsety;
-  int memszx, memszy;
   HOST_WIDE_INT offsetx = 0, offsety = 0, sizex, sizey, tem;
 
   /* Unless both have exprs, we can't tell anything.  */
@@ -2153,26 +2152,13 @@ nonoverlapping_memrefs_p (const_rtx x, const_rtx y)
   if (moffsety)
     offsety += INTVAL (moffsety), sizey -= INTVAL (moffsety);
 
-// XXX - DJH - we have a bizarre problem here where we somehow end up with a
-// flag MEM that gets the offset of 0 and 3 mixed up - looks like a size
-// attribute is screwed up.  The problem appears to be that the IRA pass
-// doesn't correctly promote the MEM_ATTR size when it promotes the mode!
-memszx = INTVAL (MEM_SIZE (x));
-if (GET_MODE (x) != BLKmode && GET_MODE_SIZE (GET_MODE (x)) > memszx)
-  memszx = GET_MODE_SIZE (GET_MODE (x));
-memszy = INTVAL (MEM_SIZE (y));
-if (GET_MODE (y) != BLKmode && GET_MODE_SIZE (GET_MODE (y)) > memszy)
-  memszy = GET_MODE_SIZE (GET_MODE (y));
-
   /* If a memref has both a size and an offset, we can use the smaller size.
      We can't do this if the offset isn't known because we must view this
      memref as being anywhere inside the DECL's MEM.  */
   if (MEM_SIZE (x) && moffsetx)
-sizex = memszx;
-//    sizex = INTVAL (MEM_SIZE (x));
+    sizex = INTVAL (MEM_SIZE (x));
   if (MEM_SIZE (y) && moffsety)
-sizey = memszy;
-//    sizey = INTVAL (MEM_SIZE (y));
+    sizey = INTVAL (MEM_SIZE (y));
 
   /* Put the values of the memref with the lower offset in X's values.  */
   if (offsetx > offsety)
