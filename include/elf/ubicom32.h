@@ -67,4 +67,13 @@ START_RELOC_NUMBERS (elf_ubicom32_reloc_type)
   RELOC_NUMBER (R_UBICOM32_GNU_VTENTRY, 201)
 END_RELOC_NUMBERS(R_UBICOM32_max)
 
+
+/*
+ * Processor specific flags for the ELF header e_flags field.
+ */
+#define EF_UBICOM32_PIC         0x80000000      /* -fpic */
+#define EF_UBICOM32_FDPIC       0x40000000      /* -mfdpic */
+
+#define EF_UBICOM32_PIC_FLAGS   (EF_UBICOM32_PIC | EF_UBICOM32_FDPIC)
+
 #endif /* _ELF_IP_H */

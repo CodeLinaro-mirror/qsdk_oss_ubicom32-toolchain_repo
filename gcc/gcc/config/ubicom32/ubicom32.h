@@ -1517,7 +1517,7 @@ struct cum_arg
    Defined in svr4.h.  */
 #undef ASM_SPEC
 #define ASM_SPEC \
-  "%{march=*:-m%*} %{!march=*:-mubicom32v4}"
+  "%{march=*:-m%*} %{!march=*:-mubicom32v4} %{mfdpic:-mfdpic}"
 
 #undef STARTFILE_SPEC
 #undef ENDFILE_SPEC
