@@ -23,7 +23,7 @@
 
 #include "as.h"
 #include "dwarf2dbg.h"
-#include "subsegs.h"     
+#include "subsegs.h"
 #include "symcat.h"
 #include "opcodes/ubicom32-desc.h"
 #include "opcodes/ubicom32-opc.h"
@@ -58,7 +58,7 @@ ubicom32_insn;
 
 const char comment_chars[]        = ";";
 const char line_comment_chars[]   = "#";
-const char line_separator_chars[] = ""; 
+const char line_separator_chars[] = "";
 const char EXP_CHARS[]            = "eE";
 const char FLT_CHARS[]            = "dD";
 
@@ -90,10 +90,10 @@ ubicom32_pic_ptr (int nbytes)
   do
     {
       bfd_reloc_code_real_type reloc_type = BFD_RELOC_UBICOM32_FUNCDESC;
-      
-      if (strncasecmp (input_line_pointer, "funcdesc(", 9) == 0)
+
+      if (strncasecmp (input_line_pointer, "%funcdesc(", strlen("%funcdesc(")) == 0)
 	{
-	  input_line_pointer += 9;
+	  input_line_pointer += strlen("%funcdesc(");
 	  expression (&exp);
 	  if (*input_line_pointer == ')')
 	    input_line_pointer++;
@@ -121,7 +121,7 @@ const pseudo_typeS md_pseudo_table[] =
     { "loc",	dwarf2_directive_loc,	0 },
     { "picptr", ubicom32_pic_ptr,	4 },
     { "word",	cons,			4 },
-    { NULL, 	NULL,			0 }
+    { NULL,	NULL,			0 }
 };
 
 /* A table of the register symbols */
@@ -137,16 +137,16 @@ static symbolS *ubicom32_register_table[40];	/* 32 data & 8 address */
 #define OPTION_CPU_UBICOM32VER4FDPIC  (OPTION_MD_BASE+4)
 #define OPTION_CPU_UBICOM32_FDPIC  (OPTION_MD_BASE+5)
 
-struct option md_longopts[] = 
+struct option md_longopts[] =
 {
-  { "mubicom32v1",     	no_argument, NULL, OPTION_CPU_IP3035 },
-  { "mubicom32v2",     	no_argument, NULL, OPTION_CPU_UBICOM32DSP },
-  { "mubicom32v3",     	no_argument, NULL, OPTION_CPU_UBICOM32DSP },
-  { "mubicom32v4",     	no_argument, NULL, OPTION_CPU_UBICOM32VER4 },
+  { "mubicom32v1",	no_argument, NULL, OPTION_CPU_IP3035 },
+  { "mubicom32v2",	no_argument, NULL, OPTION_CPU_UBICOM32DSP },
+  { "mubicom32v3",	no_argument, NULL, OPTION_CPU_UBICOM32DSP },
+  { "mubicom32v4",	no_argument, NULL, OPTION_CPU_UBICOM32VER4 },
   { "mubicom32v3fdpic", no_argument, NULL, OPTION_CPU_UBICOM32VER3FDPIC },
   { "mubicom32v4fdpic",	no_argument, NULL, OPTION_CPU_UBICOM32VER4FDPIC },
-  { "mfdpic",     	no_argument, NULL, OPTION_CPU_UBICOM32_FDPIC },
-  { NULL,          	no_argument, NULL, 0 },
+  { "mfdpic",	no_argument, NULL, OPTION_CPU_UBICOM32_FDPIC },
+  { NULL,	no_argument, NULL, 0 },
 };
 size_t md_longopts_size = sizeof (md_longopts);
 
@@ -230,7 +230,7 @@ md_begin ()
 
 
   /* Set the machine number and endian.  */
-  gas_cgen_cpu_desc = ubicom32_cgen_cpu_open (CGEN_CPU_OPEN_MACHS, 
+  gas_cgen_cpu_desc = ubicom32_cgen_cpu_open (CGEN_CPU_OPEN_MACHS,
 					  ubicom32_mach_bitmask,
 					  CGEN_CPU_OPEN_ENDIAN,
 					  CGEN_ENDIAN_BIG,
@@ -307,18 +307,18 @@ md_assemble (str)
 	     and d operands which is illegal */
 	  static char errbuf[255];
 	  char *first_part;
-          first_part = _("s1 and d operands update same An register");
+	  first_part = _("s1 and d operands update same An register");
 	  if (strlen (str) > 50)
 	    sprintf (errbuf, "%s `%.50s...'", first_part, str);
 	  else
 	    sprintf (errbuf, "%s `%.50s'", first_part, str);
-	  
+
 	  as_bad ("%s", errbuf);
 	  return;
 	}
     }
 
-  if(insn.fields.f_d_direct && 
+  if(insn.fields.f_d_direct &&
      insn.fields.f_d_An == 0 &&
      insn.fields.f_d_imm7_4 == 0 &&
      insn.fields.f_d_imm7_2 == 0 &&
@@ -331,7 +331,7 @@ md_assemble (str)
 	  insn.fields.f_d_direct <= A7_ADDRESS)
 	{
 	  long d_direct = (insn.fields.f_d_direct - A0_ADDRESS) >> 2;
-	  if (d_direct == insn.fields.f_s1_An && 
+	  if (d_direct == insn.fields.f_s1_An &&
 	      (insn.fields.f_s1_i4_1 != 0 ||
 	       insn.fields.f_s1_i4_2 != 0 ||
 	       insn.fields.f_s1_i4_4 != 0))
@@ -344,7 +344,7 @@ md_assemble (str)
 		sprintf (errbuf, "%s `%.50s...'", first_part, str);
 	      else
 		sprintf (errbuf, "%s `%.50s'", first_part, str);
-	      
+
 	      as_bad ("%s", errbuf);
 	      return;
 	    }
@@ -360,7 +360,7 @@ md_assemble (str)
 /* The syntax in the manual says constants begin with '#'.
    We just ignore it.  */
 
-void 
+void
 md_operand (expressionP)
      expressionS * expressionP;
 {
@@ -425,7 +425,7 @@ md_estimate_size_before_relax (fragP, segment)
      alignment requirements may move the insn about.  */
 
   return (fragP->fr_var + fragP->fr_fix - old_fr_fix);
-} 
+}
 
 /* *fragP has been relaxed to its final size, and now needs to have
    the bytes inside it modified to conform to the new size.
@@ -475,7 +475,7 @@ md_cgen_lookup_reloc (insn, operand, fixP)
     case UBICOM32_OPERAND_OFFSET16:
      /* The relocation type should be recorded in opinfo */
       if (fixP->fx_cgen.opinfo != 0)
-        return fixP->fx_cgen.opinfo;
+	return fixP->fx_cgen.opinfo;
 
     case UBICOM32_OPERAND_OFFSET21:
       fixP->fx_pcrel = TRUE;
@@ -569,7 +569,7 @@ md_atof (int  type,
       md_number_to_chars (litP, (valueT) (*wordP++), sizeof (LITTLENUM_TYPE));
       litP += sizeof (LITTLENUM_TYPE);
     }
-     
+
   return 0;
 }
 
@@ -591,7 +591,7 @@ ubicom32_fix_adjustable (fixP)
 
   if (fixP->fx_addsy == NULL)
     return 1;
-  
+
   if (!S_IS_LOCAL (fixP->fx_addsy))
     /* Let the linker resolve all symbols not within the local function
        so the linker can relax correctly.  */
@@ -599,7 +599,7 @@ ubicom32_fix_adjustable (fixP)
 
   if (S_IS_WEAK (fixP->fx_addsy))
     return 0;
-  
+
   /* We need the symbol name for the VTABLE entries */
   if (   reloc_type == BFD_RELOC_VTABLE_INHERIT
       || reloc_type == BFD_RELOC_VTABLE_ENTRY)

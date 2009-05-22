@@ -2473,7 +2473,7 @@ ubicom32_assemble_integer (rtx value, unsigned int size, int aligned_p)
       if (GET_CODE (value) == SYMBOL_REF
 	  && SYMBOL_REF_FUNCTION_P (value))
 	{
-	  fputs ("\t.picptr\t%got_funcdesc(", asm_out_file);
+	  fputs ("\t.picptr\t%funcdesc(", asm_out_file);
 	  output_addr_const (asm_out_file, value);
 	  fputs (")\n", asm_out_file);
 	  return true;
