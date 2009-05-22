@@ -65,7 +65,7 @@ extern int ubicom32_can_use_calli_to_ret;
 
 /* We don't need a frame pointer to debug things.  Doing this means
    that gcc can turn on -fomit-frame-pointer when '-O' is specified.  */
-#define CAN_DEBUG_WITHOUT_FP 
+#define CAN_DEBUG_WITHOUT_FP
 
 /* We need to handle processor-specific options.  */
 #define OVERRIDE_OPTIONS ubicom32_override_options ()
@@ -252,7 +252,7 @@ extern int ubicom32_can_use_calli_to_ret;
     0, 0, 0, 0, 0, 0, 0, 0,	/* d0 - d7 */		\
     0, 0, 0, 0, 0, 0, 0, 1,	/* d8 - d15 */		\
     0, 0, 0, 0, 0, 0, 0, 1,	/* a0 - a7 */		\
-    0, 0, 			/* acc0 hi/lo */	\
+    0, 0,			/* acc0 hi/lo */	\
     0, 0,			/* acc1 hi/lo */	\
     0,				/* source3 */		\
     1,				/* arg */		\
@@ -376,14 +376,14 @@ extern int ubicom32_can_use_calli_to_ret;
    Each register class has a number, which is the value of casting the class
    name to type `int'.  The number serves as an index in many of the tables
    described below.  */
-   
+
 enum reg_class
 {
   NO_REGS,
   DATA_REGS,
   FDPIC_REG,
   ADDRESS_REGS,
-  ACC_LO_REGS, 
+  ACC_LO_REGS,
   ACC_REGS,
   CC_REG,
   DATA_ACC_REGS,
@@ -440,7 +440,7 @@ enum reg_class
   {0x10000000, 0x00000000},	/* SOURGE3_REG */		\
   {0x80000000, 0x0000007f},	/* SPECIAL_REGS */		\
   {0xbfffffff, 0x0000007f},	/* GENERAL_REGS */		\
-  {0xbfffffff, 0x0000007f}	/* ALL_REGS 	*/		\
+  {0xbfffffff, 0x0000007f}	/* ALL_REGS	*/		\
 }
 
 extern enum reg_class const ubicom32_regclass_map[FIRST_PSEUDO_REGISTER];
@@ -453,7 +453,7 @@ extern enum reg_class const ubicom32_regclass_map[FIRST_PSEUDO_REGISTER];
 #define IRA_COVER_CLASSES               \
 {                                       \
   GENERAL_REGS,				\
-  LIM_REG_CLASSES 		        \
+  LIM_REG_CLASSES		        \
 }
 
 /* Ubicom32 base registers must be address registers since addresses can
@@ -590,7 +590,7 @@ extern enum reg_class const ubicom32_regclass_map[FIRST_PSEUDO_REGISTER];
    This space can be allocated by the caller, or be a part of the
    machine-dependent stack frame: `OUTGOING_REG_PARM_STACK_SPACE' says
    which.  */
-#define REG_PARM_STACK_SPACE(FNDECL) ubicom32_reg_parm_stack_space(FNDECL) 
+#define REG_PARM_STACK_SPACE(FNDECL) ubicom32_reg_parm_stack_space(FNDECL)
 
 /* Define this if it is the responsibility of the caller to allocate the area
    reserved for arguments passed in registers.
@@ -703,8 +703,8 @@ extern enum reg_class const ubicom32_regclass_map[FIRST_PSEUDO_REGISTER];
 
    On machines where `REG_PARM_STACK_SPACE' is not defined, a suitable
    definition of this macro might be
-        #define FUNCTION_ARG_PASS_BY_REFERENCE(CUM, MODE, TYPE, NAMED)  \
-          MUST_PASS_IN_STACK (MODE, TYPE)  */
+	#define FUNCTION_ARG_PASS_BY_REFERENCE(CUM, MODE, TYPE, NAMED)  \
+	  MUST_PASS_IN_STACK (MODE, TYPE)  */
 
 /* If defined, a C expression that indicates when it is the called function's
    responsibility to make a copy of arguments passed by invisible reference.
@@ -762,8 +762,8 @@ struct cum_arg
    for arguments without any special help.  */
 #define FUNCTION_ARG_ADVANCE(CUM, MODE, TYPE, NAMED)	\
  ((CUM).nbytes += ((MODE) != BLKmode			\
-	           ? (GET_MODE_SIZE (MODE) + 3) & ~3	\
-	           : (int_size_in_bytes (TYPE) + 3) & ~3))
+		   ? (GET_MODE_SIZE (MODE) + 3) & ~3	\
+		   : (int_size_in_bytes (TYPE) + 3) & ~3))
 
 /* For the Ubicom32 we define the upper function argument register here.  */
 #define UBICOM32_FUNCTION_ARG_REGS 14
@@ -821,7 +821,7 @@ struct cum_arg
    second of a pair (for a value of type `double', say) need not be recognized
    by this macro.  So for most machines, this definition suffices:
 
-        #define FUNCTION_VALUE_REGNO_P(N) ((N) == RETURN)
+	#define FUNCTION_VALUE_REGNO_P(N) ((N) == RETURN)
 
    If the machine has register windows, so that the caller and the called
    function use different registers for the return value, this macro should
@@ -926,14 +926,14 @@ struct cum_arg
 #define INITIALIZE_TRAMPOLINE(TRAMP, FNADDR, CXT)			\
 {									\
   emit_move_insn (gen_rtx_MEM (SImode, plus_constant ((TRAMP), 0x14)),	\
- 		 (CXT));						\
+		 (CXT));						\
   emit_move_insn (gen_rtx_MEM (SImode, plus_constant ((TRAMP), 0x18)),	\
 		 (FNADDR));						\
 }
 
 /* Ubicom32 supports pre and post increment/decrement addressing.  */
 #define HAVE_POST_INCREMENT 1
-#define HAVE_PRE_INCREMENT 1 
+#define HAVE_PRE_INCREMENT 1
 #define HAVE_POST_DECREMENT 1
 #define HAVE_PRE_DECREMENT 1
 
@@ -1024,10 +1024,10 @@ struct cum_arg
    that base+index != index+base in a memory reference.  */
 
 #ifdef REG_OK_STRICT
-#define GO_IF_LEGITIMATE_ADDRESS(MODE, X, ADDR)    	\
+#define GO_IF_LEGITIMATE_ADDRESS(MODE, X, ADDR)	\
   if (ubicom32_legitimate_address (MODE, X, 1)) goto ADDR;
 #else
-#define GO_IF_LEGITIMATE_ADDRESS(MODE, X, ADDR)    	\
+#define GO_IF_LEGITIMATE_ADDRESS(MODE, X, ADDR)	\
   if (ubicom32_legitimate_address (MODE, X, 0)) goto ADDR;
 #endif
 
@@ -1314,7 +1314,7 @@ struct cum_arg
    these labels are output using `ASM_OUTPUT_INTERNAL_LABEL', and they must be
    printed in the same way here.  For example,
 
-        fprintf (STREAM, "\t.word L%d-L%d\n", VALUE, REL)  */
+	fprintf (STREAM, "\t.word L%d-L%d\n", VALUE, REL)  */
 #define ASM_OUTPUT_ADDR_DIFF_ELT(FILE, BODY, VALUE, REL) \
   fprintf (FILE, "\t%s .L%d-.L%d\n", ".long", VALUE, REL)
 
@@ -1326,12 +1326,12 @@ struct cum_arg
    is the number of an internal label whose definition is output using
    `ASM_OUTPUT_INTERNAL_LABEL'.  For example,
 
-        fprintf (STREAM, "\t.word L%d\n", VALUE)  */
+	fprintf (STREAM, "\t.word L%d\n", VALUE)  */
 #define ASM_OUTPUT_ADDR_VEC_ELT(STREAM, VALUE) \
   fprintf (STREAM, "\t.word .L%d\n", VALUE)
 
 /* Switch into a generic section.  */
-#define TARGET_ASM_NAMED_SECTION default_elf_asm_named_section 
+#define TARGET_ASM_NAMED_SECTION default_elf_asm_named_section
 
 /* Assembler Commands for Alignment.  */
 
@@ -1397,7 +1397,7 @@ struct cum_arg
    can always get a specific type of output by using `-gstabs', `-gcoff',
    `-gdwarf-1', `-gdwarf-2', or `-gxcoff'.
 
-   Defined in svr4.h.  
+   Defined in svr4.h.
 */
 #undef PREFERRED_DEBUGGING_TYPE
 #define PREFERRED_DEBUGGING_TYPE DWARF2_DEBUG
@@ -1427,7 +1427,7 @@ struct cum_arg
    usually a registers that is available from end of the function's body
    to the end of the epilogue. Thus, this cannot be a register used as a
    temporary by the epilogue.
- 
+
    This must be an integer register.  */
 #define EH_RETURN_STACKADJ_REGNO	11
 #define EH_RETURN_STACKADJ_RTX		\
@@ -1462,7 +1462,7 @@ struct cum_arg
    targets this is quite small, but for the v1 architecture implementations
    we had very little data memory and so heavily prefer the tree approach
    rather than the jump tables.  */
-#define CASE_VALUES_THRESHOLD ubicom32_case_values_threshold 
+#define CASE_VALUES_THRESHOLD ubicom32_case_values_threshold
 
 /* Register operations within the Ubicom32 architecture always operate on
    the whole register word and not just the sub-bits required for the opcode
@@ -1543,9 +1543,9 @@ do {									\
   ubicom32_func_ptr *p, *q;						\
   if(*((long *)___ctors) != -1) break;					\
   for (p = &___ctors+1; *p != 0; p++);                                  \
-  if(p != &___ctors) p--;	                               		\
-  for (; p >= &___ctors+1 ; p--)                  			\
-    (*p)();						        	\
+  if(p != &___ctors) p--;			\
+  for (; p >= &___ctors+1 ; p--)			\
+    (*p)();							\
 } while (0)
 
 #define DO_GLOBAL_DTORS_BODY						\
@@ -1555,9 +1555,9 @@ do {									\
   ubicom32_func_ptr *p, *q;						\
   if(*((long *)___dtors) != -1) break;					\
   for (p = &___dtors+1; *p != 0; p++);                                  \
-  if(p != &___dtors) p--;	                               		\
-  for (; p >= &___dtors+1 ; p--)                  			\
-    (*p)();						        	\
+  if(p != &___dtors) p--;			\
+  for (; p >= &___dtors+1 ; p--)			\
+    (*p)();							\
 } while (0)
 #endif
 
@@ -1571,4 +1571,4 @@ enum ubicom32_builtins
 };
 
 extern rtx ubicom32_compare_op0;
-extern rtx ubicom32_compare_op1; 
+extern rtx ubicom32_compare_op1;
