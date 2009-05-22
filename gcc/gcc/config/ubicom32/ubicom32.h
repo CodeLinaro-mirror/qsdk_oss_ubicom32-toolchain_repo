@@ -1535,34 +1535,6 @@ struct cum_arg
 
 typedef void (*ubicom32_func_ptr) (void);
 
-#if 0
-#define DO_GLOBAL_CTORS_BODY						\
-do {									\
-  int i,m = 0;								\
-  extern void *___ctors;						\
-  ubicom32_func_ptr *p, *q;						\
-  if(*((long *)___ctors) != -1) break;					\
-  for (p = &___ctors+1; *p != 0; p++);                                  \
-  if(p != &___ctors) p--;			\
-  for (; p >= &___ctors+1 ; p--)			\
-    (*p)();							\
-} while (0)
-
-#define DO_GLOBAL_DTORS_BODY						\
-do {									\
-  int i,m = 0;								\
-  extern void *___dtors;						\
-  ubicom32_func_ptr *p, *q;						\
-  if(*((long *)___dtors) != -1) break;					\
-  for (p = &___dtors+1; *p != 0; p++);                                  \
-  if(p != &___dtors) p--;			\
-  for (; p >= &___dtors+1 ; p--)			\
-    (*p)();							\
-} while (0)
-#endif
-
-#define DTORS_SECTION_ASM_OP   "\t.section .dtors,\"aw\""
-
 /* Define builtins for selected special-purpose instructions. */
 enum ubicom32_builtins
 {

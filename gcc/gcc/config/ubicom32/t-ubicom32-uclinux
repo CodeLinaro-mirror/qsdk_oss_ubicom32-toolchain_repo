@@ -32,3 +32,4 @@ dp-bit.c: $(srcdir)/config/fp-bit.c
 
 MULTILIB_OPTIONS = march=ubicom32v3/march=ubicom32v4
 
+EXTRA_MULTILIB_PARTS = crtbegin.o crtend.o # crtbeginS.o crtendS.o

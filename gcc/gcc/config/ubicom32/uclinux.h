@@ -26,7 +26,8 @@
 #undef  LIB_SPEC
 #define LIB_SPEC  \
 	"%{pthread:-lpthread} " \
-        "%{!shared:%{!symbolic: -lc}} "
+	"%{!shared:%{!symbolic: -lc}} "
+
 
 #undef LINK_GCC_C_SEQUENCE_SPEC
 #define LINK_GCC_C_SEQUENCE_SPEC \
@@ -35,10 +36,10 @@
 #undef STARTFILE_SPEC
 #define STARTFILE_SPEC \
 	"%{!shared: crt1%O%s}" \
-	" crti%O%s "
+	" crti%O%s crtbegin%O%s"
 
 #undef ENDFILE_SPEC
-#define ENDFILE_SPEC "crtn%O%s"
+#define ENDFILE_SPEC "crtend%O%s crtn%O%s"
 
 /* This macro applies on top of OBJECT_FORMAT_ELF and indicates that
    we want to support both flat and ELF output.  */

@@ -36,7 +36,7 @@
 #define STARTFILE_SPEC \
   "%{!shared: %{pg|p|profile:gcrt1.o%s;pie:Scrt1.o%s;:crt1.o%s}} " \
  /*crtreloc.o%s*/ " crti.o%s %{shared|pie:crtbeginS.o%s;:crtbegin.o%s}"
-/* XXX PUT crtreloc back once compiler does PIC */
+/* XXX PUT crtreloc back once compiler does FDPIC */
 
 #undef ENDFILE_SPEC
 #define ENDFILE_SPEC \
@@ -66,21 +66,16 @@
 #define DRIVER_SELF_SPECS \
   "%{!mno-fdpic:-mfdpic}"
 
-#if 0
 #undef LINK_SPEC
-#define LINK_SPEC "%{mfdpic: -m elf32bfinfd -z text} %{shared} %{pie} \
+
+#define LINK_SPEC "%{mfdpic: -m elf32ubicom32pic "/*-z text */"} %{shared} %{pie} \
   %{static:-dn -Bstatic} \
   %{shared:-G -Bdynamic} \
   %{!shared: %{!static: \
    %{rdynamic:-export-dynamic} \
    %{!dynamic-linker:-dynamic-linker /lib/ld-uClibc.so.0}} \
    %{static}} -init _init -fini _fini"
-#endif
 
 /*
 #define MD_UNWIND_SUPPORT "config/bfin/linux-unwind.h"
 */
-
-#define HAS_INIT_SECTION 1
-#define INIT_SECTION_ASM_OP	"\t.section .init,\"ax\""
-#define FINI_SECTION_ASM_OP	"\t.section .fini,\"ax\""
