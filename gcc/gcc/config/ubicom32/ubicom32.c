@@ -34,6 +34,7 @@
 #include "insn-flags.h"
 #include "output.h"
 #include "insn-attr.h"
+#include "insn-codes.h"
 #include "flags.h"
 #include "recog.h"
 #include "expr.h"
@@ -48,6 +49,8 @@
 #include "target-def.h"
 #include "reload.h"
 #include "df.h"
+#include "langhooks.h"
+#include "optabs.h"
 
 static tree ubicom32_handle_fndecl_attribute (tree *, tree, tree, int, bool *);
 static void ubicom32_layout_frame (void);
@@ -56,6 +59,7 @@ static void ubicom32_function_epilogue (FILE *, HOST_WIDE_INT);
 static bool ubicom32_rtx_costs (rtx, int, int, int *, bool speed);
 static int ubicom32_naked_function_p (void);
 static void ubicom32_machine_dependent_reorg (void);
+static bool ubicom32_assemble_integer (rtx, unsigned int, int);
 static void ubicom32_asm_init_sections (void);
 static int ubicom32_arg_partial_bytes (CUMULATIVE_ARGS *, enum machine_mode,tree, 
 				       bool);
@@ -69,6 +73,9 @@ static bool ubicom32_callee_copies (CUMULATIVE_ARGS *ca ATTRIBUTE_UNUSED,
 static bool ubicom32_return_in_memory (const_tree type, 
 				       const_tree fntype ATTRIBUTE_UNUSED);
 static bool ubicom32_is_base_reg (rtx, int);
+static void ubicom32_init_builtins (void);
+static rtx ubicom32_expand_builtin (tree, rtx, rtx, enum machine_mode, int);
+
 
 /* Case values threshold */
 int ubicom32_case_values_threshold = 6;
@@ -107,6 +114,9 @@ const struct attribute_spec ubicom32_attribute_table[] =
 #undef TARGET_MACHINE_DEPENDENT_REORG
 #define TARGET_MACHINE_DEPENDENT_REORG ubicom32_machine_dependent_reorg
 
+#undef  TARGET_ASM_INTEGER
+#define TARGET_ASM_INTEGER ubicom32_assemble_integer
+
 #undef TARGET_ASM_INIT_SECTIONS
 #define TARGET_ASM_INIT_SECTIONS ubicom32_asm_init_sections
 
@@ -121,6 +131,12 @@ const struct attribute_spec ubicom32_attribute_table[] =
 
 #undef TARGET_RETURN_IN_MEMORY
 #define TARGET_RETURN_IN_MEMORY ubicom32_return_in_memory
+
+#undef TARGET_INIT_BUILTINS
+#define TARGET_INIT_BUILTINS ubicom32_init_builtins
+
+#undef TARGET_EXPAND_BUILTIN
+#define TARGET_EXPAND_BUILTIN ubicom32_expand_builtin
 
 struct gcc_target targetm = TARGET_INITIALIZER;
 
@@ -160,7 +176,6 @@ enum reg_class const ubicom32_regclass_map[FIRST_PSEUDO_REGISTER] =
   DATA_REGS, 
   DATA_REGS, 
   DATA_REGS, 
-  FDPIC_REG, 
   ADDRESS_REGS, 
   ADDRESS_REGS, 
   ADDRESS_REGS, 
@@ -168,11 +183,12 @@ enum reg_class const ubicom32_regclass_map[FIRST_PSEUDO_REGISTER] =
   ADDRESS_REGS, 
   ADDRESS_REGS, 
   ADDRESS_REGS, 
+  ADDRESS_REGS, 
+  ACC_REGS,
+  ACC_LO_REGS,
   ACC_REGS,
   ACC_LO_REGS,
   SOURCE3_REG,
-  ACC_REGS,
-  ACC_LO_REGS,
   ADDRESS_REGS,
   NO_REGS,			/* CC_REG must be NO_REGS */
   SPECIAL_REGS,
@@ -211,14 +227,20 @@ ubicom32_override_options (void)
     ubicom32_v3 = 1;
     ubicom32_v4 = 1;
   }
+
+  /* There is no single unaligned SI op for PIC code.  Sometimes we
+     need to use ".4byte" and sometimes we need to use ".picptr".
+     See bfin_assemble_integer for details.  */
+  if (TARGET_FDPIC)
+    targetm.asm_out.unaligned_op.si = 0;
 }
 
 void
 ubicom32_conditional_register_usage (void)
 {
 // XXX - ipOS is broken if A0 is allowed right now :-(
-  if (! TARGET_FDPIC)
-    fixed_regs[FDPIC_REGNUM] = 1;
+//  if (! TARGET_FDPIC)
+//    fixed_regs[FDPIC_REGNUM] = 1;
 }
 
 /* We have some number of optimizations that don't really work for the Ubicom32
@@ -233,12 +255,6 @@ ubicom32_optimization_options (int level ATTRIBUTE_UNUSED,
      increment/decrement into operations involving unecessary loop
      indicies.  */
   flag_ivopts = 0;
-
-  /* Copy prop can leave bad REG_DEAD notes that screws up the machine
-     -dependent reorg pass.  */
-// XXX - should be safe now as we no longer rely on REG_DEAD notes in the
-// same way.
-//  flag_cprop_registers = 0;
 
   /* We have problems where DSE at the RTL level misses partial stores
      to the stack.  For now we disable it to avoid this.  */
@@ -604,43 +620,49 @@ ubicom32_canonicalize_comparison (enum rtx_code *code, rtx *op0, rtx *op1)
 }
 
 static rtx
+ubicom32_legitimize_fdpic_address_symbol (rtx orig, rtx reg, rtx fdpic_reg)
+{
+  int unspec;
+  rtx got_offs;
+  rtx got_offs_scaled;
+  rtx plus_scaled;
+  rtx tmp;
+  rtx new_rtx;
+
+  gcc_assert (reg != 0);
+
+  if (GET_CODE (orig) == SYMBOL_REF
+      && SYMBOL_REF_FUNCTION_P (orig))
+    unspec = UNSPEC_FDPIC_GOT_FUNCDESC;
+  else
+    unspec = UNSPEC_FDPIC_GOT;
+
+  got_offs = can_create_pseudo_p () ? gen_reg_rtx (SImode)
+				    : gen_rtx_REG (SImode, LAST_DATA_REGNUM);
+  tmp = gen_rtx_UNSPEC (Pmode, gen_rtvec (1, orig), unspec);
+  emit_move_insn (got_offs, tmp);
+
+  got_offs_scaled = gen_rtx_MULT (SImode, got_offs, GEN_INT (4));
+  if (! can_create_pseudo_p()
+      && (! REG_P (fdpic_reg)
+	  || REGNO (fdpic_reg) >= FIRST_PSEUDO_REGISTER))
+    {
+      emit_move_insn (reg, fdpic_reg);
+      fdpic_reg = reg;
+    }
+
+  plus_scaled = gen_rtx_PLUS (Pmode, fdpic_reg, got_offs_scaled);
+  new_rtx = gen_const_mem (Pmode, plus_scaled);
+  emit_move_insn (reg, new_rtx);
+
+  return reg;
+}
+
+static rtx
 ubicom32_legitimize_fdpic_address (rtx orig, rtx reg, rtx fdpic_reg)
 {
   rtx addr = orig;
   rtx new_rtx = orig;
-
-  if (GET_CODE (addr) == SYMBOL_REF || GET_CODE (addr) == LABEL_REF)
-    {
-      int unspec;
-      rtx got_offs;
-      rtx got_offs_scaled;
-      rtx plus_scaled;
-      rtx tmp;
-
-      if (GET_CODE (addr) == SYMBOL_REF
-	  && SYMBOL_REF_FUNCTION_P (addr))
-	unspec = UNSPEC_FDPIC_GOT_FUNCDESC;
-      else
-	unspec = UNSPEC_FDPIC_GOT;
-
-      got_offs = can_create_pseudo_p () ? gen_reg_rtx (SImode)
-					: gen_rtx_REG (SImode, LAST_DATA_REGNUM);
-      if (reg == 0)
-	{
-	  gcc_assert (can_create_pseudo_p ());
-	  reg = gen_reg_rtx (Pmode);
-	}
-
-      tmp = gen_rtx_UNSPEC (Pmode, gen_rtvec (1, addr), unspec);
-      emit_move_insn (got_offs, tmp);
-
-      got_offs_scaled = gen_rtx_MULT (SImode, got_offs, GEN_INT (4));
-      plus_scaled = gen_rtx_PLUS (Pmode, fdpic_reg, got_offs_scaled);
-      new_rtx = gen_const_mem (Pmode, plus_scaled);
-      emit_move_insn (reg, new_rtx);
-
-      return reg;
-    }
 
   if (GET_CODE (addr) == CONST || GET_CODE (addr) == PLUS)
     {
@@ -652,33 +674,8 @@ ubicom32_legitimize_fdpic_address (rtx orig, rtx reg, rtx fdpic_reg)
 	  gcc_assert (GET_CODE (addr) == PLUS);
 	}
 
-      if (XEXP (addr, 0) == fdpic_reg)
-	return orig;
-
-      if (reg == 0)
-	{
-	  gcc_assert (can_create_pseudo_p ());
-	  reg = gen_reg_rtx (Pmode);
-	}
-
-      base = ubicom32_legitimize_fdpic_address (XEXP (addr, 0), reg, fdpic_reg);
-      addr = ubicom32_legitimize_fdpic_address (XEXP (addr, 1),
-					        base == reg ? NULL_RTX : reg,
-					        fdpic_reg);
-
-      if (GET_CODE (addr) == CONST_INT)
-	{
-	  gcc_assert (can_create_pseudo_p ());
-	  addr = force_reg (Pmode, addr);
-	}
-
-      if (GET_CODE (addr) == PLUS && CONSTANT_P (XEXP (addr, 1)))
-	{
-	  base = gen_rtx_PLUS (Pmode, base, XEXP (addr, 0));
-	  addr = XEXP (addr, 1);
-	}
-
-      return gen_rtx_PLUS (Pmode, base, addr);
+      base = ubicom32_legitimize_fdpic_address_symbol (XEXP (addr, 0), reg, fdpic_reg);
+      return gen_rtx_PLUS (Pmode, base, XEXP (addr, 1));
     }
 
   return new_rtx;
@@ -706,8 +703,12 @@ ubicom32_expand_movsi (rtx *operands)
 	  rtx fdpic_reg;
 
 	  fdpic_reg = get_hard_reg_initial_val (SImode, FDPIC_REGNUM);
-	  operands[1] = ubicom32_legitimize_fdpic_address (operands[1], tmp, fdpic_reg);
-        }
+	  if (GET_CODE (operands[1]) == SYMBOL_REF
+	      || GET_CODE (operands[1]) == LABEL_REF)
+	    operands[1] = ubicom32_legitimize_fdpic_address_symbol (operands[1], tmp, fdpic_reg);
+	  else
+	    operands[1] = ubicom32_legitimize_fdpic_address (operands[1], tmp, fdpic_reg);
+	}
       else
 	{
 	  enum machine_mode mode = GET_MODE (operands[0]);
@@ -1663,6 +1664,38 @@ ubicom32_return_in_memory (const_tree type, const_tree fntype ATTRIBUTE_UNUSED)
   return false;
 }
 
+/* Return true if a given register number REGNO is acceptable for machine
+   mode MODE.  */
+bool
+ubicom32_hard_regno_mode_ok (unsigned int regno, enum machine_mode mode)
+{
+  /* If we're not at least a v3 ISA then ACC0_HI is only 16 bits.  */
+  if (! ubicom32_v3)
+    {
+      if (regno == ACC0_HI_REGNUM)
+	return (mode == QImode || mode == HImode);
+    }
+
+  /* We restrict the choice of DImode registers to only being data regs
+     or accumulator regs.  We also restrict them to only start on
+     even register numbers so we never have to worry about partial
+     overlaps between operands in instructions.  */
+  if (mode == DImode)
+    {
+      switch (REGNO_REG_CLASS (regno))
+	{
+	case DATA_REGS:
+	case ACC_REGS:
+	  return (regno & 1) != 1;
+
+        default:
+	  return false;
+	}
+    }
+
+  return true;
+}
+
 /* The macros REG_OK_FOR..._P assume that the arg is a REG rtx
    and check its validity for a certain class.
    We have two alternate definitions for each of them.
@@ -2078,6 +2111,7 @@ ubicom32_rtx_costs (rtx x, int code, int outer_code, int *total,
     case LABEL_REF:
     case HIGH:
     case LO_SUM:
+    case BSWAP:
     case PLUS:
     case MINUS:
     case AND:
@@ -2322,5 +2356,138 @@ ubicom32_asm_init_sections(void)
 void
 ubicom32_profiler(void)
 {
+}
+
+/* Initialise the builtin functions.  Start by initialising
+   descriptions of different types of functions (e.g., void fn(int),
+   int fn(void)), and then use these to define the builtins. */
+static void
+ubicom32_init_builtins (void)
+{
+  tree endlink;
+  tree short_unsigned_endlink;
+  tree unsigned_endlink;
+  tree short_unsigned_ftype_short_unsigned;
+  tree unsigned_ftype_unsigned;
+
+  endlink = void_list_node;
+
+  short_unsigned_endlink
+    = tree_cons (NULL_TREE, short_unsigned_type_node, endlink);
+
+  unsigned_endlink
+    = tree_cons (NULL_TREE, unsigned_type_node, endlink);
+
+  short_unsigned_ftype_short_unsigned
+    = build_function_type (short_unsigned_type_node, short_unsigned_endlink);
+
+  unsigned_ftype_unsigned
+    = build_function_type (unsigned_type_node, unsigned_endlink);
+
+  /* Initialise the byte swap function. */
+  add_builtin_function ("__builtin_ubicom32_swapb_2",
+  			short_unsigned_ftype_short_unsigned,
+			UBICOM32_BUILTIN_UBICOM32_SWAPB_2,
+			BUILT_IN_MD, NULL,
+			NULL_TREE);
+
+  /* Initialise the byte swap function. */
+  add_builtin_function ("__builtin_ubicom32_swapb_4",
+  			unsigned_ftype_unsigned,
+			UBICOM32_BUILTIN_UBICOM32_SWAPB_4,
+			BUILT_IN_MD, NULL,
+			NULL_TREE);
+}
+
+/* Given a builtin function taking 2 operands (i.e., target + source),
+   emit the RTL for the underlying instruction. */
+static rtx
+ubicom32_expand_builtin_2op (enum insn_code icode, tree arglist, rtx target)
+{
+  tree arg0;
+  rtx op0, pat;
+  enum machine_mode tmode, mode0;
+
+  /* Grab the incoming argument and emit its RTL. */
+  arg0 = TREE_VALUE (arglist);
+  op0 = expand_expr (arg0, NULL_RTX, VOIDmode, 0);
+
+  /* Determine the modes of the instruction operands. */
+  tmode = insn_data[icode].operand[0].mode;
+  mode0 = insn_data[icode].operand[1].mode;
+
+  /* Ensure that the incoming argument RTL is in a register of the
+     correct mode. */
+  if (!(*insn_data[icode].operand[1].predicate) (op0, mode0))
+    op0 = copy_to_mode_reg (mode0, op0);
+
+  /* If there isn't a suitable target, emit a target register. */
+  if (target == 0
+      || GET_MODE (target) != tmode
+      || !(*insn_data[icode].operand[0].predicate) (target, tmode))
+    target = gen_reg_rtx (tmode);
+
+  /* Emit and return the new instruction. */
+  pat = GEN_FCN (icode) (target, op0);
+  if (!pat)
+    return 0;
+  emit_insn (pat);
+
+  return target;
+}
+
+/* Expand a call to a builtin function. */
+static rtx
+ubicom32_expand_builtin (tree exp, rtx target, rtx subtarget ATTRIBUTE_UNUSED,
+			 enum machine_mode mode ATTRIBUTE_UNUSED,
+			 int ignore ATTRIBUTE_UNUSED)
+{
+  tree fndecl = TREE_OPERAND (CALL_EXPR_FN (exp), 0);
+  tree arglist = CALL_EXPR_ARGS(exp);
+  int fcode = DECL_FUNCTION_CODE (fndecl);
+
+  switch (fcode)
+    {
+    case UBICOM32_BUILTIN_UBICOM32_SWAPB_2:
+      return ubicom32_expand_builtin_2op (CODE_FOR_bswaphi, arglist, target);
+
+    case UBICOM32_BUILTIN_UBICOM32_SWAPB_4:
+      return ubicom32_expand_builtin_2op (CODE_FOR_bswapsi, arglist, target);
+
+    default:
+      gcc_unreachable();
+    }
+
+  /* Should really do something sensible here.  */
+  return NULL_RTX;
+}
+
+/* Implementation of TARGET_ASM_INTEGER.  When using FD-PIC, we need to
+   tell the assembler to generate pointers to function descriptors in
+   some cases.  */
+static bool
+ubicom32_assemble_integer (rtx value, unsigned int size, int aligned_p)
+{
+  if (TARGET_FDPIC && size == UNITS_PER_WORD)
+    {
+      if (GET_CODE (value) == SYMBOL_REF
+	  && SYMBOL_REF_FUNCTION_P (value))
+	{
+	  fputs ("\t.picptr\t%got_funcdesc(", asm_out_file);
+	  output_addr_const (asm_out_file, value);
+	  fputs (")\n", asm_out_file);
+	  return true;
+	}
+
+      if (!aligned_p)
+	{
+	  /* We've set the unaligned SI op to NULL, so we always have to
+	     handle the unaligned case here.  */
+	  assemble_integer_with_op ("\t.4byte\t", value);
+	  return true;
+	}
+    }
+
+  return default_assemble_integer (value, size, aligned_p);
 }
 

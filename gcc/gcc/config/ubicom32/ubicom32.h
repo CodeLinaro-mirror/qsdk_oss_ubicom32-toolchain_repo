@@ -193,11 +193,11 @@ extern int ubicom32_can_use_calli_to_ret;
 /* Machine-specific accumulator register numbers.  */
 #define ACC0_HI_REGNUM 24
 #define ACC0_LO_REGNUM 25
-#define ACC1_HI_REGNUM 27
-#define ACC1_LO_REGNUM 28
+#define ACC1_HI_REGNUM 26
+#define ACC1_LO_REGNUM 27
 
 /* source3 register number */
-#define SOURCE3_REGNUM 26
+#define SOURCE3_REGNUM 28
 
 /* The register number of the arg pointer register, which is used to access the
    function's argument list.  On some machines, this is the same as the frame
@@ -253,8 +253,8 @@ extern int ubicom32_can_use_calli_to_ret;
     0, 0, 0, 0, 0, 0, 0, 1,	/* d8 - d15 */		\
     0, 0, 0, 0, 0, 0, 0, 1,	/* a0 - a7 */		\
     0, 0, 			/* acc0 hi/lo */	\
-    0,				/* source3 */		\
     0, 0,			/* acc1 hi/lo */	\
+    0,				/* source3 */		\
     1,				/* arg */		\
     1,				/* cc */		\
     1, 1,			/* int_set[01] */	\
@@ -276,8 +276,8 @@ extern int ubicom32_can_use_calli_to_ret;
     1, 1, 1, 1, 1, 1, 1, 1,	/* d8 - d15 */		\
     1, 0, 0, 1, 1, 1, 0, 1,	/* a0 - a7 */		\
     1, 1,			/* acc0 hi/lo */	\
-    1,				/* source3 */		\
     1, 1,			/* acc1 hi/lo */	\
+    1,				/* source3 */		\
     1,				/* arg */		\
     1,				/* cc */		\
     1, 1,			/* int_set[01] */	\
@@ -297,8 +297,8 @@ extern int ubicom32_can_use_calli_to_ret;
     "d8", "d9", "d10", "d11", "d12", "d13", "d14", "d15",	\
     "a0", "a1", "a2", "a3", "a4", "a5", "a6", "sp",		\
     "acc0_hi", "acc0_lo",					\
-    "source3",							\
     "acc1_hi", "acc1_lo",					\
+    "source3",							\
     "arg",							\
     "cc",							\
     "int_set0", "int_set1",					\
@@ -337,11 +337,11 @@ extern int ubicom32_can_use_calli_to_ret;
   {								\
     3, 2, 1, 0, 4, 5, 6, 7,	/* d0 - d7 */			\
     8, 9, 10, 11, 12, 13, 14,	/* d8 - d14 */			\
-    19, 20, 21,			/* a3 - a5 */			\
-    17, 18, 22,	16,		/* a1, a2, a6, a0 */		\
+    19, 20, 16, 21,		/* a3, a4, a0, a5 */		\
+    17, 18, 22,			/* a1, a2, a6 */		\
     24, 25,			/* acc0 hi/lo */		\
-    27, 28,			/* acc0 hi/lo */		\
-    26				/* source3 */			\
+    26, 27,			/* acc0 hi/lo */		\
+    28				/* source3 */			\
   }
 
 /* C expression for the number of consecutive hard registers, starting at
@@ -353,9 +353,7 @@ extern int ubicom32_can_use_calli_to_ret;
    be able to indicate any hard registers that cannot hold values with some
    modes.  */
 #define HARD_REGNO_MODE_OK(REGNO, MODE) \
-    (ubicom32_v4 \
-     ? 1 : ((REGNO) == ACC0_HI_REGNUM \
-	    ? (MODE) == QImode || (MODE) == HImode : 1))
+  ubicom32_hard_regno_mode_ok(REGNO, MODE)
 
 /* We can rename most registers aside from the FDPIC register if we're using
    FDPIC.  */
@@ -383,8 +381,8 @@ enum reg_class
 {
   NO_REGS,
   DATA_REGS,
-  ADDRESS_REGS,
   FDPIC_REG,
+  ADDRESS_REGS,
   ACC_LO_REGS, 
   ACC_REGS,
   CC_REG,
@@ -406,8 +404,8 @@ enum reg_class
 {				\
   "NO_REGS",			\
   "DATA_REGS",			\
-  "ADDRESS_REGS",		\
   "FDPIC_REG",			\
+  "ADDRESS_REGS",		\
   "ACC_LO_REGS",		\
   "ACC_REGS",			\
   "CC_REG",			\
@@ -433,13 +431,13 @@ enum reg_class
 {								\
   {0x00000000, 0x00000000},	/* No regs */			\
   {0x0000ffff, 0x00000000},	/* DATA_REGS */			\
-  {0x20fe0000, 0x00000000},	/* ADDRESS_REGS */		\
   {0x00010000, 0x00000000},	/* FDPIC_REGS */		\
-  {0x12000000, 0x00000000},	/* ACC_LO_REGS */		\
-  {0x1b000000, 0x00000000},	/* ACC_REGS */			\
+  {0x20ff0000, 0x00000000},	/* ADDRESS_REGS */		\
+  {0x0a000000, 0x00000000},	/* ACC_LO_REGS */		\
+  {0x0f000000, 0x00000000},	/* ACC_REGS */			\
   {0x40000000, 0x00000000},	/* CC_REG */			\
-  {0x1b00ffff, 0x00000000},	/* DATA_ACC_REGS */		\
-  {0x04000000, 0x00000000},	/* SOURGE3_REG */		\
+  {0x0f00ffff, 0x00000000},	/* DATA_ACC_REGS */		\
+  {0x10000000, 0x00000000},	/* SOURGE3_REG */		\
   {0x80000000, 0x0000007f},	/* SPECIAL_REGS */		\
   {0xbfffffff, 0x0000007f},	/* GENERAL_REGS */		\
   {0xbfffffff, 0x0000007f}	/* ALL_REGS 	*/		\
@@ -1564,6 +1562,13 @@ do {									\
 #endif
 
 #define DTORS_SECTION_ASM_OP   "\t.section .dtors,\"aw\""
+
+/* Define builtins for selected special-purpose instructions. */
+enum ubicom32_builtins
+{
+  UBICOM32_BUILTIN_UBICOM32_SWAPB_2,
+  UBICOM32_BUILTIN_UBICOM32_SWAPB_4
+};
 
 extern rtx ubicom32_compare_op0;
 extern rtx ubicom32_compare_op1; 

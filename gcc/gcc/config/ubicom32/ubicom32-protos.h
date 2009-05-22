@@ -71,6 +71,7 @@ extern void ubicom32_expand_prologue (void);
 extern void ubicom32_expand_epilogue (void);
 extern int ubicom32_initial_elimination_offset (int, int);
 extern int ubicom32_regno_ok_for_base_p (int, int);
+extern bool ubicom32_hard_regno_mode_ok (unsigned int, enum machine_mode);
 extern int ubicom32_can_use_return_insn_p (void);
 extern rtx ubicom32_return_addr_rtx (int, rtx);
 extern void ubicom32_optimization_options (int, int);
