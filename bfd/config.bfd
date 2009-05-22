@@ -1434,6 +1434,7 @@ case "${targ}" in
 
   ubicom32-*-*)
     targ_defvec=bfd_elf32_ubicom32_vec
+    targ_selvecs=bfd_elf32_ubicom32pic_vec
     ;;
 
   v850-*-*)
