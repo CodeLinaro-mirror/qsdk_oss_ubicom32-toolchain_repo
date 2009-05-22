@@ -2,25 +2,59 @@
 ######################################################################
 #  Build script for ubicom32 toolchain
 #
-# USAGE
-# cd <build_dir>
-# <src_dir>/build_all <install dir>
+usage()
+{
+    cat << EOF
+usage: $0 <options> install_dir
+
+Builds the toolchain in the current directory and install to install_dir
+
+OPTIONS:
+   -h		Show this message
+   -k <dir>	Explicity set the kernel source dir (disables git)
+   -c <dir>	Explicity set the uClibc source dir (disables git)
+   -K <url>	Set the kernel git repository
+   -C <url>	Set the uClibc git repository
+   -f <file>	Load configuration from file.
+   -d	Set gcc/gcc/DATESTAMP today
+EOF
+}
+
 ######################################################################
 
 # set to false for testing individual parts
+
+SRC=$(cd $(dirname $0); pwd)
+
+BUILD=$PWD
+
+CONFIG_KERNEL_GIT_PATH=gitserver.scenix.com:/home/scm/central/kernel/ubicom/v2.6.28-ubi
+CONFIG_KERNEL_GIT_REF=origin/master
+CONFIG_KERNEL_HDR=kernel_hdr
+CONFIG_KERNEL_SRC=$BUILD/kernel_src
+CONFIG_SET_DATE=n
+CONFIG_UCLIBC_GIT_PATH=gitserver.scenix.com:/home/scm/central/uClinux/uClinux_uClibc
+CONFIG_UCLIBC_GIT_REF=origin/master
+CONFIG_UCLIBC_SRC=$BUILD/uClibc
+
 CONFIG_BUILD_HOST_LIBS=true
+
 CONFIG_BUILD_ELF_TOOLCHAIN=true
-CONFIG_BUILD_UCLIBC=true
-CONFIG_BUILD_UCLINUX_CXX_TOOLCHAIN=true
-CONFIG_BUILD_LINUX_CXX_TOOLCHAIN=false
+CONFIG_BUILD_ELF_LANGUAGES=c
 
+CONFIG_BUILD_UCLINUX_TOOLCHAIN=true
+CONFIG_BUILD_UCLINUX_UCLIBC=true
+CONFIG_BUILD_UCLINUX_LANGUAGES=c,c++
 
-GIT_KERNEL_REF=origin/master
-GIT_UCLIBC_REF=origin/master
+CONFIG_BUILD_LINUX_TOOLCHAIN=false
+CONFIG_BUILD_LINUX_UCLIBC=false
+CONFIG_BUILD_LINUX_LANGUAGES=c
+
 
 PROCESSORS=$(grep -c processor /proc/cpuinfo)
 MAKE_JOBS=$(($PROCESSORS + 1))
 MAKE="nice make"
+SET_DATE=
 
 ######################################################################
 
@@ -30,7 +64,7 @@ function Info() {
 
 function Status() {
     echo "------------------------------------------------------------"
-    Info "$@"
+    Info "$TARGET: $@"
     echo "------------------------------------------------------------"
 }
 
@@ -40,11 +74,21 @@ function warn() {
     echo "Warning: $@" >&2
     echo "    in PWD=$PWD" >&2
 }
+
+function clean_up() {
+# restore date stamp
+    if [ "$CLEAN_UP_DATE" != "" ]; then
+	rm $SRC/gcc/gcc/DATESTAMP
+	mv $CLEAN_UP_DATE $SRC/gcc/gcc/DATESTAMP
+    fi
+}
+
 ######################################################################
 
 function error_and_exit() {
     echo "Error: $@" >&2
-    echo "    in PWD=$PWD" >&2
+    echo "    $TARGET in PWD=$PWD" >&2
+    clean_up
     exit 1
 }
 
@@ -89,6 +133,7 @@ function configure_and_build()
 
     Info "Running ...."
     Info "$SCRIPT $@"
+    echo "$SCRIPT" "$@" > reconfigure
     $SCRIPT "$@" > /dev/null || error_and_exit "Failed to configure"
 
     make_and_install
@@ -119,7 +164,7 @@ function configure_and_build_toolchain()
 
     # clean the folder
     rm $BUILD/$TARGET -rf
-    Status "Build $languages Toolchain for $TARGET"
+    Status "Build $languages Toolchain"
 
     # build toolchain
     configure_and_build $TARGET $SRC/configure \
@@ -146,7 +191,7 @@ function make_uClibc()
     local DEVEL_PREFIX=/usr/
     local RUNTIME_PREFIX=/
 
-    true echo RUNNING: $MAKE -C "$BUILD/$UCLIBC" \
+    true echo RUNNING: $MAKE -C "$UCLIBC_SRC" \
 	ARCH_CFLAGS="-g -O2" \
 	DESTDIR="$DESTDIR" \
 	DEVEL_PREFIX=$DEVEL_PREFIX \
@@ -159,7 +204,7 @@ function make_uClibc()
 	"$@" >&2
 
     # todo... test with job server
-    $MAKE -C "$BUILD/$UCLIBC" \
+    $MAKE -C "$UCLIBC_SRC" \
 	CROSS="$CROSS_COMPILE" \
 	RUNTIME_PREFIX=$RUNTIME_PREFIX \
 	ARCH_CFLAGS="-g -O2" \
@@ -179,13 +224,13 @@ function build_and_install_uClibc()
     KERNEL_HEADERS="$BUILD/$KERNEL_HDR/usr/include"
 
     Status "Build uClibc $MULITILIB_DIR , and CFLAGS=$@"
-    set_dir $UCLIBC
+    set_dir logs/$TARGET/uClibc
     mkdir -p "$CROSS_RUNTIME"
     mkdir -p log_$MULTILIB_DIR
 
     # assume that $TARGET.config is in uClibc\
-    cp $TARGET.config .config || error_and_exit "Couldn't copy $TARGET.config"
-
+    cp $UCLIBC_SRC/$TARGET.config $UCLIBC_SRC/.config || error_and_exit "Couldn't copy $TARGET.config"
+    find $UCLIBC_SRC -name "*.o" -exec rm {} \;
     make_uClibc clean > log_$MULTILIB_DIR/clean_log.txt || warn "Issue Cleaning uClibc"
     make_uClibc       > log_$MULTILIB_DIR/build_log.txt || error_and_exit "Building uClibc"
 
@@ -198,53 +243,142 @@ function build_and_install_uClibc()
 #
 # main script starts here
 #
-if [ "$1" == "" ]; then
+
+
+SRC=$(cd $(dirname $0); pwd)
+
+while getopts "hdk:c:K:C:" OPTION
+  do
+     case $OPTION in
+	 h)
+	     usage
+	     exit 1
+	     ;;
+	 d)
+	     CONFIG_SET_DATE=y
+	     ;;
+	 k)
+	     CONFIG_KERNEL_SRC=$OPTARG
+	     CONFIG_KERNEL_GIT_PATH=
+	     ;;
+	 c)
+	     CONFIG_UCLIBC_SRC=$OPTARG
+	     CONFIG_UCLIBC_GIT_PATH=
+	     ;;
+	 K)
+	     CONFIG_KERNEL_SRC=$BUILD/kernel_src
+	     CONFIG_KERNEL_GIT_PATH=$OPTARG
+	     ;;
+	 C)
+	     CONFIG_UCLIBC_SRC=$BUILD/uClibc
+	     CONFIG_UCLIBC_GIT_PATH=$OPTARG
+	     ;;
+	 f)
+	     source $OPTARG
+	     ;;
+	 ?)
+	     usage
+	     exit 1
+	     ;;
+     esac
+done
+
+# private variables
+SET_DATE=
+CLEAN_UP_DATE=
+BUILD=$PWD
+
+KERNEL_GIT_PATH=$CONFIG_KERNEL_GIT_PATH
+KERNEL_GIT_REF=$CONFIG_KERNEL_GIT_REF
+KERNEL_HDR=kernel_hdr
+KERNEL_SRC=$CONFIG_KERNEL_SRC
+
+UCLIBC_GIT_PATH=$CONFIG_UCLIBC_GIT_PATH
+UCLIBC_GIT_REF=$CONFIG_UCLIBC_GIT_REF
+UCLIBC_SRC=$CONFIG_UCLIBC_SRC
+
+# discard the options.
+shift $(($OPTIND-1))
+INSTALL="$1"
+
+if [ "$INSTALL" == "" ]; then
     error_and_exit "No install folder specified"
 fi
 
-BUILD=$PWD
-SRC=$(cd $(dirname $0); pwd)
-mkdir -p $1
-INSTALL=$(cd $1; pwd)
-
-UCLIBC=uClibc
-KERNEL_SRC=kernel_src
-KERNEL_HDR=kernel_hdr
+mkdir -p $INSTALL
+INSTALL=$(cd $INSTALL; pwd)
 
 Status "Configuration Parameters"
-Info "Source    = $SRC"
-Info "Install   = $INSTALL"
-Info "Build     = $BUILD"
-Info "uClibc    = $UCLIBC - $GIT_UCLIBC_REF"
-Info "kernel    = $KERNEL_SRC - $GIT_KERNEL_REF"
+Info "Source	= $SRC"
+Info "Install	= $INSTALL"
+Info "Build	= $BUILD"
+
+Info "uClibc	= $UCLIBC_SRC"
+[ -z $UCLIBC_GIT_PATH ] || \
+Info "uClibc git	= $UCLIBC_GIT_PATH $UCLIBC_GIT_REF"
+
+Info "Kernel source	= $KERNEL_SRC"
+[ -z $KERNEL_GIT_PATH ] || \
+Info "Kernel git	= $KERNEL_GIT_PATH $KERNLE_GIT_REF"
+
 
 # always use elf toolchain
 CROSS_COMPILE=$INSTALL/bin/ubicom32-elf-
 
-# Info Fixing broken cvs install scripts (chmod
+# Info Fixing broken cvs install scripts
 find $SRC -name install-sh | xargs chmod +x
 
+if [ "$CONFIG_SET_DATE" == "y" ]; then
+    SET_DATE=$(date +%Y%m%d)
+    CLEAN_UP_DATE="$SRC/gcc/gcc/DATESTAMP.build_all_sav"
+    mv $SRC/gcc/gcc/DATESTAMP $CLEAN_UP_DATE
+    echo $SET_DATE
+ > $SRC/gcc/gcc/DATESTAMP
+fi
+
+[ -z $SET_DATE ] || \
+Info "Date	= $SET_DATE"
+
 ######################################################################
-if $CONFIG_BUILD_UCLIBC; then
+if $CONFIG_BUILD_UCLINUX_UCLIBC || $CONFIG_BUILD_LINUX_UCLIBC; then
 
     function git_it() {
+	Info git_it $@
 	local REF=$3
 	local DIR=$2
 	local GIT=$1
-	if [ ! -e "$BUILD/$DIR" ]; then
-	    git clone $GIT "$BUILD/$DIR" 2>&1 || error_and_exit "Unable to clone $GIT to $BUILD/$DIR"
+
+	if [ ! -e "$DIR" ]; then
+	    git clone $GIT "$DIR" 2>&1 || error_and_exit "Unable to clone $GIT to $DIR"
 	fi
-	set_dir $DIR
+	pushd $DIR
 	git fetch || warn "Unable to git fetch (gitserver down?)"
 	git checkout $REF || error_and_exit "Unable to checkout $REF"
 
 	# clean out everything not in git
 	git clean -fxd > /dev/null || error_and_exit "Unable to git clean"
+	popd
     }
 
-    Status "Get uClibc and Kernel from gitserver"
-    git_it gitserver.scenix.com:/home/scm/central/uClinux/uClinux_uClibc $UCLIBC $GIT_KERNEL_REF
-    git_it gitserver.scenix.com:/home/scm/central/kernel/ubicom/v2.6.28-ubi $KERNEL_SRC $GIT_UCLIBC_REF
+    if [ "$UCLIBC_GIT_PATH" != "" ]; then
+	Status "Get uClibc from git"
+	git_it $UCLIBC_GIT_PATH $UCLIBC_SRC $UCLIBC_GIT_REF
+    else
+	if [ ! -e "$UCLIBC_SRC" ]; then
+	    error_and_exit "$UCLIBC_SRC not found";
+	fi
+	UCLIBC_SRC=$(cd $UCLIBC_SRC; pwd);
+    fi
+
+    if [ "$KERNEL_GIT_PATH" != "" ]; then
+	Status "Get Kernel from git"
+	git_it $KERNEL_GIT_PATH $KERNEL_SRC $KERNEL_GIT_REF
+    else
+	if [ ! -e "$KERNEL_SRC" ]; then
+	    error_and_exit "$KERNEL_SRC not found";
+	fi
+	KERNEL_SRC=$(cd $KERNEL_SRC; pwd);
+    fi
 
 fi
 
@@ -262,7 +396,7 @@ fi
 set_target elf
 
 if $CONFIG_BUILD_ELF_TOOLCHAIN; then
-    configure_and_build_toolchain c
+    configure_and_build_toolchain $CONFIG_BUILD_ELF_LANGUAGES
 fi
 
 ######################################################################
@@ -270,7 +404,7 @@ Status "Build Kernel Headers"
 rm $BUILD/$KERNEL_HDR -rf
 set_dir $KERNEL_HDR
 mkdir -p usr
-$MAKE -j1 -C $BUILD/$KERNEL_SRC \
+$MAKE -j1 -C $KERNEL_SRC \
     INSTALL_HDR_PATH="$BUILD/$KERNEL_HDR/usr" \
     KBUILD_OUTPUT="$BUILD/$KERNEL_HDR" \
     ARCH="$TARGET_ARCH" CROSS_COMPILE="$CROSS_COMPILE" \
@@ -281,11 +415,11 @@ find usr -type f -name '.*' -print0 | xargs -0 rm -fv >> build.txt
 
 
 ######################################################################
-if $CONFIG_BUILD_UCLINUX_CXX_TOOLCHAIN; then
+if $CONFIG_BUILD_UCLINUX_TOOLCHAIN; then
 
     set_target uclinux
 
-    if $CONFIG_BUILD_UCLIBC; then
+    if $CONFIG_BUILD_UCLINUX_UCLIBC; then
 	build_and_install_uClibc "" ""
 	build_and_install_uClibc march-ubicom32v4 -march=ubicom32v4
 	build_and_install_uClibc march-ubicom32v3 -march=ubicom32v3
@@ -296,7 +430,7 @@ if $CONFIG_BUILD_UCLINUX_CXX_TOOLCHAIN; then
     fi
 
     # now build the c++ toolchain
-    configure_and_build_toolchain c,c++ --enable-threads=posix --with-sysroot=$CROSS_RUNTIME
+    configure_and_build_toolchain $CONFIG_BUILD_UCLINUX_LANGUAGES --enable-threads=posix --with-sysroot=$CROSS_RUNTIME
 
     HOST=$($INSTALL/bin/$TARGET-gcc -v 2>&1 | grep "Configured" |
 	sed "s/.* --host=\([^ ]*\) .*/\1/")
@@ -317,10 +451,10 @@ if $CONFIG_BUILD_UCLINUX_CXX_TOOLCHAIN; then
 fi
 
 ######################################################################
-if $CONFIG_BUILD_LINUX_CXX_TOOLCHAIN; then
+if $CONFIG_BUILD_LINUX_TOOLCHAIN; then
 
     set_target linux-uclibc
-    if $CONFIG_BUILD_UCLIBC; then
+    if $CONFIG_BUILD_LINUX_UCLIBC; then
 
 	build_and_install_uClibc "" ""
 	build_and_install_uClibc march-ubicom32v4 -march=ubicom32v4
@@ -331,9 +465,10 @@ if $CONFIG_BUILD_LINUX_CXX_TOOLCHAIN; then
 	cp -rv "$BUILD/$KERNEL_HDR/usr" $CROSS_RUNTIME > khdr_copy.txt || error_and_exit "Error Copying Kernel Headers"
     fi
     # now build the c++ toolchain
-    configure_and_build_toolchain c --enable-threads=posix --with-sysroot=$CROSS_RUNTIME
+    configure_and_build_toolchain $CONFIG_BUILD_LINUX_LANGUAGES --enable-threads=posix --with-sysroot=$CROSS_RUNTIME
 
 fi
 ######################################################################
 Status "BUILD COMPLETE"
+clean_up
 ######################################################################
