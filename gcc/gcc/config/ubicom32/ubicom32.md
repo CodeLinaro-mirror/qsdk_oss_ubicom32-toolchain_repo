@@ -2684,7 +2684,7 @@
    (clobber (reg:SI LINK_REGNO))]
   "TARGET_FDPIC"
   "@
-   calli\\ta5, 0(%0)
+   move.4\\ta5, 0(%0)\;move.4\\t%2, 4(%0)\;calli\\ta5, 0(a5)
    call\\ta5, %C0")
 
 ; Call subroutine, returning value in operand 0
@@ -2776,7 +2776,7 @@
    (clobber (reg:SI LINK_REGNO))]
   "TARGET_FDPIC"
   "@
-   calli\\ta5, 0(%1)
+   move.4\\ta5, 0(%1)\;move.4\\t%3, 4(%1)\;calli\\ta5, 0(a5)
    call\\ta5, %C1")
 
 (define_expand "untyped_call"
