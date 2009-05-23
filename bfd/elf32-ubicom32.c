@@ -4012,7 +4012,9 @@ ubicom32pic_elf_relocate_section (bfd * output_bfd,
 
       /* This is a final link.  */
       r_symndx = ELF32_R_SYM (rel->r_info);
-      howto = ubicom32_reloc_type_lookup (input_bfd, r_type);
+
+      //howto = ubicom32_reloc_type_lookup (input_bfd, r_type);
+      howto  = ubicom32_elf_howto_table + ELF32_R_TYPE (rel->r_info);
       if (howto == NULL)
 	{
 	  bfd_set_error (bfd_error_bad_value);
@@ -4081,6 +4083,8 @@ ubicom32pic_elf_relocate_section (bfd * output_bfd,
 
       switch (r_type)
 	{
+	case R_UBICOM32_21_PCREL:
+	  break;
 	case R_UBICOM32_24_PCREL:
 	  if (! IS_FDPIC (output_bfd))
 	    goto non_fdpic;
