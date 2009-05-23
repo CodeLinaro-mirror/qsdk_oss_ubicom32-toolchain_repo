@@ -3239,6 +3239,8 @@ ubicom32pic_elf_check_relocs (bfd *abfd, struct bfd_link_info *info,
 
       switch (ELF32_R_TYPE (rel->r_info))
         {
+	case R_UBICOM32_21_PCREL:
+	  break;
 	case R_UBICOM32_24_PCREL:
 	  if (IS_FDPIC (abfd))
 	    picrel->call++;

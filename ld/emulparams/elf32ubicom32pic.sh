@@ -9,6 +9,7 @@ ARCH=ubicom32
 TEMPLATE_NAME=elf32
 ENTRY=_start
 EMBEDDED=yes
+GENERATE_SHLIB_SCRIPT=yes
 EMBEDDED= # This gets us program headers mapped as part of the text segment.
 OTHER_GOT_SYMBOLS=
 OTHER_READONLY_SECTIONS="
