@@ -58,13 +58,13 @@ static bfd_reloc_status_type ubicom32_elf_relocate_hi16
   PARAMS ((bfd *,  Elf_Internal_Rela *, bfd_byte *, bfd_vma));
 static bfd_reloc_status_type ubicom32_elf_relocate_lo16
   PARAMS ((bfd *,  Elf_Internal_Rela *, bfd_byte *, bfd_vma));
-static bfd_reloc_status_type ubicom32_elf_relocate_hi24 
+static bfd_reloc_status_type ubicom32_elf_relocate_hi24
   PARAMS ((bfd *,  Elf_Internal_Rela *,   bfd_byte *, bfd_vma));
-static bfd_reloc_status_type ubicom32_elf_relocate_lo7_s 
+static bfd_reloc_status_type ubicom32_elf_relocate_lo7_s
   PARAMS ((bfd *,  Elf_Internal_Rela *,   bfd_byte *, bfd_vma));
-static bfd_reloc_status_type ubicom32_elf_relocate_lo7_2_s 
+static bfd_reloc_status_type ubicom32_elf_relocate_lo7_2_s
   PARAMS ((bfd *,  Elf_Internal_Rela *,   bfd_byte *, bfd_vma));
-static bfd_reloc_status_type ubicom32_elf_relocate_lo7_4_s 
+static bfd_reloc_status_type ubicom32_elf_relocate_lo7_4_s
   PARAMS ((bfd *,  Elf_Internal_Rela *,   bfd_byte *, bfd_vma));
 static bfd_reloc_status_type ubicom32_elf_relocate_lo7_d
   PARAMS ((bfd *,  Elf_Internal_Rela *,   bfd_byte *, bfd_vma));
@@ -72,9 +72,9 @@ static bfd_reloc_status_type ubicom32_elf_relocate_lo7_2_d
   PARAMS ((bfd *,  Elf_Internal_Rela *,   bfd_byte *, bfd_vma));
 static bfd_reloc_status_type ubicom32_elf_relocate_lo7_4_d
   PARAMS ((bfd *,  Elf_Internal_Rela *,   bfd_byte *, bfd_vma));
-static bfd_reloc_status_type ubicom32_elf_relocate_pcrel24 
+static bfd_reloc_status_type ubicom32_elf_relocate_pcrel24
   PARAMS ((bfd *, asection *, Elf_Internal_Rela *, bfd_byte *, bfd_vma));
-static bfd_reloc_status_type ubicom32_elf_relocate_lo_calli 
+static bfd_reloc_status_type ubicom32_elf_relocate_lo_calli
   PARAMS ((bfd *,  Elf_Internal_Rela *,   bfd_byte *, bfd_vma, int));
 
 static void ubicom32_info_to_howto_rela
@@ -152,11 +152,11 @@ static bfd_boolean ubicom32_elf_print_private_bfd_data PARAMS ((bfd *, PTR));
 	  pr)			/* pcrel_offset */
 
 /* Special Note:  For addresses, we must always zero out the top byte of a
-                  address because the harvard address space is represented as
-                  a single virtual address space that uses the top byte to denote
-                  whether the address belongs in the data or program space.  This is
-                  done to accomodate GDB which cannot handle program and data addresses
-                  overlapping.                                                       */
+		  address because the harvard address space is represented as
+		  a single virtual address space that uses the top byte to denote
+		  whether the address belongs in the data or program space.  This is
+		  done to accomodate GDB which cannot handle program and data addresses
+		  overlapping.                                                       */
 
 static reloc_howto_type ubicom32_elf_howto_table [] =
 {
@@ -180,7 +180,7 @@ static reloc_howto_type ubicom32_elf_howto_table [] =
 
   /* A 24 bit relative relocation.  */
   UBICOM32_HOWTO (R_UBICOM32_24_PCREL, 2, 2, 24, TRUE, 0, "R_UBICOM32_24_PCREL", 0x0, 0x071fffff),
-  
+
   /* A 24 bit indirect relocation, bits 31:7 - assume top byte zero. */
   UBICOM32_HOWTO (R_UBICOM32_HI24, 7, 2, 24, FALSE, 0, "R_UBICOM32_HI24", 0x0, 0x0001ffff),
 
@@ -281,34 +281,34 @@ static reloc_howto_type ubicom32_elf_howto_table [] =
 /* GNU extension to record C++ vtable hierarchy */
 static reloc_howto_type ubicom32_elf_vtinherit_howto =
   HOWTO (R_UBICOM32_GNU_VTINHERIT,   /* type */
-         0,                     /* rightshift */
-         2,                     /* size (0 = byte, 1 = short, 2 = long) */
-         0,                     /* bitsize */
-         FALSE,                 /* pc_relative */
-         0,                     /* bitpos */
-         complain_overflow_dont, /* complain_on_overflow */
-         NULL,                  /* special_function */
-         "R_UBICOM32_GNU_VTINHERIT", /* name */
-         FALSE,                 /* partial_inplace */
-         0,                     /* src_mask */
-         0,                     /* dst_mask */
-         FALSE);                /* pcrel_offset */
+	 0,                     /* rightshift */
+	 2,                     /* size (0 = byte, 1 = short, 2 = long) */
+	 0,                     /* bitsize */
+	 FALSE,                 /* pc_relative */
+	 0,                     /* bitpos */
+	 complain_overflow_dont, /* complain_on_overflow */
+	 NULL,                  /* special_function */
+	 "R_UBICOM32_GNU_VTINHERIT", /* name */
+	 FALSE,                 /* partial_inplace */
+	 0,                     /* src_mask */
+	 0,                     /* dst_mask */
+	 FALSE);                /* pcrel_offset */
 
   /* GNU extension to record C++ vtable member usage */
 static reloc_howto_type ubicom32_elf_vtentry_howto =
   HOWTO (R_UBICOM32_GNU_VTENTRY,     /* type */
-         0,                     /* rightshift */
-         2,                     /* size (0 = byte, 1 = short, 2 = long) */
-         0,                     /* bitsize */
-         FALSE,                 /* pc_relative */
-         0,                     /* bitpos */
-         complain_overflow_dont, /* complain_on_overflow */
-         _bfd_elf_rel_vtable_reloc_fn,  /* special_function */
-         "R_UBICOM32_GNU_VTENTRY",   /* name */
-         FALSE,                 /* partial_inplace */
-         0,                     /* src_mask */
-         0,                     /* dst_mask */
-         FALSE);                /* pcrel_offset */
+	 0,                     /* rightshift */
+	 2,                     /* size (0 = byte, 1 = short, 2 = long) */
+	 0,                     /* bitsize */
+	 FALSE,                 /* pc_relative */
+	 0,                     /* bitpos */
+	 complain_overflow_dont, /* complain_on_overflow */
+	 _bfd_elf_rel_vtable_reloc_fn,  /* special_function */
+	 "R_UBICOM32_GNU_VTENTRY",   /* name */
+	 FALSE,                 /* partial_inplace */
+	 0,                     /* src_mask */
+	 0,                     /* dst_mask */
+	 FALSE);                /* pcrel_offset */
 
 
 /* Relocation helpers */
@@ -342,7 +342,7 @@ ubicom32_elf_generic_reloc (abfd,
 	}
       return bfd_reloc_ok;
     }
-  
+
   return bfd_reloc_continue;
 }
 
@@ -356,7 +356,7 @@ ubicom32_elf_relocate_hi16 (input_bfd, relhi, contents, value)
   bfd_vma insn;
 
   insn = bfd_get_32 (input_bfd, contents + relhi->r_offset);
-  
+
   value += relhi->r_addend;
   value >>= 16;
   value &= 0xffff;  /* take off top byte of virtual address */
@@ -429,7 +429,7 @@ ubicom32_elf_relocate_lo7_s (input_bfd, relhi, contents, value)
 
   /* must split up value into top 2 bits and bottom 5 bits */
   top = value >> 5;
-  bottom = value & 0x1f; 
+  bottom = value & 0x1f;
   insn = ((insn & ~0x31f) | (top << 8) | bottom);
 
   bfd_put_32 (input_bfd, insn, contents + relhi->r_offset);
@@ -455,7 +455,7 @@ ubicom32_elf_relocate_lo7_2_s (input_bfd, relhi, contents, value)
 
   /* must split up value into top 2 bits and bottom 5 bits */
   top = value >> 5;
-  bottom = value & 0x1f; 
+  bottom = value & 0x1f;
   insn = ((insn & ~0x31f) | (top << 8) | bottom);
 
   bfd_put_32 (input_bfd, insn, contents + relhi->r_offset);
@@ -481,7 +481,7 @@ ubicom32_elf_relocate_lo7_4_s (input_bfd, relhi, contents, value)
 
   /* must split up value into top 2 bits and bottom 5 bits */
   top = value >> 5;
-  bottom = value & 0x1f; 
+  bottom = value & 0x1f;
   insn = ((insn & ~0x31f) | (top << 8) | bottom);
 
   bfd_put_32 (input_bfd, insn, contents + relhi->r_offset);
@@ -506,7 +506,7 @@ ubicom32_elf_relocate_lo7_d (input_bfd, relhi, contents, value)
 
   /* must split up value into top 2 bits and bottom 5 bits */
   top = value >> 5;
-  bottom = value & 0x1f; 
+  bottom = value & 0x1f;
   insn = ((insn & ~0x031f0000) | (top << 24) | (bottom << 16));
 
   bfd_put_32 (input_bfd, insn, contents + relhi->r_offset);
@@ -532,7 +532,7 @@ ubicom32_elf_relocate_lo7_2_d (input_bfd, relhi, contents, value)
 
   /* must split up value into top 2 bits and bottom 5 bits */
   top = value >> 5;
-  bottom = value & 0x1f; 
+  bottom = value & 0x1f;
   insn = ((insn & ~0x031f0000) | (top << 24) | (bottom << 16));
 
   bfd_put_32 (input_bfd, insn, contents + relhi->r_offset);
@@ -558,7 +558,7 @@ ubicom32_elf_relocate_lo7_4_d (input_bfd, relhi, contents, value)
 
   /* must split up value into top 2 bits and bottom 5 bits */
   top = value >> 5;
-  bottom = value & 0x1f; 
+  bottom = value & 0x1f;
   insn = ((insn & ~0x031f0000) | (top << 24) | (bottom << 16));
 
   bfd_put_32 (input_bfd, insn, contents + relhi->r_offset);
@@ -588,7 +588,7 @@ ubicom32_elf_relocate_pcrel24 (input_bfd, input_section, rello, contents, value)
   /* insn uses bottom 24 bits of relocation value times 4 */
   if (value & 0x03)
     return bfd_reloc_dangerous;
-    
+
   value = (value & 0x3ffffff) >> 2;
 
   if ((long) value > 0xffffff)
@@ -739,13 +739,13 @@ ubicom32_reloc_type_lookup (abfd, code)
     {
     case BFD_RELOC_NONE:
       return &ubicom32_elf_howto_table[(int)R_UBICOM32_NONE];
-  
+
     case BFD_RELOC_16:
       return &ubicom32_elf_howto_table[(int)R_UBICOM32_16];
-  
+
     case BFD_RELOC_32:
       return &ubicom32_elf_howto_table[(int)R_UBICOM32_32];
-  
+
     case BFD_RELOC_LO16:
       return &ubicom32_elf_howto_table[(int)R_UBICOM32_LO16];
 
@@ -978,12 +978,12 @@ section_contents (abfd, sec)
      asection *sec;
 {
   bfd_byte *contents;
-  
+
   sec->rawsize = sec->rawsize ? sec->rawsize: sec->size;
 
   if (elf_section_data (sec)->this_hdr.contents)
     return elf_section_data (sec)->this_hdr.contents;
-    
+
   contents = (bfd_byte *) bfd_malloc (sec->rawsize);
   if (contents == NULL)
     return NULL;
@@ -1029,7 +1029,7 @@ ubicom32_elf_relax_section (abfd, sec, link_info, again)
     return TRUE;
 
   /* If this is the first time we have been called
-      for this section, initialise the cooked size.  
+      for this section, initialise the cooked size.
   if (sec->_cooked_size == 0)
     sec->_cooked_size = sec->rawsize;
   */
@@ -1061,62 +1061,62 @@ ubicom32_elf_relax_calli (abfd, sec, again)
   bfd_vma pc;
   bfd_vma dest;
   signed long offs;
-  
+
   /* Walk thru the section looking for relaxation opertunities.  */
   for (irel = irelbase; irel < irelend; irel++)
     {
       /* Remember last moveai instruction */
       if (ELF32_R_TYPE (irel->r_info) == (int) R_UBICOM32_HI24)
-        {
-          irel_moveai = irel;
-          continue;
-        }
+	{
+	  irel_moveai = irel;
+	  continue;
+	}
 
       /* Ignore non calli instructions */
       if (ELF32_R_TYPE (irel->r_info) != (int) R_UBICOM32_LO7_CALLI)
-        continue;
+	continue;
 
       /* calli instruction => verify it is a calli instruction
-         using a5 with a 5 bit positive offset */
+	 using a5 with a 5 bit positive offset */
       insn = bfd_get_32 (abfd, (bfd_byte *)(contents + irel->r_offset));
       if ((insn & 0xffffffe0) != 0xf0a000a0)
-        continue;
+	continue;
       symval = symbol_value (abfd, irel);
       if (symval == UNDEFINED_SYMBOL)
-        continue;
+	continue;
       dest = symval + irel->r_addend;
 
       /* Check proceeding instruction for a valid moveai */
       if (!irel_moveai)
-        continue;
+	continue;
       if (irel_moveai->r_offset != (irel->r_offset - 4))
-        continue;
+	continue;
       insn = bfd_get_32 (abfd, (bfd_byte *)(contents + irel_moveai->r_offset));
       if ((insn & 0xf8e00000) !=  0xe0a00000)
-        continue;
+	continue;
       symval = symbol_value (abfd, irel_moveai);
       if (symval == UNDEFINED_SYMBOL)
-        continue;
+	continue;
       symval += irel_moveai->r_addend;
       if (symval != dest)
-        continue;
-      
+	continue;
+
       /* Check offset required */
       pc = BASEADDR (sec) + irel_moveai->r_offset;
       offs = dest - pc;
       if (offs > (UBICOM32_CALL_MAX_POS_OFFS + 4))
-        continue;
+	continue;
       if (offs < UBICOM32_CALL_MAX_NEG_OFFS)
-        continue;
-      
+	continue;
+
       /* Replace calli with a call instruction */
       irel->r_info = ELF32_R_INFO (ELF32_R_SYM (irel->r_info), R_UBICOM32_24_PCREL);
       bfd_put_32 (abfd, 0xd8a00000, contents + irel->r_offset);
-      
+
       /* Delete moveai instruction */
       irel_moveai->r_info = ELF32_R_INFO (ELF32_R_SYM (irel_moveai->r_info), R_UBICOM32_NONE);
       if (!ubicom32_elf_relax_delete_bytes (abfd, sec, irel_moveai->r_offset, 4))
-        return FALSE;
+	return FALSE;
 
       /* Modified => will need to iterate relaxation again.  */
       *again = TRUE;
@@ -1175,33 +1175,33 @@ adjust_sec_relocations (abfd, sec_to_process, addr_sec, addr, count)
   for (irel = irelbase; irel < irelend; irel++)
     {
       if (ELF32_R_TYPE (irel->r_info) != R_UBICOM32_NONE)
-        {
-          /* Get the value of the symbol referred to by the reloc.  */
-          if (ELF32_R_SYM (irel->r_info) < symtab_hdr->sh_info)
-            {
-              asection *sym_sec;
-              bfd_vma xaddr, symval, relval;
+	{
+	  /* Get the value of the symbol referred to by the reloc.  */
+	  if (ELF32_R_SYM (irel->r_info) < symtab_hdr->sh_info)
+	    {
+	      asection *sym_sec;
+	      bfd_vma xaddr, symval, relval;
 
-              /* A local symbol.  */
+	      /* A local symbol.  */
 	      isym = isymbuf + ELF32_R_SYM (irel->r_info);
-              sym_sec = bfd_section_from_elf_index (abfd, isym->st_shndx);
+	      sym_sec = bfd_section_from_elf_index (abfd, isym->st_shndx);
 	      xaddr = BASEADDR (addr_sec) + addr;
 	      symval = BASEADDR (sym_sec) + isym->st_value;
 	      relval = symval + irel->r_addend;
-	      
+
 	      if ((isym->st_shndx == addr_shndx)
 	       && (xaddr > symval)
 	       && (xaddr <= relval))
-                  irel->r_addend += count;
-            }
-        }
+		  irel->r_addend += count;
+	    }
+	}
 
       /* Adjust irel base address for PC space relocations after a deleted instruction.  */
       if (sec_to_process == addr_sec)
-        {
-          if (addr <= irel->r_offset)
-            irel->r_offset += count;
-        }
+	{
+	  if (addr <= irel->r_offset)
+	    irel->r_offset += count;
+	}
     }
 }
 
@@ -1251,7 +1251,7 @@ adjust_all_relocations (abfd, sec, addr, count)
 	   || sym_hash->root.type == bfd_link_hash_defweak)
 	  && sym_hash->root.u.def.section == sec)
 	{
-          if (addr <= sym_hash->root.u.def.value)
+	  if (addr <= sym_hash->root.u.def.value)
 	    sym_hash->root.u.def.value += count;
 	}
     }
@@ -1351,25 +1351,25 @@ ubicom32_elf_relocate_section (output_bfd, info, input_bfd, input_section,
       bfd_reloc_status_type        r;
       const char *                 name = NULL;
       int                          r_type;
-      
+
       r_type = ELF32_R_TYPE (rel->r_info);
-      
+
       if (   r_type == R_UBICOM32_GNU_VTINHERIT
 	  || r_type == R_UBICOM32_GNU_VTENTRY)
 	continue;
-      
+
       r_symndx = ELF32_R_SYM (rel->r_info);
 
       if (info->relocatable)
 	{
 	  /* This is a relocatable link.  We don't have to change
-             anything, unless the reloc is against a section symbol,
-             in which case we have to adjust according to where the
-             section symbol winds up in the output section.  */
+	     anything, unless the reloc is against a section symbol,
+	     in which case we have to adjust according to where the
+	     section symbol winds up in the output section.  */
 	  if (r_symndx < symtab_hdr->sh_info)
 	    {
 	      sym = local_syms + r_symndx;
-	      
+
 	      if (ELF_ST_TYPE (sym->st_info) == STT_SECTION)
 		{
 		  sec = local_sections [r_symndx];
@@ -1385,7 +1385,7 @@ ubicom32_elf_relocate_section (output_bfd, info, input_bfd, input_section,
       h      = NULL;
       sym    = NULL;
       sec    = NULL;
-      
+
       if (r_symndx < symtab_hdr->sh_info)
 	{
 	  sym = local_syms + r_symndx;
@@ -1393,7 +1393,7 @@ ubicom32_elf_relocate_section (output_bfd, info, input_bfd, input_section,
 	  relocation = (sec->output_section->vma
 			+ sec->output_offset
 			+ sym->st_value);
-	  
+
 	  name = bfd_elf_string_from_elf_section
 	    (input_bfd, symtab_hdr->sh_link, sym->st_name);
 	  name = (name == NULL) ? bfd_section_name (input_bfd, sec) : name;
@@ -1401,13 +1401,13 @@ ubicom32_elf_relocate_section (output_bfd, info, input_bfd, input_section,
       else
 	{
 	  h = sym_hashes [r_symndx - symtab_hdr->sh_info];
-	  
+
 	  while (h->root.type == bfd_link_hash_indirect
 		 || h->root.type == bfd_link_hash_warning)
 	    h = (struct elf_link_hash_entry *) h->root.u.i.link;
 
 	  name = h->root.root.string;
-	  
+
 	  if (h->root.type == bfd_link_hash_defined
 	      || h->root.type == bfd_link_hash_defweak)
 	    {
@@ -1502,12 +1502,12 @@ ubicom32_elf_relocate_section (output_bfd, info, input_bfd, input_section,
 		(info, NULL, name, howto->name, (bfd_vma) 0,
 		 input_bfd, input_section, rel->r_offset);
 	      break;
-	      
+
 	    case bfd_reloc_undefined:
 	      r = info->callbacks->undefined_symbol
 		(info, name, input_bfd, input_section, rel->r_offset, TRUE);
 	      break;
-	      
+
 	    case bfd_reloc_outofrange:
 	      msg = _("internal error: out of range error");
 	      break;
@@ -1534,9 +1534,9 @@ ubicom32_elf_relocate_section (output_bfd, info, input_bfd, input_section,
 	}
     }
 
-  /* 
-   * now we have to collapse the .debug_line section if it has a 
-   * sec_info section 
+  /*
+   * now we have to collapse the .debug_line section if it has a
+   * sec_info section
    */
 
   if(strcmp(input_section->name, ".debug_line"))
@@ -1546,7 +1546,7 @@ ubicom32_elf_relocate_section (output_bfd, info, input_bfd, input_section,
   if(elf_section_data(input_section)->sec_info == NULL)
     return TRUE;
 
-  lh = (struct debugLineInfoHeader *) elf_section_data(input_section)->sec_info; 
+  lh = (struct debugLineInfoHeader *) elf_section_data(input_section)->sec_info;
 
   if(lh->numEntries == 0)
     return TRUE;
@@ -1556,7 +1556,7 @@ ubicom32_elf_relocate_section (output_bfd, info, input_bfd, input_section,
   cooked_size = input_section->rawsize;
   content_end = contents + cooked_size;
   discard_size = 0;
-    
+
   for(i=0; i< lh->numEntries; i++)
     {
       if(lh->linfo[i].discard)
@@ -1576,7 +1576,7 @@ ubicom32_elf_relocate_section (output_bfd, info, input_bfd, input_section,
   i = bfd_get_32(input_bfd, contents);
   i -= discard_size;
   bfd_put_32(input_bfd, i, contents);
-  //input_section->rawsize -= discard_size;  
+  //input_section->rawsize -= discard_size;
   return TRUE;
 }
 
@@ -1612,17 +1612,17 @@ ubicom32_elf_gc_mark_hook (sec, info, rel, h, sym)
 	case R_UBICOM32_GNU_VTINHERIT:
 	case R_UBICOM32_GNU_VTENTRY:
 	  break;
-	  
+
 	default:
 	  switch (h->root.type)
 	    {
 	    case bfd_link_hash_defined:
 	    case bfd_link_hash_defweak:
 	      return h->root.u.def.section;
-	      
+
 	    case bfd_link_hash_common:
 	      return h->root.u.c.p->section;
-	      
+
 	    default:
 	      break;
 	    }
@@ -1645,7 +1645,7 @@ ubicom32_elf_gc_mark_hook (sec, info, rel, h, sym)
 /* Look through the relocs for a section during the first phase.
    Since we don't do .gots or .plts, we just need to consider the
    virtual table relocs for gc.  */
- 
+
 static bfd_boolean
 ubicom32_elf_check_relocs (abfd, info, sec, relocs)
      bfd *abfd;
@@ -1660,40 +1660,40 @@ ubicom32_elf_check_relocs (abfd, info, sec, relocs)
   Elf_Internal_Rela *my_rel = ( Elf_Internal_Rela*)relocs;
   if (info->relocatable)
     return TRUE;
-  
+
   symtab_hdr = &elf_tdata (abfd)->symtab_hdr;
   sym_hashes = elf_sym_hashes (abfd);
   sym_hashes_end = sym_hashes + symtab_hdr->sh_size/sizeof(Elf32_External_Sym);
   if (!elf_bad_symtab (abfd))
     sym_hashes_end -= symtab_hdr->sh_info;
-  
+
   rel_end = my_rel + sec->reloc_count;
   for (rel = my_rel; rel < rel_end; rel++)
     {
       struct elf_link_hash_entry *h;
       unsigned long r_symndx;
-      
+
       r_symndx = ELF32_R_SYM (rel->r_info);
       if (r_symndx < symtab_hdr->sh_info)
-        h = NULL;
+	h = NULL;
       else
-        h = sym_hashes [r_symndx - symtab_hdr->sh_info];
-      
+	h = sym_hashes [r_symndx - symtab_hdr->sh_info];
+
       switch (ELF32_R_TYPE (rel->r_info))
-        {
+	{
 	  /* This relocation describes the C++ object vtable hierarchy.
 	     Reconstruct it for later use during GC.  */
-        case R_UBICOM32_GNU_VTINHERIT:
-          if (!bfd_elf_gc_record_vtinherit (abfd, sec, h, rel->r_offset))
-            return FALSE;
-          break;
-	  
+	case R_UBICOM32_GNU_VTINHERIT:
+	  if (!bfd_elf_gc_record_vtinherit (abfd, sec, h, rel->r_offset))
+	    return FALSE;
+	  break;
+
 	  /* This relocation describes which C++ vtable entries are actually
 	     used.  Record for later use during GC.  */
-        case R_UBICOM32_GNU_VTENTRY:
-          if (!bfd_elf_gc_record_vtentry (abfd, sec, h, rel->r_addend))
-            return FALSE;
-          break;
+	case R_UBICOM32_GNU_VTENTRY:
+	  if (!bfd_elf_gc_record_vtentry (abfd, sec, h, rel->r_addend))
+	    return FALSE;
+	  break;
 
 	case R_UBICOM32_32:
 	  /* For debug section, change to harvard relocations */
@@ -1701,7 +1701,7 @@ ubicom32_elf_check_relocs (abfd, info, sec, relocs)
 	      || memcmp (sec->name, ".stab", 5) == 0)
 	    rel->r_info = ELF32_R_INFO (ELF32_R_SYM (rel->r_info), R_UBICOM32_32_HARVARD);
 	  break;
-        }
+	}
     }
   return TRUE;
 }
@@ -1736,7 +1736,7 @@ ubicom32_elf_copy_private_bfd_data (ibfd, obfd)
   if (bfd_get_flavour (ibfd) != bfd_target_elf_flavour
       || bfd_get_flavour (obfd) != bfd_target_elf_flavour)
     return TRUE;
-  
+
   BFD_ASSERT (!elf_flags_init (obfd)
 	      || elf_elfheader (obfd)->e_flags == elf_elfheader (ibfd)->e_flags);
 
@@ -1785,7 +1785,7 @@ ubicom32_elf_print_private_bfd_data (abfd, ptr)
   flagword flags;
 
   BFD_ASSERT (abfd != NULL && ptr != NULL);
-  
+
   /* Print normal ELF private data.  */
   _bfd_elf_print_private_bfd_data (abfd, ptr);
 
@@ -1800,7 +1800,7 @@ ubicom32_elf_print_private_bfd_data (abfd, ptr)
 bfd_boolean
 ubicom32_elf_discard_info(abfd, cookie, info)
      bfd *abfd;
-     struct elf_reloc_cookie *cookie ATTRIBUTE_UNUSED; 
+     struct elf_reloc_cookie *cookie ATTRIBUTE_UNUSED;
      struct bfd_link_info *info;
 
 {
@@ -1841,13 +1841,13 @@ ubicom32_elf_discard_info(abfd, cookie, info)
   if(needExclude == 0 || hasDebugLine ==0)
     return FALSE;
 
-  /* 
-   * you can be here only if we have .debug_line section and some 
+  /*
+   * you can be here only if we have .debug_line section and some
    * section is being excudled
    */
 
-  /* 
-   * We need to extract .debug_line section contents and its 
+  /*
+   * We need to extract .debug_line section contents and its
    * relocation contents.
    */
 
@@ -1859,7 +1859,7 @@ ubicom32_elf_discard_info(abfd, cookie, info)
     return FALSE;
 
   /* If this is the first time we have been called
-     for this section, initialise the cooked size. 
+     for this section, initialise the cooked size.
   if (sec->_cooked_size == 0)
     sec->_cooked_size = sec->rawsize;
   */
@@ -1894,7 +1894,7 @@ ubicom32_elf_discard_info(abfd, cookie, info)
 
   /* allocate the line header and initialize it */
   lh = (struct debugLineInfoHeader *)
-    realloc( (void *)lh, sizeof (struct debugLineInfo)*maxLineInfoEntries + 
+    realloc( (void *)lh, sizeof (struct debugLineInfo)*maxLineInfoEntries +
 	     sizeof(unsigned int));
 
   lh->numEntries = 0;
@@ -1922,8 +1922,8 @@ ubicom32_elf_discard_info(abfd, cookie, info)
 	      /* need to do some reallocing. Bump up the entries by 10 */
 	      maxLineInfoEntries += 10;
 	      lh = (struct debugLineInfoHeader *)
-		realloc( (void *)lh, 
-			 sizeof (struct debugLineInfo)*maxLineInfoEntries + 
+		realloc( (void *)lh,
+			 sizeof (struct debugLineInfo)*maxLineInfoEntries +
 			 sizeof(unsigned int));
 	    }
 
@@ -1947,13 +1947,13 @@ ubicom32_elf_discard_info(abfd, cookie, info)
 	{
 	case DW_LNS_extended_op:
 	  ptr += 1;	/* ignore length */
-          op_code = bfd_get_8 (abfd, (bfd_byte *)ptr);
+	  op_code = bfd_get_8 (abfd, (bfd_byte *)ptr);
 	  ptr += 1;
 	  switch (op_code)
 	    {
 	    case DW_LNE_end_sequence:
 	      /* end of sequence. Time to record stuff */
-	      lh->linfo[lh->numEntries++].length = 
+	      lh->linfo[lh->numEntries++].length =
 		(bfd_byte *)ptr - sequence_start;
 	      setupEntry = 1;
 	      break;
@@ -1993,9 +1993,9 @@ ubicom32_elf_discard_info(abfd, cookie, info)
 	}
     }
 
-  /* 
-   * now scan through the relocations and match the 
-   * lineinfo to a section name 
+  /*
+   * now scan through the relocations and match the
+   * lineinfo to a section name
    */
   for(irel = irelbase; irel< irelend; irel++)
     {
@@ -2036,7 +2036,7 @@ ubicom32_elf_discard_info(abfd, cookie, info)
     }
 
   elf_section_data(sec)->sec_info = (PTR)(lh);
-  
+
   return TRUE;
 }
 
@@ -2127,7 +2127,7 @@ struct ubicom32pic_dynamic_got_plt_info
 {
   /* Summary information collected with _bfinfdpic_count_got_plt_entries.  */
   struct _ubicom32pic_dynamic_got_info g;
-  
+
   bfd_signed_vma current_got;	/* This will be used during got entry allocation */
   bfd_signed_vma current_fd;	/* This will be used for function descriptro allocation. The numbers will go negative */
   bfd_vma current_plt;		/* This is the offset to the PLT entry. We will need this to resolve the call entries. */
@@ -2197,7 +2197,7 @@ struct ubicom32pic_relocs_info
      for symbol+addend.  Should be implied by something like:
      (plt || fd_gotoffset_lo || fd_gotoffset_hi
       || ((fd || fdgot17m4 || fdgothilo)
-          && (symndx != -1 || BFINFDPIC_FUNCDESC_LOCAL (info, d.h))))  */
+	  && (symndx != -1 || BFINFDPIC_FUNCDESC_LOCAL (info, d.h))))  */
   unsigned privfd:1;
   /* Whether a lazy PLT entry is needed for this symbol+addend.
      Should be implied by something like:
@@ -2546,17 +2546,17 @@ ubicom32pic_osec_readonly_p (bfd *output_bfd, asection *osec)
 }
 
 static bfd_vma plt_code[] = {
-  0xc90f0000, 	//movei d15,#0
-  0x0123e30f, 	//lea.4 a3,(a0,d15)
-  0x0124630f, 	//move.4 a4,(a0,d15)
-  0x01206461, 	//move.4 a0,4(a3)
-  0xf0800080, 	//calli a4,0(a4)
+  0xc90f0000,	//movei d15,#0
+  0x0123e30f,	//lea.4 a3,(a0,d15)
+  0x0124630f,	//move.4 a4,(a0,d15)
+  0x01206461,	//move.4 a0,4(a3)
+  0xf0800080,	//calli a4,0(a4)
 };
 
 #define NUM_PLT_CODE_WORDS (sizeof (plt_code) / sizeof (bfd_vma))
 
 static bfd_vma plt_trampoline[] = {
-  0x00002400, 	//ret (a0)
+  0x00002400,	//ret (a0)
 };
 
 /* Generate relocations for GOT entries, function descriptors, and
@@ -2898,7 +2898,7 @@ ubicom32pic_emit_got_relocs_plt_entries (struct ubicom32pic_relocs_info *entry,
       /* We have to output 5 words. The very first movei has to be modified with whatever is in fd_entry. */
 
       plt_code[0] = (plt_code[0] & 0xFFFF0000) | ((entry->fd_entry >> 2) & 0xFFFF);
-      
+
       for (i = 0; i < NUM_PLT_CODE_WORDS; i++)
 	{
 	  bfd_put_32 (output_bfd, plt_code[i], plt_output_code);
@@ -3180,9 +3180,9 @@ ubicom32pic_elf_check_relocs (bfd *abfd, struct bfd_link_info *info,
 
       r_symndx = ELF32_R_SYM (rel->r_info);
       if (r_symndx < symtab_hdr->sh_info)
-        h = NULL;
+	h = NULL;
       else
-        h = sym_hashes[r_symndx - symtab_hdr->sh_info];
+	h = sym_hashes[r_symndx - symtab_hdr->sh_info];
 
       switch (ELF32_R_TYPE (rel->r_info))
 	{
@@ -3196,6 +3196,7 @@ ubicom32pic_elf_check_relocs (bfd *abfd, struct bfd_link_info *info,
 	    goto bad_reloc;
 	  /* Fall through.  */
 	case R_UBICOM32_24_PCREL:
+	case R_UBICOM32_32:
 	  if (IS_FDPIC (abfd) && ! dynobj)
 	    {
 	      elf_hash_table (info)->dynobj = dynobj = abfd;
@@ -3225,7 +3226,7 @@ ubicom32pic_elf_check_relocs (bfd *abfd, struct bfd_link_info *info,
 						      rel->r_addend, INSERT);
 	    }
 	  else
-	    picrel = ubicom32pic_relocs_info_for_local (ubicom32pic_relocs_info (info), 
+	    picrel = ubicom32pic_relocs_info_for_local (ubicom32pic_relocs_info (info),
 							abfd, r_symndx,
 							rel->r_addend, INSERT);
 	  if (! picrel)
@@ -3238,9 +3239,7 @@ ubicom32pic_elf_check_relocs (bfd *abfd, struct bfd_link_info *info,
 	}
 
       switch (ELF32_R_TYPE (rel->r_info))
-        {
-	case R_UBICOM32_21_PCREL:
-	  break;
+	{
 	case R_UBICOM32_24_PCREL:
 	  if (IS_FDPIC (abfd))
 	    picrel->call++;
@@ -3249,6 +3248,15 @@ ubicom32pic_elf_check_relocs (bfd *abfd, struct bfd_link_info *info,
 	case R_UBICOM32_FUNCDESC_VALUE:
 	  picrel->relocsfdv++;
 	  picrel->sym++;
+	  break;
+
+	case R_UBICOM32_32:
+	  if (! IS_FDPIC (abfd))
+	    break;
+
+	  picrel->sym++;
+	  if (bfd_get_section_flags (abfd, sec) & SEC_ALLOC)
+	  picrel->relocs32++;
 	  break;
 
 	case R_UBICOM32_GOTOFFSET_HI:
@@ -3272,27 +3280,32 @@ ubicom32pic_elf_check_relocs (bfd *abfd, struct bfd_link_info *info,
 	  picrel->relocsfd++;
 	  break;
 
-        /* This relocation describes the C++ object vtable hierarchy.
-           Reconstruct it for later use during GC.  */
-        case R_UBICOM32_GNU_VTINHERIT:
-          if (!bfd_elf_gc_record_vtinherit (abfd, sec, h, rel->r_offset))
-            return FALSE;
-          break;
+	/* This relocation describes the C++ object vtable hierarchy.
+	   Reconstruct it for later use during GC.  */
+	case R_UBICOM32_GNU_VTINHERIT:
+	  if (!bfd_elf_gc_record_vtinherit (abfd, sec, h, rel->r_offset))
+	    return FALSE;
+	  break;
 
-        /* This relocation describes which C++ vtable entries are actually
-           used.  Record for later use during GC.  */
-        case R_UBICOM32_GNU_VTENTRY:
-          if (!bfd_elf_gc_record_vtentry (abfd, sec, h, rel->r_addend))
-            return FALSE;
-          break;
+	/* This relocation describes which C++ vtable entries are actually
+	   used.  Record for later use during GC.  */
+	case R_UBICOM32_GNU_VTENTRY:
+	  if (!bfd_elf_gc_record_vtentry (abfd, sec, h, rel->r_addend))
+	    return FALSE;
+	  break;
+
+	case R_UBICOM32_21_PCREL:
+	case R_UBICOM32_HI24:
+	case R_UBICOM32_LO7_S:
+	  break;
 
 	default:
 	bad_reloc:
 	  (*_bfd_error_handler)
-	    (_("%B: unsupported relocation type %i"),
+	    (_("%B: unsupported (ubicom32) relocation type %i"),
 	     abfd, ELF32_R_TYPE (rel->r_info));
 	  return FALSE;
-        }
+	}
     }
 
   return TRUE;
@@ -3462,7 +3475,7 @@ ubicom32pic_elf_size_dynamic_sections (bfd *output_bfd,
 
   gpinfo.current_got = 12;	/* The first 12 bytes are reserved to get to resolver. */
   gpinfo.current_fd = 0;	/* We will decrement this by FUNCTION_DESCRIPTOR_SIZE for each allocation. */
-  gpinfo.current_plt = 4;	/* Initialize this to 4. The trampoline code is at the start of the plt section. 
+  gpinfo.current_plt = 4;	/* Initialize this to 4. The trampoline code is at the start of the plt section.
 				   We will decrement this by LZPLT_NORMAL_SIZE each time we allocate. */
 
   /* Now assign (most) GOT offsets.  */
@@ -3701,7 +3714,8 @@ ubicom32pic_elf_finish_dynamic_sections (bfd *output_bfd,
 	      != (ubicom32pic_gotfixup_section (info)->reloc_count * 4))
 	    {
 	      (*_bfd_error_handler)
-		("LINKER BUG: .rofixup section size mismatch");
+		("LINKER BUG: .rofixup section size mismatch Size %d, should be %d ",
+		 ubicom32pic_gotfixup_section (info)->size, ubicom32pic_gotfixup_section (info)->reloc_count * 4);
 	      return FALSE;
 	    }
 	}
@@ -3843,9 +3857,9 @@ ubicom32pic_elf_gc_sweep_hook (bfd *abfd,
 
       r_symndx = ELF32_R_SYM (rel->r_info);
       if (r_symndx < symtab_hdr->sh_info)
-        h = NULL;
+	h = NULL;
       else
-        h = sym_hashes[r_symndx - symtab_hdr->sh_info];
+	h = sym_hashes[r_symndx - symtab_hdr->sh_info];
 
       if (h != NULL)
 	picrel = ubicom32pic_relocs_info_for_global (ubicom32pic_relocs_info (info),
@@ -3860,7 +3874,7 @@ ubicom32pic_elf_gc_sweep_hook (bfd *abfd,
 	return TRUE;
 
       switch (ELF32_R_TYPE (rel->r_info))
-        {
+	{
 	case R_UBICOM32_24_PCREL:
 	  picrel->call--;
 	  break;
@@ -3888,7 +3902,7 @@ ubicom32pic_elf_gc_sweep_hook (bfd *abfd,
 
 	default:
 	  break;
-        }
+	}
     }
 
   return TRUE;
@@ -4085,9 +4099,8 @@ ubicom32pic_elf_relocate_section (bfd * output_bfd,
 
       switch (r_type)
 	{
-	case R_UBICOM32_21_PCREL:
-	  break;
 	case R_UBICOM32_24_PCREL:
+	case R_UBICOM32_32:
 	  if (! IS_FDPIC (output_bfd))
 	    goto non_fdpic;
 
@@ -4300,6 +4313,176 @@ ubicom32pic_elf_relocate_section (bfd * output_bfd,
 	       relocations are REL.  Setting relocation to it should
 	       arrange for it to be installed.  */
 	    relocation = addend - rel->r_addend;
+	  }
+	  check_segment[0] = check_segment[1] = got_segment;
+	  break;
+
+	case R_UBICOM32_32:
+	  if (! IS_FDPIC (output_bfd))
+	    {
+	      check_segment[0] = check_segment[1] = -1;
+	      break;
+	    }
+	  /* Fall through.  */
+	case R_UBICOM32_FUNCDESC_VALUE:
+	  {
+	    int dynindx;
+	    bfd_vma addend = rel->r_addend;
+	    bfd_vma offset;
+	    offset = _bfd_elf_section_offset (output_bfd, info,
+					      input_section, rel->r_offset);
+
+	    /* If the symbol is dynamic but binds locally, use
+	       section+offset.  */
+	    if (h && ! UBICOM32PIC_SYM_LOCAL (info, h))
+	      {
+		if (addend && r_type == R_UBICOM32_FUNCDESC_VALUE)
+		  {
+		    info->callbacks->warning
+		      (info, _("R_UBICOM32_FUNCDESC_VALUE references dynamic symbol with nonzero addend"),
+		       name, input_bfd, input_section, rel->r_offset);
+		    return FALSE;
+		  }
+		dynindx = h->dynindx;
+	      }
+	    else
+	      {
+		if (h)
+		  addend += h->root.u.def.value;
+		else
+		  addend += sym->st_value;
+		if (osec)
+		  addend += osec->output_offset;
+		if (osec && osec->output_section
+		    && ! bfd_is_abs_section (osec->output_section)
+		    && ! bfd_is_und_section (osec->output_section))
+		  dynindx = elf_section_data (osec->output_section)->dynindx;
+		else
+		  dynindx = 0;
+	      }
+
+	    /* If we're linking an executable at a fixed address, we
+	       can omit the dynamic relocation as long as the symbol
+	       is defined in the current link unit (which is implied
+	       by its output section not being NULL).  */
+	    if (info->executable && !info->pie
+		&& (!h || UBICOM32PIC_SYM_LOCAL (info, h)))
+	      {
+		if (osec)
+		  addend += osec->output_section->vma;
+		if (IS_FDPIC (input_bfd)
+		    && (bfd_get_section_flags (output_bfd,
+					       input_section->output_section)
+			& (SEC_ALLOC | SEC_LOAD)) == (SEC_ALLOC | SEC_LOAD))
+		  {
+		    if (ubicom32pic_osec_readonly_p (output_bfd,
+						   input_section
+						   ->output_section))
+		      {
+			info->callbacks->warning
+			  (info,
+			   _("cannot emit fixups in read-only section"),
+			   name, input_bfd, input_section, rel->r_offset);
+			return FALSE;
+		      }
+		    if (!h || h->root.type != bfd_link_hash_undefweak)
+		      {
+			/* Only output a reloc for a not deleted entry.  */
+			if (offset >= (bfd_vma)-2)
+			  ubicom32pic_add_rofixup (output_bfd,
+						  ubicom32pic_gotfixup_section
+						  (info), -1, picrel);
+			else
+			  ubicom32pic_add_rofixup (output_bfd,
+						  ubicom32pic_gotfixup_section
+						  (info),
+						  offset + input_section
+						  ->output_section->vma
+						  + input_section->output_offset,
+						  picrel);
+
+			if (r_type == R_UBICOM32_FUNCDESC_VALUE)
+			  {
+			    if (offset >= (bfd_vma)-2)
+			      ubicom32pic_add_rofixup
+				(output_bfd,
+				 ubicom32pic_gotfixup_section (info),
+				 -1, picrel);
+			    else
+			      ubicom32pic_add_rofixup
+				(output_bfd,
+				 ubicom32pic_gotfixup_section (info),
+				 offset + input_section->output_section->vma
+				 + input_section->output_offset + 4, picrel);
+			  }
+		      }
+		  }
+	      }
+	    else
+	      {
+		if ((bfd_get_section_flags (output_bfd,
+					    input_section->output_section)
+		     & (SEC_ALLOC | SEC_LOAD)) == (SEC_ALLOC | SEC_LOAD))
+		  {
+		    if (ubicom32pic_osec_readonly_p (output_bfd,
+						   input_section
+						   ->output_section))
+		      {
+			info->callbacks->warning
+			  (info,
+			   _("cannot emit dynamic relocations in read-only section"),
+			   name, input_bfd, input_section, rel->r_offset);
+			return FALSE;
+		      }
+		    /* Only output a reloc for a not deleted entry.  */
+		    if (offset >= (bfd_vma)-2)
+		      ubicom32pic_add_dyn_reloc (output_bfd,
+						ubicom32pic_gotrel_section (info),
+						0, R_UBICOM32_NONE, dynindx, addend, picrel);
+		    else
+		      ubicom32pic_add_dyn_reloc (output_bfd,
+						ubicom32pic_gotrel_section (info),
+						offset
+						+ input_section
+						->output_section->vma
+						+ input_section->output_offset,
+						r_type, dynindx, addend, picrel);
+		  }
+		else if (osec)
+		  addend += osec->output_section->vma;
+		/* We want the addend in-place because dynamic
+		   relocations are REL.  Setting relocation to it
+		   should arrange for it to be installed.  */
+		relocation = addend - rel->r_addend;
+	      }
+
+	    if (r_type == R_UBICOM32_FUNCDESC_VALUE && offset < (bfd_vma)-2)
+	      {
+		/* If we've omitted the dynamic relocation, just emit
+		   the fixed addresses of the symbol and of the local
+		   GOT base offset.  */
+		if (info->executable && !info->pie
+		    && (!h || UBICOM32PIC_SYM_LOCAL (info, h)))
+		  bfd_put_32 (output_bfd,
+			      ubicom32pic_got_section (info)->output_section->vma
+			      + ubicom32pic_got_section (info)->output_offset
+			      + ubicom32pic_got_initial_offset (info),
+			      contents + rel->r_offset + 4);
+		else
+		  /* A function descriptor used for lazy or local
+		     resolving is initialized such that its high word
+		     contains the output section index in which the
+		     PLT entries are located, and the low word
+		     contains the offset of the lazy PLT entry entry
+		     point into that section.  */
+		  bfd_put_32 (output_bfd,
+			      h && ! UBICOM32PIC_SYM_LOCAL (info, h)
+			      ? 0
+			      : ubicom32pic_osec_to_segment (output_bfd,
+							    sec
+							    ->output_section),
+			      contents + rel->r_offset + 4);
+	      }
 	  }
 	  check_segment[0] = check_segment[1] = got_segment;
 	  break;
