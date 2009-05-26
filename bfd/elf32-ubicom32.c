@@ -33,6 +33,11 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA 02111-1307, USA.  */
 #define UNDEFINED_SYMBOL (~(bfd_vma)0)
 #define BASEADDR(SEC) ((SEC)->output_section->vma + (SEC)->output_offset)
 
+#if 0
+#define DPRINTF(fmt, ...) { printf("DBG %4d:"  fmt, __LINE__, __VA_ARGS__); fflush(stdout); }
+#else
+#define DPRINTF(fmt, ...) {}
+#endif
 struct debugLineInfo {
   unsigned int startOffset;
   unsigned int length;
@@ -2225,7 +2230,8 @@ struct ubicom32pic_relocs_info
   /* The offsets of the PLT entries assigned to symbol+addend,
      non-lazy and lazy, respectively.  If unassigned, should be
      (bfd_vma)-1.  */
-  bfd_vma plt_entry, lzplt_entry;
+  bfd_vma plt_entry;
+  /* bfd_vma lzplt_entry; not used in ubicom32 */
 };
 
 /* Compute the total GOT size required by each symbol in each range.
@@ -2233,7 +2239,16 @@ struct ubicom32pic_relocs_info
    the symbol, an entry pointing to its function descriptor, and a
    private function descriptors taking two words.  */
 
-#define LZPLT_NORMAL_SIZE 20
+static bfd_vma plt_code[] = {
+  0xc90f0000,	//movei d15,#0
+  0x0123e30f,	//lea.4 a3,(a0,d15)
+  0x0124630f,	//move.4 a4,(a0,d15)
+  0x01206461,	//move.4 a0,4(a3)
+  0xf0800080,	//calli a4,0(a4)
+};
+
+#define NUM_PLT_CODE_WORDS (sizeof (plt_code) / sizeof (bfd_vma))
+#define LZPLT_NORMAL_SIZE (sizeof(plt_code))
 #define FUNCTION_DESCRIPTOR_SIZE 12
 /* Decide whether a reference to a symbol can be resolved locally or
    not.  If the symbol is protected, we want the local address, but
@@ -2300,8 +2315,10 @@ ubicom32pic_count_got_plt_entries (void **entryp, void *dinfo_)
       //     UBICOM32FPIC_SYM_LOCAL (dinfo->info, entry->d.h),
       //     UBICOM32FPIC_FUNCDESC_LOCAL (dinfo->info, entry->d.h));
       //printf("Name = %s\n\n", entry->d.h->root.root.string);
-      entry->relocsfd++;
+      dinfo->fdplt += FUNCTION_DESCRIPTOR_SIZE;
+      entry->relocsfdv++;
     }
+
 
   if (entry->lazyplt)
     dinfo->lzplt += LZPLT_NORMAL_SIZE;
@@ -2410,7 +2427,7 @@ ubicom32pic_relocs_info_find (struct htab *ht,
   (*loc)->d = entry->d;
   (*loc)->addend = entry->addend;
   (*loc)->plt_entry = (bfd_vma)-1;
-  (*loc)->lzplt_entry = (bfd_vma)-1;
+  /* (*loc)->lzplt_entry = (bfd_vma)-1; */
 
   return *loc;
 }
@@ -2555,16 +2572,6 @@ ubicom32pic_osec_readonly_p (bfd *output_bfd, asection *osec)
   return ! (elf_tdata (output_bfd)->phdr[seg].p_flags & PF_W);
 }
 
-static bfd_vma plt_code[] = {
-  0xc90f0000,	//movei d15,#0
-  0x0123e30f,	//lea.4 a3,(a0,d15)
-  0x0124630f,	//move.4 a4,(a0,d15)
-  0x01206461,	//move.4 a0,4(a3)
-  0xf0800080,	//calli a4,0(a4)
-};
-
-#define NUM_PLT_CODE_WORDS (sizeof (plt_code) / sizeof (bfd_vma))
-
 static bfd_vma plt_trampoline[] = {
   0x00002400,	//ret (a0)
 };
@@ -2590,6 +2597,7 @@ ubicom32pic_emit_got_relocs_plt_entries (struct ubicom32pic_relocs_info *entry,
 
   if (entry->got_entry || entry->fdgot_entry || entry->fd_entry)
     {
+      DPRINTF(" emit %p got %d fdgot %d fd %d \n", entry, entry->got_entry, entry->fdgot_entry, entry->fd_entry);
       /* If the symbol is dynamic, consider it for dynamic
 	 relocations, otherwise decay to section + offset.  */
       if (entry->symndx == -1 && entry->d.h->dynindx != -1)
@@ -2608,6 +2616,8 @@ ubicom32pic_emit_got_relocs_plt_entries (struct ubicom32pic_relocs_info *entry,
   /* Generate relocation for GOT entry pointing to the symbol.  */
   if (entry->got_entry)
     {
+      DPRINTF(" emit got entry %d:%p\n", entry->got_entry, entry);
+
       int idx = dynindx;
       bfd_vma ad = addend;
 
@@ -2664,11 +2674,12 @@ ubicom32pic_emit_got_relocs_plt_entries (struct ubicom32pic_relocs_info *entry,
 		  + entry->got_entry);
     }
 
-#if 0
   /* Generate relocation for GOT entry pointing to a canonical
      function descriptor.  */
   if (entry->fdgot_entry)
     {
+      DPRINTF(" emit got fdgot entry %d:%p\n", entry->fdgot_entry, entry);
+
       int reloc, idx;
       bfd_vma ad = 0;
 
@@ -2697,7 +2708,7 @@ ubicom32pic_emit_got_relocs_plt_entries (struct ubicom32pic_relocs_info *entry,
 	  else if (entry->symndx == -1
 		   && ! UBICOM32PIC_FUNCDESC_LOCAL (info, entry->d.h))
 	    {
-	      reloc = R_BFIN_FUNCDESC;
+	      reloc = R_UBICOM32_FUNCDESC;
 	      idx = dynindx;
 	      ad = addend;
 	      if (ad)
@@ -2756,12 +2767,12 @@ ubicom32pic_emit_got_relocs_plt_entries (struct ubicom32pic_relocs_info *entry,
 		  + ubicom32pic_got_initial_offset (info)
 		  + entry->fdgot_entry);
     }
-#endif
 
   /* Generate relocation to fill in a private function descriptor in
      the GOT.  */
   if (entry->fd_entry)
     {
+
       int idx = dynindx;
       bfd_vma ad = addend;
       bfd_vma ofst;
@@ -2895,6 +2906,7 @@ ubicom32pic_emit_got_relocs_plt_entries (struct ubicom32pic_relocs_info *entry,
       static output_trampoline_code = 1;
       bfd_byte *plt_output_code = ubicom32pic_plt_section (info)->contents;
       int i;
+      DPRINTF(" emit fd entry %x:%p plt=%2x code=%p\n", entry->fd_entry, entry, entry->plt_entry, plt_output_code);
 
       if (output_trampoline_code)
 	{
@@ -2906,7 +2918,6 @@ ubicom32pic_emit_got_relocs_plt_entries (struct ubicom32pic_relocs_info *entry,
       BFD_ASSERT (entry->fd_entry);
 
       /* We have to output 5 words. The very first movei has to be modified with whatever is in fd_entry. */
-
       plt_code[0] = (plt_code[0] & 0xFFFF0000) | ((entry->fd_entry >> 2) & 0xFFFF);
 
       for (i = 0; i < NUM_PLT_CODE_WORDS; i++)
@@ -3033,6 +3044,7 @@ ubicom32pic_elf_create_dynamic_sections (bfd *abfd, struct bfd_link_info *info)
 
   /* We need to create .plt, .rel[a].plt, .got, .got.plt, .dynbss, and
      .rel[a].bss sections.  */
+  DPRINTF(" ubicom32pic_elf_create_dynamic_sections %p %p\n", abfd, info);
 
   flags = (SEC_ALLOC | SEC_LOAD | SEC_HAS_CONTENTS | SEC_IN_MEMORY
 	   | SEC_LINKER_CREATED);
@@ -3380,12 +3392,18 @@ ubicom32pic_resolve_final_relocs_info (void **entryp, void *p)
 /* Assign GOT offsets to private function descriptors used by PLT
    entries (or referenced by 32-bit offsets), as well as PLT entries
    and lazy PLT entries.  */
-
 static int
 ubicom32pic_assign_plt_entries (void **entryp, void *info_)
 {
   struct ubicom32pic_relocs_info *entry = *entryp;
   struct ubicom32pic_dynamic_got_plt_info *dinfo = info_;
+
+  if (entry->privfd && entry->fd_entry == 0)
+    {
+      //      dinfo->current_fd -= FUNCTION_DESCRIPTOR_SIZE;
+      //      entry->fd_entry = dinfo->current_fd;
+      DPRINTF(" late assign fd  % 5d:%p \n", entry->fd_entry, entry);
+    }
 
   if (entry->plt)
     {
@@ -3393,6 +3411,8 @@ ubicom32pic_assign_plt_entries (void **entryp, void *info_)
 	 next PLT entry.  */
       entry->plt_entry = dinfo->current_plt;
       dinfo->current_plt += LZPLT_NORMAL_SIZE;
+      DPRINTF(" assign plt % 4d for fd=% 4d:%p next %d \n", entry->plt_entry, entry->fd_entry, entry,  dinfo->current_plt);
+
     }
 
   return 1;
@@ -3406,32 +3426,31 @@ ubicom32pic_assign_got_entries (void **entryp, void *info_)
   struct ubicom32pic_relocs_info *entry = *entryp;
   struct ubicom32pic_dynamic_got_plt_info *dinfo = info_;
 
-  if (entry->gotoffset_lo)
+  if (entry->gotoffset_lo || entry->gotoffset_hi)
     {
       entry->got_entry = dinfo->current_got;
+      DPRINTF(" assign got % 5d:%p \n", entry->got_entry, entry);
       dinfo->current_got += 4;
     }
 
-  if (entry->fd_gotoffset_lo)
+  if (entry->fd_gotoffset_lo || entry->fd_gotoffset_hi)
     {
-      entry->got_entry = dinfo->current_got;
-      dinfo->current_got += 4;
-    }
-  else if (entry->fd_gotoffset_hi)
-    {
-      entry->got_entry = dinfo->current_got;
+      entry->fdgot_entry = dinfo->current_got;
+      DPRINTF(" assign fdgot % 5d:%p \n", entry->fdgot_entry, entry);
       dinfo->current_got += 4;
     }
 
   if (entry->plt)
     {
       dinfo->current_fd -= FUNCTION_DESCRIPTOR_SIZE;
-      entry->fd_entry = dinfo->current_plt;
+      entry->fd_entry = dinfo->current_fd;
+      DPRINTF(" assign fd  % 5d:%p \n", entry->fd_entry, entry);
     }
   else if (entry->privfd)
     {
       dinfo->current_fd -= FUNCTION_DESCRIPTOR_SIZE;
-      entry->fd_entry = dinfo->current_plt;
+      entry->fd_entry = dinfo->current_fd;
+      DPRINTF(" assign private fd  % 5d:%p %p \n", entry->fd_entry, entry, entry->plt);
     }
 
   return 1;
@@ -3495,6 +3514,8 @@ ubicom32pic_elf_size_dynamic_sections (bfd *output_bfd,
 
   ubicom32pic_got_section (info)->size = gpinfo.total_fdplt + gpinfo.total_got;
 
+  DPRINTF("GOT size = fd=%d, got=%d\n", gpinfo.total_fdplt, gpinfo.total_got);
+
   if (ubicom32pic_got_section (info)->size == 0)
     ubicom32pic_got_section (info)->flags |= SEC_EXCLUDE;
   else if (ubicom32pic_got_section (info)->size == 12
@@ -3505,6 +3526,7 @@ ubicom32pic_elf_size_dynamic_sections (bfd *output_bfd,
     }
   else
     {
+      DPRINTF(" Alloc GOT size = %d\n", ubicom32pic_got_section (info)->size);
       ubicom32pic_got_section (info)->contents =
 	(bfd_byte *) bfd_zalloc (dynobj,
 				 ubicom32pic_got_section (info)->size);
@@ -3563,6 +3585,7 @@ ubicom32pic_elf_size_dynamic_sections (bfd *output_bfd,
 
   if (elf_hash_table (info)->dynamic_sections_created)
     {
+      DPRINTF(" PLT size = %d\n", (gpinfo.g.lzplt + 4));
       ubicom32pic_plt_section (info)->size = (gpinfo.g.lzplt + 4);
     }
 
@@ -3577,13 +3600,18 @@ ubicom32pic_elf_size_dynamic_sections (bfd *output_bfd,
   /* Allocate the PLT section contents.  */
   if (elf_hash_table (info)->dynamic_sections_created)
     {
+#if 0 /* always allocate space for the plt trampoline as it is required even if
+       * there are only private fd's
+       */
       if (ubicom32pic_plt_section (info)->size == 4)
 	{
 	  ubicom32pic_plt_section (info)->flags |= SEC_EXCLUDE;
 	  ubicom32pic_plt_section (info)->size = 0;
 	}
       else
+#endif
 	{
+	  DPRINTF(" Alloc PLT size = %d\n", (gpinfo.g.lzplt + 4));
 	  ubicom32pic_plt_section (info)->contents =
 	    (bfd_byte *) bfd_zalloc (dynobj,
 				     ubicom32pic_plt_section (info)->size);
@@ -4255,7 +4283,7 @@ ubicom32pic_elf_relocate_section (bfd * output_bfd,
 		    /* Otherwise, we know we have a private function
 		       descriptor, so reference it directly.  */
 		    BFD_ASSERT (picrel->privfd);
-		    r_type = R_UBICOM32_FUNCDESC;
+		    r_type = R_UBICOM32_32; // was FUNCDESC but bfin uses 32 bit
 		    dynindx = elf_section_data (ubicom32pic_got_section (info)
 						->output_section)->dynindx;
 		    addend = ubicom32pic_got_section (info)->output_offset
