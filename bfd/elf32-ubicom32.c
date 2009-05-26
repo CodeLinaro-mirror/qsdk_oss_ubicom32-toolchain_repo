@@ -3600,16 +3600,12 @@ ubicom32pic_elf_size_dynamic_sections (bfd *output_bfd,
   /* Allocate the PLT section contents.  */
   if (elf_hash_table (info)->dynamic_sections_created)
     {
-#if 0 /* always allocate space for the plt trampoline as it is required even if
-       * there are only private fd's
-       */
       if (ubicom32pic_plt_section (info)->size == 4)
 	{
 	  ubicom32pic_plt_section (info)->flags |= SEC_EXCLUDE;
 	  ubicom32pic_plt_section (info)->size = 0;
 	}
       else
-#endif
 	{
 	  DPRINTF(" Alloc PLT size = %d\n", (gpinfo.g.lzplt + 4));
 	  ubicom32pic_plt_section (info)->contents =
@@ -4237,8 +4233,12 @@ ubicom32pic_elf_relocate_section (bfd * output_bfd,
 	  break;
 
 	case R_UBICOM32_GOTOFFSET_LO:
-	case R_UBICOM32_FUNCDESC_GOTOFFSET_LO:
 	  relocation = picrel->got_entry >> 2;
+	  check_segment[0] = check_segment[1] = got_segment;
+	  break;
+
+	case R_UBICOM32_FUNCDESC_GOTOFFSET_LO:
+	  relocation = picrel->fdgot_entry >> 2;
 	  check_segment[0] = check_segment[1] = got_segment;
 	  break;
 
