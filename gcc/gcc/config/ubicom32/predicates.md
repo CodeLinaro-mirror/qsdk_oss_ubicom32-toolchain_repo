@@ -79,7 +79,7 @@
     }
 })
 
-;; Return true if operand is the uClinux PIC register.
+;; Return true if operand is the uClinux FD-PIC register.
 
 (define_predicate "ubicom32_fdpic_operand"
   (match_code "reg")
