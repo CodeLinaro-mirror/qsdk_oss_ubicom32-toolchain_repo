@@ -2292,6 +2292,16 @@ ubicom32pic_count_got_plt_entries (void **entryp, void *dinfo_)
       dinfo->fdplt += FUNCTION_DESCRIPTOR_SIZE;
       entry->relocsfdv++;
     }
+  else if (entry->privfd)
+    {
+      /* privfd with plt = 0 */
+      //printf("Privfd set with plt 0 gotoff_lo = %d fd_gotoffset_lo = %d entry = 0x%x\n", entry->gotoffset_lo, entry->fd_gotoffset_lo, entry);
+      //printf("symnxd = 0x%x sym_local = %d funcdesc_local = %d\n", entry->symndx,
+      //     UBICOM32FPIC_SYM_LOCAL (dinfo->info, entry->d.h),
+      //     UBICOM32FPIC_FUNCDESC_LOCAL (dinfo->info, entry->d.h));
+      //printf("Name = %s\n\n", entry->d.h->root.root.string);
+      entry->relocsfd++;
+    }
 
   if (entry->lazyplt)
     dinfo->lzplt += LZPLT_NORMAL_SIZE;
@@ -3568,7 +3578,10 @@ ubicom32pic_elf_size_dynamic_sections (bfd *output_bfd,
   if (elf_hash_table (info)->dynamic_sections_created)
     {
       if (ubicom32pic_plt_section (info)->size == 4)
-	ubicom32pic_plt_section (info)->flags |= SEC_EXCLUDE;
+	{
+	  ubicom32pic_plt_section (info)->flags |= SEC_EXCLUDE;
+	  ubicom32pic_plt_section (info)->size = 0;
+	}
       else
 	{
 	  ubicom32pic_plt_section (info)->contents =
@@ -4136,12 +4149,20 @@ ubicom32pic_elf_relocate_section (bfd * output_bfd,
 	    }
 
 	  break;
+	case R_UBICOM32_21_PCREL:
+	case R_UBICOM32_HI24:
+	case R_UBICOM32_LO7_S:
+	  //printf("Seeing this stuff Don;t know what to do. r_type %d r_symndx %d %s %s\n", r_type, r_symndx, input_bfd->filename, input_section->name);
+	  break;
 
 	default:
 	non_fdpic:
 	  picrel = NULL;
+	  //printf("h = 0x%x %d\n", h, UBICOM32PIC_SYM_LOCAL (info, h));
 	  if (h && ! UBICOM32PIC_SYM_LOCAL (info, h))
 	    {
+	      printf("h = 0x%x %d\n", h, UBICOM32PIC_SYM_LOCAL (info, h));
+	      printf("Seeing this stuff. r_type %d r_symndx %d %s %s\n", r_type, r_symndx, input_bfd->filename, input_section->name);
 	      info->callbacks->warning
 		(info, _("relocation references symbol not defined in the module"),
 		 name, input_bfd, input_section, rel->r_offset);
@@ -4152,6 +4173,13 @@ ubicom32pic_elf_relocate_section (bfd * output_bfd,
 
       switch (r_type)
 	{
+	case R_UBICOM32_21_PCREL:
+	case R_UBICOM32_HI24:
+	case R_UBICOM32_LO7_S:
+	  //printf("Seeing this stuff. r_type %d r_symndx %d %s %s\n", r_type, r_symndx, input_bfd->filename, input_section->name);
+	  check_segment[0] = check_segment[1] = got_segment;
+	  break;
+
 	case R_UBICOM32_24_PCREL:
 	  check_segment[0] = isec_segment;
 	  if (! IS_FDPIC (output_bfd))
