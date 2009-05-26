@@ -33,7 +33,7 @@
    (UNSPEC_FDPIC_GOT_FUNCDESC 1)])
 
 (define_constants
-  [(UNSPEC_VOLATILE_LOAD_FUNCDESC 0)])
+  [(UNSPEC_VOLATILE_LOAD_FDPIC_FUNCDESC 0)])
 
 ;; Types of instructions (for scheduling purposes).
 
@@ -210,15 +210,15 @@
 ; the load before a branch after a NULL test, or before a store that
 ; initializes a function descriptor.
 
-(define_insn_and_split "load_fdpic"
+(define_insn_and_split "load_fdpic_funcdesc"
   [(set (match_operand:SI 0 "ubicom32_address_register_operand" "=a")
-	(unspec_volatile:SI [(mem:QI (match_operand:SI 1 "address_operand" "p"))]
-			     UNSPEC_VOLATILE_LOAD_FUNCDESC))]
+	(unspec_volatile:SI [(mem:SI (match_operand:SI 1 "address_operand" "p"))]
+			     UNSPEC_VOLATILE_LOAD_FDPIC_FUNCDESC))]
   ""
   "#"
   "reload_completed"
   [(set (match_dup 0)
-	(mem:QI (match_dup 1)))])
+	(mem:SI (match_dup 1)))])
 
 ; Combiner-generated 32-bit move with the zero flag set accordingly.
 ;
