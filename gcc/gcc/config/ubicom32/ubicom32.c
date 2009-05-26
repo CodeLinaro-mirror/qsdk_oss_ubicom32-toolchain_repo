@@ -75,7 +75,8 @@ static bool ubicom32_return_in_memory (const_tree type,
 static bool ubicom32_is_base_reg (rtx, int);
 static void ubicom32_init_builtins (void);
 static rtx ubicom32_expand_builtin (tree, rtx, rtx, enum machine_mode, int);
-
+static int ubicom32_get_valid_offset_mask (enum machine_mode);
+static bool ubicom32_cannot_force_const_mem (rtx);
 
 /* Case values threshold */
 int ubicom32_case_values_threshold = 6;
@@ -137,6 +138,9 @@ const struct attribute_spec ubicom32_attribute_table[] =
 
 #undef TARGET_EXPAND_BUILTIN
 #define TARGET_EXPAND_BUILTIN ubicom32_expand_builtin
+
+#undef TARGET_CANNOT_FORCE_CONST_MEM
+#define TARGET_CANNOT_FORCE_CONST_MEM ubicom32_cannot_force_const_mem
 
 struct gcc_target targetm = TARGET_INITIALIZER;
 
@@ -333,7 +337,7 @@ ubicom32_print_operand (FILE *file, rtx x, int code)
       /* This is used for the operand to a call instruction;
 	 if it's a REG, enclose it in parens, else output
 	 the operand normally.  */
-      if (GET_CODE (x) == REG)
+      if (REG_P (x))
 	{
 	  fputc ('(', file);
 	  ubicom32_print_operand (file, x, 0);
@@ -637,20 +641,11 @@ ubicom32_legitimize_fdpic_address_symbol (rtx orig, rtx reg, rtx fdpic_reg)
   else
     unspec = UNSPEC_FDPIC_GOT;
 
-  got_offs = can_create_pseudo_p () ? gen_reg_rtx (SImode)
-				    : gen_rtx_REG (SImode, LAST_DATA_REGNUM);
+  got_offs = gen_reg_rtx (SImode);
   tmp = gen_rtx_UNSPEC (Pmode, gen_rtvec (1, orig), unspec);
   emit_move_insn (got_offs, tmp);
 
   got_offs_scaled = gen_rtx_MULT (SImode, got_offs, GEN_INT (4));
-  if (! can_create_pseudo_p()
-      && (! REG_P (fdpic_reg)
-	  || REGNO (fdpic_reg) >= FIRST_PSEUDO_REGISTER))
-    {
-      emit_move_insn (reg, fdpic_reg);
-      fdpic_reg = reg;
-    }
-
   plus_scaled = gen_rtx_PLUS (Pmode, fdpic_reg, got_offs_scaled);
   new_rtx = gen_const_mem (Pmode, plus_scaled);
   emit_move_insn (reg, new_rtx);
@@ -692,16 +687,13 @@ ubicom32_expand_movsi (rtx *operands)
 	  && GET_CODE (XEXP (XEXP (operands[1], 0), 0)) == SYMBOL_REF)
       || CONSTANT_ADDRESS_P (operands[1]))
     {
-      rtx tmp;
-
-      /* We want to avoid reusing operand 0 if we can because it limits
-         our ability to optimize later.  */
-      tmp = ! can_create_pseudo_p () ? operands[0] : gen_reg_rtx (Pmode);
-
       if (TARGET_FDPIC)
 	{
+	  rtx tmp;
 	  rtx fdpic_reg;
 
+	  gcc_assert (can_create_pseudo_p ());
+	  tmp = gen_reg_rtx (Pmode);
 	  fdpic_reg = get_hard_reg_initial_val (SImode, FDPIC_REGNUM);
 	  if (GET_CODE (operands[1]) == SYMBOL_REF
 	      || GET_CODE (operands[1]) == LABEL_REF)
@@ -711,6 +703,12 @@ ubicom32_expand_movsi (rtx *operands)
 	}
       else
 	{
+	  rtx tmp;
+
+	  /* We want to avoid reusing operand 0 if we can because it limits
+	     our ability to optimize later.  */
+	  tmp = ! can_create_pseudo_p () ? operands[0] : gen_reg_rtx (Pmode);
+
 	  enum machine_mode mode = GET_MODE (operands[0]);
 	  emit_insn (gen_rtx_SET (VOIDmode, tmp,
 				  gen_rtx_HIGH (mode, operands[1])));
@@ -893,7 +891,6 @@ void
 ubicom32_emit_move_const_int (rtx dest, rtx imm)
 {
   rtx xoperands[2];
-  HOST_WIDE_INT val = INTVAL (imm);
   
   xoperands[0] = dest;
   xoperands[1] = imm;
@@ -925,7 +922,7 @@ ubicom32_emit_move_const_int (rtx dest, rtx imm)
 	 possible if the original address is of the form REG or
 	 REG+const.  */
       low_hword_addr = plus_constant (XEXP (dest, 0), 2);
-      if (ubicom32_legitimate_address (HImode, low_hword_addr, 1))
+      if (ubicom32_legitimate_address_p (HImode, low_hword_addr, 1))
 	{
 	  low_hword_mem = gen_rtx_MEM (HImode, low_hword_addr);
 	  MEM_COPY_ATTRIBUTES (low_hword_mem, dest);
@@ -957,7 +954,7 @@ ubicom32_emit_move_const_int (rtx dest, rtx imm)
     }
 
   /* Move into registers are zero extended by default.  */
-  if (GET_CODE (dest) != REG)
+  if (! REG_P (dest))
     abort ();
 
   if (satisfies_constraint_N (imm))
@@ -1262,18 +1259,6 @@ ubicom32_expand_call_fdpic (rtx *operands)
 
   addr = XEXP (operands[0], 0);
 
-/*
-  if (GET_CODE (addr) == SYMBOL_REF
-      && ! SYMBOL_REF_LOCAL_P (addr))
-    {
-      rtx fn_addr = addr;;
-      rtx picreg;
-
-      addr = gen_reg_rtx (SImode);
-      emit_insn (gen_load_fdpic (addr, fn_addr));
-    }
-*/
-
   c = gen_call_fdpic (addr, operands[1], fdpic_reg);
   emit_call_insn (c);
 }
@@ -1287,18 +1272,6 @@ ubicom32_expand_call_value_fdpic (rtx *operands)
 
   addr = XEXP (operands[1], 0);
 
-/*
-  if (GET_CODE (addr) == SYMBOL_REF
-      && ! SYMBOL_REF_LOCAL_P (addr))
-    {
-      rtx fn_addr = addr;;
-      rtx picreg;
-
-      addr = gen_reg_rtx (SImode);
-      emit_insn (gen_load_fdpic (addr, fn_addr));
-    }
-*/
-
   c = gen_call_value_fdpic (operands[0], addr, operands[2], fdpic_reg);
   emit_call_insn (c);
 }
@@ -1306,7 +1279,7 @@ ubicom32_expand_call_value_fdpic (rtx *operands)
 void
 ubicom32_expand_eh_return (rtx *operands)
 {
-  if (GET_CODE (operands[0]) != REG
+  if (REG_P (operands[0])
       || REGNO (operands[0]) != EH_RETURN_STACKADJ_REGNO)
     {
       rtx sp = EH_RETURN_STACKADJ_RTX;
@@ -1314,7 +1287,7 @@ ubicom32_expand_eh_return (rtx *operands)
       operands[0] = sp;
     }
 
-  if (GET_CODE (operands[1]) != REG
+  if (REG_P (operands[1])
       || REGNO (operands[1]) != EH_RETURN_HANDLER_REGNO)
     {
       rtx ra = EH_RETURN_HANDLER_RTX;
@@ -1822,14 +1795,14 @@ ubicom32_is_valid_offset (enum machine_mode mode, HOST_WIDE_INT offs)
       return offs <= 127;
 
     case HImode:
-      return offs < 254;
+      return offs <= 254;
 
     case SImode:
     case SFmode:
-      return offs < 508;
+      return offs <= 508;
 
     case DImode:
-      return offs < 504;
+      return offs <= 504;
 
     default:
       return false;
@@ -1874,10 +1847,46 @@ ubicom32_is_base_reg (rtx x, int strict)
   return false;
 }
 
+static bool
+ubicom32_cannot_force_const_mem (rtx x ATTRIBUTE_UNUSED)
+{
+  return TARGET_FDPIC;
+}
+
+/* Determine if X is a legitimate constant.  */
+
+bool
+ubicom32_legitimate_constant_p (rtx x)
+{
+  /* Among its other duties, LEGITIMATE_CONSTANT_P decides whether
+     a constant can be entered into reg_equiv_constant[].  If we return true,
+     reload can create new instances of the constant whenever it likes.
+
+     The idea is therefore to accept as many constants as possible (to give
+     reload more freedom) while rejecting constants that can only be created
+     at certain times.  In particular, anything with a symbolic component will
+     require use of the pseudo FDPIC register, which is only available before
+     reload.  */
+  if (TARGET_FDPIC)
+    {
+      if (GET_CODE (x) == SYMBOL_REF
+	  || (GET_CODE (x) == CONST
+	      && GET_CODE (XEXP (x, 0)) == PLUS
+	      && GET_CODE (XEXP (XEXP (x, 0), 0)) == SYMBOL_REF)
+	  || CONSTANT_ADDRESS_P (x))
+	return false;
+
+      return true;
+    }
+
+  /* For non-PIC code anything goes!  */
+  return true;
+}
+
 /* Address validation.  */
 
-int
-ubicom32_legitimate_address (enum machine_mode mode, rtx x, int strict)
+bool
+ubicom32_legitimate_address_p (enum machine_mode mode, rtx x, int strict)
 {
   if (TARGET_DEBUG_ADDRESS)
     {									
@@ -1887,19 +1896,19 @@ ubicom32_legitimate_address (enum machine_mode mode, rtx x, int strict)
     }									
 
   if (CONSTANT_ADDRESS_P (x))
-    return 0;
+    return false;
 
   if (ubicom32_is_base_reg (x, strict)) 
-    return 1;
+    return true;
 
   if ((GET_CODE (x) == POST_INC 
        || GET_CODE (x) == PRE_INC 
        || GET_CODE (x) == POST_DEC 
        || GET_CODE (x) == PRE_DEC)
-      && GET_CODE (XEXP (x, 0)) == REG
+      && REG_P (XEXP (x, 0))
       && ubicom32_is_base_reg (XEXP (x, 0), strict)
       && mode != DImode)
-    return 1;
+    return true;
 
   if ((GET_CODE (x) == PRE_MODIFY || GET_CODE (x) == POST_MODIFY)
       && ubicom32_is_base_reg (XEXP (x, 0), strict)
@@ -1921,7 +1930,7 @@ ubicom32_legitimate_address (enum machine_mode mode, rtx x, int strict)
 	  return disp >= -32 && disp <= 28 && ! (disp & 3);
 	  
 	default:
-	  return 0;
+	  return false;
 	}
     }
   
@@ -1929,13 +1938,13 @@ ubicom32_legitimate_address (enum machine_mode mode, rtx x, int strict)
   if (GET_CODE (x) == PLUS
       && ubicom32_is_base_reg (XEXP (x, 0), strict)
       && ubicom32_is_index_expr (mode, XEXP (x, 1), strict))
-    return 1;
+    return true;
 
   /* Accept index * scale + base.  */
   if (GET_CODE (x) == PLUS
       && ubicom32_is_base_reg (XEXP (x, 1), strict)
       && ubicom32_is_index_expr (mode, XEXP (x, 0), strict))
-    return 1;
+    return true;
 
   if (! TARGET_FDPIC)
     {
@@ -1949,13 +1958,13 @@ ubicom32_legitimate_address (enum machine_mode mode, rtx x, int strict)
 	  && (GET_CODE (XEXP (x, 1)) == SYMBOL_REF
 	      || GET_CODE (XEXP (x, 1)) == LABEL_REF /* FIXME: wrong */)
 	  && mode != DImode)
-	return 1;
+	return true;
     }
 
   if (TARGET_DEBUG_ADDRESS)
     fprintf (stderr, "\nNot a legitimate address.\n");
 
-  return 0;
+  return false;
 }
 
 rtx
@@ -1966,9 +1975,9 @@ ubicom32_legitimize_address (rtx x, rtx oldx ATTRIBUTE_UNUSED,
     return NULL_RTX;
 
   if (GET_CODE (x) == PLUS
-      && GET_CODE (XEXP (x, 0)) == REG
+      && REG_P (XEXP (x, 0))
       && ! REGNO_PTR_FRAME_P (REGNO (XEXP (x, 0))) 
-      && GET_CODE (XEXP (x, 1)) == CONST_INT
+      && CONST_INT_P (XEXP (x, 1))
       && ! ubicom32_is_valid_offset (mode, INTVAL (XEXP (x, 1))))
     {
       rtx base;
@@ -2013,9 +2022,9 @@ ubicom32_legitimize_reload_address (rtx ad, enum machine_mode mode,
 {
   if (GET_CODE (ad) == PLUS
       && GET_CODE (XEXP (ad, 0)) == PLUS
-      && GET_CODE (XEXP (XEXP (ad, 0), 0)) == REG
-      && GET_CODE (XEXP (XEXP (ad, 0), 1)) == CONST_INT
-      && GET_CODE (XEXP (ad, 1)) == CONST_INT)
+      && REG_P (XEXP (XEXP (ad, 0), 0))
+      && CONST_INT_P (XEXP (XEXP (ad, 0), 1))
+      && CONST_INT_P (XEXP (ad, 1)))
     {
       push_reload (XEXP (ad, 0), NULL_RTX, &XEXP (ad, 0), NULL,
 		   BASE_REG_CLASS, Pmode, VOIDmode, 0, 0,
@@ -2024,14 +2033,15 @@ ubicom32_legitimize_reload_address (rtx ad, enum machine_mode mode,
     }
 
   if (GET_CODE (ad) == PLUS
-      && GET_CODE (XEXP (ad, 0)) == REG
+      && REG_P (XEXP (ad, 0))
       && REGNO (XEXP (ad, 0)) < FIRST_PSEUDO_REGISTER
       && REGNO_OK_FOR_BASE_P (REGNO (XEXP (ad, 0)))
-      && GET_CODE (XEXP (ad, 1)) == CONST_INT
+      && CONST_INT_P (XEXP (ad, 1))
       && ! ubicom32_is_valid_offset (mode, INTVAL (XEXP (ad, 1))))
     {
       rtx temp;
       rtx new_rtx;
+
       HOST_WIDE_INT val = INTVAL (XEXP (ad, 1));
       HOST_WIDE_INT low = val & ubicom32_get_valid_offset_mask (mode);
       HOST_WIDE_INT high = val ^ low;
@@ -2202,7 +2212,7 @@ ubicom32_rtx_costs (rtx x, int code, int outer_code, int *total,
    You may assume that ADDR is a valid address for the machine.  */
 
 int
-ubicom32_mode_dependent_address (rtx addr)
+ubicom32_mode_dependent_address_p (rtx addr)
 {
   if (GET_CODE (addr) == POST_INC 
       || GET_CODE (addr) == PRE_INC 

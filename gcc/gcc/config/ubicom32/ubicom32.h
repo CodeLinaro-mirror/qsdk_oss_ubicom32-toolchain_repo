@@ -1025,10 +1025,10 @@ struct cum_arg
 
 #ifdef REG_OK_STRICT
 #define GO_IF_LEGITIMATE_ADDRESS(MODE, X, ADDR)	\
-  if (ubicom32_legitimate_address (MODE, X, 1)) goto ADDR;
+  if (ubicom32_legitimate_address_p (MODE, X, 1)) goto ADDR;
 #else
 #define GO_IF_LEGITIMATE_ADDRESS(MODE, X, ADDR)	\
-  if (ubicom32_legitimate_address (MODE, X, 0)) goto ADDR;
+  if (ubicom32_legitimate_address_p (MODE, X, 0)) goto ADDR;
 #endif
 
 /* Try machine-dependent ways of modifying an illegitimate address
@@ -1054,14 +1054,14 @@ struct cum_arg
    Then check for the sum of a register and something not constant, try to
    load the other things into a register and return the sum.  */
 
-#define LEGITIMIZE_ADDRESS(X, OLDX, MODE, WIN)			\
-{								\
-   rtx result = ubicom32_legitimize_address (X, OLDX, MODE);	\
-   if (result != NULL_RTX)					\
-     {								\
-       (X) = result;						\
-       goto WIN;						\
-     }								\
+#define LEGITIMIZE_ADDRESS(X, OLDX, MODE, WIN)				\
+{									\
+   rtx result = ubicom32_legitimize_address ((X), (OLDX), (MODE));	\
+   if (result != NULL_RTX)						\
+     {									\
+       (X) = result;							\
+       goto WIN;							\
+     }									\
 }
 
 /* Try a machine-dependent way of reloading an illegitimate address
@@ -1069,7 +1069,7 @@ struct cum_arg
    macro is used in only one place: `find_reloads_address' in reload.c.  */
 #define LEGITIMIZE_RELOAD_ADDRESS(AD, MODE, OPNUM, TYPE, IND, WIN)	\
 {									\
-  rtx new_rtx = ubicom32_legitimize_reload_address (AD, MODE, OPNUM, (int)(TYPE));	\
+  rtx new_rtx = ubicom32_legitimize_reload_address ((AD), (MODE), (OPNUM), (int)(TYPE));	\
   if (new_rtx)								\
     {									\
       (AD) = new_rtx;							\
@@ -1089,7 +1089,7 @@ struct cum_arg
 
    You may assume that ADDR is a valid address for the machine.  */
 #define GO_IF_MODE_DEPENDENT_ADDRESS(ADDR, LABEL)	\
-  if (ubicom32_mode_dependent_address (ADDR))		\
+  if (ubicom32_mode_dependent_address_p (ADDR))		\
     goto LABEL;
 
 /* A C expression that is nonzero if X is a legitimate constant for an
@@ -1097,7 +1097,8 @@ struct cum_arg
    satisfies `CONSTANT_P', so you need not check this.  In fact, `1' is
    a suitable definition for this macro on machines where anything
    `CONSTANT_P' is valid.  */
-#define LEGITIMATE_CONSTANT_P(X) (1)
+#define LEGITIMATE_CONSTANT_P(X) \
+  ubicom32_legitimate_constant_p ((X))
 
 /* Moves between registers are pretty-much single instructions for Ubicom32.  */
 #define REGISTER_MOVE_COST(MODE, FROM, TO) 2
