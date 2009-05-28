@@ -1500,11 +1500,11 @@ proc runtest { test_file_name } {
 # Trap some signals so we know what's happening.  These replace the previous
 # ones because we've now loaded the library stuff.
 #
+# James Younmgnan <jay@xxxxxxx>: Expect 5.43 no longer allows us to trap SEGV.
 if ![exp_debug] {
     foreach sig "{SIGTERM {terminated}} \
              {SIGINT  {interrupted by user}} \
-             {SIGQUIT {interrupted by user}} \
-             {SIGSEGV {segmentation violation}}" {
+             {SIGQUIT {interrupted by user}}" {
 	set signal [lindex $sig 0]
 	set str [lindex $sig 1]
 	trap "send_error \"got a \[trap -name\] signal, $str \\n\"; log_and_exit;" $signal
