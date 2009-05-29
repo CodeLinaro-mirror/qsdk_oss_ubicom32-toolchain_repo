@@ -34,13 +34,12 @@
 
 #undef STARTFILE_SPEC
 #define STARTFILE_SPEC \
-  "%{!shared: %{pg|p|profile:gcrt1.o%s;pie:Scrt1.o%s;:crt1.o%s}} " \
- /*crtreloc.o%s*/ " crti.o%s %{shared|pie:crtbeginS.o%s;:crtbegin.o%s}"
-/* XXX PUT crtreloc back once compiler does FDPIC */
+  "%{!shared: %{pg|p|profile:gcrt1%O%s;pie:Scrt1%O%s;:crt1%O%s}} " \
+  "crtreloc%O%s crti%O%s %{shared|pie:crtbeginS%O%s;:crtbegin%O%s}"
 
 #undef ENDFILE_SPEC
 #define ENDFILE_SPEC \
-  "%{shared|pie:crtendS.o%s;:crtend.o%s} crtn.o%s"
+  "%{shared|pie:crtendS%O%s;:crtend%O%s} crtn%O%s"
 
 /* taken from linux.h */
 /* The GNU C++ standard library requires that these macros be defined.  */
@@ -68,13 +67,13 @@
 
 #undef LINK_SPEC
 
-#define LINK_SPEC "%{mfdpic: -m elf32ubicom32pic "/*-z text */"} %{shared} %{pie} \
+#define LINK_SPEC "%{mfdpic: -m elf32ubicom32pic -z text } %{shared} %{pie} \
   %{static:-dn -Bstatic} \
   %{shared:-G -Bdynamic} \
   %{!shared: %{!static: \
    %{rdynamic:-export-dynamic} \
    %{!dynamic-linker:-dynamic-linker /lib/ld-uClibc.so.0}} \
-   %{static}} -init _init -fini _fini"
+   %{static}} "
 
 /*
 #define MD_UNWIND_SUPPORT "config/bfin/linux-unwind.h"
