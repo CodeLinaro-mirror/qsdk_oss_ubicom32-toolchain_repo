@@ -1272,7 +1272,6 @@ struct cum_arg
    uninitialized internal linkage data object.  Under SVR4,
    the linker seems to want the alignment of data objects
    to depend on their types.  We do exactly that here.  */
-
 #define LOCAL_ASM_OP	"\t.lcomm\t"
 
 #undef  ASM_OUTPUT_LOCAL
@@ -1542,7 +1541,7 @@ struct cum_arg
 #undef HAVE_GAS_SHF_MERGE
 #define HAVE_GAS_SHF_MERGE 0
 
-#define HANDLE_SYSV_PRAGMA
+#define HANDLE_SYSV_PRAGMA 1
 #undef HANDLE_PRAGMA_PACK
 
 typedef void (*ubicom32_func_ptr) (void);
@@ -1556,3 +1555,30 @@ enum ubicom32_builtins
 
 extern rtx ubicom32_compare_op0;
 extern rtx ubicom32_compare_op1;
+
+#define TYPE_ASM_OP	"\t.type\t"
+#define TYPE_OPERAND_FMT	"@%s"
+
+#ifndef ASM_DECLARE_RESULT
+#define ASM_DECLARE_RESULT(FILE, RESULT)
+#endif
+
+/* These macros generate the special .type and .size directives which
+   are used to set the corresponding fields of the linker symbol table
+   entries in an ELF object file under SVR4.  These macros also output
+   the starting labels for the relevant functions/objects.  */
+
+/* Write the extra assembler code needed to declare a function properly.
+   Some svr4 assemblers need to also have something extra said about the
+   function's return value.  We allow for that here.  */
+
+#ifndef ASM_DECLARE_FUNCTION_NAME
+#define ASM_DECLARE_FUNCTION_NAME(FILE, NAME, DECL)		\
+  do								\
+    {								\
+      ASM_OUTPUT_TYPE_DIRECTIVE (FILE, NAME, "function");	\
+      ASM_DECLARE_RESULT (FILE, DECL_RESULT (DECL));		\
+      ASM_OUTPUT_LABEL (FILE, NAME);				\
+    }								\
+  while (0)
+#endif
