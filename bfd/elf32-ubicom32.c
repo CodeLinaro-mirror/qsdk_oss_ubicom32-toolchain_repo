@@ -3512,7 +3512,7 @@ ubicom32pic_elf_size_dynamic_sections (bfd *output_bfd,
 		 &gpinfo);
 
 
-  ubicom32pic_got_section (info)->size = gpinfo.total_fdplt + gpinfo.total_got;
+  ubicom32pic_got_section (info)->size = gpinfo.total_fdplt + gpinfo.total_got + 12;
 
   DPRINTF("GOT size = fd=%d, got=%d\n", gpinfo.total_fdplt, gpinfo.total_got);
 
@@ -3990,15 +3990,44 @@ ubicom32pic_elf_encode_eh_address (bfd *abfd,
 static bfd_boolean
 ubicom32pic_elf_copy_private_bfd_data (bfd *ibfd, bfd *obfd)
 {
+  unsigned i;
+
   if (bfd_get_flavour (ibfd) != bfd_target_elf_flavour
       || bfd_get_flavour (obfd) != bfd_target_elf_flavour)
     return TRUE;
 
-  BFD_ASSERT (!elf_flags_init (obfd)
-	      || elf_elfheader (obfd)->e_flags == elf_elfheader (ibfd)->e_flags);
+  if (! ubicom32_elf_copy_private_bfd_data (ibfd, obfd))
+    return FALSE;
 
-  elf_elfheader (obfd)->e_flags = elf_elfheader (ibfd)->e_flags;
-  elf_flags_init (obfd) = TRUE;
+  if (! elf_tdata (ibfd) || ! elf_tdata (ibfd)->phdr
+      || ! elf_tdata (obfd) || ! elf_tdata (obfd)->phdr)
+    return TRUE;
+
+  /* Copy the stack size.  */
+  for (i = 0; i < elf_elfheader (ibfd)->e_phnum; i++)
+    if (elf_tdata (ibfd)->phdr[i].p_type == PT_GNU_STACK)
+      {
+	Elf_Internal_Phdr *iphdr = &elf_tdata (ibfd)->phdr[i];
+
+	for (i = 0; i < elf_elfheader (obfd)->e_phnum; i++)
+	  if (elf_tdata (obfd)->phdr[i].p_type == PT_GNU_STACK)
+	    {
+	      memcpy (&elf_tdata (obfd)->phdr[i], iphdr, sizeof (*iphdr));
+
+	      /* Rewrite the phdrs, since we're only called after they
+		 were first written.  */
+	      if (bfd_seek (obfd, (bfd_signed_vma) get_elf_backend_data (obfd)
+			    ->s->sizeof_ehdr, SEEK_SET) != 0
+		  || get_elf_backend_data (obfd)->s
+		  ->write_out_phdrs (obfd, elf_tdata (obfd)->phdr,
+				     elf_elfheader (obfd)->e_phnum) != 0)
+		return FALSE;
+	      break;
+	    }
+
+	break;
+      }
+
   return TRUE;
 }
 
@@ -4583,146 +4612,6 @@ ubicom32pic_elf_relocate_section (bfd * output_bfd,
 	    return FALSE;
 	  elf_elfheader (output_bfd)->e_flags |= 0x80000000;
 	}
-
-#if 0
-      switch (r_type)
-	{
-	case R_BFIN_GOTOFFHI:
-	  /* We need the addend to be applied before we shift the
-	     value right.  */
-	  relocation += rel->r_addend;
-	  /* Fall through.  */
-	case R_BFIN_GOTHI:
-	case R_BFIN_FUNCDESC_GOTHI:
-	case R_BFIN_FUNCDESC_GOTOFFHI:
-	  relocation >>= 16;
-	  /* Fall through.  */
-
-	case R_BFIN_GOTLO:
-	case R_BFIN_FUNCDESC_GOTLO:
-	case R_BFIN_GOTOFFLO:
-	case R_BFIN_FUNCDESC_GOTOFFLO:
-	  relocation &= 0xffff;
-	  break;
-
-	default:
-	  break;
-	}
-
-      switch (r_type)
-	{
-	case R_pcrel24:
-	case R_pcrel24_jump_l:
-	  if (! IS_FDPIC (output_bfd) || ! picrel->plt)
-	    break;
-	  /* Fall through.  */
-
-	  /* When referencing a GOT entry, a function descriptor or a
-	     PLT, we don't want the addend to apply to the reference,
-	     but rather to the referenced symbol.  The actual entry
-	     will have already been created taking the addend into
-	     account, so cancel it out here.  */
-	case R_BFIN_GOT17M4:
-	case R_BFIN_GOTHI:
-	case R_BFIN_GOTLO:
-	case R_BFIN_FUNCDESC_GOT17M4:
-	case R_BFIN_FUNCDESC_GOTHI:
-	case R_BFIN_FUNCDESC_GOTLO:
-	case R_BFIN_FUNCDESC_GOTOFF17M4:
-	case R_BFIN_FUNCDESC_GOTOFFHI:
-	case R_BFIN_FUNCDESC_GOTOFFLO:
-	  /* Note that we only want GOTOFFHI, not GOTOFFLO or GOTOFF17M4
-	     here, since we do want to apply the addend to the others.
-	     Note that we've applied the addend to GOTOFFHI before we
-	     shifted it right.  */
-	case R_BFIN_GOTOFFHI:
-	  relocation -= rel->r_addend;
-	  break;
-
-	default:
-	  break;
-	}
-
-      if (r_type == R_pcrel24
-	  || r_type == R_pcrel24_jump_l)
-	{
-	  bfd_vma x;
-	  bfd_vma address = rel->r_offset;
-
-	  relocation += rel->r_addend;
-
-	  /* Perform usual pc-relative correction.  */
-	  relocation -= input_section->output_section->vma + input_section->output_offset;
-	  relocation -= address;
-
-	  /* We are getting reloc_entry->address 2 byte off from
-	     the start of instruction. Assuming absolute postion
-	     of the reloc data. But, following code had been written assuming
-	     reloc address is starting at begining of instruction.
-	     To compensate that I have increased the value of
-	     relocation by 1 (effectively 2) and used the addr -2 instead of addr.  */
-
-	  relocation += 2;
-	  address -= 2;
-
-	  relocation >>= 1;
-
-	  x = bfd_get_16 (input_bfd, contents + address);
-	  x = (x & 0xff00) | ((relocation >> 16) & 0xff);
-	  bfd_put_16 (input_bfd, x, contents + address);
-
-	  x = bfd_get_16 (input_bfd, contents + address + 2);
-	  x = relocation & 0xFFFF;
-	  bfd_put_16 (input_bfd, x, contents + address + 2);
-	  r = bfd_reloc_ok;
-	}
-      else
-	r = _bfd_final_link_relocate (howto, input_bfd, input_section,
-				      contents, rel->r_offset,
-				      relocation, rel->r_addend);
-
-      if (r != bfd_reloc_ok)
-	{
-	  const char * msg = (const char *) NULL;
-
-	  switch (r)
-	    {
-	    case bfd_reloc_overflow:
-	      r = info->callbacks->reloc_overflow
-		(info, (h ? &h->root : NULL), name, howto->name,
-		 (bfd_vma) 0, input_bfd, input_section, rel->r_offset);
-	      break;
-
-	    case bfd_reloc_undefined:
-	      r = info->callbacks->undefined_symbol
-		(info, name, input_bfd, input_section, rel->r_offset, TRUE);
-	      break;
-
-	    case bfd_reloc_outofrange:
-	      msg = _("internal error: out of range error");
-	      break;
-
-	    case bfd_reloc_notsupported:
-	      msg = _("internal error: unsupported relocation error");
-	      break;
-
-	    case bfd_reloc_dangerous:
-	      msg = _("internal error: dangerous relocation");
-	      break;
-
-	    default:
-	      msg = _("internal error: unknown error");
-	      break;
-	    }
-
-	  if (msg)
-	    r = info->callbacks->warning
-	      (info, msg, name, input_bfd, input_section, rel->r_offset);
-
-	  if (! r)
-	    return FALSE;
-	}
-#endif
 
       switch (r_type)
 	{
