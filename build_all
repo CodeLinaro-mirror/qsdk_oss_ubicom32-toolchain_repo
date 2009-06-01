@@ -44,10 +44,10 @@ CONFIG_BUILD_ELF_LANGUAGES=c
 
 CONFIG_BUILD_UCLINUX_TOOLCHAIN=true
 CONFIG_BUILD_UCLINUX_UCLIBC=true
-CONFIG_BUILD_UCLINUX_LANGUAGES=c,c++
+CONFIG_BUILD_UCLINUX_LANGUAGES=c
 
-CONFIG_BUILD_LINUX_TOOLCHAIN=false
-CONFIG_BUILD_LINUX_UCLIBC=false
+CONFIG_BUILD_LINUX_TOOLCHAIN=true
+CONFIG_BUILD_LINUX_UCLIBC=true
 CONFIG_BUILD_LINUX_LANGUAGES=c
 
 
@@ -207,7 +207,7 @@ function make_uClibc()
     $MAKE -C "$UCLIBC_SRC" \
 	CROSS="$CROSS_COMPILE" \
 	RUNTIME_PREFIX=$RUNTIME_PREFIX \
-	ARCH_CFLAGS="-g -O2" \
+	ARCH_CFLAGS="-g -O2 -O0" \
 	MULTILIB="$MULTILIB_DIR" \
 	DEVEL_PREFIX="$DEVEL_PREFIX" \
 	V=1 \
@@ -274,6 +274,7 @@ while getopts "hdk:c:K:C:" OPTION
 	     CONFIG_UCLIBC_GIT_PATH=$OPTARG
 	     ;;
 	 f)
+	     echo Loading Config from $OPTARG
 	     source $OPTARG
 	     ;;
 	 ?)
@@ -419,6 +420,7 @@ if $CONFIG_BUILD_UCLINUX_TOOLCHAIN; then
 
     set_target uclinux
 
+    EXTRA=
     if $CONFIG_BUILD_UCLINUX_UCLIBC; then
 	build_and_install_uClibc "" ""
 	build_and_install_uClibc march-ubicom32v4 -march=ubicom32v4
@@ -427,10 +429,11 @@ if $CONFIG_BUILD_UCLINUX_TOOLCHAIN; then
 	Status "Copy kernel headers to $CROSS_RUNTIME"
 	set_dir .
 	cp -rv "$BUILD/$KERNEL_HDR/usr" $CROSS_RUNTIME > khdr_copy.txt || error_and_exit "Error Copying Kernel Headers"
+	EXTRA=--with-sysroot=$CROSS_RUNTIME
     fi
 
     # now build the c++ toolchain
-    configure_and_build_toolchain $CONFIG_BUILD_UCLINUX_LANGUAGES --enable-threads=posix --with-sysroot=$CROSS_RUNTIME
+    configure_and_build_toolchain $CONFIG_BUILD_UCLINUX_LANGUAGES --enable-threads=posix $EXTRA
 
     HOST=$($INSTALL/bin/$TARGET-gcc -v 2>&1 | grep "Configured" |
 	sed "s/.* --host=\([^ ]*\) .*/\1/")
@@ -454,6 +457,7 @@ fi
 if $CONFIG_BUILD_LINUX_TOOLCHAIN; then
 
     set_target linux-uclibc
+    EXTRA=
     if $CONFIG_BUILD_LINUX_UCLIBC; then
 
 	build_and_install_uClibc "" ""
@@ -463,9 +467,11 @@ if $CONFIG_BUILD_LINUX_TOOLCHAIN; then
 	Status "Copy kernel headers to $CROSS_RUNTIME"
 	set_dir .
 	cp -rv "$BUILD/$KERNEL_HDR/usr" $CROSS_RUNTIME > khdr_copy.txt || error_and_exit "Error Copying Kernel Headers"
+	EXTRA=--with-sysroot=$CROSS_RUNTIME
     fi
     # now build the c++ toolchain
-    configure_and_build_toolchain $CONFIG_BUILD_LINUX_LANGUAGES --enable-threads=posix --with-sysroot=$CROSS_RUNTIME
+
+    configure_and_build_toolchain $CONFIG_BUILD_LINUX_LANGUAGES --enable-threads=posix $EXTRA
 
 fi
 ######################################################################
