@@ -2293,7 +2293,7 @@ ubicom32pic_count_got_plt_entries (void **entryp, void *dinfo_)
     && entry->symndx == -1 && ! UBICOM32FPIC_SYM_LOCAL (dinfo->info, entry->d.h)
     && elf_hash_table (dinfo->info)->dynamic_sections_created;
   entry->privfd = entry->plt
-    || ((entry->fd_gotoffset_lo || entry->fd_gotoffset_hi)
+    || ((entry->fd_gotoffset_lo || entry->fd_gotoffset_hi || entry->fd)
 	&& (entry->symndx != -1
 	    || UBICOM32FPIC_FUNCDESC_LOCAL (dinfo->info, entry->d.h)));
   entry->lazyplt = entry->privfd
