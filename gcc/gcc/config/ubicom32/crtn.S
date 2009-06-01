@@ -36,12 +36,12 @@ Boston, MA 02111-1307, USA.  */
 
 	.section .init
 #ifdef __UBICOM32_FDPIC__
-	move.4	a0, 4(sp)++
+	move.4	a0, (sp)4++
 #endif
 	ret	(sp)4++
 
 	.section .fini
 #ifdef __UBICOM32_FDPIC__
-	move.4	a0, 4(sp)++
+	move.4	a0, (sp)4++
 #endif
 	ret	(sp)4++
