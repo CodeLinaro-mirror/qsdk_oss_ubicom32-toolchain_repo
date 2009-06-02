@@ -2319,7 +2319,7 @@ ubicom32-*-elf)
 	;;
 ubicom32-*-uclinux*)
 	xm_file=ubicom32/xm-ubicom32.h
-	tm_file="${tm_file} ubicom32/elf.h linux.h ubicom32/uclinux.h"  # still need dbxelf.h elfos.h
+	tm_file="${tm_file} ubicom32/elf.h ubicom32/uclinux.h"  # still need dbxelf.h elfos.h linux.h
 	tm_defines="${tm_defines} UCLIBC_DEFAULT=1"
 	extra_options="${extra_options} linux.opt"
 	tmake_file=ubicom32/t-ubicom32-uclinux

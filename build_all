@@ -29,12 +29,12 @@ SRC=$(cd $(dirname $0); pwd)
 BUILD=$PWD
 
 CONFIG_KERNEL_GIT_PATH=gitserver.scenix.com:/home/scm/central/kernel/ubicom/v2.6.28-ubi
-CONFIG_KERNEL_GIT_REF=origin/master
+CONFIG_KERNEL_GIT_REF=origin/bFPIC
 CONFIG_KERNEL_HDR=kernel_hdr
 CONFIG_KERNEL_SRC=$BUILD/kernel_src
 CONFIG_SET_DATE=n
 CONFIG_UCLIBC_GIT_PATH=gitserver.scenix.com:/home/scm/central/uClinux/uClinux_uClibc
-CONFIG_UCLIBC_GIT_REF=origin/master
+CONFIG_UCLIBC_GIT_REF=origin/bFPIC
 CONFIG_UCLIBC_SRC=$BUILD/uClibc
 
 CONFIG_BUILD_HOST_LIBS=true
