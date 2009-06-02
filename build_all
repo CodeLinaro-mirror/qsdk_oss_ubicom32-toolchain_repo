@@ -44,11 +44,11 @@ CONFIG_BUILD_ELF_LANGUAGES=c
 
 CONFIG_BUILD_UCLINUX_TOOLCHAIN=true
 CONFIG_BUILD_UCLINUX_UCLIBC=true
-CONFIG_BUILD_UCLINUX_LANGUAGES=c
+CONFIG_BUILD_UCLINUX_LANGUAGES=c,c++
 
 CONFIG_BUILD_LINUX_TOOLCHAIN=true
 CONFIG_BUILD_LINUX_UCLIBC=true
-CONFIG_BUILD_LINUX_LANGUAGES=c
+CONFIG_BUILD_LINUX_LANGUAGES=c,c++
 
 
 PROCESSORS=$(grep -c processor /proc/cpuinfo)
@@ -192,7 +192,7 @@ function make_uClibc()
     local RUNTIME_PREFIX=/
 
     true echo RUNNING: $MAKE -C "$UCLIBC_SRC" \
-	ARCH_CFLAGS="-g -O2" \
+	ARCH_CFLAGS="$UCLIBC_CFLAGS" \
 	DESTDIR="$DESTDIR" \
 	DEVEL_PREFIX=$DEVEL_PREFIX \
 	KERNEL_HEADERS="$KERNEL_HEADERS" \
@@ -207,7 +207,7 @@ function make_uClibc()
     $MAKE -C "$UCLIBC_SRC" \
 	CROSS="$CROSS_COMPILE" \
 	RUNTIME_PREFIX=$RUNTIME_PREFIX \
-	ARCH_CFLAGS="-g -O2 -O0" \
+	ARCH_CFLAGS="$UCLIBC_CFLAGS" \
 	MULTILIB="$MULTILIB_DIR" \
 	DEVEL_PREFIX="$DEVEL_PREFIX" \
 	V=1 \
@@ -422,6 +422,7 @@ if $CONFIG_BUILD_UCLINUX_TOOLCHAIN; then
 
     EXTRA=
     if $CONFIG_BUILD_UCLINUX_UCLIBC; then
+	UCLIBC_CFLAGS="-g -O2"
 	build_and_install_uClibc "" ""
 	build_and_install_uClibc march-ubicom32v4 -march=ubicom32v4
 	build_and_install_uClibc march-ubicom32v3 -march=ubicom32v3
@@ -459,7 +460,7 @@ if $CONFIG_BUILD_LINUX_TOOLCHAIN; then
     set_target linux-uclibc
     EXTRA=
     if $CONFIG_BUILD_LINUX_UCLIBC; then
-
+	UCLIBC_CFLAGS="-g -O0"
 	build_and_install_uClibc "" ""
 	build_and_install_uClibc march-ubicom32v4 -march=ubicom32v4
 	build_and_install_uClibc march-ubicom32v3 -march=ubicom32v3
