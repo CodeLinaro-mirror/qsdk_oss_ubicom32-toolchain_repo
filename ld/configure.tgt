@@ -608,7 +608,7 @@ tic54x-*-* | c54x*-*-*)	targ_emul=tic54xcoff ;;
 tic80-*-*)		targ_emul=tic80coff
 			;;
 ubicom32-*-*)		targ_emul=elf32ubicom32 
-			targ_extra_emuls="elf32ubicom32pic"
+			targ_extra_emuls="elf32ubicom32fdpic"
 			targ_extra_libpath=$targ_extra_emuls
 			;;
 

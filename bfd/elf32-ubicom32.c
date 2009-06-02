@@ -319,12 +319,12 @@ static reloc_howto_type ubicom32_elf_vtentry_howto =
 /* Relocation helpers */
 bfd_reloc_status_type
 ubicom32_elf_generic_reloc (abfd,
-		       reloc_entry,
-		       symbol,
-		       data,
-		       input_section,
-		       output_bfd,
-		       error_message)
+			    reloc_entry,
+			    symbol,
+			    data,
+			    input_section,
+			    output_bfd,
+			    error_message)
      bfd *abfd ATTRIBUTE_UNUSED;
      arelent *reloc_entry;
      asymbol *symbol;
@@ -872,7 +872,7 @@ ubicom32_reloc_type_lookup (abfd, code)
 
 static reloc_howto_type *
 ubicom32_reloc_name_lookup (bfd *abfd ATTRIBUTE_UNUSED,
-				 const char *r_name)
+			    const char *r_name)
 {
   unsigned int i;
 
@@ -1195,9 +1195,9 @@ adjust_sec_relocations (abfd, sec_to_process, addr_sec, addr, count)
 	      relval = symval + irel->r_addend;
 
 	      if ((isym->st_shndx == addr_shndx)
-	       && (xaddr > symval)
-	       && (xaddr <= relval))
-		  irel->r_addend += count;
+		  && (xaddr > symval)
+		  && (xaddr <= relval))
+		irel->r_addend += count;
 	    }
 	}
 
@@ -1322,7 +1322,7 @@ ubicom32_final_link_relocate (howto, input_bfd, input_section, contents, rel, re
 
 static bfd_boolean
 ubicom32_elf_relocate_section (output_bfd, info, input_bfd, input_section,
-			   contents, relocs, local_syms, local_sections)
+			       contents, relocs, local_syms, local_sections)
      bfd *                   output_bfd ATTRIBUTE_UNUSED;
      struct bfd_link_info *  info;
      bfd *                   input_bfd;
@@ -1359,8 +1359,8 @@ ubicom32_elf_relocate_section (output_bfd, info, input_bfd, input_section,
 
       r_type = ELF32_R_TYPE (rel->r_info);
 
-      if (   r_type == R_UBICOM32_GNU_VTINHERIT
-	  || r_type == R_UBICOM32_GNU_VTENTRY)
+      if ( r_type == R_UBICOM32_GNU_VTINHERIT
+	   || r_type == R_UBICOM32_GNU_VTENTRY)
 	continue;
 
       r_symndx = ELF32_R_SYM (rel->r_info);
@@ -1430,7 +1430,7 @@ ubicom32_elf_relocate_section (output_bfd, info, input_bfd, input_section,
 	      if (! ((*info->callbacks->undefined_symbol)
 		     (info, h->root.root.string, input_bfd,
 		      input_section, rel->r_offset,
-		     (!info->shared ))))
+		      (!info->shared ))))
 		return FALSE;
 	      relocation = 0;
 	    }
@@ -1492,7 +1492,7 @@ ubicom32_elf_relocate_section (output_bfd, info, input_bfd, input_section,
 
 	default:
 	  r = ubicom32_final_link_relocate (howto, input_bfd, input_section,
-					 contents, rel, relocation);
+					    contents, rel, relocation);
 	  break;
 	}
 
@@ -1735,8 +1735,8 @@ ubicom32_elf_set_private_flags (abfd, flags)
 
 static bfd_boolean
 ubicom32_elf_copy_private_bfd_data (ibfd, obfd)
-	bfd *ibfd;
-	bfd *obfd;
+     bfd *ibfd;
+     bfd *obfd;
 {
   if (bfd_get_flavour (ibfd) != bfd_target_elf_flavour
       || bfd_get_flavour (obfd) != bfd_target_elf_flavour)
@@ -1865,15 +1865,15 @@ ubicom32_elf_discard_info(abfd, cookie, info)
 
   /* If this is the first time we have been called
      for this section, initialise the cooked size.
-  if (sec->_cooked_size == 0)
-    sec->_cooked_size = sec->rawsize;
+     if (sec->_cooked_size == 0)
+     sec->_cooked_size = sec->rawsize;
   */
 
   symtab_hdr = &elf_tdata (abfd)->symtab_hdr;
 
   irelbase = _bfd_elf_link_read_relocs (abfd, sec, NULL,
-					       (Elf_Internal_Rela *)NULL,
-					       info->keep_memory);
+					(Elf_Internal_Rela *)NULL,
+					info->keep_memory);
 
   if(irelbase == NULL)
     return FALSE;
@@ -2046,12 +2046,12 @@ ubicom32_elf_discard_info(abfd, cookie, info)
 }
 
 
-extern const bfd_target bfd_elf32_ubicom32pic_vec;
-#define IS_FDPIC(bfd) ((bfd)->xvec == &bfd_elf32_ubicom32pic_vec)
+extern const bfd_target bfd_elf32_ubicom32fdpic_vec;
+#define IS_FDPIC(bfd) ((bfd)->xvec == &bfd_elf32_ubicom32fdpic_vec)
 
 /* An extension of the elf hash table data structure, containing some
    additional Blackfin-specific data.  */
-struct ubicom32pic_elf_link_hash_table
+struct ubicom32fdpic_elf_link_hash_table
 {
   struct elf_link_hash_table elf;
 
@@ -2077,25 +2077,25 @@ struct ubicom32pic_elf_link_hash_table
 
 /* Get the Ubicom32 ELF linker hash table from a link_info structure.  */
 
-#define ubicom32pic_hash_table(info) \
-  ((struct ubicom32pic_elf_link_hash_table *) ((info)->hash))
+#define ubicom32fdpic_hash_table(info) \
+  ((struct ubicom32fdpic_elf_link_hash_table *) ((info)->hash))
 
-#define ubicom32pic_got_section(info) \
-  (ubicom32pic_hash_table (info)->sgot)
-#define ubicom32pic_gotrel_section(info) \
-  (ubicom32pic_hash_table (info)->sgotrel)
-#define ubicom32pic_gotfixup_section(info) \
-  (ubicom32pic_hash_table (info)->sgotfixup)
-#define ubicom32pic_plt_section(info) \
-  (ubicom32pic_hash_table (info)->splt)
-#define ubicom32pic_pltrel_section(info) \
-  (ubicom32pic_hash_table (info)->spltrel)
-#define ubicom32pic_relocs_info(info) \
-  (ubicom32pic_hash_table (info)->relocs_info)
-#define ubicom32pic_got_initial_offset(info) \
-  (ubicom32pic_hash_table (info)->got0)
-#define ubicom32pic_plt_initial_offset(info) \
-  (ubicom32pic_hash_table (info)->plt0)
+#define ubicom32fdpic_got_section(info) \
+  (ubicom32fdpic_hash_table (info)->sgot)
+#define ubicom32fdpic_gotrel_section(info) \
+  (ubicom32fdpic_hash_table (info)->sgotrel)
+#define ubicom32fdpic_gotfixup_section(info) \
+  (ubicom32fdpic_hash_table (info)->sgotfixup)
+#define ubicom32fdpic_plt_section(info) \
+  (ubicom32fdpic_hash_table (info)->splt)
+#define ubicom32fdpic_pltrel_section(info) \
+  (ubicom32fdpic_hash_table (info)->spltrel)
+#define ubicom32fdpic_relocs_info(info) \
+  (ubicom32fdpic_hash_table (info)->relocs_info)
+#define ubicom32fdpic_got_initial_offset(info) \
+  (ubicom32fdpic_hash_table (info)->got0)
+#define ubicom32fdpic_plt_initial_offset(info) \
+  (ubicom32fdpic_hash_table (info)->plt0)
 
 /* The name of the dynamic interpreter.  This is put in the .interp
    section.  */
@@ -2106,7 +2106,7 @@ struct ubicom32pic_elf_link_hash_table
 
 /* This structure is used to collect the number of entries present in
    each addressable range of the got.  */
-struct _ubicom32pic_dynamic_got_info
+struct _ubicom32fdpic_dynamic_got_info
 {
   /* Several bits of information about the current link.  */
   struct bfd_link_info *info;
@@ -2128,10 +2128,10 @@ struct _ubicom32pic_dynamic_got_info
 
 /* This structure is used to assign offsets to got entries, function
    descriptors, plt entries and lazy plt entries.  */
-struct ubicom32pic_dynamic_got_plt_info
+struct ubicom32fdpic_dynamic_got_plt_info
 {
   /* Summary information collected with _bfinfdpic_count_got_plt_entries.  */
-  struct _ubicom32pic_dynamic_got_info g;
+  struct _ubicom32fdpic_dynamic_got_info g;
 
   bfd_signed_vma current_got;	/* This will be used during got entry allocation */
   bfd_signed_vma current_fd;	/* This will be used for function descriptro allocation. The numbers will go negative */
@@ -2144,16 +2144,16 @@ struct ubicom32pic_dynamic_got_plt_info
 /* Decide whether a reference to a symbol can be resolved locally or
    not.  If the symbol is protected, we want the local address, but
    its function descriptor must be assigned by the dynamic linker.  */
-#define UBICOM32PIC_SYM_LOCAL(INFO, H) \
+#define UBICOM32FDPIC_SYM_LOCAL(INFO, H) \
   (_bfd_elf_symbol_refs_local_p ((H), (INFO), 1) \
    || ! elf_hash_table (INFO)->dynamic_sections_created)
-#define UBICOM32PIC_FUNCDESC_LOCAL(INFO, H) \
+#define UBICOM32FDPIC_FUNCDESC_LOCAL(INFO, H) \
   ((H)->dynindx == -1 || ! elf_hash_table (INFO)->dynamic_sections_created)
 
 /* This structure collects information on what kind of GOT, PLT or
    function descriptors are required by relocations that reference a
    certain symbol.  */
-struct ubicom32pic_relocs_info
+struct ubicom32fdpic_relocs_info
 {
   /* The index of the symbol, as stored in the relocation r_info, if
      we have a local symbol; -1 otherwise.  */
@@ -2201,13 +2201,13 @@ struct ubicom32pic_relocs_info
   /* Whether a function descriptor should be created in this link unit
      for symbol+addend.  Should be implied by something like:
      (plt || fd_gotoffset_lo || fd_gotoffset_hi
-      || ((fd || fdgot17m4 || fdgothilo)
-	  && (symndx != -1 || BFINFDPIC_FUNCDESC_LOCAL (info, d.h))))  */
+     || ((fd || fdgot17m4 || fdgothilo)
+     && (symndx != -1 || BFINFDPIC_FUNCDESC_LOCAL (info, d.h))))  */
   unsigned privfd:1;
   /* Whether a lazy PLT entry is needed for this symbol+addend.
      Should be implied by something like:
      (privfd && symndx == -1 && ! BFINFDPIC_SYM_LOCAL (info, d.h)
-      && ! (info->flags & DF_BIND_NOW))  */
+     && ! (info->flags & DF_BIND_NOW))  */
   unsigned lazyplt:1;
   /* Whether we've already emitted GOT relocations and PLT entries as
      needed for this symbol.  */
@@ -2261,10 +2261,10 @@ static bfd_vma plt_code[] = {
 
 
 static int
-ubicom32pic_count_got_plt_entries (void **entryp, void *dinfo_)
+ubicom32fdpic_count_got_plt_entries (void **entryp, void *dinfo_)
 {
-  struct ubicom32pic_relocs_info *entry = *entryp;
-  struct _ubicom32pic_dynamic_got_info *dinfo = dinfo_;
+  struct ubicom32fdpic_relocs_info *entry = *entryp;
+  struct _ubicom32fdpic_dynamic_got_info *dinfo = dinfo_;
   unsigned relocs = 0, fixups = 0;
 
   /* Allocate space for a GOT entry pointing to the symbol.  */
@@ -2357,10 +2357,10 @@ ubicom32pic_count_got_plt_entries (void **entryp, void *dinfo_)
 
 /* Create a Ubicom32 ELF linker hash table.  */
 static struct bfd_link_hash_table *
-ubicom32pic_elf_link_hash_table_create (bfd *abfd)
+ubicom32fdpic_elf_link_hash_table_create (bfd *abfd)
 {
-  struct ubicom32pic_elf_link_hash_table *ret;
-  bfd_size_type amt = sizeof (struct ubicom32pic_elf_link_hash_table);
+  struct ubicom32fdpic_elf_link_hash_table *ret;
+  bfd_size_type amt = sizeof (struct ubicom32fdpic_elf_link_hash_table);
 
   ret = bfd_zalloc (abfd, amt);
   if (ret == NULL)
@@ -2377,24 +2377,24 @@ ubicom32pic_elf_link_hash_table_create (bfd *abfd)
   return &ret->elf.root;
 }
 
-/* Compute a hash with the key fields of an ubicom32pic_relocs_info entry.  */
+/* Compute a hash with the key fields of an ubicom32fdpic_relocs_info entry.  */
 static hashval_t
-ubicom32pic_relocs_info_hash (const void *entry_)
+ubicom32fdpic_relocs_info_hash (const void *entry_)
 {
-  const struct ubicom32pic_relocs_info *entry = entry_;
+  const struct ubicom32fdpic_relocs_info *entry = entry_;
 
   return (entry->symndx == -1
 	  ? (long) entry->d.h->root.root.hash
 	  : entry->symndx + (long) entry->d.abfd->id * 257) + entry->addend;
 }
 
-/* Test whether the key fields of two ubicom32pic_relocs_info entries are
+/* Test whether the key fields of two ubicom32fdpic_relocs_info entries are
    identical.  */
 static int
-ubicom32pic_relocs_info_eq (const void *entry1, const void *entry2)
+ubicom32fdpic_relocs_info_eq (const void *entry1, const void *entry2)
 {
-  const struct ubicom32pic_relocs_info *e1 = entry1;
-  const struct ubicom32pic_relocs_info *e2 = entry2;
+  const struct ubicom32fdpic_relocs_info *e1 = entry1;
+  const struct ubicom32fdpic_relocs_info *e2 = entry2;
 
   return e1->symndx == e2->symndx && e1->addend == e2->addend
     && (e1->symndx == -1 ? e1->d.h == e2->d.h : e1->d.abfd == e2->d.abfd);
@@ -2403,14 +2403,14 @@ ubicom32pic_relocs_info_eq (const void *entry1, const void *entry2)
 /* Find or create an entry in a hash table HT that matches the key
    fields of the given ENTRY.  If it's not found, memory for a new
    entry is allocated in ABFD's obstack.  */
-static struct ubicom32pic_relocs_info *
-ubicom32pic_relocs_info_find (struct htab *ht,
-			   bfd *abfd,
-			   const struct ubicom32pic_relocs_info *entry,
-			   enum insert_option insert)
+static struct ubicom32fdpic_relocs_info *
+ubicom32fdpic_relocs_info_find (struct htab *ht,
+				bfd *abfd,
+				const struct ubicom32fdpic_relocs_info *entry,
+				enum insert_option insert)
 {
-  struct ubicom32pic_relocs_info **loc =
-    (struct ubicom32pic_relocs_info **) htab_find_slot (ht, entry, insert);
+  struct ubicom32fdpic_relocs_info **loc =
+    (struct ubicom32fdpic_relocs_info **) htab_find_slot (ht, entry, insert);
 
   if (! loc)
     return NULL;
@@ -2435,47 +2435,47 @@ ubicom32pic_relocs_info_find (struct htab *ht,
 /* Obtain the address of the entry in HT associated with H's symbol +
    addend, creating a new entry if none existed.  ABFD is only used
    for memory allocation purposes.  */
-inline static struct ubicom32pic_relocs_info *
-ubicom32pic_relocs_info_for_global (struct htab *ht,
-				 bfd *abfd,
-				 struct elf_link_hash_entry *h,
-				 bfd_vma addend,
-				 enum insert_option insert)
+inline static struct ubicom32fdpic_relocs_info *
+ubicom32fdpic_relocs_info_for_global (struct htab *ht,
+				      bfd *abfd,
+				      struct elf_link_hash_entry *h,
+				      bfd_vma addend,
+				      enum insert_option insert)
 {
-  struct ubicom32pic_relocs_info entry;
+  struct ubicom32fdpic_relocs_info entry;
 
   entry.symndx = -1;
   entry.d.h = h;
   entry.addend = addend;
 
-  return ubicom32pic_relocs_info_find (ht, abfd, &entry, insert);
+  return ubicom32fdpic_relocs_info_find (ht, abfd, &entry, insert);
 }
 
 /* Obtain the address of the entry in HT associated with the SYMNDXth
    local symbol of the input bfd ABFD, plus the addend, creating a new
    entry if none existed.  */
-inline static struct ubicom32pic_relocs_info *
-ubicom32pic_relocs_info_for_local (struct htab *ht,
-				bfd *abfd,
-				long symndx,
-				bfd_vma addend,
-				enum insert_option insert)
+inline static struct ubicom32fdpic_relocs_info *
+ubicom32fdpic_relocs_info_for_local (struct htab *ht,
+				     bfd *abfd,
+				     long symndx,
+				     bfd_vma addend,
+				     enum insert_option insert)
 {
-  struct ubicom32pic_relocs_info entry;
+  struct ubicom32fdpic_relocs_info entry;
 
   entry.symndx = symndx;
   entry.d.abfd = abfd;
   entry.addend = addend;
 
-  return ubicom32pic_relocs_info_find (ht, abfd, &entry, insert);
+  return ubicom32fdpic_relocs_info_find (ht, abfd, &entry, insert);
 }
 
 /* Merge fields set by check_relocs() of two entries that end up being
    mapped to the same (presumably global) symbol.  */
 
 inline static void
-ubicom32pic_pic_merge_early_relocs_info (struct ubicom32pic_relocs_info *e2,
-				      struct ubicom32pic_relocs_info const *e1)
+ubicom32fdpic_pic_merge_early_relocs_info (struct ubicom32fdpic_relocs_info *e2,
+					   struct ubicom32fdpic_relocs_info const *e1)
 {
   e2->gotoffset_lo |= e1->gotoffset_lo;
   e2->gotoffset_hi |= e1->gotoffset_hi;
@@ -2490,9 +2490,9 @@ ubicom32pic_pic_merge_early_relocs_info (struct ubicom32pic_relocs_info *e2,
 /* Add a dynamic relocation to the SRELOC section.  */
 
 inline static bfd_vma
-ubicom32pic_add_dyn_reloc (bfd *output_bfd, asection *sreloc, bfd_vma offset,
-			 int reloc_type, long dynindx, bfd_vma addend,
-			 struct ubicom32pic_relocs_info *entry)
+ubicom32fdpic_add_dyn_reloc (bfd *output_bfd, asection *sreloc, bfd_vma offset,
+			     int reloc_type, long dynindx, bfd_vma addend,
+			     struct ubicom32fdpic_relocs_info *entry)
 {
   Elf_Internal_Rela outrel;
   bfd_vma reloc_offset;
@@ -2526,8 +2526,8 @@ ubicom32pic_add_dyn_reloc (bfd *output_bfd, asection *sreloc, bfd_vma offset,
 /* Add a fixup to the ROFIXUP section.  */
 
 static bfd_vma
-ubicom32pic_add_rofixup (bfd *output_bfd, asection *rofixup, bfd_vma offset,
-		       struct ubicom32pic_relocs_info *entry)
+ubicom32fdpic_add_rofixup (bfd *output_bfd, asection *rofixup, bfd_vma offset,
+			   struct ubicom32fdpic_relocs_info *entry)
 {
   bfd_vma fixup_offset;
 
@@ -2544,7 +2544,7 @@ ubicom32pic_add_rofixup (bfd *output_bfd, asection *rofixup, bfd_vma offset,
 
   if (entry && entry->symndx)
     {
-      /* See discussion about symndx == 0 in _ubicom32pic_add_dyn_reloc
+      /* See discussion about symndx == 0 in _ubicom32fdpic_add_dyn_reloc
 	 above.  */
       BFD_ASSERT (entry->fixups > 0);
       entry->fixups--;
@@ -2557,7 +2557,7 @@ ubicom32pic_add_rofixup (bfd *output_bfd, asection *rofixup, bfd_vma offset,
    located.  */
 
 static unsigned
-ubicom32pic_osec_to_segment (bfd *output_bfd, asection *osec)
+ubicom32fdpic_osec_to_segment (bfd *output_bfd, asection *osec)
 {
   Elf_Internal_Phdr *p = _bfd_elf_find_segment_containing_section (output_bfd, osec);
 
@@ -2565,9 +2565,9 @@ ubicom32pic_osec_to_segment (bfd *output_bfd, asection *osec)
 }
 
 inline static bfd_boolean
-ubicom32pic_osec_readonly_p (bfd *output_bfd, asection *osec)
+ubicom32fdpic_osec_readonly_p (bfd *output_bfd, asection *osec)
 {
-  unsigned seg = ubicom32pic_osec_to_segment (output_bfd, osec);
+  unsigned seg = ubicom32fdpic_osec_to_segment (output_bfd, osec);
 
   return ! (elf_tdata (output_bfd)->phdr[seg].p_flags & PF_W);
 }
@@ -2579,13 +2579,13 @@ static bfd_vma plt_trampoline[] = {
 /* Generate relocations for GOT entries, function descriptors, and
    code for PLT and lazy PLT entries.  */
 
- static bfd_boolean
-ubicom32pic_emit_got_relocs_plt_entries (struct ubicom32pic_relocs_info *entry,
-					bfd *output_bfd,
-					struct bfd_link_info *info,
-					asection *sec,
-					Elf_Internal_Sym *sym,
-					bfd_vma addend)
+static bfd_boolean
+ubicom32fdpic_emit_got_relocs_plt_entries (struct ubicom32fdpic_relocs_info *entry,
+					   bfd *output_bfd,
+					   struct bfd_link_info *info,
+					   asection *sec,
+					   Elf_Internal_Sym *sym,
+					   bfd_vma addend)
 
 {
   bfd_vma fd_lazy_rel_offset = (bfd_vma)-1;
@@ -2624,7 +2624,7 @@ ubicom32pic_emit_got_relocs_plt_entries (struct ubicom32pic_relocs_info *entry,
       /* If the symbol is dynamic but binds locally, use
 	 section+offset.  */
       if (sec && (entry->symndx != -1
-		  || UBICOM32PIC_SYM_LOCAL (info, entry->d.h)))
+		  || UBICOM32FDPIC_SYM_LOCAL (info, entry->d.h)))
 	{
 	  if (entry->symndx == -1)
 	    ad += entry->d.h->root.u.def.value;
@@ -2642,35 +2642,34 @@ ubicom32pic_emit_got_relocs_plt_entries (struct ubicom32pic_relocs_info *entry,
 	 this module.  */
       if (info->executable && !info->pie
 	  && (entry->symndx != -1
-	      || UBICOM32PIC_SYM_LOCAL (info, entry->d.h)))
+	      || UBICOM32FDPIC_SYM_LOCAL (info, entry->d.h)))
 	{
 	  if (sec)
 	    ad += sec->output_section->vma;
 	  if (entry->symndx != -1
 	      || entry->d.h->root.type != bfd_link_hash_undefweak)
-	    ubicom32pic_add_rofixup (output_bfd,
-				   ubicom32pic_gotfixup_section (info),
-				   ubicom32pic_got_section (info)->output_section
-				   ->vma
-				   + ubicom32pic_got_section (info)->output_offset
-				   + ubicom32pic_got_initial_offset (info)
-				   + entry->got_entry, entry);
+	    ubicom32fdpic_add_rofixup (output_bfd,
+				       ubicom32fdpic_gotfixup_section (info),
+				       ubicom32fdpic_got_section (info)->output_section->vma
+				       + ubicom32fdpic_got_section (info)->output_offset
+				       + ubicom32fdpic_got_initial_offset (info)
+				       + entry->got_entry, entry);
 	}
       else
-	ubicom32pic_add_dyn_reloc (output_bfd, ubicom32pic_gotrel_section (info),
-				 _bfd_elf_section_offset
-				 (output_bfd, info,
-				  ubicom32pic_got_section (info),
-				  ubicom32pic_got_initial_offset (info)
-				  + entry->got_entry)
-				 + ubicom32pic_got_section (info)
-				 ->output_section->vma
-				 + ubicom32pic_got_section (info)->output_offset,
-				 R_UBICOM32_32, idx, ad, entry);
+	ubicom32fdpic_add_dyn_reloc (output_bfd, ubicom32fdpic_gotrel_section (info),
+				     _bfd_elf_section_offset
+				     (output_bfd, info,
+				      ubicom32fdpic_got_section (info),
+				      ubicom32fdpic_got_initial_offset (info)
+				      + entry->got_entry)
+				     + ubicom32fdpic_got_section (info)
+				     ->output_section->vma
+				     + ubicom32fdpic_got_section (info)->output_offset,
+				     R_UBICOM32_32, idx, ad, entry);
 
       bfd_put_32 (output_bfd, ad,
-		  ubicom32pic_got_section (info)->contents
-		  + ubicom32pic_got_initial_offset (info)
+		  ubicom32fdpic_got_section (info)->contents
+		  + ubicom32fdpic_got_initial_offset (info)
 		  + entry->got_entry);
     }
 
@@ -2685,7 +2684,7 @@ ubicom32pic_emit_got_relocs_plt_entries (struct ubicom32pic_relocs_info *entry,
 
       if (! (entry->symndx == -1
 	     && entry->d.h->root.type == bfd_link_hash_undefweak
-	     && UBICOM32PIC_SYM_LOCAL (info, entry->d.h)))
+	     && UBICOM32FDPIC_SYM_LOCAL (info, entry->d.h)))
 	{
 	  /* If the symbol is dynamic and there may be dynamic symbol
 	     resolution because we are, or are linked with, a shared
@@ -2695,8 +2694,8 @@ ubicom32pic_emit_got_relocs_plt_entries (struct ubicom32pic_relocs_info *entry,
 	     locally (e.g., its visibility is protected, emit a
 	     dynamic relocation decayed to section+offset.  */
 	  if (entry->symndx == -1
-	      && ! UBICOM32PIC_FUNCDESC_LOCAL (info, entry->d.h)
-	      && UBICOM32PIC_SYM_LOCAL (info, entry->d.h)
+	      && ! UBICOM32FDPIC_FUNCDESC_LOCAL (info, entry->d.h)
+	      && UBICOM32FDPIC_SYM_LOCAL (info, entry->d.h)
 	      && !(info->executable && !info->pie))
 	    {
 	      reloc = R_UBICOM32_FUNCDESC;
@@ -2706,7 +2705,7 @@ ubicom32pic_emit_got_relocs_plt_entries (struct ubicom32pic_relocs_info *entry,
 		+ entry->d.h->root.u.def.value;
 	    }
 	  else if (entry->symndx == -1
-		   && ! UBICOM32PIC_FUNCDESC_LOCAL (info, entry->d.h))
+		   && ! UBICOM32FDPIC_FUNCDESC_LOCAL (info, entry->d.h))
 	    {
 	      reloc = R_UBICOM32_FUNCDESC;
 	      idx = dynindx;
@@ -2721,10 +2720,10 @@ ubicom32pic_emit_got_relocs_plt_entries (struct ubicom32pic_relocs_info *entry,
 	      if (elf_hash_table (info)->dynamic_sections_created)
 		BFD_ASSERT (entry->privfd);
 	      reloc = R_UBICOM32_32;
-	      idx = elf_section_data (ubicom32pic_got_section (info)
+	      idx = elf_section_data (ubicom32fdpic_got_section (info)
 				      ->output_section)->dynindx;
-	      ad = ubicom32pic_got_section (info)->output_offset
-		+ ubicom32pic_got_initial_offset (info) + entry->fd_entry;
+	      ad = ubicom32fdpic_got_section (info)->output_offset
+		+ ubicom32fdpic_got_initial_offset (info) + entry->fd_entry;
 	    }
 
 	  /* If there is room for dynamic symbol resolution, emit the
@@ -2735,36 +2734,36 @@ ubicom32pic_emit_got_relocs_plt_entries (struct ubicom32pic_relocs_info *entry,
 	     of the private descriptor ourselves.  */
 	  if (info->executable && !info->pie
 	      && (entry->symndx != -1
-		  || UBICOM32PIC_FUNCDESC_LOCAL (info, entry->d.h)))
+		  || UBICOM32FDPIC_FUNCDESC_LOCAL (info, entry->d.h)))
 	    {
-	      ad += ubicom32pic_got_section (info)->output_section->vma;
-	      ubicom32pic_add_rofixup (output_bfd,
-				     ubicom32pic_gotfixup_section (info),
-				     ubicom32pic_got_section (info)
-				     ->output_section->vma
-				     + ubicom32pic_got_section (info)
-				     ->output_offset
-				     + ubicom32pic_got_initial_offset (info)
-				     + entry->fdgot_entry, entry);
+	      ad += ubicom32fdpic_got_section (info)->output_section->vma;
+	      ubicom32fdpic_add_rofixup (output_bfd,
+					 ubicom32fdpic_gotfixup_section (info),
+					 ubicom32fdpic_got_section (info)
+					 ->output_section->vma
+					 + ubicom32fdpic_got_section (info)
+					 ->output_offset
+					 + ubicom32fdpic_got_initial_offset (info)
+					 + entry->fdgot_entry, entry);
 	    }
 	  else
-	    ubicom32pic_add_dyn_reloc (output_bfd,
-				     ubicom32pic_gotrel_section (info),
-				     _bfd_elf_section_offset
-				     (output_bfd, info,
-				      ubicom32pic_got_section (info),
-				      ubicom32pic_got_initial_offset (info)
-				      + entry->fdgot_entry)
-				     + ubicom32pic_got_section (info)
-				     ->output_section->vma
-				     + ubicom32pic_got_section (info)
-				     ->output_offset,
-				     reloc, idx, ad, entry);
+	    ubicom32fdpic_add_dyn_reloc (output_bfd,
+					 ubicom32fdpic_gotrel_section (info),
+					 _bfd_elf_section_offset
+					 (output_bfd, info,
+					  ubicom32fdpic_got_section (info),
+					  ubicom32fdpic_got_initial_offset (info)
+					  + entry->fdgot_entry)
+					 + ubicom32fdpic_got_section (info)
+					 ->output_section->vma
+					 + ubicom32fdpic_got_section (info)
+					 ->output_offset,
+					 reloc, idx, ad, entry);
 	}
 
       bfd_put_32 (output_bfd, ad,
-		  ubicom32pic_got_section (info)->contents
-		  + ubicom32pic_got_initial_offset (info)
+		  ubicom32fdpic_got_section (info)->contents
+		  + ubicom32fdpic_got_initial_offset (info)
 		  + entry->fdgot_entry);
     }
 
@@ -2781,7 +2780,7 @@ ubicom32pic_emit_got_relocs_plt_entries (struct ubicom32pic_relocs_info *entry,
       /* If the symbol is dynamic but binds locally, use
 	 section+offset.  */
       if (sec && (entry->symndx != -1
-		  || UBICOM32PIC_SYM_LOCAL (info, entry->d.h)))
+		  || UBICOM32FDPIC_SYM_LOCAL (info, entry->d.h)))
 	{
 	  if (entry->symndx == -1)
 	    ad += entry->d.h->root.u.def.value;
@@ -2798,7 +2797,7 @@ ubicom32pic_emit_got_relocs_plt_entries (struct ubicom32pic_relocs_info *entry,
 	 omit the dynamic relocation as long as the symbol is local to
 	 this module.  */
       if (info->executable && !info->pie
-	  && (entry->symndx != -1 || UBICOM32PIC_SYM_LOCAL (info, entry->d.h)))
+	  && (entry->symndx != -1 || UBICOM32FDPIC_SYM_LOCAL (info, entry->d.h)))
 	{
 	  if (sec)
 	    ad += sec->output_section->vma;
@@ -2806,41 +2805,41 @@ ubicom32pic_emit_got_relocs_plt_entries (struct ubicom32pic_relocs_info *entry,
 	  if (entry->symndx != -1
 	      || entry->d.h->root.type != bfd_link_hash_undefweak)
 	    {
-	      ubicom32pic_add_rofixup (output_bfd,
-				     ubicom32pic_gotfixup_section (info),
-				     ubicom32pic_got_section (info)
-				     ->output_section->vma
-				     + ubicom32pic_got_section (info)
-				     ->output_offset
-				     + ubicom32pic_got_initial_offset (info)
-				     + entry->fd_entry, entry);
-	      ubicom32pic_add_rofixup (output_bfd,
-				     ubicom32pic_gotfixup_section (info),
-				     ubicom32pic_got_section (info)
-				     ->output_section->vma
-				     + ubicom32pic_got_section (info)
-				     ->output_offset
-				     + ubicom32pic_got_initial_offset (info)
-				     + entry->fd_entry + 4, entry);
+	      ubicom32fdpic_add_rofixup (output_bfd,
+					 ubicom32fdpic_gotfixup_section (info),
+					 ubicom32fdpic_got_section (info)
+					 ->output_section->vma
+					 + ubicom32fdpic_got_section (info)
+					 ->output_offset
+					 + ubicom32fdpic_got_initial_offset (info)
+					 + entry->fd_entry, entry);
+	      ubicom32fdpic_add_rofixup (output_bfd,
+					 ubicom32fdpic_gotfixup_section (info),
+					 ubicom32fdpic_got_section (info)
+					 ->output_section->vma
+					 + ubicom32fdpic_got_section (info)
+					 ->output_offset
+					 + ubicom32fdpic_got_initial_offset (info)
+					 + entry->fd_entry + 4, entry);
 	    }
 	}
       else
 	{
 	  ofst
-	    = ubicom32pic_add_dyn_reloc (output_bfd,
-					entry->lazyplt
-					? ubicom32pic_pltrel_section (info)
-					: ubicom32pic_gotrel_section (info),
-					_bfd_elf_section_offset
-					(output_bfd, info,
-					 ubicom32pic_got_section (info),
-					 ubicom32pic_got_initial_offset (info)
-					 + entry->fd_entry)
-					+ ubicom32pic_got_section (info)
-					->output_section->vma
-					+ ubicom32pic_got_section (info)
-					->output_offset,
-					R_UBICOM32_FUNCDESC_VALUE, idx, ad, entry);
+	    = ubicom32fdpic_add_dyn_reloc (output_bfd,
+					   entry->lazyplt
+					   ? ubicom32fdpic_pltrel_section (info)
+					   : ubicom32fdpic_gotrel_section (info),
+					   _bfd_elf_section_offset
+					   (output_bfd, info,
+					    ubicom32fdpic_got_section (info),
+					    ubicom32fdpic_got_initial_offset (info)
+					    + entry->fd_entry)
+					   + ubicom32fdpic_got_section (info)
+					   ->output_section->vma
+					   + ubicom32fdpic_got_section (info)
+					   ->output_offset,
+					   R_UBICOM32_FUNCDESC_VALUE, idx, ad, entry);
 	}
 
       /* If we've omitted the dynamic relocation, just emit the fixed
@@ -2848,9 +2847,9 @@ ubicom32pic_emit_got_relocs_plt_entries (struct ubicom32pic_relocs_info *entry,
       if (info->executable && !info->pie && sec && sec->output_section)
 	{
 	  lowword = ad;
-	  highword = ubicom32pic_got_section (info)->output_section->vma
-	    + ubicom32pic_got_section (info)->output_offset
-	    + ubicom32pic_got_initial_offset (info);
+	  highword = ubicom32fdpic_got_section (info)->output_section->vma
+	    + ubicom32fdpic_got_section (info)->output_offset
+	    + ubicom32fdpic_got_initial_offset (info);
 	}
       else if (entry->lazyplt)
 	{
@@ -2865,10 +2864,10 @@ ubicom32pic_emit_got_relocs_plt_entries (struct ubicom32pic_relocs_info *entry,
 	     the low word contains the address to the base of the PLT.
 	     That location contains the PLT trampoline instruction ret 0(a0).
 	     assigned to that section.  */
-	  lowword =  ubicom32pic_plt_section (info)->output_offset
-	    + ubicom32pic_plt_section (info)->output_section->vma;
-	  highword = ubicom32pic_osec_to_segment
-	    (output_bfd, ubicom32pic_plt_section (info)->output_section);
+	  lowword =  ubicom32fdpic_plt_section (info)->output_offset
+	    + ubicom32fdpic_plt_section (info)->output_section->vma;
+	  highword = ubicom32fdpic_osec_to_segment
+	    (output_bfd, ubicom32fdpic_plt_section (info)->output_section);
 	}
       else
 	{
@@ -2880,23 +2879,23 @@ ubicom32pic_emit_got_relocs_plt_entries (struct ubicom32pic_relocs_info *entry,
 	      && entry->d.h->dynindx == idx)
 	    highword = 0;
 	  else
-	    highword = ubicom32pic_osec_to_segment
+	    highword = ubicom32fdpic_osec_to_segment
 	      (output_bfd, sec->output_section);
 	}
 
       bfd_put_32 (output_bfd, lowword,
-		  ubicom32pic_got_section (info)->contents
-		  + ubicom32pic_got_initial_offset (info)
+		  ubicom32fdpic_got_section (info)->contents
+		  + ubicom32fdpic_got_initial_offset (info)
 		  + entry->fd_entry);
       bfd_put_32 (output_bfd, highword,
-		  ubicom32pic_got_section (info)->contents
-		  + ubicom32pic_got_initial_offset (info)
+		  ubicom32fdpic_got_section (info)->contents
+		  + ubicom32fdpic_got_initial_offset (info)
 		  + entry->fd_entry + 4);
 
       /* Load the fixup offset here. */
       bfd_put_32 (output_bfd, fd_lazy_rel_offset,
-		  ubicom32pic_got_section (info)->contents
-		  + ubicom32pic_got_initial_offset (info)
+		  ubicom32fdpic_got_section (info)->contents
+		  + ubicom32fdpic_got_initial_offset (info)
 		  + entry->fd_entry + 8);
     }
 
@@ -2904,7 +2903,7 @@ ubicom32pic_emit_got_relocs_plt_entries (struct ubicom32pic_relocs_info *entry,
   if (entry->plt_entry != (bfd_vma) -1)
     {
       static output_trampoline_code = 1;
-      bfd_byte *plt_output_code = ubicom32pic_plt_section (info)->contents;
+      bfd_byte *plt_output_code = ubicom32fdpic_plt_section (info)->contents;
       int i;
       DPRINTF(" emit fd entry %x:%p plt=%2x code=%p\n", entry->fd_entry, entry, entry->plt_entry, plt_output_code);
 
@@ -2936,7 +2935,7 @@ ubicom32pic_emit_got_relocs_plt_entries (struct ubicom32pic_relocs_info *entry,
    elflink.c:_bfd_elf_create_got_section().  */
 
 static bfd_boolean
-ubicom32pic_elf_create_got_section (bfd *abfd, struct bfd_link_info *info)
+ubicom32fdpic_elf_create_got_section (bfd *abfd, struct bfd_link_info *info)
 {
   flagword flags, pltflags;
   asection *s;
@@ -2997,12 +2996,12 @@ ubicom32pic_elf_create_got_section (bfd *abfd, struct bfd_link_info *info)
      data for the got.  */
   if (IS_FDPIC (abfd))
     {
-      ubicom32pic_got_section (info) = s;
-      ubicom32pic_relocs_info (info) = htab_try_create (1,
-						      ubicom32pic_relocs_info_hash,
-						      ubicom32pic_relocs_info_eq,
-						      (htab_del) NULL);
-      if (! ubicom32pic_relocs_info (info))
+      ubicom32fdpic_got_section (info) = s;
+      ubicom32fdpic_relocs_info (info) = htab_try_create (1,
+							  ubicom32fdpic_relocs_info_hash,
+							  ubicom32fdpic_relocs_info_eq,
+							  (htab_del) NULL);
+      if (! ubicom32fdpic_relocs_info (info))
 	return FALSE;
 
       s = bfd_make_section_with_flags (abfd, ".rel.got",
@@ -3011,7 +3010,7 @@ ubicom32pic_elf_create_got_section (bfd *abfd, struct bfd_link_info *info)
 	  || ! bfd_set_section_alignment (abfd, s, 2))
 	return FALSE;
 
-      ubicom32pic_gotrel_section (info) = s;
+      ubicom32fdpic_gotrel_section (info) = s;
 
       /* Machine-specific.  */
       s = bfd_make_section_with_flags (abfd, ".rofixup",
@@ -3020,7 +3019,7 @@ ubicom32pic_elf_create_got_section (bfd *abfd, struct bfd_link_info *info)
 	  || ! bfd_set_section_alignment (abfd, s, 2))
 	return FALSE;
 
-      ubicom32pic_gotfixup_section (info) = s;
+      ubicom32fdpic_gotfixup_section (info) = s;
       offset = -2048;
       flags = BSF_GLOBAL;
     }
@@ -3037,14 +3036,14 @@ ubicom32pic_elf_create_got_section (bfd *abfd, struct bfd_link_info *info)
    the link hash table point to them.  */
 
 static bfd_boolean
-ubicom32pic_elf_create_dynamic_sections (bfd *abfd, struct bfd_link_info *info)
+ubicom32fdpic_elf_create_dynamic_sections (bfd *abfd, struct bfd_link_info *info)
 {  flagword flags, pltflags;
   asection *s;
   const struct elf_backend_data *bed = get_elf_backend_data (abfd);
 
   /* We need to create .plt, .rel[a].plt, .got, .got.plt, .dynbss, and
      .rel[a].bss sections.  */
-  DPRINTF(" ubicom32pic_elf_create_dynamic_sections %p %p\n", abfd, info);
+  DPRINTF(" ubicom32fdpic_elf_create_dynamic_sections %p %p\n", abfd, info);
 
   flags = (SEC_ALLOC | SEC_LOAD | SEC_HAS_CONTENTS | SEC_IN_MEMORY
 	   | SEC_LINKER_CREATED);
@@ -3061,7 +3060,7 @@ ubicom32pic_elf_create_dynamic_sections (bfd *abfd, struct bfd_link_info *info)
       || ! bfd_set_section_alignment (abfd, s, bed->plt_alignment))
     return FALSE;
   /* Blackfin-specific: remember it.  */
-  ubicom32pic_plt_section (info) = s;
+  ubicom32fdpic_plt_section (info) = s;
 
   if (bed->want_plt_sym)
     {
@@ -3089,17 +3088,17 @@ ubicom32pic_elf_create_dynamic_sections (bfd *abfd, struct bfd_link_info *info)
       || ! bfd_set_section_alignment (abfd, s, bed->s->log_file_align))
     return FALSE;
   /* Blackfin-specific: remember it.  */
-  ubicom32pic_pltrel_section (info) = s;
+  ubicom32fdpic_pltrel_section (info) = s;
 
   /* Blackfin-specific: we want to create the GOT in the Blackfin way.  */
-  if (! ubicom32pic_elf_create_got_section (abfd, info))
+  if (! ubicom32fdpic_elf_create_got_section (abfd, info))
     return FALSE;
 
   /* Blackfin-specific: make sure we created everything we wanted.  */
-  BFD_ASSERT (ubicom32pic_got_section (info) && ubicom32pic_gotrel_section (info)
-	      /* && ubicom32pic_gotfixup_section (info) */
-	      && ubicom32pic_plt_section (info)
-	      && ubicom32pic_pltrel_section (info));
+  BFD_ASSERT (ubicom32fdpic_got_section (info) && ubicom32fdpic_gotrel_section (info)
+	      /* && ubicom32fdpic_gotfixup_section (info) */
+	      && ubicom32fdpic_plt_section (info)
+	      && ubicom32fdpic_pltrel_section (info));
 
   if (bed->want_dynbss)
     {
@@ -3143,10 +3142,10 @@ ubicom32pic_elf_create_dynamic_sections (bfd *abfd, struct bfd_link_info *info)
 /* We need dynamic symbols for every section, since segments can
    relocate independently.  */
 static bfd_boolean
-ubicom32pic_elf_link_omit_section_dynsym (bfd *output_bfd ATTRIBUTE_UNUSED,
-				    struct bfd_link_info *info
-				    ATTRIBUTE_UNUSED,
-				    asection *p ATTRIBUTE_UNUSED)
+ubicom32fdpic_elf_link_omit_section_dynsym (bfd *output_bfd ATTRIBUTE_UNUSED,
+					    struct bfd_link_info *info
+					    ATTRIBUTE_UNUSED,
+					    asection *p ATTRIBUTE_UNUSED)
 {
   switch (elf_section_data (p)->this_hdr.sh_type)
     {
@@ -3174,15 +3173,15 @@ ubicom32pic_elf_link_omit_section_dynsym (bfd *output_bfd ATTRIBUTE_UNUSED,
 
 */
 static bfd_boolean
-ubicom32pic_elf_check_relocs (bfd *abfd, struct bfd_link_info *info,
-			asection *sec, const Elf_Internal_Rela *relocs)
+ubicom32fdpic_elf_check_relocs (bfd *abfd, struct bfd_link_info *info,
+				asection *sec, const Elf_Internal_Rela *relocs)
 {
   Elf_Internal_Shdr *symtab_hdr;
   struct elf_link_hash_entry **sym_hashes, **sym_hashes_end;
   const Elf_Internal_Rela *rel;
   const Elf_Internal_Rela *rel_end;
   bfd *dynobj;
-  struct ubicom32pic_relocs_info *picrel;
+  struct ubicom32fdpic_relocs_info *picrel;
 
   if (info->relocatable)
     return TRUE;
@@ -3222,7 +3221,7 @@ ubicom32pic_elf_check_relocs (bfd *abfd, struct bfd_link_info *info,
 	  if (IS_FDPIC (abfd) && ! dynobj)
 	    {
 	      elf_hash_table (info)->dynobj = dynobj = abfd;
-	      if (! ubicom32pic_elf_create_got_section (abfd, info))
+	      if (! ubicom32fdpic_elf_create_got_section (abfd, info))
 		return FALSE;
 	    }
 	  if (! IS_FDPIC (abfd))
@@ -3243,14 +3242,14 @@ ubicom32pic_elf_check_relocs (bfd *abfd, struct bfd_link_info *info,
 		    break;
 		  }
 	      picrel
-		= ubicom32pic_relocs_info_for_global (ubicom32pic_relocs_info (info),
-						      abfd, h,
-						      rel->r_addend, INSERT);
+		= ubicom32fdpic_relocs_info_for_global (ubicom32fdpic_relocs_info (info),
+							abfd, h,
+							rel->r_addend, INSERT);
 	    }
 	  else
-	    picrel = ubicom32pic_relocs_info_for_local (ubicom32pic_relocs_info (info),
-							abfd, r_symndx,
-							rel->r_addend, INSERT);
+	    picrel = ubicom32fdpic_relocs_info_for_local (ubicom32fdpic_relocs_info (info),
+							  abfd, r_symndx,
+							  rel->r_addend, INSERT);
 	  if (! picrel)
 	    return FALSE;
 	  break;
@@ -3278,7 +3277,7 @@ ubicom32pic_elf_check_relocs (bfd *abfd, struct bfd_link_info *info,
 
 	  picrel->sym++;
 	  if (bfd_get_section_flags (abfd, sec) & SEC_ALLOC)
-	  picrel->relocs32++;
+	    picrel->relocs32++;
 	  break;
 
 	case R_UBICOM32_GOTOFFSET_HI:
@@ -3302,15 +3301,15 @@ ubicom32pic_elf_check_relocs (bfd *abfd, struct bfd_link_info *info,
 	  picrel->relocsfd++;
 	  break;
 
-	/* This relocation describes the C++ object vtable hierarchy.
-	   Reconstruct it for later use during GC.  */
+	  /* This relocation describes the C++ object vtable hierarchy.
+	     Reconstruct it for later use during GC.  */
 	case R_UBICOM32_GNU_VTINHERIT:
 	  if (!bfd_elf_gc_record_vtinherit (abfd, sec, h, rel->r_offset))
 	    return FALSE;
 	  break;
 
-	/* This relocation describes which C++ vtable entries are actually
-	   used.  Record for later use during GC.  */
+	  /* This relocation describes which C++ vtable entries are actually
+	     used.  Record for later use during GC.  */
 	case R_UBICOM32_GNU_VTENTRY:
 	  if (!bfd_elf_gc_record_vtentry (abfd, sec, h, rel->r_addend))
 	    return FALSE;
@@ -3340,15 +3339,15 @@ ubicom32pic_elf_check_relocs (bfd *abfd, struct bfd_link_info *info,
    we've made a potentially-destructive change to the hash table, so
    the traversal must be restarted.  */
 static int
-ubicom32pic_resolve_final_relocs_info (void **entryp, void *p)
+ubicom32fdpic_resolve_final_relocs_info (void **entryp, void *p)
 {
-  struct ubicom32pic_relocs_info *entry = *entryp;
+  struct ubicom32fdpic_relocs_info *entry = *entryp;
   htab_t *htab = p;
 
   if (entry->symndx == -1)
     {
       struct elf_link_hash_entry *h = entry->d.h;
-      struct ubicom32pic_relocs_info *oentry;
+      struct ubicom32fdpic_relocs_info *oentry;
 
       while (h->root.type == bfd_link_hash_indirect
 	     || h->root.type == bfd_link_hash_warning)
@@ -3357,13 +3356,13 @@ ubicom32pic_resolve_final_relocs_info (void **entryp, void *p)
       if (entry->d.h == h)
 	return 1;
 
-      oentry = ubicom32pic_relocs_info_for_global (*htab, 0, h, entry->addend,
-						NO_INSERT);
+      oentry = ubicom32fdpic_relocs_info_for_global (*htab, 0, h, entry->addend,
+						     NO_INSERT);
 
       if (oentry)
 	{
 	  /* Merge the two entries.  */
-	  ubicom32pic_pic_merge_early_relocs_info (oentry, entry);
+	  ubicom32fdpic_pic_merge_early_relocs_info (oentry, entry);
 	  htab_clear_slot (*htab, entryp);
 	  return 1;
 	}
@@ -3393,10 +3392,10 @@ ubicom32pic_resolve_final_relocs_info (void **entryp, void *p)
    entries (or referenced by 32-bit offsets), as well as PLT entries
    and lazy PLT entries.  */
 static int
-ubicom32pic_assign_plt_entries (void **entryp, void *info_)
+ubicom32fdpic_assign_plt_entries (void **entryp, void *info_)
 {
-  struct ubicom32pic_relocs_info *entry = *entryp;
-  struct ubicom32pic_dynamic_got_plt_info *dinfo = info_;
+  struct ubicom32fdpic_relocs_info *entry = *entryp;
+  struct ubicom32fdpic_dynamic_got_plt_info *dinfo = info_;
 
   if (entry->privfd && entry->fd_entry == 0)
     {
@@ -3421,10 +3420,10 @@ ubicom32pic_assign_plt_entries (void **entryp, void *info_)
 /* Assign GOT offsets for every GOT entry and function descriptor.
    Doing everything in a single pass is tricky.  */
 static int
-ubicom32pic_assign_got_entries (void **entryp, void *info_)
+ubicom32fdpic_assign_got_entries (void **entryp, void *info_)
 {
-  struct ubicom32pic_relocs_info *entry = *entryp;
-  struct ubicom32pic_dynamic_got_plt_info *dinfo = info_;
+  struct ubicom32fdpic_relocs_info *entry = *entryp;
+  struct ubicom32fdpic_dynamic_got_plt_info *dinfo = info_;
 
   if (entry->gotoffset_lo || entry->gotoffset_hi)
     {
@@ -3459,12 +3458,12 @@ ubicom32pic_assign_got_entries (void **entryp, void *info_)
 /* Set the sizes of the dynamic sections.  */
 
 static bfd_boolean
-ubicom32pic_elf_size_dynamic_sections (bfd *output_bfd,
-				      struct bfd_link_info *info)
+ubicom32fdpic_elf_size_dynamic_sections (bfd *output_bfd,
+					 struct bfd_link_info *info)
 {
   bfd *dynobj;
   asection *s;
-  struct ubicom32pic_dynamic_got_plt_info gpinfo;
+  struct ubicom32fdpic_dynamic_got_plt_info gpinfo;
 
   dynobj = elf_hash_table (info)->dynobj;
   BFD_ASSERT (dynobj != NULL);
@@ -3486,15 +3485,15 @@ ubicom32pic_elf_size_dynamic_sections (bfd *output_bfd,
 
   for (;;)
     {
-      htab_t relocs = ubicom32pic_relocs_info (info);
+      htab_t relocs = ubicom32fdpic_relocs_info (info);
 
-      htab_traverse (relocs, ubicom32pic_resolve_final_relocs_info, &relocs);
+      htab_traverse (relocs, ubicom32fdpic_resolve_final_relocs_info, &relocs);
 
-      if (relocs == ubicom32pic_relocs_info (info))
+      if (relocs == ubicom32fdpic_relocs_info (info))
 	break;
     }
 
-  htab_traverse (ubicom32pic_relocs_info (info), ubicom32pic_count_got_plt_entries,
+  htab_traverse (ubicom32fdpic_relocs_info (info), ubicom32fdpic_count_got_plt_entries,
 		 &gpinfo.g);
 
   /* At this point we know how many PLT entries we need. We know how many got entries we need and the total number of function descriptors in this link. */
@@ -3508,75 +3507,75 @@ ubicom32pic_elf_size_dynamic_sections (bfd *output_bfd,
 				   We will decrement this by LZPLT_NORMAL_SIZE each time we allocate. */
 
   /* Now assign (most) GOT offsets.  */
-  htab_traverse (ubicom32pic_relocs_info (info), ubicom32pic_assign_got_entries,
+  htab_traverse (ubicom32fdpic_relocs_info (info), ubicom32fdpic_assign_got_entries,
 		 &gpinfo);
 
 
-  ubicom32pic_got_section (info)->size = gpinfo.total_fdplt + gpinfo.total_got + 12;
+  ubicom32fdpic_got_section (info)->size = gpinfo.total_fdplt + gpinfo.total_got + 12;
 
   DPRINTF("GOT size = fd=%d, got=%d\n", gpinfo.total_fdplt, gpinfo.total_got);
 
-  if (ubicom32pic_got_section (info)->size == 0)
-    ubicom32pic_got_section (info)->flags |= SEC_EXCLUDE;
-  else if (ubicom32pic_got_section (info)->size == 12
+  if (ubicom32fdpic_got_section (info)->size == 0)
+    ubicom32fdpic_got_section (info)->flags |= SEC_EXCLUDE;
+  else if (ubicom32fdpic_got_section (info)->size == 12
 	   && ! elf_hash_table (info)->dynamic_sections_created)
     {
-      ubicom32pic_got_section (info)->flags |= SEC_EXCLUDE;
-      ubicom32pic_got_section (info)->size = 0;
+      ubicom32fdpic_got_section (info)->flags |= SEC_EXCLUDE;
+      ubicom32fdpic_got_section (info)->size = 0;
     }
   else
     {
-      DPRINTF(" Alloc GOT size = %d\n", ubicom32pic_got_section (info)->size);
-      ubicom32pic_got_section (info)->contents =
+      DPRINTF(" Alloc GOT size = %d\n", ubicom32fdpic_got_section (info)->size);
+      ubicom32fdpic_got_section (info)->contents =
 	(bfd_byte *) bfd_zalloc (dynobj,
-				 ubicom32pic_got_section (info)->size);
-      if (ubicom32pic_got_section (info)->contents == NULL)
+				 ubicom32fdpic_got_section (info)->size);
+      if (ubicom32fdpic_got_section (info)->contents == NULL)
 	return FALSE;
     }
 
   if (elf_hash_table (info)->dynamic_sections_created)
     /* Subtract the number of lzplt entries, since those will generate
        relocations in the pltrel section.  */
-    ubicom32pic_gotrel_section (info)->size =
+    ubicom32fdpic_gotrel_section (info)->size =
       (gpinfo.g.relocs - gpinfo.g.lzplt / LZPLT_NORMAL_SIZE)
       * get_elf_backend_data (output_bfd)->s->sizeof_rel;
   else
     BFD_ASSERT (gpinfo.g.relocs == 0);
-  if (ubicom32pic_gotrel_section (info)->size == 0)
-    ubicom32pic_gotrel_section (info)->flags |= SEC_EXCLUDE;
+  if (ubicom32fdpic_gotrel_section (info)->size == 0)
+    ubicom32fdpic_gotrel_section (info)->flags |= SEC_EXCLUDE;
   else
     {
-      ubicom32pic_gotrel_section (info)->contents =
+      ubicom32fdpic_gotrel_section (info)->contents =
 	(bfd_byte *) bfd_zalloc (dynobj,
-				 ubicom32pic_gotrel_section (info)->size);
-      if (ubicom32pic_gotrel_section (info)->contents == NULL)
+				 ubicom32fdpic_gotrel_section (info)->size);
+      if (ubicom32fdpic_gotrel_section (info)->contents == NULL)
 	return FALSE;
     }
 
-  ubicom32pic_gotfixup_section (info)->size = (gpinfo.g.fixups + 1) * 4;
-  if (ubicom32pic_gotfixup_section (info)->size == 0)
-    ubicom32pic_gotfixup_section (info)->flags |= SEC_EXCLUDE;
+  ubicom32fdpic_gotfixup_section (info)->size = (gpinfo.g.fixups + 1) * 4;
+  if (ubicom32fdpic_gotfixup_section (info)->size == 0)
+    ubicom32fdpic_gotfixup_section (info)->flags |= SEC_EXCLUDE;
   else
     {
-      ubicom32pic_gotfixup_section (info)->contents =
+      ubicom32fdpic_gotfixup_section (info)->contents =
 	(bfd_byte *) bfd_zalloc (dynobj,
-				 ubicom32pic_gotfixup_section (info)->size);
-      if (ubicom32pic_gotfixup_section (info)->contents == NULL)
+				 ubicom32fdpic_gotfixup_section (info)->size);
+      if (ubicom32fdpic_gotfixup_section (info)->contents == NULL)
 	return FALSE;
     }
 
   if (elf_hash_table (info)->dynamic_sections_created)
     {
-      ubicom32pic_pltrel_section (info)->size =
+      ubicom32fdpic_pltrel_section (info)->size =
 	gpinfo.g.lzplt / LZPLT_NORMAL_SIZE * get_elf_backend_data (output_bfd)->s->sizeof_rel;
-      if (ubicom32pic_pltrel_section (info)->size == 0)
-	ubicom32pic_pltrel_section (info)->flags |= SEC_EXCLUDE;
+      if (ubicom32fdpic_pltrel_section (info)->size == 0)
+	ubicom32fdpic_pltrel_section (info)->flags |= SEC_EXCLUDE;
       else
 	{
-	  ubicom32pic_pltrel_section (info)->contents =
+	  ubicom32fdpic_pltrel_section (info)->contents =
 	    (bfd_byte *) bfd_zalloc (dynobj,
-				     ubicom32pic_pltrel_section (info)->size);
-	  if (ubicom32pic_pltrel_section (info)->contents == NULL)
+				     ubicom32fdpic_pltrel_section (info)->size);
+	  if (ubicom32fdpic_pltrel_section (info)->contents == NULL)
 	    return FALSE;
 	}
     }
@@ -3586,53 +3585,53 @@ ubicom32pic_elf_size_dynamic_sections (bfd *output_bfd,
   if (elf_hash_table (info)->dynamic_sections_created)
     {
       DPRINTF(" PLT size = %d\n", (gpinfo.g.lzplt + 4));
-      ubicom32pic_plt_section (info)->size = (gpinfo.g.lzplt + 4);
+      ubicom32fdpic_plt_section (info)->size = (gpinfo.g.lzplt + 4);
     }
 
   /* Save information that we're going to need to generate GOT and PLT
      entries.  */
-  ubicom32pic_got_initial_offset (info) = gpinfo.total_fdplt;
+  ubicom32fdpic_got_initial_offset (info) = gpinfo.total_fdplt;
 
   if (get_elf_backend_data (output_bfd)->want_got_sym)
     elf_hash_table (info)->hgot->root.u.def.value
-      += ubicom32pic_got_initial_offset (info);
+      += ubicom32fdpic_got_initial_offset (info);
 
   /* Allocate the PLT section contents.  */
   if (elf_hash_table (info)->dynamic_sections_created)
     {
-      if (ubicom32pic_plt_section (info)->size == 4)
+      if (ubicom32fdpic_plt_section (info)->size == 4)
 	{
-	  ubicom32pic_plt_section (info)->flags |= SEC_EXCLUDE;
-	  ubicom32pic_plt_section (info)->size = 0;
+	  ubicom32fdpic_plt_section (info)->flags |= SEC_EXCLUDE;
+	  ubicom32fdpic_plt_section (info)->size = 0;
 	}
       else
 	{
 	  DPRINTF(" Alloc PLT size = %d\n", (gpinfo.g.lzplt + 4));
-	  ubicom32pic_plt_section (info)->contents =
+	  ubicom32fdpic_plt_section (info)->contents =
 	    (bfd_byte *) bfd_zalloc (dynobj,
-				     ubicom32pic_plt_section (info)->size);
-	  if (ubicom32pic_plt_section (info)->contents == NULL)
+				     ubicom32fdpic_plt_section (info)->size);
+	  if (ubicom32fdpic_plt_section (info)->contents == NULL)
 	    return FALSE;
 	}
     }
 
-  htab_traverse (ubicom32pic_relocs_info (info), ubicom32pic_assign_plt_entries,
+  htab_traverse (ubicom32fdpic_relocs_info (info), ubicom32fdpic_assign_plt_entries,
 		 &gpinfo);
 
 
   if (elf_hash_table (info)->dynamic_sections_created)
     {
-      if (ubicom32pic_got_section (info)->size)
+      if (ubicom32fdpic_got_section (info)->size)
 	if (!_bfd_elf_add_dynamic_entry (info, DT_PLTGOT, 0))
 	  return FALSE;
 
-      if (ubicom32pic_pltrel_section (info)->size)
+      if (ubicom32fdpic_pltrel_section (info)->size)
 	if (!_bfd_elf_add_dynamic_entry (info, DT_PLTRELSZ, 0)
 	    || !_bfd_elf_add_dynamic_entry (info, DT_PLTREL, DT_REL)
 	    || !_bfd_elf_add_dynamic_entry (info, DT_JMPREL, 0))
 	  return FALSE;
 
-      if (ubicom32pic_gotrel_section (info)->size)
+      if (ubicom32fdpic_gotrel_section (info)->size)
 	if (!_bfd_elf_add_dynamic_entry (info, DT_REL, 0)
 	    || !_bfd_elf_add_dynamic_entry (info, DT_RELSZ, 0)
 	    || !_bfd_elf_add_dynamic_entry (info, DT_RELENT,
@@ -3656,7 +3655,7 @@ ubicom32pic_elf_size_dynamic_sections (bfd *output_bfd,
    regular object.  */
 
 static bfd_boolean
-ubicom32pic_elf_adjust_dynamic_symbol
+ubicom32fdpic_elf_adjust_dynamic_symbol
 (struct bfd_link_info *info ATTRIBUTE_UNUSED,
  struct elf_link_hash_entry *h ATTRIBUTE_UNUSED)
 {
@@ -3686,8 +3685,8 @@ ubicom32pic_elf_adjust_dynamic_symbol
 }
 
 static bfd_boolean
-ubicom32pic_elf_always_size_sections (bfd *output_bfd,
-				     struct bfd_link_info *info)
+ubicom32fdpic_elf_always_size_sections (bfd *output_bfd,
+					struct bfd_link_info *info)
 {
   if (!info->relocatable)
     {
@@ -3723,44 +3722,44 @@ ubicom32pic_elf_always_size_sections (bfd *output_bfd,
 }
 
 static bfd_boolean
-ubicom32pic_elf_finish_dynamic_sections (bfd *output_bfd,
-					struct bfd_link_info *info)
+ubicom32fdpic_elf_finish_dynamic_sections (bfd *output_bfd,
+					   struct bfd_link_info *info)
 {
   bfd *dynobj;
   asection *sdyn;
 
   dynobj = elf_hash_table (info)->dynobj;
 
-  if (ubicom32pic_got_section (info))
+  if (ubicom32fdpic_got_section (info))
     {
-      BFD_ASSERT (ubicom32pic_gotrel_section (info)->size
-		  == (ubicom32pic_gotrel_section (info)->reloc_count
+      BFD_ASSERT (ubicom32fdpic_gotrel_section (info)->size
+		  == (ubicom32fdpic_gotrel_section (info)->reloc_count
 		      * sizeof (Elf32_External_Rel)));
 
-      if (ubicom32pic_gotfixup_section (info))
+      if (ubicom32fdpic_gotfixup_section (info))
 	{
 	  struct elf_link_hash_entry *hgot = elf_hash_table (info)->hgot;
 	  bfd_vma got_value = hgot->root.u.def.value
 	    + hgot->root.u.def.section->output_section->vma
 	    + hgot->root.u.def.section->output_offset;
 
-	  ubicom32pic_add_rofixup (output_bfd, ubicom32pic_gotfixup_section (info),
-				 got_value, 0);
+	  ubicom32fdpic_add_rofixup (output_bfd, ubicom32fdpic_gotfixup_section (info),
+				     got_value, 0);
 
-	  if (ubicom32pic_gotfixup_section (info)->size
-	      != (ubicom32pic_gotfixup_section (info)->reloc_count * 4))
+	  if (ubicom32fdpic_gotfixup_section (info)->size
+	      != (ubicom32fdpic_gotfixup_section (info)->reloc_count * 4))
 	    {
 	      (*_bfd_error_handler)
 		("LINKER BUG: .rofixup section size mismatch Size %d, should be %d ",
-		 ubicom32pic_gotfixup_section (info)->size, ubicom32pic_gotfixup_section (info)->reloc_count * 4);
+		 ubicom32fdpic_gotfixup_section (info)->size, ubicom32fdpic_gotfixup_section (info)->reloc_count * 4);
 	      return FALSE;
 	    }
 	}
     }
   if (elf_hash_table (info)->dynamic_sections_created)
     {
-      BFD_ASSERT (ubicom32pic_pltrel_section (info)->size
-		  == (ubicom32pic_pltrel_section (info)->reloc_count
+      BFD_ASSERT (ubicom32fdpic_pltrel_section (info)->size
+		  == (ubicom32fdpic_pltrel_section (info)->reloc_count
 		      * sizeof (Elf32_External_Rel)));
     }
 
@@ -3788,21 +3787,21 @@ ubicom32pic_elf_finish_dynamic_sections (bfd *output_bfd,
 	      break;
 
 	    case DT_PLTGOT:
-	      dyn.d_un.d_ptr = ubicom32pic_got_section (info)->output_section->vma
-		+ ubicom32pic_got_section (info)->output_offset
-		+ ubicom32pic_got_initial_offset (info);
+	      dyn.d_un.d_ptr = ubicom32fdpic_got_section (info)->output_section->vma
+		+ ubicom32fdpic_got_section (info)->output_offset
+		+ ubicom32fdpic_got_initial_offset (info);
 	      bfd_elf32_swap_dyn_out (output_bfd, &dyn, dyncon);
 	      break;
 
 	    case DT_JMPREL:
-	      dyn.d_un.d_ptr = ubicom32pic_pltrel_section (info)
+	      dyn.d_un.d_ptr = ubicom32fdpic_pltrel_section (info)
 		->output_section->vma
-		+ ubicom32pic_pltrel_section (info)->output_offset;
+		+ ubicom32fdpic_pltrel_section (info)->output_offset;
 	      bfd_elf32_swap_dyn_out (output_bfd, &dyn, dyncon);
 	      break;
 
 	    case DT_PLTRELSZ:
-	      dyn.d_un.d_val = ubicom32pic_pltrel_section (info)->size;
+	      dyn.d_un.d_val = ubicom32fdpic_pltrel_section (info)->size;
 	      bfd_elf32_swap_dyn_out (output_bfd, &dyn, dyncon);
 	      break;
 	    }
@@ -3814,7 +3813,7 @@ ubicom32pic_elf_finish_dynamic_sections (bfd *output_bfd,
 
 /* Perform any actions needed for dynamic symbols.  */
 static bfd_boolean
-ubicom32pic_elf_finish_dynamic_symbol
+ubicom32fdpic_elf_finish_dynamic_symbol
 (bfd *output_bfd ATTRIBUTE_UNUSED,
  struct bfd_link_info *info ATTRIBUTE_UNUSED,
  struct elf_link_hash_entry *h ATTRIBUTE_UNUSED,
@@ -3824,8 +3823,8 @@ ubicom32pic_elf_finish_dynamic_symbol
 }
 
 static bfd_boolean
-ubicom32pic_elf_modify_program_headers (bfd *output_bfd,
-					struct bfd_link_info *info)
+ubicom32fdpic_elf_modify_program_headers (bfd *output_bfd,
+					  struct bfd_link_info *info)
 {
   struct elf_obj_tdata *tdata = elf_tdata (output_bfd);
   struct elf_segment_map *m;
@@ -3867,16 +3866,16 @@ ubicom32pic_elf_modify_program_headers (bfd *output_bfd,
 }
 
 static bfd_boolean
-ubicom32pic_elf_gc_sweep_hook (bfd *abfd,
-			 struct bfd_link_info *info,
-			 asection *sec,
-			 const Elf_Internal_Rela *relocs)
+ubicom32fdpic_elf_gc_sweep_hook (bfd *abfd,
+				 struct bfd_link_info *info,
+				 asection *sec,
+				 const Elf_Internal_Rela *relocs)
 {
   Elf_Internal_Shdr *symtab_hdr;
   struct elf_link_hash_entry **sym_hashes, **sym_hashes_end;
   const Elf_Internal_Rela *rel;
   const Elf_Internal_Rela *rel_end;
-  struct ubicom32pic_relocs_info *picrel;
+  struct ubicom32fdpic_relocs_info *picrel;
 
   BFD_ASSERT (IS_FDPIC (abfd));
 
@@ -3899,13 +3898,13 @@ ubicom32pic_elf_gc_sweep_hook (bfd *abfd,
 	h = sym_hashes[r_symndx - symtab_hdr->sh_info];
 
       if (h != NULL)
-	picrel = ubicom32pic_relocs_info_for_global (ubicom32pic_relocs_info (info),
-						   abfd, h,
-						   rel->r_addend, NO_INSERT);
+	picrel = ubicom32fdpic_relocs_info_for_global (ubicom32fdpic_relocs_info (info),
+						       abfd, h,
+						       rel->r_addend, NO_INSERT);
       else
-	picrel = ubicom32pic_relocs_info_for_local (ubicom32pic_relocs_info
-						  (info), abfd, r_symndx,
-						  rel->r_addend, NO_INSERT);
+	picrel = ubicom32fdpic_relocs_info_for_local (ubicom32fdpic_relocs_info
+						      (info), abfd, r_symndx,
+						      rel->r_addend, NO_INSERT);
 
       if (!picrel)
 	return TRUE;
@@ -3948,7 +3947,7 @@ ubicom32pic_elf_gc_sweep_hook (bfd *abfd,
    shared libraries into pcrel within the given input section.  */
 
 static bfd_boolean
-ubicom32pic_elf_use_relative_eh_frame
+ubicom32fdpic_elf_use_relative_eh_frame
 (bfd *input_bfd ATTRIBUTE_UNUSED,
  struct bfd_link_info *info ATTRIBUTE_UNUSED,
  asection *eh_frame_section ATTRIBUTE_UNUSED)
@@ -3960,24 +3959,24 @@ ubicom32pic_elf_use_relative_eh_frame
 /* Adjust the contents of an eh_frame_hdr section before they're output.  */
 
 static bfd_byte
-ubicom32pic_elf_encode_eh_address (bfd *abfd,
-				struct bfd_link_info *info,
-				asection *osec, bfd_vma offset,
-				asection *loc_sec, bfd_vma loc_offset,
-				bfd_vma *encoded)
+ubicom32fdpic_elf_encode_eh_address (bfd *abfd,
+				     struct bfd_link_info *info,
+				     asection *osec, bfd_vma offset,
+				     asection *loc_sec, bfd_vma loc_offset,
+				     bfd_vma *encoded)
 {
   struct elf_link_hash_entry *h;
 
   h = elf_hash_table (info)->hgot;
   BFD_ASSERT (h && h->root.type == bfd_link_hash_defined);
 
-  if (! h || (ubicom32pic_osec_to_segment (abfd, osec)
-	      == ubicom32pic_osec_to_segment (abfd, loc_sec->output_section)))
+  if (! h || (ubicom32fdpic_osec_to_segment (abfd, osec)
+	      == ubicom32fdpic_osec_to_segment (abfd, loc_sec->output_section)))
     return _bfd_elf_encode_eh_address (abfd, info, osec, offset,
 				       loc_sec, loc_offset, encoded);
 
-  BFD_ASSERT (ubicom32pic_osec_to_segment (abfd, osec)
-	      == (ubicom32pic_osec_to_segment
+  BFD_ASSERT (ubicom32fdpic_osec_to_segment (abfd, osec)
+	      == (ubicom32fdpic_osec_to_segment
 		  (abfd, h->root.u.def.section->output_section)));
 
   *encoded = osec->vma + offset
@@ -3988,7 +3987,7 @@ ubicom32pic_elf_encode_eh_address (bfd *abfd,
   return DW_EH_PE_datarel | DW_EH_PE_sdata4;
 }
 static bfd_boolean
-ubicom32pic_elf_copy_private_bfd_data (bfd *ibfd, bfd *obfd)
+ubicom32fdpic_elf_copy_private_bfd_data (bfd *ibfd, bfd *obfd)
 {
   unsigned i;
 
@@ -4032,14 +4031,14 @@ ubicom32pic_elf_copy_private_bfd_data (bfd *ibfd, bfd *obfd)
 }
 
 static bfd_boolean
-ubicom32pic_elf_relocate_section (bfd * output_bfd,
-			    struct bfd_link_info *info,
-			    bfd * input_bfd,
-			    asection * input_section,
-			    bfd_byte * contents,
-			    Elf_Internal_Rela * relocs,
-			    Elf_Internal_Sym * local_syms,
-			    asection ** local_sections)
+ubicom32fdpic_elf_relocate_section (bfd * output_bfd,
+				    struct bfd_link_info *info,
+				    bfd * input_bfd,
+				    asection * input_section,
+				    bfd_byte * contents,
+				    Elf_Internal_Rela * relocs,
+				    Elf_Internal_Sym * local_syms,
+				    asection ** local_sections)
 {
   Elf_Internal_Shdr *symtab_hdr;
   struct elf_link_hash_entry **sym_hashes;
@@ -4056,18 +4055,18 @@ ubicom32pic_elf_relocate_section (bfd * output_bfd,
   sym_hashes = elf_sym_hashes (input_bfd);
   relend     = relocs + input_section->reloc_count;
 
-  isec_segment = ubicom32pic_osec_to_segment (output_bfd,
-					     input_section->output_section);
-  if (IS_FDPIC (output_bfd) && ubicom32pic_got_section (info))
-    got_segment = ubicom32pic_osec_to_segment (output_bfd,
-					      ubicom32pic_got_section (info)
-					      ->output_section);
+  isec_segment = ubicom32fdpic_osec_to_segment (output_bfd,
+						input_section->output_section);
+  if (IS_FDPIC (output_bfd) && ubicom32fdpic_got_section (info))
+    got_segment = ubicom32fdpic_osec_to_segment (output_bfd,
+						 ubicom32fdpic_got_section (info)
+						 ->output_section);
   else
     got_segment = -1;
   if (IS_FDPIC (output_bfd) && elf_hash_table (info)->dynamic_sections_created)
-    plt_segment = ubicom32pic_osec_to_segment (output_bfd,
-					      ubicom32pic_plt_section (info)
-					      ->output_section);
+    plt_segment = ubicom32fdpic_osec_to_segment (output_bfd,
+						 ubicom32fdpic_plt_section (info)
+						 ->output_section);
   else
     plt_segment = -1;
 
@@ -4083,7 +4082,7 @@ ubicom32pic_elf_relocate_section (bfd * output_bfd,
       const char * name = NULL;
       int r_type;
       asection *osec;
-      struct ubicom32pic_relocs_info *picrel;
+      struct ubicom32fdpic_relocs_info *picrel;
       bfd_vma orig_addend = rel->r_addend;
 
       r_type = ELF32_R_TYPE (rel->r_info);
@@ -4129,7 +4128,7 @@ ubicom32pic_elf_relocate_section (bfd * output_bfd,
 
 	  if ((h->root.type == bfd_link_hash_defined
 	       || h->root.type == bfd_link_hash_defweak)
-	      && ! UBICOM32PIC_SYM_LOCAL (info, h))
+	      && ! UBICOM32FDPIC_SYM_LOCAL (info, h))
 	    {
 	      sec = NULL;
 	      relocation = 0;
@@ -4177,22 +4176,22 @@ ubicom32pic_elf_relocate_section (bfd * output_bfd,
 	case R_UBICOM32_FUNCDESC_GOTOFFSET_LO:
 	case R_UBICOM32_FUNCDESC_GOTOFFSET_HI:
 	  if (h != NULL)
-	    picrel = ubicom32pic_relocs_info_for_global (ubicom32pic_relocs_info
-						       (info), input_bfd, h,
-						       orig_addend, INSERT);
+	    picrel = ubicom32fdpic_relocs_info_for_global (ubicom32fdpic_relocs_info
+							   (info), input_bfd, h,
+							   orig_addend, INSERT);
 	  else
 	    /* In order to find the entry we created before, we must
 	       use the original addend, not the one that may have been
 	       modified by _bfd_elf_rela_local_sym().  */
-	    picrel = ubicom32pic_relocs_info_for_local (ubicom32pic_relocs_info
-						      (info), input_bfd, r_symndx,
-						      orig_addend, INSERT);
+	    picrel = ubicom32fdpic_relocs_info_for_local (ubicom32fdpic_relocs_info
+							  (info), input_bfd, r_symndx,
+							  orig_addend, INSERT);
 	  if (! picrel)
 	    return FALSE;
 
-	  if (!ubicom32pic_emit_got_relocs_plt_entries (picrel, output_bfd, info,
-						       osec, sym,
-						       rel->r_addend))
+	  if (!ubicom32fdpic_emit_got_relocs_plt_entries (picrel, output_bfd, info,
+							  osec, sym,
+							  rel->r_addend))
 	    {
 	      (*_bfd_error_handler)
 		(_("%B: relocation at `%A+0x%x' references symbol `%s' with nonzero addend"),
@@ -4211,10 +4210,10 @@ ubicom32pic_elf_relocate_section (bfd * output_bfd,
 	default:
 	non_fdpic:
 	  picrel = NULL;
-	  //printf("h = 0x%x %d\n", h, UBICOM32PIC_SYM_LOCAL (info, h));
-	  if (h && ! UBICOM32PIC_SYM_LOCAL (info, h))
+	  //printf("h = 0x%x %d\n", h, UBICOM32FDPIC_SYM_LOCAL (info, h));
+	  if (h && ! UBICOM32FDPIC_SYM_LOCAL (info, h))
 	    {
-	      printf("h = 0x%x %d\n", h, UBICOM32PIC_SYM_LOCAL (info, h));
+	      printf("h = 0x%x %d\n", h, UBICOM32FDPIC_SYM_LOCAL (info, h));
 	      printf("Seeing this stuff. r_type %d r_symndx %d %s %s\n", r_type, r_symndx, input_bfd->filename, input_section->name);
 	      info->callbacks->warning
 		(info, _("relocation references symbol not defined in the module"),
@@ -4239,8 +4238,8 @@ ubicom32pic_elf_relocate_section (bfd * output_bfd,
 	    check_segment[1] = isec_segment;
 	  else if (picrel->plt)
 	    {
-	      relocation = ubicom32pic_plt_section (info)->output_section->vma
-		+ ubicom32pic_plt_section (info)->output_offset
+	      relocation = ubicom32fdpic_plt_section (info)->output_section->vma
+		+ ubicom32fdpic_plt_section (info)->output_offset
 		+ picrel->plt_entry;
 
 	      /* subtract rel->addend. This will get added back in the 23pcrel howto routine. */
@@ -4257,7 +4256,7 @@ ubicom32pic_elf_relocate_section (bfd * output_bfd,
 	    check_segment[1] = check_segment[0];
 	  else
 	    check_segment[1] = sec
-	      ? ubicom32pic_osec_to_segment (output_bfd, sec->output_section)
+	      ? ubicom32fdpic_osec_to_segment (output_bfd, sec->output_section)
 	      : (unsigned)-1;
 	  break;
 
@@ -4277,7 +4276,7 @@ ubicom32pic_elf_relocate_section (bfd * output_bfd,
 	    bfd_vma addend = rel->r_addend;
 
 	    if (! (h && h->root.type == bfd_link_hash_undefweak
-		   && UBICOM32PIC_SYM_LOCAL (info, h)))
+		   && UBICOM32FDPIC_SYM_LOCAL (info, h)))
 	      {
 		/* If the symbol is dynamic and there may be dynamic
 		   symbol resolution because we are or are linked with a
@@ -4287,8 +4286,8 @@ ubicom32pic_elf_relocate_section (bfd * output_bfd,
 		   descriptor but binds locally (e.g., its visibility is
 		   protected, emit a dynamic relocation decayed to
 		   section+offset.  */
-		if (h && ! UBICOM32PIC_FUNCDESC_LOCAL (info, h)
-		    && UBICOM32PIC_SYM_LOCAL (info, h)
+		if (h && ! UBICOM32FDPIC_FUNCDESC_LOCAL (info, h)
+		    && UBICOM32FDPIC_SYM_LOCAL (info, h)
 		    && !(info->executable && !info->pie))
 		  {
 		    dynindx = elf_section_data (h->root.u.def.section
@@ -4296,7 +4295,7 @@ ubicom32pic_elf_relocate_section (bfd * output_bfd,
 		    addend += h->root.u.def.section->output_offset
 		      + h->root.u.def.value;
 		  }
-		else if (h && ! UBICOM32PIC_FUNCDESC_LOCAL (info, h))
+		else if (h && ! UBICOM32FDPIC_FUNCDESC_LOCAL (info, h))
 		  {
 		    if (addend)
 		      {
@@ -4313,10 +4312,10 @@ ubicom32pic_elf_relocate_section (bfd * output_bfd,
 		       descriptor, so reference it directly.  */
 		    BFD_ASSERT (picrel->privfd);
 		    r_type = R_UBICOM32_32; // was FUNCDESC but bfin uses 32 bit
-		    dynindx = elf_section_data (ubicom32pic_got_section (info)
+		    dynindx = elf_section_data (ubicom32fdpic_got_section (info)
 						->output_section)->dynindx;
-		    addend = ubicom32pic_got_section (info)->output_offset
-		      + ubicom32pic_got_initial_offset (info)
+		    addend = ubicom32fdpic_got_section (info)->output_offset
+		      + ubicom32fdpic_got_initial_offset (info)
 		      + picrel->fd_entry;
 		  }
 
@@ -4327,16 +4326,16 @@ ubicom32pic_elf_relocate_section (bfd * output_bfd,
 		   be zero, which means we can and should compute the
 		   address of the private descriptor ourselves.  */
 		if (info->executable && !info->pie
-		    && (!h || UBICOM32PIC_FUNCDESC_LOCAL (info, h)))
+		    && (!h || UBICOM32FDPIC_FUNCDESC_LOCAL (info, h)))
 		  {
-		    addend += ubicom32pic_got_section (info)->output_section->vma;
+		    addend += ubicom32fdpic_got_section (info)->output_section->vma;
 		    if ((bfd_get_section_flags (output_bfd,
 						input_section->output_section)
 			 & (SEC_ALLOC | SEC_LOAD)) == (SEC_ALLOC | SEC_LOAD))
 		      {
-			if (ubicom32pic_osec_readonly_p (output_bfd,
-						       input_section
-						       ->output_section))
+			if (ubicom32fdpic_osec_readonly_p (output_bfd,
+							   input_section
+							   ->output_section))
 			  {
 			    info->callbacks->warning
 			      (info,
@@ -4344,16 +4343,16 @@ ubicom32pic_elf_relocate_section (bfd * output_bfd,
 			       name, input_bfd, input_section, rel->r_offset);
 			    return FALSE;
 			  }
-			ubicom32pic_add_rofixup (output_bfd,
-					       ubicom32pic_gotfixup_section
-					       (info),
-					       _bfd_elf_section_offset
-					       (output_bfd, info,
-						input_section, rel->r_offset)
-					       + input_section
-					       ->output_section->vma
-					       + input_section->output_offset,
-					       picrel);
+			ubicom32fdpic_add_rofixup (output_bfd,
+						   ubicom32fdpic_gotfixup_section
+						   (info),
+						   _bfd_elf_section_offset
+						   (output_bfd, info,
+						    input_section, rel->r_offset)
+						   + input_section
+						   ->output_section->vma
+						   + input_section->output_offset,
+						   picrel);
 		      }
 		  }
 		else if ((bfd_get_section_flags (output_bfd,
@@ -4362,9 +4361,9 @@ ubicom32pic_elf_relocate_section (bfd * output_bfd,
 		  {
 		    bfd_vma offset;
 
-		    if (ubicom32pic_osec_readonly_p (output_bfd,
-						   input_section
-						   ->output_section))
+		    if (ubicom32fdpic_osec_readonly_p (output_bfd,
+						       input_section
+						       ->output_section))
 		      {
 			info->callbacks->warning
 			  (info,
@@ -4376,22 +4375,22 @@ ubicom32pic_elf_relocate_section (bfd * output_bfd,
 						      input_section, rel->r_offset);
 		    /* Only output a reloc for a not deleted entry.  */
 		    if (offset >= (bfd_vma) -2)
-		      ubicom32pic_add_dyn_reloc (output_bfd,
-						ubicom32pic_gotrel_section (info),
-						0,
-						R_UBICOM32_NONE,
-						dynindx, addend, picrel);
+		      ubicom32fdpic_add_dyn_reloc (output_bfd,
+						   ubicom32fdpic_gotrel_section (info),
+						   0,
+						   R_UBICOM32_NONE,
+						   dynindx, addend, picrel);
 		    else
-		      ubicom32pic_add_dyn_reloc (output_bfd,
-						ubicom32pic_gotrel_section (info),
-						offset + input_section
-						->output_section->vma
-						+ input_section->output_offset,
-						r_type,
-						dynindx, addend, picrel);
+		      ubicom32fdpic_add_dyn_reloc (output_bfd,
+						   ubicom32fdpic_gotrel_section (info),
+						   offset + input_section
+						   ->output_section->vma
+						   + input_section->output_offset,
+						   r_type,
+						   dynindx, addend, picrel);
 		  }
 		else
-		  addend += ubicom32pic_got_section (info)->output_section->vma;
+		  addend += ubicom32fdpic_got_section (info)->output_section->vma;
 	      }
 
 	    /* We want the addend in-place because dynamic
@@ -4419,7 +4418,7 @@ ubicom32pic_elf_relocate_section (bfd * output_bfd,
 
 	    /* If the symbol is dynamic but binds locally, use
 	       section+offset.  */
-	    if (h && ! UBICOM32PIC_SYM_LOCAL (info, h))
+	    if (h && ! UBICOM32FDPIC_SYM_LOCAL (info, h))
 	      {
 		if (addend && r_type == R_UBICOM32_FUNCDESC_VALUE)
 		  {
@@ -4451,7 +4450,7 @@ ubicom32pic_elf_relocate_section (bfd * output_bfd,
 	       is defined in the current link unit (which is implied
 	       by its output section not being NULL).  */
 	    if (info->executable && !info->pie
-		&& (!h || UBICOM32PIC_SYM_LOCAL (info, h)))
+		&& (!h || UBICOM32FDPIC_SYM_LOCAL (info, h)))
 	      {
 		if (osec)
 		  addend += osec->output_section->vma;
@@ -4460,9 +4459,9 @@ ubicom32pic_elf_relocate_section (bfd * output_bfd,
 					       input_section->output_section)
 			& (SEC_ALLOC | SEC_LOAD)) == (SEC_ALLOC | SEC_LOAD))
 		  {
-		    if (ubicom32pic_osec_readonly_p (output_bfd,
-						   input_section
-						   ->output_section))
+		    if (ubicom32fdpic_osec_readonly_p (output_bfd,
+						       input_section
+						       ->output_section))
 		      {
 			info->callbacks->warning
 			  (info,
@@ -4474,29 +4473,29 @@ ubicom32pic_elf_relocate_section (bfd * output_bfd,
 		      {
 			/* Only output a reloc for a not deleted entry.  */
 			if (offset >= (bfd_vma)-2)
-			  ubicom32pic_add_rofixup (output_bfd,
-						  ubicom32pic_gotfixup_section
-						  (info), -1, picrel);
+			  ubicom32fdpic_add_rofixup (output_bfd,
+						     ubicom32fdpic_gotfixup_section
+						     (info), -1, picrel);
 			else
-			  ubicom32pic_add_rofixup (output_bfd,
-						  ubicom32pic_gotfixup_section
-						  (info),
-						  offset + input_section
-						  ->output_section->vma
-						  + input_section->output_offset,
-						  picrel);
+			  ubicom32fdpic_add_rofixup (output_bfd,
+						     ubicom32fdpic_gotfixup_section
+						     (info),
+						     offset + input_section
+						     ->output_section->vma
+						     + input_section->output_offset,
+						     picrel);
 
 			if (r_type == R_UBICOM32_FUNCDESC_VALUE)
 			  {
 			    if (offset >= (bfd_vma)-2)
-			      ubicom32pic_add_rofixup
+			      ubicom32fdpic_add_rofixup
 				(output_bfd,
-				 ubicom32pic_gotfixup_section (info),
+				 ubicom32fdpic_gotfixup_section (info),
 				 -1, picrel);
 			    else
-			      ubicom32pic_add_rofixup
+			      ubicom32fdpic_add_rofixup
 				(output_bfd,
-				 ubicom32pic_gotfixup_section (info),
+				 ubicom32fdpic_gotfixup_section (info),
 				 offset + input_section->output_section->vma
 				 + input_section->output_offset + 4, picrel);
 			  }
@@ -4509,9 +4508,9 @@ ubicom32pic_elf_relocate_section (bfd * output_bfd,
 					    input_section->output_section)
 		     & (SEC_ALLOC | SEC_LOAD)) == (SEC_ALLOC | SEC_LOAD))
 		  {
-		    if (ubicom32pic_osec_readonly_p (output_bfd,
-						   input_section
-						   ->output_section))
+		    if (ubicom32fdpic_osec_readonly_p (output_bfd,
+						       input_section
+						       ->output_section))
 		      {
 			info->callbacks->warning
 			  (info,
@@ -4521,17 +4520,17 @@ ubicom32pic_elf_relocate_section (bfd * output_bfd,
 		      }
 		    /* Only output a reloc for a not deleted entry.  */
 		    if (offset >= (bfd_vma)-2)
-		      ubicom32pic_add_dyn_reloc (output_bfd,
-						ubicom32pic_gotrel_section (info),
-						0, R_UBICOM32_NONE, dynindx, addend, picrel);
+		      ubicom32fdpic_add_dyn_reloc (output_bfd,
+						   ubicom32fdpic_gotrel_section (info),
+						   0, R_UBICOM32_NONE, dynindx, addend, picrel);
 		    else
-		      ubicom32pic_add_dyn_reloc (output_bfd,
-						ubicom32pic_gotrel_section (info),
-						offset
-						+ input_section
-						->output_section->vma
-						+ input_section->output_offset,
-						r_type, dynindx, addend, picrel);
+		      ubicom32fdpic_add_dyn_reloc (output_bfd,
+						   ubicom32fdpic_gotrel_section (info),
+						   offset
+						   + input_section
+						   ->output_section->vma
+						   + input_section->output_offset,
+						   r_type, dynindx, addend, picrel);
 		  }
 		else if (osec)
 		  addend += osec->output_section->vma;
@@ -4547,11 +4546,11 @@ ubicom32pic_elf_relocate_section (bfd * output_bfd,
 		   the fixed addresses of the symbol and of the local
 		   GOT base offset.  */
 		if (info->executable && !info->pie
-		    && (!h || UBICOM32PIC_SYM_LOCAL (info, h)))
+		    && (!h || UBICOM32FDPIC_SYM_LOCAL (info, h)))
 		  bfd_put_32 (output_bfd,
-			      ubicom32pic_got_section (info)->output_section->vma
-			      + ubicom32pic_got_section (info)->output_offset
-			      + ubicom32pic_got_initial_offset (info),
+			      ubicom32fdpic_got_section (info)->output_section->vma
+			      + ubicom32fdpic_got_section (info)->output_offset
+			      + ubicom32fdpic_got_initial_offset (info),
 			      contents + rel->r_offset + 4);
 		else
 		  /* A function descriptor used for lazy or local
@@ -4561,11 +4560,11 @@ ubicom32pic_elf_relocate_section (bfd * output_bfd,
 		     contains the offset of the lazy PLT entry entry
 		     point into that section.  */
 		  bfd_put_32 (output_bfd,
-			      h && ! UBICOM32PIC_SYM_LOCAL (info, h)
+			      h && ! UBICOM32FDPIC_SYM_LOCAL (info, h)
 			      ? 0
-			      : ubicom32pic_osec_to_segment (output_bfd,
-							    sec
-							    ->output_section),
+			      : ubicom32fdpic_osec_to_segment (output_bfd,
+							       sec
+							       ->output_section),
 			      contents + rel->r_offset + 4);
 	      }
 	  }
@@ -4575,7 +4574,7 @@ ubicom32pic_elf_relocate_section (bfd * output_bfd,
 	default:
 	  check_segment[0] = isec_segment;
 	  check_segment[1] = sec
-	    ? ubicom32pic_osec_to_segment (output_bfd, sec->output_section)
+	    ? ubicom32fdpic_osec_to_segment (output_bfd, sec->output_section)
 	    : (unsigned)-1;
 	  break;
 	}
@@ -4678,7 +4677,7 @@ ubicom32pic_elf_relocate_section (bfd * output_bfd,
 
 	default:
 	  r = ubicom32_final_link_relocate (howto, input_bfd, input_section,
-					 contents, rel, relocation);
+					    contents, rel, relocation);
 	  break;
 	}
     }
@@ -4720,58 +4719,58 @@ ubicom32pic_elf_relocate_section (bfd * output_bfd,
 #include "elf32-target.h"
 
 #undef TARGET_BIG_SYM
-#define TARGET_BIG_SYM	 bfd_elf32_ubicom32pic_vec
+#define TARGET_BIG_SYM	 bfd_elf32_ubicom32fdpic_vec
 #undef TARGET_BIG_NAME
-#define TARGET_BIG_NAME  "elf32-ubicom32pic"
+#define TARGET_BIG_NAME  "elf32-ubicom32fdpic"
 #undef	elf32_bed
-#define	elf32_bed		elf32_ubicom32pic_bed
+#define	elf32_bed		elf32_ubicom32fdpic_bed
 
 #undef elf_backend_relocate_section
-#define elf_backend_relocate_section		ubicom32pic_elf_relocate_section
+#define elf_backend_relocate_section		ubicom32fdpic_elf_relocate_section
 
 #undef elf_backend_check_relocs
-#define elf_backend_check_relocs                ubicom32pic_elf_check_relocs
+#define elf_backend_check_relocs                ubicom32fdpic_elf_check_relocs
 
 #undef elf_backend_gc_sweep_hook
-#define elf_backend_gc_sweep_hook		ubicom32pic_elf_gc_sweep_hook
+#define elf_backend_gc_sweep_hook		ubicom32fdpic_elf_gc_sweep_hook
 #undef bfd_elf32_bfd_link_hash_table_create
 #define bfd_elf32_bfd_link_hash_table_create \
-		ubicom32pic_elf_link_hash_table_create
+		ubicom32fdpic_elf_link_hash_table_create
 #undef elf_backend_always_size_sections
 #define elf_backend_always_size_sections \
-		ubicom32pic_elf_always_size_sections
+		ubicom32fdpic_elf_always_size_sections
 #undef elf_backend_modify_program_headers
 #define elf_backend_modify_program_headers \
-		ubicom32pic_elf_modify_program_headers
+		ubicom32fdpic_elf_modify_program_headers
 #undef bfd_elf32_bfd_copy_private_bfd_data
 #define bfd_elf32_bfd_copy_private_bfd_data \
-		ubicom32pic_elf_copy_private_bfd_data
+		ubicom32fdpic_elf_copy_private_bfd_data
 
 #undef elf_backend_create_dynamic_sections
 #define elf_backend_create_dynamic_sections \
-		ubicom32pic_elf_create_dynamic_sections
+		ubicom32fdpic_elf_create_dynamic_sections
 #undef elf_backend_adjust_dynamic_symbol
 #define elf_backend_adjust_dynamic_symbol \
-		ubicom32pic_elf_adjust_dynamic_symbol
+		ubicom32fdpic_elf_adjust_dynamic_symbol
 #undef elf_backend_size_dynamic_sections
 #define elf_backend_size_dynamic_sections \
-		ubicom32pic_elf_size_dynamic_sections
+		ubicom32fdpic_elf_size_dynamic_sections
 #undef elf_backend_finish_dynamic_symbol
 #define elf_backend_finish_dynamic_symbol \
-		ubicom32pic_elf_finish_dynamic_symbol
+		ubicom32fdpic_elf_finish_dynamic_symbol
 #undef elf_backend_finish_dynamic_sections
 #define elf_backend_finish_dynamic_sections \
-		ubicom32pic_elf_finish_dynamic_sections
+		ubicom32fdpic_elf_finish_dynamic_sections
 
 #undef elf_backend_can_make_relative_eh_frame
 #define elf_backend_can_make_relative_eh_frame \
-		ubicom32pic_elf_use_relative_eh_frame
+		ubicom32fdpic_elf_use_relative_eh_frame
 #undef elf_backend_can_make_lsda_relative_eh_frame
 #define elf_backend_can_make_lsda_relative_eh_frame \
-		ubicom32pic_elf_use_relative_eh_frame
+		ubicom32fdpic_elf_use_relative_eh_frame
 #undef elf_backend_encode_eh_address
 #define elf_backend_encode_eh_address \
-		ubicom32pic_elf_encode_eh_address
+		ubicom32fdpic_elf_encode_eh_address
 
 #undef elf_backend_may_use_rel_p
 #define elf_backend_may_use_rel_p       1
@@ -4782,7 +4781,7 @@ ubicom32pic_elf_relocate_section (bfd * output_bfd,
 #define elf_backend_default_use_rela_p  1
 
 #undef elf_backend_omit_section_dynsym
-#define elf_backend_omit_section_dynsym ubicom32pic_elf_link_omit_section_dynsym
+#define elf_backend_omit_section_dynsym ubicom32fdpic_elf_link_omit_section_dynsym
 
 #undef elf_backend_can_refcount
 #define elf_backend_can_refcount 1

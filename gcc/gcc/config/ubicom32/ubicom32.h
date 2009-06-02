@@ -1522,7 +1522,7 @@ struct cum_arg
 #define LINK_SPEC "\
 %{h*} %{v:-V} \
 %{b} \
-%{mfdpic:-melf32ubicom32pic -z text} \
+%{mfdpic:-melf32ubicom32fdpic -z text} \
 %{static:-dn -Bstatic} \
 %{shared:-G -Bdynamic} \
 %{symbolic:-Bsymbolic} \

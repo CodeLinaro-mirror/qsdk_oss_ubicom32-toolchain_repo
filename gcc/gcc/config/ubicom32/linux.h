@@ -67,7 +67,7 @@
 
 #undef LINK_SPEC
 
-#define LINK_SPEC "%{mfdpic: -m elf32ubicom32pic -z text } %{shared} %{pie} \
+#define LINK_SPEC "%{mfdpic: -m elf32ubicom32fdpic -z text } %{shared} %{pie} \
   %{static:-dn -Bstatic} \
   %{shared:-G -Bdynamic} \
   %{!shared: %{!static: \
