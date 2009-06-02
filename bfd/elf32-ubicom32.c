@@ -4793,7 +4793,7 @@ ubicom32fdpic_elf_relocate_section (bfd * output_bfd,
 #define elf_backend_plt_readonly 1
 
 #undef elf_backend_want_plt_sym
-#define elf_backend_want_plt_sym 0
+#define elf_backend_want_plt_sym 1
 
 #undef elf_backend_got_header_size
 #define elf_backend_got_header_size     12

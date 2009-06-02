@@ -33,92 +33,51 @@
 #include "gdb_string.h"
 #include "gdbthread.h"
 #include "dis-asm.h"
+#include "elf-bfd.h"
+#include "elf/ubicom32.h"
 #include "opcodes/ubicom32-desc.h"
 #include "opcodes/ubicom32-opc.h"
+#include "ubicom32-tdep.h"
+
+static enum ubicom32_abi
+ubicom32_abi (struct gdbarch *gdbarch)
+{
+  return gdbarch_tdep (gdbarch)->ubicom32_abi;
+}
+
+/* Fetch the interpreter and executable loadmap addresses (for shared
+   library support) for the FDPIC ABI.  Return 0 if successful, -1 if
+   not.  (E.g, -1 will be returned if the ABI isn't the FDPIC ABI.)  */
+int
+ubicom32_fdpic_loadmap_addresses (struct gdbarch *gdbarch,
+				  CORE_ADDR *interp_addr,
+				  CORE_ADDR *exec_addr)
+{
+  if (ubicom32_abi (gdbarch) != UBICOM32_ABI_FDPIC)
+    return -1;
+  else
+    {
+      struct regcache *regcache = get_current_regcache ();
+
+      if (interp_addr != NULL)
+	{
+	  ULONGEST val;
+	  regcache_cooked_read_unsigned (regcache,
+					 UBICOM32_FDPIC_LOADMAP_INTERP_REGNUM, &val);
+	  *interp_addr = val;
+	}
+      if (exec_addr != NULL)
+	{
+	  ULONGEST val;
+	  regcache_cooked_read_unsigned (regcache,
+					 UBICOM32_FDPIC_LOADMAP_EXEC_REGNUM, &val);
+	  *exec_addr = val;
+	}
+      return 0;
+    }
+}
 
 static int ubicom32v3_frame_chain_valid (struct frame_info *fi);
-
-/* Stack alignment and mask for parameters and return values.  */
-enum {
-  UBICOM32_ALIGN      = 4,
-  UBICOM32_ALIGN_MASK = (UBICOM32_ALIGN - 1)
-};
-
-/* Size of general data and address registers.  */
-enum {
-  UBICOM32_REG_SIZE   = 4
-};
-
-/* Size of an instruction.  */
-enum {
-  UBICOM32_INSN_SIZE  = 4
-};
-
-#define GDB_DMEM(addr)	(addr)
-#define GDB_IMEM(addr)	(addr)
-#define REAL_MEM(addr)	(addr)
-
-/* Special register numbers.  */
-enum ubicom32_gdb_regnum {
-  UBICOM32_D0_REGNUM = 0,	 		/* general data */
-  UBICOM32_D1_REGNUM = 1, 			/* general data */
-  UBICOM32_D2_REGNUM = 2, 			/* general data */
-  UBICOM32_D3_REGNUM = 3,	 		/* general data */
-  UBICOM32_D4_REGNUM = 4, 			/* general data */
-  UBICOM32_D5_REGNUM = 5, 			/* general data */
-  UBICOM32_D6_REGNUM = 6,	 		/* general data */
-  UBICOM32_D7_REGNUM = 7, 			/* general data */
-  UBICOM32_D8_REGNUM = 8, 			/* general data */
-  UBICOM32_D9_REGNUM = 9,	 		/* general data */
-  UBICOM32_D10_REGNUM = 10,			/* general data */
-  UBICOM32_D11_REGNUM = 11, 		/* general data */
-  UBICOM32_D12_REGNUM = 12,			/* general data */
-  UBICOM32_D13_REGNUM = 13, 		/* general data */
-  UBICOM32_D14_REGNUM = 14,			/* general data */
-  UBICOM32_D15_REGNUM = 15, 		/* general data */
-  UBICOM32_A0_REGNUM = 16,			/* general address */
-  UBICOM32_A1_REGNUM = 17,			/* general address */
-  UBICOM32_A2_REGNUM = 18,			/* general address */
-  UBICOM32_A3_REGNUM = 19,			/* general address */
-  UBICOM32_A4_REGNUM = 20,			/* general address */
-  UBICOM32_A5_REGNUM = 21,			/* general address / link register */
-  UBICOM32_A6_REGNUM = 22,			/* general address / frame pointer  */
-  UBICOM32_A7_REGNUM = 23,			/* gerenal address / stack pointer */
-  UBICOM32_SP_REGNUM = UBICOM32_A7_REGNUM,	/* stack pointer */
-  UBICOM32_LR_REGNUM  = UBICOM32_A5_REGNUM, 	/* link register (return address) */
-  UBICOM32_PC_REGNUM = 34,			/* program counter */
-  UBICOM32_RET_REGNUM = UBICOM32_D0_REGNUM,	/* return value */
-  UBICOM32_RET2_REGNUM = UBICOM32_D1_REGNUM,	/* 2nd word of 8-byte return value */
-  UBICOM32_SRET_REGNUM = UBICOM32_D0_REGNUM,	/* returned struct address */
-  UBICOM32_ROSR_REGNUM = 30,		/* read-only status */
-  UBICOM32_MT_ACTIVE_REGNUM	= 45,		/* threads active status */
-  UBICOM32_MT_EN_REGNUM = 48,		/* threads enabled */
-  UBICOM32_MT_PRI_REGNUM = 49,		/* thread priorities */
-  UBICOM32_MT_SCHED_REGNUM = 50,		/* thread scheduling policies */
-  UBICOM32_GDB_THREAD_REGNUM = 66,		/* change threads from GDB */
-  UBICOM32_FP_REGNUM = 67		/* frame pointer */
-};
-
-/* Special register memory locations.  */
-enum {
-  UBICOM32_D0_REGADDR = 0x0,
-  UBICOM32_D1_REGADDR = 0x4,
-  UBICOM32_D7_REGADDR = 0x1c,
-  UBICOM32_D8_REGADDR = 0x20,
-  UBICOM32_D13_REGADDR = 0x34,
-  UBICOM32_D14_REGADDR = 0x38,
-  UBICOM32_A6_REGADDR = 0x98,
-  UBICOM32_SP_REGADDR = 0x9c
-};
-
-/* Register flag bits.  */
-
-enum {
-  REG_HIDESOME = 0x01,		/* don't display in "info registers" */
-  REG_RDONLY = 0x02,		/* register is read-only */
-  REG_WRONLY = 0x04		/* register is write-only */
-};
-
 static struct type *void_func_ptr = NULL;
 
 /* Per-register information.  */
@@ -276,7 +235,7 @@ struct ubicom32_regdisp
 				   all-registers" */
   };
 
-struct ubicom32_machine 
+struct ubicom32_machine
 {
   struct ubicom32_reg * regs;	/* Poiner to Machine register infromation database */
   unsigned int num_regs;	/* Number of entries in register data base. */
@@ -525,7 +484,7 @@ fetch_insn (int num, CORE_ADDR *pc, CGEN_FIELDS *fields, ...)
 
   /* read the instruction */
   insn = read_memory_integer (*pc, 4);
-  
+
   /* start setting up the cgen_fields */
   /* grab the primary opcode field */
   fields->f_op1 = (insn >> 27) &0x1f;
@@ -558,7 +517,7 @@ fetch_insn (int num, CORE_ADDR *pc, CGEN_FIELDS *fields, ...)
 	     (fields->f_op2 != 0x1e))
 	    /* does not match move.4, lea.1, lea.4 or pdec*/
 	    return 0;
-	    
+
 	  if(fields->f_op2 == 0x1f)
 	    {
 	      /* lea.1 case. Leave the offsets alone */
@@ -771,7 +730,7 @@ machine_find_reg_num (int num, char *caller)
   return NULL;
 }
 
-/* If a register is at memory location ADDR, return that register's number. 
+/* If a register is at memory location ADDR, return that register's number.
    Otherwise, if !CALLER, return -1, else throw an error message identifying
    CALLER.  */
 static int
@@ -816,7 +775,7 @@ read_register(int regnum)
 static struct ubicom32_unwind_cache *
 ubicom32_parse_prologue (struct frame_info *next_frame,
 		void **this_prologue_cache)
-     
+
 {
   struct ubicom32_unwind_cache *ubicom32_frame_info;
   long const sp_regaddr = UBICOM32_SP_REGADDR;
@@ -835,7 +794,7 @@ ubicom32_parse_prologue (struct frame_info *next_frame,
 
   /* Table of offsets describing where each register is stored.  -1
      denotes a register that was not saved.  */
-  
+
   long *saved_regs_offset;
   long sizeof_saved_regs_offset = current_machine->num_regs * sizeof (*saved_regs_offset);
   saved_regs_offset = alloca (sizeof_saved_regs_offset);
@@ -846,7 +805,7 @@ ubicom32_parse_prologue (struct frame_info *next_frame,
 
   if (ubicom32_tdep_debug >= DEBUG_FRAME)
     fprintf_unfiltered (gdb_stdlog, "ubicom32_parse_prologue:\n");
-    
+
   ubicom32_frame_info = FRAME_OBSTACK_ZALLOC (struct ubicom32_unwind_cache);
   (*this_prologue_cache) = ubicom32_frame_info;
   ubicom32_frame_info->saved_regs = trad_frame_alloc_saved_regs (next_frame);
@@ -884,7 +843,7 @@ ubicom32_parse_prologue (struct frame_info *next_frame,
 			  (long *) 0))
 	    {
 	      int i;
-      
+
 	      sp_offset += -fields.f_d_i4_4;
 
 	      for (i = 13; i >= 0; i--)
@@ -924,17 +883,17 @@ ubicom32_parse_prologue (struct frame_info *next_frame,
 	  else if (fetch_insn (UBICOM32_INSN_MOVEI_D_DIRECT,
 			       &start, &fields,
 			       &fields.f_imm16_2, lt, 0l,
-			       (long *) 0))	
+			       (long *) 0))
 	    {
 	      long regaddr;
-	      
+
 	      sp_offset += -fields.f_imm16_2;
 	      regaddr = fields.f_d_direct;
-	      
+
 	      /* Check that the code sequence really did compute ``SP = SP -
 		 SP_OFFSET''.  If it didn't bail out returning a PC pointing to
 		 the first instruction before this entire mess started.  */
-	  
+
 	      /* lea.1 sp,(sp,d15)  Subtract frame size from sp.  */
 	      if(start == pc)
 		break;
@@ -962,10 +921,10 @@ ubicom32_parse_prologue (struct frame_info *next_frame,
 	      long saved_regaddr = fields.f_s1_direct;
 	      long regnum = machine_addr_to_num (saved_regaddr, "parse_prologue");
 	      gdb_assert (regnum >= 0 && regnum < current_machine->num_regs);
-	  
+
 	      sp_offset += -fields.f_d_i4_4;
 	      saved_regs_offset[regnum] = sp_offset;
-	      
+
 	      if(regnum == UBICOM32_A5_REGNUM)
 		{
 		  // this is the frame pointer offset ??
@@ -996,7 +955,7 @@ ubicom32_parse_prologue (struct frame_info *next_frame,
 	      long saved_regaddr = fields.f_s1_direct;
 	      long regnum = machine_addr_to_num (saved_regaddr, "parse_prologue");
 	      gdb_assert (regnum >= 0 && regnum < current_machine->num_regs);
-	      
+
 	      saved_regs_offset[regnum] = saved_offset;
 	      if(regnum == UBICOM32_A5_REGNUM)
 		{
@@ -1004,7 +963,7 @@ ubicom32_parse_prologue (struct frame_info *next_frame,
 		  fp_offset = sp_offset;
 		  fpSetUp = 1;
 		}
-	      
+
 	    }
 	  /* move.4 (sp),a6  Likewise, in leaf frame.  */
 	  else if (fetch_insn (UBICOM32_INSN_MOVE_4_D_INDIRECT_4_S1_DIRECT,
@@ -1016,7 +975,7 @@ ubicom32_parse_prologue (struct frame_info *next_frame,
 	      long saved_regaddr = fields.f_s1_direct;
 	      long regnum = machine_addr_to_num (saved_regaddr, "parse_prologue");
 	      gdb_assert (regnum >= 0 && regnum < current_machine->num_regs);
-	      
+
 	      saved_regs_offset[regnum] = saved_offset;
 	      if(regnum == UBICOM32_A5_REGNUM)
 		{
@@ -1041,7 +1000,7 @@ ubicom32_parse_prologue (struct frame_info *next_frame,
 	      break;
 	    }
 	}
-  
+
       entry_sp = sp + sp_offset;
       fp_offset = entry_sp - fp_offset;
       ubicom32_frame_info->entry_sp = entry_sp;
@@ -1063,7 +1022,7 @@ ubicom32_parse_prologue (struct frame_info *next_frame,
 	      trad_frame_set_value (ubicom32_frame_info->saved_regs, i, reg_val);
 	    }
 	}
-      
+
       /* See if register A5 the return address was saved in the frame. */
       if(saved_regs_offset[UBICOM32_A5_REGNUM] >= 0)
 	{
@@ -1078,13 +1037,13 @@ ubicom32_parse_prologue (struct frame_info *next_frame,
 
       (void)find_pc_partial_function (reg_val, NULL, &start, &end);
       (void)find_pc_partial_function (reg_val-4, NULL, &start1, &end1);
-      
+
       if (start != start1)
 	reg_val -= 4;
-      
+
       trad_frame_set_value (ubicom32_frame_info->saved_regs, current_machine->pc_regnum, reg_val);
     }
-  else 
+  else
     {
       ubicom32_frame_info->entry_sp = ubicom32_frame_info->current_sp;
     }
@@ -1123,7 +1082,7 @@ find_end_prologue (CORE_ADDR pc)
 		      (long *) 0))
 	{
 	  int i;
-	  
+
 	  for (i = 12; i >= 0; i--)
 	    {
 	      /* move.4 -4(sp)++,d12  Copy 2nd - 13th varargs arguments to stack.  */
@@ -1147,7 +1106,7 @@ find_end_prologue (CORE_ADDR pc)
 	{
 	  long regaddr = fields.f_d_direct;
 	  sp_offset += -fields.f_imm16_2;
-	  
+
 	  /* Check that the code sequence really did compute ``SP = SP -
 	     SP_OFFSET''.  If it didn't bail out returning a PC pointing to
 	     the first instruction before this entire mess started.  */
@@ -1167,7 +1126,7 @@ find_end_prologue (CORE_ADDR pc)
 			      &fields.f_s2, eq, regaddr / UBICOM32_REG_SIZE,
 			      (long*) 0))
 	    return old_pc;
-	  
+
 	  fpSetUp = 1;
 	}
       /* move.4	-32(sp)++,a5 */
@@ -1264,7 +1223,7 @@ ubicom32_unwind_dummy_id (struct gdbarch *gdbarch, struct frame_info *next_frame
 #define UBICOM32_MAIN_STRING2 "system_main"
 #define UBICOM32_MAIN_STRING3 "arch_thread_main"
 #define UBICOM32_FLASH_ADDR 0x20000000
-#define UBICOM32_FLASH_END 	0x2ffffffc
+#define UBICOM32_FLASH_END	0x2ffffffc
 #define UBICOM32_PRAM_START 0x40000000
 #define UBICOM32_PRAM_END 0x4007fffc
 #define UBICOM32_DATARAM_START 0x100000
@@ -1289,7 +1248,7 @@ ubicom32_frame_chain_valid (struct frame_info *fi)
     return ubicom32v3_frame_chain_valid(fi);
 
   if (ubicom32_tdep_debug >= DEBUG_FRAME)
-    fprintf_unfiltered (gdb_stdlog, "ubicom32_frame_chain_valid pc = 0x%lx sp = 0x%lx\n", (unsigned int)pc, (unsigned int)sp);
+    fprintf_unfiltered (gdb_stdlog, "ubicom32_frame_chain_valid pc = 0x%x sp = 0x%x\n", (unsigned int)pc, (unsigned int)sp);
 
   if(pc < UBICOM32_FLASH_ADDR ||
      (UBICOM32_FLASH_END < pc && pc < UBICOM32_PRAM_START) ||
@@ -1362,7 +1321,7 @@ ubicom32_frame_this_id (struct frame_info *next_frame,
     {
       if (frame_relative_level (next_frame) >= 0)
 	return;
-      
+
       info->entry_sp = info->current_sp;
     }
 
@@ -1381,7 +1340,7 @@ ubicom32_frame_this_id (struct frame_info *next_frame,
       && frame_id_eq (get_frame_id (next_frame), id))
     {
       if (ubicom32_tdep_debug >= DEBUG_FRAME)
-        fprintf_unfiltered (gdb_stdlog, "ubicom32_frame_this_id: circular\n");
+	fprintf_unfiltered (gdb_stdlog, "ubicom32_frame_this_id: circular\n");
       return;
     }
 
@@ -1470,7 +1429,7 @@ ubicom32_read_pc (struct regcache *regcache)
 {
   CORE_ADDR pc;
   char tmp, *ptr;
-  
+
   if (ubicom32_tdep_debug >= DEBUG_FRAME)
     fprintf_unfiltered (gdb_stdlog, "ubicom32_read_pc\n");
 
@@ -1595,7 +1554,7 @@ ubicom32_extract_return_value (struct type *type, struct regcache *rcache, gdb_b
   offset = UBICOM32_REG_SIZE - TYPE_LENGTH (type);
   if (offset < 0)
     offset = 0;
-  memcpy (valbuf, regbuf + offset, 
+  memcpy (valbuf, regbuf + offset,
 	  TYPE_LENGTH (type));
 }
 
@@ -1618,7 +1577,7 @@ ubicom32_return_value (struct gdbarch *gdbarch, struct type *type,
 		       struct regcache *regcache, gdb_byte *readbuf,
 		       const gdb_byte *writebuf)
 {
-  if (TYPE_CODE (type) == TYPE_CODE_STRUCT 
+  if (TYPE_CODE (type) == TYPE_CODE_STRUCT
       || TYPE_CODE (type) == TYPE_CODE_UNION
       || TYPE_LENGTH (type) > 8)
     /* Structs, unions, and anything larger than 8 bytes (2 registers)
@@ -1681,7 +1640,7 @@ ubicom32_software_single_step (struct frame_info *frame)
 {
   /* The following is a derivative of ubicom32_posix_setup_single_step */
   gdb_byte cptr[4];
-  unsigned int insn; 
+  unsigned int insn;
   unsigned char base_opcode;
   CORE_ADDR pc = get_frame_pc (frame);
   CORE_ADDR target1_pc = pc + 4; /* reasonable default */
@@ -1692,135 +1651,181 @@ ubicom32_software_single_step (struct frame_info *frame)
     memory_error (status, pc);
     return -1;
   };
-  
+
   insn = cptr[0] << 24 | cptr[1] << 16 | cptr[2] << 8 | cptr[3];
   base_opcode = (cptr[0] >> 3) & 0x1f;
-  
+
   /* analyze the instruction */
   switch(base_opcode)
     {
     case 0x1a:
       {
-        /* jump conditionals */
-        int offset = (insn & 0x1fffff)<<2;
+	/* jump conditionals */
+	int offset = (insn & 0x1fffff)<<2;
 
-        if (offset & 0x00400000) 
-            offset |= 0xff800000; /* set up a negative number */
-        
-        insert_single_step_breakpoint (pc + 4);
-        target1_pc = pc + offset;
-        break;
+	if (offset & 0x00400000)
+	    offset |= 0xff800000; /* set up a negative number */
+
+	insert_single_step_breakpoint (pc + 4);
+	target1_pc = pc + offset;
+	break;
       }
     case 0x1b:
       {
-        /* CALL */
+	/* CALL */
 	int offset = ((int)(cptr[0] & 0x7))<<23 | ((insn & 0x1fffff)<<2);
-        if(offset & 0x02000000)
+	if(offset & 0x02000000)
 	  offset |= 0xfc000000;
-        target1_pc = pc + offset;
-        break;
+	target1_pc = pc + offset;
+	break;
       }
     case 0x1e:
       {
-        /* CALLI. Build the 18 bit offset from the instruction */
-        int offset = (((int)(cptr[0] & 0x7))<<15 | ((int)(cptr[1] & 0x1f) <<10) | 
+	/* CALLI. Build the 18 bit offset from the instruction */
+	int offset = (((int)(cptr[0] & 0x7))<<15 | ((int)(cptr[1] & 0x1f) <<10) |
 		      ((int)(cptr[2] & 0x7) << 7) | ((int)(cptr[3] & 0x1f) << 2));
-        int address_register = (cptr[3] >> 5) & 0x7;
+	int address_register = (cptr[3] >> 5) & 0x7;
 
-        if (offset & (1<<17))
+	if (offset & (1<<17))
 	  offset |= ~((1 << 18) - 1);
 
-        /* Get the base address from the address register in the instruction. */
-        target1_pc = get_frame_register_unsigned (frame, UBICOM32_A0_REGNUM + address_register);
-        
-        /* add the offset */
-        target1_pc += offset;
-        break;
+	/* Get the base address from the address register in the instruction. */
+	target1_pc = get_frame_register_unsigned (frame, UBICOM32_A0_REGNUM + address_register);
+
+	/* add the offset */
+	target1_pc += offset;
+	break;
       }
     case 0x00:
     {
-        int op_extension = (int)(cptr[2] >> 3) & 0x1f;
-        if (op_extension == 4)
-          {
-            /* RET. Extract the S1 field from the instruction. */
-            unsigned int ea;
-            int s1 = insn & 0x7ff;
-            int address_register = (s1 & 0xe0) >> 5;
-            int data_register = (s1 & 0xf);
-            int direct_register = (s1 & 0xff);
-            int pre = s1 & 0x10;
-            int indirect_offset = (((s1 & 0x300) >> 3) | (s1 & 0x1f)) << 2;
-            int four_bit_immediate = data_register << 28;
-            int eight_bit_immediate = direct_register << 24;
-            four_bit_immediate = four_bit_immediate >> 26;
-            eight_bit_immediate = eight_bit_immediate >> 22;
+	int op_extension = (int)(cptr[2] >> 3) & 0x1f;
+	if (op_extension == 4)
+	  {
+	    /* RET. Extract the S1 field from the instruction. */
+	    unsigned int ea;
+	    int s1 = insn & 0x7ff;
+	    int address_register = (s1 & 0xe0) >> 5;
+	    int data_register = (s1 & 0xf);
+	    int direct_register = (s1 & 0xff);
+	    int pre = s1 & 0x10;
+	    int indirect_offset = (((s1 & 0x300) >> 3) | (s1 & 0x1f)) << 2;
+	    int four_bit_immediate = data_register << 28;
+	    int eight_bit_immediate = direct_register << 24;
+	    four_bit_immediate = four_bit_immediate >> 26;
+	    eight_bit_immediate = eight_bit_immediate >> 22;
 
-            if ((s1 & 0x700) == (0x1 << 8))
-              {
-                /* Direct register */
-                if (direct_register < 32)
+	    if ((s1 & 0x700) == (0x1 << 8))
+	      {
+		/* Direct register */
+		if (direct_register < 32)
 		  target1_pc = get_frame_register_unsigned (frame, UBICOM32_D0_REGNUM + direct_register);
-                else if (direct_register < 40)
+		else if (direct_register < 40)
 		  target1_pc = get_frame_register_unsigned (frame, UBICOM32_A0_REGNUM + direct_register - 32);
-                else
-                  {
-                    printf_unfiltered("Unknown direct register %d\n", direct_register);
-                    return -1;
-                  }
-              } 
-            else if ((s1 & 0x700) == 0)
-              {
-                /* immediate mode. */
-                printf_unfiltered("Immediate mode is wrong.\n");
-                return -1;
-              }
-            else
-              {
-                if (s1 & 0x400)
-                  {
-                    /* Indirect with offset. */
-                    target1_pc = indirect_offset;
-                    target1_pc += get_frame_register_unsigned (frame, UBICOM32_A0_REGNUM + address_register);
-                  }
-                else if ((s1 & 0x700) == (0x3 << 8))
-                  {
-                    /* Indirect with index. */
-                    target1_pc =  get_frame_register_unsigned (frame, UBICOM32_D0_REGNUM + data_register) << 2;
-                    target1_pc +=  get_frame_register_unsigned (frame, UBICOM32_A0_REGNUM + address_register);
-                  }
-                else if ((s1 & 0x700) == (0x2 << 8))
-                  {
-                    /* Indirect with pre/post increment .*/
-                    target1_pc = get_frame_register_unsigned (frame, UBICOM32_A0_REGNUM + address_register);
-                
-                    if (pre)
-		      target1_pc += four_bit_immediate;
-                  }
+		else
+		  {
+		    printf_unfiltered("Unknown direct register %d\n", direct_register);
+		    return -1;
+		  }
+	      }
+	    else if ((s1 & 0x700) == 0)
+	      {
+		/* immediate mode. */
+		printf_unfiltered("Immediate mode is wrong.\n");
+		return -1;
+	      }
+	    else
+	      {
+		if (s1 & 0x400)
+		  {
+		    /* Indirect with offset. */
+		    target1_pc = indirect_offset;
+		    target1_pc += get_frame_register_unsigned (frame, UBICOM32_A0_REGNUM + address_register);
+		  }
+		else if ((s1 & 0x700) == (0x3 << 8))
+		  {
+		    /* Indirect with index. */
+		    target1_pc =  get_frame_register_unsigned (frame, UBICOM32_D0_REGNUM + data_register) << 2;
+		    target1_pc +=  get_frame_register_unsigned (frame, UBICOM32_A0_REGNUM + address_register);
+		  }
+		else if ((s1 & 0x700) == (0x2 << 8))
+		  {
+		    /* Indirect with pre/post increment .*/
+		    target1_pc = get_frame_register_unsigned (frame, UBICOM32_A0_REGNUM + address_register);
 
-                /* read the memory we have computed above. It is the return address. */
-                status = read_memory_nobpt (target1_pc, cptr, 4);
-                if (status) {
-                        memory_error (status, pc);
-                        return -1;
-                }
-                
-                target1_pc = (cptr[0] <<24 | cptr[1] << 16 | cptr[2] << 8 | cptr[3]);
-              }
-          }
-        else 
-          {
-            target1_pc = pc+4;
-          }
-        break;
+		    if (pre)
+		      target1_pc += four_bit_immediate;
+		  }
+
+		/* read the memory we have computed above. It is the return address. */
+		status = read_memory_nobpt (target1_pc, cptr, 4);
+		if (status) {
+			memory_error (status, pc);
+			return -1;
+		}
+
+		target1_pc = (cptr[0] <<24 | cptr[1] << 16 | cptr[2] << 8 | cptr[3]);
+	      }
+	  }
+	else
+	  {
+	    target1_pc = pc+4;
+	  }
+	break;
       }
     default:
-            target1_pc = pc+4;
-            break;
+	    target1_pc = pc+4;
+	    break;
     }
 
   insert_single_step_breakpoint (target1_pc);
 
   return 1;
+}
+
+static CORE_ADDR
+find_func_descr (struct gdbarch *gdbarch, CORE_ADDR entry_point)
+{
+  CORE_ADDR descr;
+  char valbuf[4];
+  CORE_ADDR start_addr;
+
+  /* If we can't find the function in the symbol table, then we assume
+     that the function address is already in descriptor form.  */
+  if (!find_pc_partial_function (entry_point, NULL, &start_addr, NULL)
+      || entry_point != start_addr)
+    return entry_point;
+
+  descr = ubicom32_fdpic_find_canonical_descriptor (entry_point);
+
+  if (descr != 0)
+    return descr;
+
+  /* Construct a non-canonical descriptor from space allocated on
+     the stack.  */
+
+  descr = value_as_long (value_allocate_space_in_inferior (8));
+  store_unsigned_integer (valbuf, 4, entry_point);
+  write_memory (descr, valbuf, 4);
+  store_unsigned_integer (valbuf, 4,
+			  ubicom32_fdpic_find_global_pointer (entry_point));
+  write_memory (descr + 4, valbuf, 4);
+  return descr;
+}
+
+static CORE_ADDR
+ubicom32_convert_from_func_ptr_addr (struct gdbarch *gdbarch, CORE_ADDR addr,
+				struct target_ops *targ)
+{
+  CORE_ADDR entry_point;
+  CORE_ADDR got_address;
+
+  entry_point = get_target_memory_unsigned (targ, addr, 4);
+  got_address = get_target_memory_unsigned (targ, addr + 4, 4);
+
+  if (got_address == ubicom32_fdpic_find_global_pointer (entry_point))
+    return entry_point;
+  else
+    return addr;
 }
 
 /* Return a static string describing the state of thread TP->ptid.  */
@@ -1851,7 +1856,7 @@ ubicom32_remote_threads_extra_info (struct thread_info *tp)
   mt_en = read_register(UBICOM32_MT_EN_REGNUM);
   mt_pri = read_register(UBICOM32_MT_PRI_REGNUM);
   mt_sched = read_register (UBICOM32_MT_SCHED_REGNUM);
-  
+
   if(0<= tid && tid <= 32)
     {
       /* query about a Main processor thread */
@@ -1870,7 +1875,7 @@ ubicom32_remote_threads_extra_info (struct thread_info *tp)
 	      sprintf(buffer, "%s", "Suspended");
 	      buffer += strlen(buffer);
 	    }
-				
+
 	  if(mt_sched &mask)
 	    {
 	      //HRT
@@ -1894,7 +1899,7 @@ ubicom32_remote_threads_extra_info (struct thread_info *tp)
 		sprintf(buffer, "low priority");
 	      else
 		sprintf(buffer, "High priority");
-				    
+
 	      buffer += strlen(buffer);
 	    }
 	}
@@ -1916,56 +1921,6 @@ ubicom32_remote_threads_extra_info (struct thread_info *tp)
 }
 
 /*************************** 5K related.******************************************************/
-
-/* Special register numbers.  */
-enum ubicom32v3_gdb_regnum {
-  UBICOM32V3_D0_REGNUM = 0,	 		/* general data */
-  UBICOM32V3_D1_REGNUM = 1, 			/* general data */
-  UBICOM32V3_D2_REGNUM = 2, 			/* general data */
-  UBICOM32V3_D3_REGNUM = 3,	 		/* general data */
-  UBICOM32V3_D4_REGNUM = 4, 			/* general data */
-  UBICOM32V3_D5_REGNUM = 5, 			/* general data */
-  UBICOM32V3_D6_REGNUM = 6,	 		/* general data */
-  UBICOM32V3_D7_REGNUM = 7, 			/* general data */
-  UBICOM32V3_D8_REGNUM = 8, 			/* general data */
-  UBICOM32V3_D9_REGNUM = 9,	 		/* general data */
-  UBICOM32V3_D10_REGNUM = 10,			/* general data */
-  UBICOM32V3_D11_REGNUM = 11, 		/* general data */
-  UBICOM32V3_D12_REGNUM = 12,			/* general data */
-  UBICOM32V3_D13_REGNUM = 13, 		/* general data */
-  UBICOM32V3_D14_REGNUM = 14,			/* general data */
-  UBICOM32V3_D15_REGNUM = 15, 		/* general data */
-  UBICOM32V3_A0_REGNUM = 16,			/* general address */
-  UBICOM32V3_A1_REGNUM = 17,			/* general address */
-  UBICOM32V3_A2_REGNUM = 18,			/* general address */
-  UBICOM32V3_A3_REGNUM = 19,			/* general address */
-  UBICOM32V3_A4_REGNUM = 20,			/* general address */
-  UBICOM32V3_A5_REGNUM = 21,			/* general address / link register */
-  UBICOM32V3_A6_REGNUM = 22,			/* general address / frame pointer  */
-  UBICOM32V3_A7_REGNUM = 23,			/* gerenal address / stack pointer */
-  UBICOM32V3_SP_REGNUM = UBICOM32V3_A7_REGNUM,	/* stack pointer */
-  UBICOM32V3_LR_REGNUM  = UBICOM32V3_A5_REGNUM, 	/* link register (return address) */
-  UBICOM32V3_PC_REGNUM = 34,			/* program counter */
-  UBICOM32V3_RET_REGNUM = UBICOM32V3_D0_REGNUM,	/* return value */
-  UBICOM32V3_RET2_REGNUM = UBICOM32V3_D1_REGNUM,	/* 2nd word of 8-byte return value */
-  UBICOM32V3_SRET_REGNUM = UBICOM32V3_D0_REGNUM,	/* returned struct address */
-  UBICOM32V3_ROSR_REGNUM = 30,		/* read-only status */
-  UBICOM32V3_MT_ACTIVE_REGNUM	= 47,		/* threads active status */
-  UBICOM32V3_MT_EN_REGNUM = 52,		/* threads enabled */
-  UBICOM32V3_MT_PRI_REGNUM = 53,		/* thread priorities */
-  UBICOM32V3_MT_SCHED_REGNUM = 54,		/* thread scheduling policies */
-};
-
-/* Special register memory locations.  */
-enum {
-  UBICOM32V3_D0_REGADDR = 0x0,
-  UBICOM32V3_D1_REGADDR = 0x4,
-  UBICOM32V3_D7_REGADDR = 0x1c,
-  UBICOM32V3_D8_REGADDR = 0x20,
-  UBICOM32V3_D14_REGADDR = 0x38,
-  UBICOM32V3_A6_REGADDR = 0x98,
-  UBICOM32V3_SP_REGADDR = 0x9c
-};
 
 struct ubicom32_reg ubicom32v3_regs[] = {
   /* General data.  */
@@ -2046,7 +2001,7 @@ struct ubicom32_reg ubicom32v3_regs[] = {
   { "int_clr0", 44, 4, &builtin_type_uint32, 0x124, REG_HIDESOME | REG_WRONLY },
   /* Clear bits in int_stat1.  */
   { "int_clr1", 45, 4, &builtin_type_uint32, 0x128, REG_HIDESOME | REG_WRONLY },
-  
+
   /* 0x12c - 0x133 Reserved */
   /* Global control.  */
   { "global_ctrl", 46, 4, &builtin_type_uint32, 0x134, 0 },
@@ -2115,7 +2070,7 @@ struct ubicom32_reg ubicom32v3_regs[] = {
   { "i_range0_en", 82, 4, &builtin_type_uint32, 0x240, REG_HIDESOME},
   { "i_range1_en", 83, 4, &builtin_type_uint32, 0x244, REG_HIDESOME},
   { "i_range2_en", 84, 4, &builtin_type_uint32, 0x248, REG_HIDESOME},
-  
+
   /* 0x24c-0x25f Reserved */
   { "d_range0_hi", 85, 4, &builtin_type_uint32, 0x260, REG_HIDESOME},
   { "d_range1_hi", 86, 4, &builtin_type_uint32, 0x264, REG_HIDESOME},
@@ -2127,7 +2082,7 @@ struct ubicom32_reg ubicom32v3_regs[] = {
   { "d_range1_lo", 90, 4, &builtin_type_uint32, 0x284, REG_HIDESOME},
   { "d_range2_lo", 91, 4, &builtin_type_uint32, 0x288, REG_HIDESOME},
   { "d_range3_lo", 92, 4, &builtin_type_uint32, 0x28c, REG_HIDESOME},
-  
+
   /* 0x290-0x29f Reserved */
   { "d_range0_en", 93, 4, &builtin_type_uint32, 0x2a0, REG_HIDESOME},
   { "d_range1_en", 94, 4, &builtin_type_uint32, 0x2a4, REG_HIDESOME},
@@ -2219,7 +2174,7 @@ struct ubicom32_reg ubicom32v3_ver4_regs[] = {
   { "int_clr0", 44, 4, &builtin_type_uint32, 0x124, REG_HIDESOME | REG_WRONLY },
   /* Clear bits in int_stat1.  */
   { "int_clr1", 45, 4, &builtin_type_uint32, 0x128, REG_HIDESOME | REG_WRONLY },
-  
+
   /* 0x12c - 0x133 Reserved */
   /* Global control.  */
   { "global_ctrl", 46, 4, &builtin_type_uint32, 0x134, 0 },
@@ -2291,7 +2246,7 @@ struct ubicom32_reg ubicom32v3_ver4_regs[] = {
   { "i_range1_en", 85, 4, &builtin_type_uint32, 0x244, REG_HIDESOME},
   { "i_range2_en", 86, 4, &builtin_type_uint32, 0x248, REG_HIDESOME},
   { "i_range3_en", 87, 4, &builtin_type_uint32, 0x24c, REG_HIDESOME},
-  
+
   /* 0x250-0x25f Reserved */
   { "d_range0_hi", 88, 4, &builtin_type_uint32, 0x260, REG_HIDESOME},
   { "d_range1_hi", 89, 4, &builtin_type_uint32, 0x264, REG_HIDESOME},
@@ -2305,7 +2260,7 @@ struct ubicom32_reg ubicom32v3_ver4_regs[] = {
   { "d_range2_lo", 95, 4, &builtin_type_uint32, 0x288, REG_HIDESOME},
   { "d_range3_lo", 96, 4, &builtin_type_uint32, 0x28c, REG_HIDESOME},
   { "d_range4_lo", 97, 4, &builtin_type_uint32, 0x290, REG_HIDESOME},
-  
+
   /* 0x294-0x29f Reserved */
   { "d_range0_en", 98, 4, &builtin_type_uint32, 0x2a0, REG_HIDESOME},
   { "d_range1_en", 99, 4, &builtin_type_uint32, 0x2a4, REG_HIDESOME},
@@ -2384,6 +2339,78 @@ enum {
 
 #define UBICOM32_POSIX_PC_REGNUM 36
 
+struct ubicom32_reg ubicom32_uclinux_regs[] = {
+  /* General data.  */
+  { "d0", 0, 4, &builtin_type_int32, 0x0, 0 },
+  { "d1", 1, 4, &builtin_type_int32, UBICOM32_D1_REGADDR, 0 },
+  { "d2", 2, 4, &builtin_type_int32, 0x8, 0 },
+  { "d3", 3, 4, &builtin_type_int32, 0xc, 0 },
+  { "d4", 4, 4, &builtin_type_int32, 0x10, 0 },
+  { "d5", 5, 4, &builtin_type_int32, 0x14, 0 },
+  { "d6", 6, 4, &builtin_type_int32, 0x18, 0 },
+  { "d7", 7, 4, &builtin_type_int32, 0x1c, 0 },
+  { "d8", 8, 4, &builtin_type_int32, UBICOM32_D8_REGADDR, 0 },
+  { "d9", 9, 4, &builtin_type_int32, 0x24, 0 },
+  { "d10", 10, 4, &builtin_type_int32, 0x28, 0 },
+  { "d11", 11, 4, &builtin_type_int32, 0x2c, 0 },
+  { "d12", 12, 4, &builtin_type_int32, 0x30, 0 },
+  { "d13", 13, 4, &builtin_type_int32, 0x34, 0 },
+  { "d14", 14, 4, &builtin_type_int32, 0x38, 0 },
+  { "d15", 15, 4, &builtin_type_int32, 0x3c, 0 },
+
+  /* 0x40 - 0x7f Reserved */
+
+ /* General address.  */
+  { "a0", UBICOM32_A0_REGNUM, 4, &builtin_type_int32, 0x80, 0 },
+  { "a1", UBICOM32_A1_REGNUM, 4, &builtin_type_int32, 0x84, 0 },
+  { "a2", UBICOM32_A2_REGNUM, 4, &builtin_type_int32, 0x88, 0 },
+  { "a3", UBICOM32_A3_REGNUM, 4, &builtin_type_int32, 0x8c, 0 },
+  { "a4", UBICOM32_A4_REGNUM, 4, &builtin_type_int32, 0x90, 0 },
+  { "a5", UBICOM32_A5_REGNUM, 4, &builtin_type_int32, 0x94, 0 },
+  { "a6", UBICOM32_A6_REGNUM, 4, &builtin_type_int32, UBICOM32_A6_REGADDR, 0 },
+  /* Stack pointer.  */
+  { "sp", UBICOM32_SP_REGNUM, 4, &builtin_type_int32, UBICOM32_SP_REGADDR, 0 },
+  /* High 16 bits of multiply accumulator.  */
+  { "acc0_hi", 24, 4, &builtin_type_int32, 0xa0, 0 },
+  /* Low 32 bits of multiply accumulator.  */
+  { "acc0_lo", 25, 4, &builtin_type_int32, 0xa4, 0 },
+  /* Rounded and clipped S16.15 image of multiply accumulator.  */
+  { "mac_rc16", 26, 4, &builtin_type_int32, 0xa8,  REG_RDONLY },
+  { "acc1_hi", 27, 4, &builtin_type_uint32, 0xa9, 0 },
+  { "acc1_lo", 28, 4, &builtin_type_uint32, 0xaa, 0 },
+  /* 3rd source operand.  */
+  { "source_3", 29, 4, &builtin_type_uint32, 0xac, 0 },
+  /* Current thread's execution count. */
+  { "context_cnt", 30, 4, &builtin_type_uint32, 0xb0, REG_HIDESOME | REG_RDONLY },
+  /* Control/status.  */
+  { "csr", 31, 4, &builtin_type_uint32, 0xb4, 0 },
+  /* Iread output.  */
+  { "iread_data", 32, 4, &builtin_type_uint32, 0xbc, 0 },
+  /* Low 32 bits of interrupt mask.  */
+  { "int_mask0", 33, 4, &builtin_type_uint32, 0xc0, REG_HIDESOME },
+  /* High 32 bits of interrupt mask.  */
+  { "int_mask1", 34, 4, &builtin_type_uint32, 0xc4, REG_HIDESOME },
+
+  /* 0xc8 - 0xcf Reserved */
+  /* Program counter.  */
+  { "trap_cause", 35, 4, &builtin_type_uint32, 0xc8, 0 },
+  { "pc", 36, 4, &void_func_ptr, 0xd0, 0 },
+
+  { "text_addr", 37, 4, &builtin_type_uint32, 0xFF,  REG_RDONLY  },
+  { "text_end_addr", 38, 4, &builtin_type_uint32, 0xFF,  REG_RDONLY  },
+  { "data_addr", 39, 4, &builtin_type_uint32, 0xFF,  REG_RDONLY  },
+  { "fdpic_exec", 40, 4, &builtin_type_uint32, 0xFF,  REG_RDONLY  },
+  { "fdpic_interp", 41, 4, &builtin_type_uint32, 0xFF,  REG_RDONLY  },
+
+};
+
+/* Number of registers.  */
+enum {
+  NUM_UBICOM32_UCLINUX_REGS = sizeof (ubicom32_uclinux_regs) / sizeof (ubicom32_uclinux_regs[0]),
+};
+
+#define UBICOM32_UCLINUX_PC_REGNUM 36
+
 #if 0
 #define UBICOM32V3_MAIN_STRING "__main__"
 #endif
@@ -2391,12 +2418,12 @@ enum {
 #define UBICOM32V3_MAIN_STRING2 "system_main"
 #define UBICOM32V3_MAIN_STRING3 "arch_thread_main"
 #define UBICOM32V3_POSIX_STRING "posix_syscall"
-#define UBICOM32V3_FLASH_START 	0x60000000
-#define UBICOM32V3_FLASH_END 		0x60fffffc
-#define UBICOM32V3_PRAM_START 	0x40000000
-#define UBICOM32V3_PRAM_END 		0x47fffffc
-#define UBICOM32V3_DATARAM_START 	0x3ffc0000
-#define UBICOM32V3_DATARAM_END 	0x3fffffff
+#define UBICOM32V3_FLASH_START	0x60000000
+#define UBICOM32V3_FLASH_END		0x60fffffc
+#define UBICOM32V3_PRAM_START	0x40000000
+#define UBICOM32V3_PRAM_END		0x47fffffc
+#define UBICOM32V3_DATARAM_START	0x3ffc0000
+#define UBICOM32V3_DATARAM_END	0x3fffffff
 
 static int
 ubicom32v3_frame_chain_valid (struct frame_info *fi)
@@ -2410,7 +2437,7 @@ ubicom32v3_frame_chain_valid (struct frame_info *fi)
   CORE_ADDR sp = frame_sp_unwind(fi);
 
   if (ubicom32_tdep_debug >= DEBUG_FRAME)
-    fprintf_unfiltered (gdb_stdlog, "ubicom32v3_frame_chain_valid pc = 0x%lx sp = 0x%lx\n", (unsigned int)pc, (unsigned int)sp);
+    fprintf_unfiltered (gdb_stdlog, "ubicom32v3_frame_chain_valid pc = 0x%x sp = 0x%x\n", (unsigned int)pc, (unsigned int)sp);
 
   if(pc < UBICOM32V3_DATARAM_START ||
      (UBICOM32V3_PRAM_END < pc && pc < UBICOM32V3_FLASH_START) ||
@@ -2469,7 +2496,7 @@ ubicom32_posix_frame_chain_valid (struct frame_info *fi)
   CORE_ADDR sp = frame_sp_unwind(fi);
 
   if (ubicom32_tdep_debug >= DEBUG_FRAME)
-    fprintf_unfiltered (gdb_stdlog, "ubicom32_posix_frame_chain_valid pc = 0x%lx sp = 0x%lx\n", (unsigned int)pc, (unsigned int)sp);
+    fprintf_unfiltered (gdb_stdlog, "ubicom32_posix_frame_chain_valid pc = 0x%x sp = 0x%x\n", (unsigned int)pc, (unsigned int)sp);
 
   if(pc < UBICOM32V3_PRAM_START ||
      pc > UBICOM32V3_PRAM_END)
@@ -2598,7 +2625,7 @@ ubicom32v3_remote_threads_extra_info (struct thread_info *tp)
   mt_en = read_register(UBICOM32V3_MT_EN_REGNUM);
   mt_pri = read_register(UBICOM32V3_MT_PRI_REGNUM);
   mt_sched = read_register (UBICOM32V3_MT_SCHED_REGNUM);
-  
+
   if(0<= tid && tid <= 32)
     {
       /* query about a Main processor thread */
@@ -2617,7 +2644,7 @@ ubicom32v3_remote_threads_extra_info (struct thread_info *tp)
 	      sprintf(buffer, "%s", "Suspended");
 	      buffer += strlen(buffer);
 	    }
-				
+
 	  if(mt_sched &mask)
 	    {
 	      //HRT
@@ -2641,7 +2668,7 @@ ubicom32v3_remote_threads_extra_info (struct thread_info *tp)
 		sprintf(buffer, "low priority");
 	      else
 		sprintf(buffer, "High priority");
-				    
+
 	      buffer += strlen(buffer);
 	    }
 	}
@@ -2704,9 +2731,16 @@ init_regsdisp (struct ubicom32_machine *machine)
 /* Initialize arch attributes common to all ubicom32
    platforms/machines */
 
-static void 
-ubicom32_arch_init_common(struct gdbarch *gdbarch) 
+static struct gdbarch *
+ubicom32_arch_init_common(const struct gdbarch_info *info, const char *name, enum ubicom32_abi abi)
 {
+  struct gdbarch *gdbarch;
+  struct gdbarch_tdep *tdep = XMALLOC (struct gdbarch_tdep);
+  gdbarch = gdbarch_alloc (info, tdep);
+
+  tdep->ubicom32_abi = abi;
+  tdep->name = name;
+
   /* set_gdbarch_sp_regnum, set_gdbarch_pc_regnum and
      set_gdbarch_num_regs setup by caller*/
 
@@ -2757,6 +2791,7 @@ ubicom32_arch_init_common(struct gdbarch *gdbarch)
   set_gdbarch_unwind_sp(gdbarch, ubicom32_unwind_sp);
   set_gdbarch_print_insn (gdbarch, print_insn_ubicom32);
 
+  return gdbarch;
 }
 
 /* Initialize the current architecture based on INFO.  If possible, re-use an
@@ -2770,10 +2805,9 @@ static struct gdbarch *
 ubicom32v3_arch_init (struct gdbarch_info info, struct gdbarch_list *arches)
 {
   struct gdbarch *gdbarch;
+  gdbarch = ubicom32_arch_init_common(&info, "Ubicom32 Version 3",
+				      UBICOM32_ABI_FLAT);
 
-  gdbarch = gdbarch_alloc (&info, (struct gdbarch_tdep *)"Ubicom32 Version 3");
-
-  ubicom32_arch_init_common(gdbarch);
   set_gdbarch_sp_regnum (gdbarch, UBICOM32V3_SP_REGNUM);
   set_gdbarch_pc_regnum (gdbarch, UBICOM32V3_PC_REGNUM);
   set_gdbarch_num_regs (gdbarch, NUM_UBICOM32V3_REGS);
@@ -2785,10 +2819,9 @@ static struct gdbarch *
 ubicom32v3_ver4_arch_init (struct gdbarch_info info, struct gdbarch_list *arches)
 {
   struct gdbarch *gdbarch;
+  gdbarch = ubicom32_arch_init_common(&info, "Ubicom32 Version 4",
+				      UBICOM32_ABI_FLAT);
 
-  gdbarch = gdbarch_alloc (&info, (struct gdbarch_tdep *)"Ubicom32 Version 4");
-
-  ubicom32_arch_init_common(gdbarch);
   set_gdbarch_sp_regnum (gdbarch, UBICOM32V3_SP_REGNUM);
   set_gdbarch_pc_regnum (gdbarch, UBICOM32V3_PC_REGNUM);
   set_gdbarch_num_regs (gdbarch, NUM_UBICOM32V3_VER4_REGS);
@@ -2800,10 +2833,8 @@ static struct gdbarch *
 ubicom32_posix_arch_init (struct gdbarch_info info, struct gdbarch_list *arches)
 {
   struct gdbarch *gdbarch;
-
-  gdbarch = gdbarch_alloc (&info, (struct gdbarch_tdep *)"Ubicom32 POSIX");
-
-  ubicom32_arch_init_common(gdbarch);
+  gdbarch = ubicom32_arch_init_common(&info, "Ubicom32 POSIX",
+				      UBICOM32_ABI_FLAT);
 
   set_gdbarch_sp_regnum (gdbarch, UBICOM32V3_SP_REGNUM);
   set_gdbarch_pc_regnum (gdbarch, UBICOM32_POSIX_PC_REGNUM);
@@ -2818,27 +2849,50 @@ static struct gdbarch *
 ubicom32_uclinux_arch_init (struct gdbarch_info info, struct gdbarch_list *arches)
 {
   struct gdbarch *gdbarch;
+  enum ubicom32_abi abi;
+  int elf_flags;
 
-  gdbarch = gdbarch_alloc (&info, (struct gdbarch_tdep *)"Ubicom32 uCLinux");
+  /* Extract the ELF flags, if available.  */
+  if (info.abfd && bfd_get_flavour (info.abfd) == bfd_target_elf_flavour)
+    elf_flags = elf_elfheader (info.abfd)->e_flags;
+  else
+    elf_flags = 0;
 
-  ubicom32_arch_init_common(gdbarch);
+  if (elf_flags & EF_UBICOM32_FDPIC)
+    abi = UBICOM32_ABI_FDPIC;
+  else
+    abi = UBICOM32_ABI_FLAT;
+
+  gdbarch = ubicom32_arch_init_common(&info, "Ubicom32 uClinux", abi);
+
   set_gdbarch_sp_regnum (gdbarch, UBICOM32V3_SP_REGNUM);
-  set_gdbarch_pc_regnum (gdbarch, UBICOM32_POSIX_PC_REGNUM);
-  set_gdbarch_num_regs (gdbarch, NUM_UBICOM32_POSIX_REGS);
+  set_gdbarch_pc_regnum (gdbarch, UBICOM32_UCLINUX_PC_REGNUM);
+  set_gdbarch_num_regs (gdbarch, NUM_UBICOM32_UCLINUX_REGS);
   set_gdbarch_breakpoint_from_pc (gdbarch, ubicom32_software_breakpoint_from_pc);
 
   /* uCLinux cannot do single step in kernel so we need to do it in
    * software */
   set_gdbarch_software_single_step (gdbarch, ubicom32_software_single_step);
 
+  if (ubicom32_abi (gdbarch) == UBICOM32_ABI_FDPIC)
+    {
+      set_gdbarch_convert_from_func_ptr_addr (gdbarch,
+					      ubicom32_convert_from_func_ptr_addr);
+    }
+
+  /* Enable TLS support.  */
+  set_gdbarch_fetch_tls_load_module_address (gdbarch,
+					     ubicom32_fetch_objfile_link_map);
+
   return gdbarch;
 }
 
-struct gdbarch * ubicom32_arch_init(struct gdbarch_info info, struct gdbarch_list *arches) {
+struct gdbarch * ubicom32_arch_init(struct gdbarch_info info, struct gdbarch_list *arches)
+{
   struct gdbarch *gdbarch;
-  gdbarch = gdbarch_alloc (&info, (struct gdbarch_tdep *)"Ubicom32 Version 2");
+  gdbarch = ubicom32_arch_init_common(&info, "Ubicom32 Version 2",
+				      UBICOM32_ABI_FLAT);
 
-  ubicom32_arch_init_common(gdbarch);
   set_gdbarch_sp_regnum (gdbarch, UBICOM32_SP_REGNUM);
   set_gdbarch_pc_regnum (gdbarch, UBICOM32_PC_REGNUM);
   set_gdbarch_num_regs (gdbarch, NUM_UBICOM32_REGS);
@@ -2847,9 +2901,9 @@ struct gdbarch * ubicom32_arch_init(struct gdbarch_info info, struct gdbarch_lis
 }
 
 char *bfd_print_names[] = {
-  "ubicom32", 
-  "ubicom32dsp", 
-  "ubicom32ver4", 
+  "ubicom32",
+  "ubicom32dsp",
+  "ubicom32ver4",
   "ubicom32posix",
   "ubicom32uclinux",
   NULL
@@ -2860,13 +2914,13 @@ struct ubicom32_machine machines[] = {
   { ubicom32v3_regs, NUM_UBICOM32V3_REGS, NULL, {NULL, {0, 0}}, ubicom32v3_arch_init, ubicom32v3_frame_chain_valid, UBICOM32V3_PC_REGNUM, UBICOM32V3_SP_REGNUM}, /* ubicom32 mars entry */
   { ubicom32v3_ver4_regs, NUM_UBICOM32V3_VER4_REGS, NULL, {NULL, {0, 0}}, ubicom32v3_ver4_arch_init, ubicom32v3_frame_chain_valid, UBICOM32V3_PC_REGNUM, UBICOM32V3_SP_REGNUM}, /* ubicom32 ares entry */
   /* ipPOSIX */
-  { ubicom32_posix_regs, NUM_UBICOM32_POSIX_REGS, NULL, {NULL, {0, 0}}, 
-    ubicom32_posix_arch_init, ubicom32_posix_frame_chain_valid, 
+  { ubicom32_posix_regs, NUM_UBICOM32_POSIX_REGS, NULL, {NULL, {0, 0}},
+    ubicom32_posix_arch_init, ubicom32_posix_frame_chain_valid,
     UBICOM32_POSIX_PC_REGNUM, UBICOM32V3_SP_REGNUM }, /* ubicom32 posix entry */
   /* Linux without mmu */
-  { ubicom32_posix_regs, NUM_UBICOM32_POSIX_REGS, NULL, {NULL, {0, 0}}, 
-    ubicom32_uclinux_arch_init, ubicom32_posix_frame_chain_valid, 
-    UBICOM32_POSIX_PC_REGNUM, UBICOM32V3_SP_REGNUM } /* ubicom32 uclinux entry */
+  { ubicom32_uclinux_regs, NUM_UBICOM32_UCLINUX_REGS, NULL, {NULL, {0, 0}},
+    ubicom32_uclinux_arch_init, ubicom32_posix_frame_chain_valid,
+    UBICOM32_UCLINUX_PC_REGNUM, UBICOM32V3_SP_REGNUM } /* ubicom32 uclinux entry */
 };
 
 

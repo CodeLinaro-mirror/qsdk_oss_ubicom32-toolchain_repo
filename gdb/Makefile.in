@@ -599,6 +599,7 @@ elf_bfd_h =	$(BFD_SRC)/elf-bfd.h
 elf_frv_h =	$(INCLUDE_DIR)/elf/frv.h $(elf_reloc_macros_h)
 elf_m32c_h =    $(INCLUDE_DIR)/elf/m32c.h $(elf_reloc_macros_h)
 elf_mep_h =     $(INCLUDE_DIR)/elf/mep.h $(elf_reloc_macros_h)
+elf_ubicom32_h =$(INCLUDE_DIR)/elf/ubicom32.h $(elf_reloc_macros_h)
 libaout_h =	$(BFD_SRC)/libaout.h
 libiberty_h =	$(INCLUDE_DIR)/libiberty.h
 libbfd_h =	$(BFD_SRC)/libbfd.h
@@ -623,6 +624,7 @@ splay_tree_h =  $(INCLUDE_DIR)/splay-tree.h
 safe_ctype_h =  $(INCLUDE_DIR)/safe-ctype.h
 hashtab_h =	$(INCLUDE_DIR)/hashtab.h
 filenames_h =	$(INCLUDE_DIR)/filenames.h
+ubicom32_desc_h =$(OPCODES_SRC)/ubicom32-desc.h
 
 #
 # $BUILD/ headers
@@ -825,6 +827,7 @@ tracepoint_h = tracepoint.h
 trad_frame_h = trad-frame.h $(frame_h)
 tramp_frame_h = tramp-frame.h $(frame_h)
 typeprint_h = typeprint.h
+ubicom32_tdep_h = ubicom32-tdep.h
 ui_file_h = ui-file.h
 ui_out_h = ui-out.h
 user_regs_h = user-regs.h
@@ -2205,7 +2208,8 @@ interps.o: interps.c $(defs_h) $(gdbcmd_h) $(ui_out_h) $(event_loop_h) \
 	$(event_top_h) $(interps_h) $(completer_h) $(gdb_string_h) \
 	$(gdb_events_h) $(gdb_assert_h) $(top_h) $(exceptions_h)
 ubicom32-tdep.o: ubicom32-tdep.c $(defs_h) $(inferior_h) $(floatformat_h) \
-	$(arch_utils_h) $(gdbcore_h) $(symfile_h) $(gdbthread_h) $(regcache_h)
+	$(arch_utils_h) $(gdbcore_h) $(symfile_h) $(gdbthread_h) $(regcache_h) \
+	$(ubicom32_tdep_h) $(ubicom32_desc_h) $(elf_ubicom32_h) $(elf_bfd_h)
 iq2000-tdep.o: iq2000-tdep.c $(defs_h) $(frame_h) $(frame_base_h) \
 	$(frame_unwind_h) $(dwarf2_frame_h) $(gdbtypes_h) $(value_h) \
 	$(dis_asm_h) $(gdb_string_h) $(arch_utils_h) $(regcache_h) \
@@ -2629,6 +2633,9 @@ solib-svr4.o: solib-svr4.c $(defs_h) $(elf_external_h) $(elf_common_h) \
 solib-target.o: solib-target.c $(defs_h) $(objfiles_h) $(solist_h) \
 	$(symtab_h) $(symfile_h) $(target_h) $(vec_h) $(xml_support_h) \
 	$(gdb_string_h)
+solib-ubicom32.o: solib-ubicom32.c $(defs_h) $(gdb_string_h) $(inferior_h) \
+	$(gdbcore_h) $(solist_h) $(ubicom32_tdep_h) $(objfiles_h) $(symtab_h) \
+	$(language_h) $(command_h) $(gdbcmd_h) $(elf_ubicom32_h) $(solib_h)
 sol-thread.o: sol-thread.c $(defs_h) $(gdbthread_h) $(target_h) \
 	$(inferior_h) $(gdb_stat_h) $(gdbcmd_h) $(gdbcore_h) $(regcache_h) \
 	$(solib_h) $(symfile_h) $(observer_h) $(gdb_string_h) $(gregset_h)
