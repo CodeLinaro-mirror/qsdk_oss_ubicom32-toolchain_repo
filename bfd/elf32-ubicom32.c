@@ -3907,7 +3907,7 @@ ubicom32fdpic_elf_gc_sweep_hook (bfd *abfd,
 						      rel->r_addend, NO_INSERT);
 
       if (!picrel)
-	return TRUE;
+	continue;
 
       switch (ELF32_R_TYPE (rel->r_info))
 	{
@@ -3917,6 +3917,7 @@ ubicom32fdpic_elf_gc_sweep_hook (bfd *abfd,
 
 	case R_UBICOM32_FUNCDESC_VALUE:
 	  picrel->relocsfdv--;
+	  picrel->sym--;
 	  break;
 
 	case R_UBICOM32_GOTOFFSET_LO:
@@ -3934,6 +3935,16 @@ ubicom32fdpic_elf_gc_sweep_hook (bfd *abfd,
 	case R_UBICOM32_FUNCDESC:
 	  picrel->fd--;
 	  picrel->relocsfd--;
+	  break;
+
+	case R_UBICOM32_32:
+	  if (! IS_FDPIC (abfd))
+	    break;
+
+	  if (picrel->sym)
+	    picrel->relocs32--;;
+	    
+	  picrel->sym--;
 	  break;
 
 	default:
