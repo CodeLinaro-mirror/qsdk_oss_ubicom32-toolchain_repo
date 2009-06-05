@@ -460,7 +460,7 @@ if $CONFIG_BUILD_LINUX_TOOLCHAIN; then
     set_target linux-uclibc
     EXTRA=
     if $CONFIG_BUILD_LINUX_UCLIBC; then
-	UCLIBC_CFLAGS="-g -O0"
+	UCLIBC_CFLAGS="-g -O2"
 	build_and_install_uClibc "" ""
 	build_and_install_uClibc march-ubicom32v4 -march=ubicom32v4
 	build_and_install_uClibc march-ubicom32v3 -march=ubicom32v3

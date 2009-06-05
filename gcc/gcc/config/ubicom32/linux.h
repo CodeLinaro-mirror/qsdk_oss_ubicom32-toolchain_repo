@@ -66,7 +66,6 @@
   "%{!mno-fdpic:-mfdpic}"
 
 #undef LINK_SPEC
-
 #define LINK_SPEC "%{mfdpic: -m elf32ubicom32fdpic -z text } %{shared} %{pie} \
   %{static:-dn -Bstatic} \
   %{shared:-G -Bdynamic} \
