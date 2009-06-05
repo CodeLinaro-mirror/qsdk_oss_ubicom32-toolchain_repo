@@ -315,6 +315,8 @@ static reloc_howto_type ubicom32_elf_vtentry_howto =
 	 0,                     /* dst_mask */
 	 FALSE);                /* pcrel_offset */
 
+extern const bfd_target bfd_elf32_ubicom32fdpic_vec;
+#define IS_FDPIC(bfd) ((bfd)->xvec == &bfd_elf32_ubicom32fdpic_vec)
 
 /* Relocation helpers */
 bfd_reloc_status_type
@@ -1716,8 +1718,9 @@ ubicom32_elf_object_p (abfd)
      bfd *abfd;
 {
   flagword  mach = elf_elfheader (abfd)->e_flags & 0xffff;
-
-  return bfd_default_set_arch_mach (abfd, bfd_arch_ubicom32, mach);
+  bfd_default_set_arch_mach (abfd, bfd_arch_ubicom32, mach);
+  return (((elf_elfheader (abfd)->e_flags & EF_UBICOM32_FDPIC) != 0)
+	  == (IS_FDPIC (abfd)));
 }
 
 
@@ -2046,9 +2049,6 @@ ubicom32_elf_discard_info(abfd, cookie, info)
 }
 
 
-extern const bfd_target bfd_elf32_ubicom32fdpic_vec;
-#define IS_FDPIC(bfd) ((bfd)->xvec == &bfd_elf32_ubicom32fdpic_vec)
-
 /* An extension of the elf hash table data structure, containing some
    additional Blackfin-specific data.  */
 struct ubicom32fdpic_elf_link_hash_table
@@ -3943,7 +3943,7 @@ ubicom32fdpic_elf_gc_sweep_hook (bfd *abfd,
 
 	  if (picrel->sym)
 	    picrel->relocs32--;;
-	    
+
 	  picrel->sym--;
 	  break;
 
