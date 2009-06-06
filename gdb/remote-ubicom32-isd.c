@@ -56,6 +56,7 @@
 #include "gdbcore.h" /* for exec_bfd */
 #include "remote-ubicom32-isd.h"
 #include "remote-ubicom32-dbginterface.h"
+#include "ubicom32-tdep.h"
 
 volatile int ubicom32_cntrl_c_abort;
 unsigned ubicom32_current_thread= 1;
@@ -342,7 +343,7 @@ ubicom32_open (char *args, int from_tty)
   else
     {
       struct gdbarch_tdep *tdep = gdbarch_tdep(current_gdbarch);
-      char *arch_string = (char *)tdep;
+      const char *arch_string = tdep->name;
       if (strcmp(arch_string, "Ubicom32 Version 2"))
 	{
 	  /* Architecture mismatch. We need to go find the "ubicom32dsp" arch. */
@@ -666,7 +667,7 @@ ubicom32_core_open (char *args, int from_tty)
   else
     {
       struct gdbarch_tdep *tdep = gdbarch_tdep(current_gdbarch);
-      char *arch_string = (char *)tdep;
+      char *arch_string = (char *)tdep->name;
       if (strcmp(arch_string, "Ubicom32 Version 2"))
 	{
 	  /* Architecture mismatch. We need to go find the "ubicom32dsp" arch. */
@@ -743,7 +744,7 @@ ubicom32_attach (char *args, int from_tty)
   else
     {
       struct gdbarch_tdep *tdep = gdbarch_tdep(current_gdbarch);
-      char *arch_string = (char *)tdep;
+      char *arch_string = (char *)tdep->name;
       if (strcmp(arch_string, "Ubicom32 Version 2"))
 	{
 	  /* Architecture mismatch. We need to go find the "ubicom32dsp" arch. */
@@ -2002,7 +2003,7 @@ void
 common_reset(char *args, int from_tty)
 {
   struct gdbarch_tdep *tdep = gdbarch_tdep(current_gdbarch);
-  char *arch_string = (char *)tdep;
+  char *arch_string = (char *)tdep->name;
   if (!strcmp(arch_string, "Ubicom32 Version 2"))
     {
       ubicom32_reset(args, from_tty);

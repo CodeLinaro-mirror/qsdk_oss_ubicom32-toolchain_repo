@@ -58,6 +58,7 @@
 #include "remote-ubicom32v3-dbginterface.h"
 #include "ubicom32_dongle.h"
 #include "elf-bfd.h"
+#include "ubicom32-tdep.h"
 
 #define DO_CORE_DUMPS 1
 
@@ -245,7 +246,7 @@ ubicom32v3_open (char *args, int from_tty)
 
   if (exec_bfd)
     {
-      elf_flags = elf_elfheader (exec_bfd)->e_flags;
+      elf_flags = elf_elfheader (exec_bfd)->e_flags & 0xffff;
     }
 
   if (remote_debug)
@@ -386,7 +387,7 @@ ubicom32v3_open (char *args, int from_tty)
   else
     {
       struct gdbarch_tdep *tdep = gdbarch_tdep(current_gdbarch);
-      char *arch_string = (char *)tdep;
+      char *arch_string = (char *)tdep->name;
       switch (chipID)
 	{
 	case 0x20000:
@@ -802,7 +803,7 @@ ubicom32v3_attach (char *args, int from_tty)
   else
     {
       struct gdbarch_tdep *tdep = gdbarch_tdep(current_gdbarch);
-      char *arch_string = (char *)tdep;
+      char *arch_string = (char *)tdep->name;
       extern int chipID;
       switch (chipID)
 	{

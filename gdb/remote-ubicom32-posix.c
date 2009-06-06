@@ -55,6 +55,7 @@
 #include "gdbcore.h" /* for exec_bfd */
 #include "remote-ubicom32-posix-backend.h"
 #include "ubicom32_dongle.h"
+#include "ubicom32-tdep.h"
 
 volatile int ubicom32_posix_cntrl_c_abort;
 int ubicom32_posix_current_thread = -1;
@@ -445,7 +446,7 @@ ubicom32_posix_open (char *args, int from_tty)
   else
     {
       struct gdbarch_tdep *tdep = gdbarch_tdep(current_gdbarch);
-      char *arch_string = (char *)tdep;
+      char *arch_string = (char *)tdep->name;
       if (strcmp(arch_string, "Ubicom32 POSIX"))
 	{
 	  /* Architecture mismatch. We need to go find the "ubicom32posix" arch. */
