@@ -22,7 +22,7 @@
 (define_predicate "ubicom32_move_operand"
   (match_code "const_int, const_double, const, mem, subreg, reg, lo_sum")
 {
-  if (GET_CODE (op) == CONST_INT)
+  if (CONST_INT_P (op))
     return true;
 
   if (GET_CODE (op) == CONST_DOUBLE)
@@ -34,7 +34,7 @@
   if (GET_MODE (op) != mode)
     return false;
 
-  if (GET_CODE (op) == MEM)
+  if (MEM_P (op))
     return memory_address_p (mode, XEXP (op, 0));
   
   if (GET_CODE (op) == SUBREG) {
@@ -43,7 +43,7 @@
       if (REG_P (op))
 	return true;
   
-      if (GET_CODE (op) != MEM)
+      if (! MEM_P (op))
 	return false;
 
       /* Paradoxical SUBREG.  */
@@ -72,7 +72,7 @@
       op = XEXP (op, 0);
       return ((GET_CODE (XEXP (op, 0)) == SYMBOL_REF
 	       || GET_CODE (XEXP (op, 0)) == LABEL_REF)
-	      && GET_CODE (XEXP (op, 1)) == CONST_INT);
+	      && CONST_INT_P (XEXP (op, 1)));
 
     default:
       return false;
@@ -87,7 +87,7 @@
   if (! TARGET_FDPIC)
     return false;
 
-  if (GET_CODE (op) != REG)
+  if (!REG_P (op))
     return false;
 
   if (GET_MODE (op) != mode && mode != VOIDmode)
@@ -119,8 +119,8 @@
   (match_code "subreg, reg, const_int, lo_sum, mem")
 {
   return (ubicom32_move_operand (op, mode)
-	  && !ubicom32_symbolic_address_operand (op, mode)
-	  && (GET_CODE (op) != CONST_INT
+	  && ! ubicom32_symbolic_address_operand (op, mode)
+	  && (! CONST_INT_P (op)
 	      || satisfies_constraint_I (op)));
 })
 
@@ -128,8 +128,8 @@
   (match_code "subreg, reg, const_int, lo_sum, mem")
 {
   return (ubicom32_move_operand (op, mode)
-	  && !ubicom32_symbolic_address_operand (op, mode)
-	  && (GET_CODE (op) != CONST_INT
+	  && ! ubicom32_symbolic_address_operand (op, mode)
+	  && (! CONST_INT_P (op)
 	      || satisfies_constraint_Q (op)));
 })
 
@@ -137,8 +137,8 @@
   (match_code "subreg, reg, const_int, lo_sum, mem")
 {
   return (ubicom32_move_operand (op, mode)
-	  && !ubicom32_symbolic_address_operand (op, mode)
-	  && (GET_CODE (op) != CONST_INT
+	  && ! ubicom32_symbolic_address_operand (op, mode)
+	  && (! CONST_INT_P (op)
 	      || satisfies_constraint_R (op)));
 })
 
@@ -146,25 +146,32 @@
   (match_code "subreg, reg, const_int, lo_sum, mem")
 {
  return (ubicom32_move_operand (op, mode)
-	  && !ubicom32_symbolic_address_operand (op, mode)
-	  && (GET_CODE (op) != CONST_INT
+	  && ! ubicom32_symbolic_address_operand (op, mode)
+	  && (! CONST_INT_P (op)
 	      || satisfies_constraint_N (op)));
 })
+
+(define_predicate "ubicom32_compare_operator"
+  (match_code "compare"))
 
 (define_predicate "ubicom32_and_or_si3_operand"
   (match_code "subreg, reg, const_int, lo_sum, mem")
 {
   return (ubicom32_arith_operand (op, mode)
-	  || (GET_CODE (op) == CONST_INT
-	      && exact_log2 (INTVAL (op) + 1) != -1
-	      && exact_log2 (INTVAL (op) + 1) <= 31));
+	  || (CONST_INT_P (op)
+	      && ((exact_log2 (INTVAL (op) + 1) != -1
+		   && exact_log2 (INTVAL (op) + 1) <= 31)
+		  || (exact_log2 (INTVAL (op)) != -1
+		      && exact_log2 (INTVAL (op)) <= 31)
+		  || (exact_log2 (~INTVAL (op)) != -1
+		      && exact_log2 (~INTVAL (op)) <= 31))));
 })
 
 (define_predicate "ubicom32_and_or_hi3_operand"
   (match_code "subreg, reg, const_int, lo_sum, mem")
 {
   return (ubicom32_arith_operand (op, mode)
-	  || (GET_CODE (op) == CONST_INT
+	  || (CONST_INT_P (op)
 	      && exact_log2 (INTVAL (op) + 1) != -1
 	      && exact_log2 (INTVAL (op) + 1) <= 15));
 })
@@ -174,13 +181,13 @@
 {
   unsigned int regno;
 
-  if (GET_CODE (op) == MEM
+  if (MEM_P (op)
       && memory_operand (op, mode))
     return true;
 
-  if (GET_CODE (op) == REG)
+  if (REG_P (op))
     regno = REGNO (op);
-  else if (GET_CODE (op) == SUBREG && GET_CODE (SUBREG_REG (op)) == REG)
+  else if (GET_CODE (op) == SUBREG && REG_P (SUBREG_REG (op)))
     {
       int offset;
       if (REGNO (SUBREG_REG (op)) >= FIRST_PSEUDO_REGISTER)
@@ -204,9 +211,9 @@
 {
   unsigned int regno;
 
-  if (GET_CODE (op) == REG)
+  if (REG_P (op))
     regno = REGNO (op);
-  else if (GET_CODE (op) == SUBREG && GET_CODE (SUBREG_REG (op)) == REG)
+  else if (GET_CODE (op) == SUBREG && REG_P (SUBREG_REG (op)))
     {
       int offset;
       if (REGNO (SUBREG_REG (op)) >= FIRST_PSEUDO_REGISTER)
@@ -231,9 +238,9 @@
 {
   unsigned int regno;
 
-  if (GET_CODE (op) == REG)
+  if (REG_P (op))
     regno = REGNO (op);
-  else if (GET_CODE (op) == SUBREG && GET_CODE (SUBREG_REG (op)) == REG)
+  else if (GET_CODE (op) == SUBREG && REG_P (SUBREG_REG (op)))
     {
       int offset;
       if (REGNO (SUBREG_REG (op)) >= FIRST_PSEUDO_REGISTER)
@@ -257,9 +264,9 @@
 {
   unsigned int regno;
 
-  if (GET_CODE (op) == REG)
+  if (REG_P (op))
     regno = REGNO (op);
-  else if (GET_CODE (op) == SUBREG && GET_CODE (SUBREG_REG (op)) == REG)
+  else if (GET_CODE (op) == SUBREG && REG_P (SUBREG_REG (op)))
     {
       int offset;
       if (REGNO (SUBREG_REG (op)) >= FIRST_PSEUDO_REGISTER)
@@ -284,9 +291,9 @@
 {
   unsigned int regno;
 
-  if (GET_CODE (op) == REG)
+  if (REG_P (op))
     regno = REGNO (op);
-  else if (GET_CODE (op) == SUBREG && GET_CODE (SUBREG_REG (op)) == REG)
+  else if (GET_CODE (op) == SUBREG && REG_P (SUBREG_REG (op)))
     {
       int offset;
       if (REGNO (SUBREG_REG (op)) >= FIRST_PSEUDO_REGISTER)
@@ -309,10 +316,10 @@
 (define_predicate "ubicom32_call_address_operand"
   (match_code "symbol_ref, subreg, reg")
 {
-  return (GET_CODE (op) == SYMBOL_REF || GET_CODE (op) == REG);
+  return (GET_CODE (op) == SYMBOL_REF || REG_P (op));
 })
 
-(define_special_predicate "ubicom32_cc_register"
+(define_special_predicate "ubicom32_cc_register_operand"
   (and (match_code "reg")
        (match_test "REGNO (op) == CC_REGNUM")))
 
