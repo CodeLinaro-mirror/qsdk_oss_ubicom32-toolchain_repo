@@ -87,12 +87,12 @@
 (define_constraint "W1"
   "A 4-bit negative constant value shifted << 0"
   (and (match_code "const_int")
-       (match_test "(ival >= -8) && (ival < 0) && 0")))
+       (match_test "(ival >= -8) && (ival < 0)")))
 
 (define_constraint "W2"
   "A 4-bit negative constant value shifted << 1."
   (and (match_code "const_int")
-       (match_test "(ival >= -16) && (ival < 0) && ((ival & 1) == 0) && 0")))
+       (match_test "(ival >= -16) && (ival < 0) && ((ival & 1) == 0)")))
 
 (define_constraint "S"
   "A symbolic reference."

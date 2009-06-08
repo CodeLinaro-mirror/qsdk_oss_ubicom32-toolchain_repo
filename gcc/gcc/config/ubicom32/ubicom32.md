@@ -847,7 +847,7 @@
   "{
      do
        {
-	 /* Is this a cmpi?
+	 /* Is this a cmpi? */
 	 if (CONST_INT_P (operands[1]))
 	   break;
 
@@ -1317,8 +1317,8 @@
    lea.2\\t%0, %E2(%1)
    lea.1\\t%0, %E2(%1)
    pdec\\t%0, %n2(%1)
-   move.1\\t#0, %E2(%0)++
-   move.2\\t#0, %E2(%0)++
+   lea.1\\t#0, %E2(%0)++
+   lea.2\\t#0, %E2(%0)++
    lea.1\\t%0, (%1,%2)
    #"
   "(reload_completed

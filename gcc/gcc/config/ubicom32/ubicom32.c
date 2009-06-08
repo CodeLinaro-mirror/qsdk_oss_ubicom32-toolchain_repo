@@ -2383,6 +2383,18 @@ ubicom32_function_epilogue (FILE *file ATTRIBUTE_UNUSED,
 static void
 ubicom32_machine_dependent_reorg (void)
 {
+  if (optimize)
+    {
+      compute_bb_for_insn ();
+
+      /* Do a very simple CSE pass over just the hard registers.  */
+      reload_cse_regs (get_insns ());
+
+      /* Reload_cse_regs can eliminate potentially-trapping MEMs.
+	 Remove any EH edges associated with them.  */
+      if (flag_non_call_exceptions)
+	purge_all_dead_edges ();
+    }
   ubicom32_reorg_completed = 1;
 }
 
