@@ -462,6 +462,15 @@ if $CONFIG_BUILD_LINUX_TOOLCHAIN; then
     if $CONFIG_BUILD_LINUX_UCLIBC; then
 	UCLIBC_CFLAGS="-g -O2"
 	build_and_install_uClibc "" ""
+
+	mkdir -p $INSTALL/bin
+	Status "Copy host utils $INSTALL/bin"
+	make_uClibc hostutils > log_/hostutils_log_.txt
+	cp "$UCLIBC_SRC/utils/ldd.host" "$INSTALL/bin/$TARGET-ldd" -v || \
+	    error_and_exit "Error Copying $TARGET-ldd"
+	cp "$UCLIBC_SRC/utils/ldd.host" "$INSTALL/bin/$TARGET-ldconfig" -v || \
+	    error_and_exit "Error Copying $TARGET-ldconfig"
+
 	build_and_install_uClibc march-ubicom32v4 -march=ubicom32v4
 	build_and_install_uClibc march-ubicom32v3 -march=ubicom32v3
 
