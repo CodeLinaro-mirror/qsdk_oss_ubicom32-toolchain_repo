@@ -48,6 +48,7 @@ extern void ubicom32_expand_call_fdpic (rtx *);
 extern void ubicom32_expand_call_value_fdpic (rtx *);
 extern enum machine_mode ubicom32_select_cc_mode (RTX_CODE, rtx, rtx);
 extern rtx ubicom32_gen_compare_reg (RTX_CODE, rtx, rtx);
+extern int ubicom32_shiftable_const_int (int);
 #endif /* RTX_CODE */
 
 #ifdef TREE_CODE
@@ -77,6 +78,7 @@ extern int ubicom32_can_use_return_insn_p (void);
 extern rtx ubicom32_return_addr_rtx (int, rtx);
 extern void ubicom32_optimization_options (int, int);
 extern void ubicom32_override_options (void);
+extern bool ubicom32_match_cc_mode (rtx, enum machine_mode);
 
 extern int ubicom32_reorg_completed;
 

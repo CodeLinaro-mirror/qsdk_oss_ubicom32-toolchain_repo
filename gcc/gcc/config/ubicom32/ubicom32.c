@@ -285,52 +285,64 @@ ubicom32_print_operand (FILE *file, rtx x, int code)
 
     case 'b':
     case 'B':
-      /* These are normal and reversed branches.  */
-      switch (code == 'b' ? GET_CODE (x) : reverse_condition (GET_CODE (x)))
-	{
-	case NE:
-	  fprintf (file, "ne");
-	  break;
+      {
+	enum machine_mode mode;
 
-	case EQ:
-	  fprintf (file, "eq");
-	  break;
+	mode = GET_MODE (XEXP (x, 0));
 
-	case GE:
-	  fprintf (file, "ge");
-	  break;
+	/* These are normal and reversed branches.  */
+	switch (code == 'b' ? GET_CODE (x) : reverse_condition (GET_CODE (x)))
+	  {
+	  case NE:
+	    fprintf (file, "ne");
+	    break;
 
-	case GT:
-	  fprintf (file, "gt");
-	  break;
+	  case EQ:
+	    fprintf (file, "eq");
+	    break;
 
-	case LE:
-	  fprintf (file, "le");
-	  break;
+	  case GE:
+	    if (mode == CCSZNmode || mode == CCWZNmode)
+	      fprintf (file, "pl");
+	    else
+	      fprintf (file, "ge");
+	    break;
 
-	case LT:
-	  fprintf (file, "lt");
-	  break;
+	  case GT:
+	    fprintf (file, "gt");
+	    break;
 
-	case GEU:
-	  fprintf (file, "cs");
-	  break;
+	  case LE:
+	    fprintf (file, "le");
+	    break;
 
-	case GTU:
-	  fprintf (file, "hi");
-	  break;
+	  case LT:
+	    if (mode == CCSZNmode || mode == CCWZNmode)
+	      fprintf (file, "mi");
+	    else
+	      fprintf (file, "lt");
+	    break;
 
-	case LEU:
-	  fprintf (file, "ls");
-	  break;
+	  case GEU:
+	    fprintf (file, "cs");
+	    break;
 
-	case LTU:
-	  fprintf (file, "cc");
-	  break;
+	  case GTU:
+	    fprintf (file, "hi");
+	    break;
 
-	default:
-	  abort ();
-	}
+	  case LEU:
+	    fprintf (file, "ls");
+	    break;
+
+	  case LTU:
+	    fprintf (file, "cc");
+	    break;
+
+	  default:
+	    abort ();
+	  }
+      }
       break;
 
     case 'C':
@@ -577,6 +589,11 @@ ubicom32_select_cc_mode (enum rtx_code op, rtx x, rtx y)
 	case NE :
 	  return CCSZmode;
 
+	case GE:
+	case LT:
+	  if (y == const0_rtx)
+	    return CCSZNmode;
+
 	default :
 	  return CCSmode;
 	}
@@ -589,9 +606,78 @@ ubicom32_select_cc_mode (enum rtx_code op, rtx x, rtx y)
     case NE :
       return CCWZmode;
 
+    case GE :
+    case LT :
+      if (y == const0_rtx)
+	return CCWZNmode;
+
     default :
       return CCWmode;
     }
+}
+
+/* Return TRUE or FALSE depending on whether the first SET in INSN
+   has source and destination with matching CC modes, and that the
+   CC mode is at least as constrained as REQ_MODE.  */
+bool
+ubicom32_match_cc_mode (rtx insn, enum machine_mode req_mode)
+{
+  rtx set;
+  enum machine_mode set_mode;
+
+  set = PATTERN (insn);
+  if (GET_CODE (set) == PARALLEL)
+    set = XVECEXP (set, 0, 0);
+  gcc_assert (GET_CODE (set) == SET);
+  gcc_assert (GET_CODE (SET_SRC (set)) == COMPARE);
+
+  /* SET_MODE is the mode we have in the instruction.  This must either
+     be the same or less restrictive that the required mode REQ_MODE.  */
+  set_mode = GET_MODE (SET_DEST (set));
+
+  switch (req_mode)
+    {
+    case CCSZmode:
+      if (set_mode != CCSZmode)
+	return 0;
+      break;
+
+    case CCSZNmode:
+      if (set_mode != CCSZmode
+	  && set_mode != CCSZNmode)
+	return 0;
+      break;
+
+    case CCSmode:
+      if (set_mode != CCSmode
+	  && set_mode != CCSZmode
+	  && set_mode != CCSZNmode)
+	return 0;
+      break;
+
+    case CCWZmode:
+      if (set_mode != CCWZmode)
+	return 0;
+      break;
+
+    case CCWZNmode:
+      if (set_mode != CCWZmode
+	  && set_mode != CCWZNmode)
+	return 0;
+      break;
+
+    case CCWmode:
+      if (set_mode != CCWmode
+	  && set_mode != CCWZmode
+	  && set_mode != CCWZNmode)
+	return 0;
+      break;
+
+    default:
+      gcc_unreachable ();
+    }
+
+  return (GET_MODE (SET_SRC (set)) == set_mode);
 }
 
 /* Replace the comparison OP0 CODE OP1 by a semantically equivalent one
@@ -704,12 +790,13 @@ ubicom32_expand_movsi (rtx *operands)
       else
 	{
 	  rtx tmp;
+	  enum machine_mode mode;
 
 	  /* We want to avoid reusing operand 0 if we can because it limits
 	     our ability to optimize later.  */
 	  tmp = ! can_create_pseudo_p () ? operands[0] : gen_reg_rtx (Pmode);
 
-	  enum machine_mode mode = GET_MODE (operands[0]);
+	  mode = GET_MODE (operands[0]);
 	  emit_insn (gen_rtx_SET (VOIDmode, tmp,
 				  gen_rtx_HIGH (mode, operands[1])));
 	  operands[1] = gen_rtx_LO_SUM (mode, tmp, operands[1]);
@@ -963,11 +1050,39 @@ ubicom32_emit_move_const_int (rtx dest, rtx imm)
       return;
     }
 
+  if (INTVAL (xoperands[1]) >= 0xff80
+      && INTVAL (xoperands[1]) < 0x10000)
+    {
+      xoperands[1] = GEN_INT (INTVAL (xoperands[1]) - 0x10000);
+      output_asm_insn ("move.2\t%0, %1", xoperands);
+      return;
+    }
+
+  /* If we have a V4 or greater ISA then we can use byte swap ops.  */
+  if (ubicom32_v4)
+    {
+      if ((INTVAL (xoperands[1]) & 0x80ffffff) == 0
+	  || (INTVAL (xoperands[1]) & 0x80ffffff) == 0x80ffffff)
+	{
+	  xoperands[1] = GEN_INT (INTVAL (xoperands[1]) >> 24);
+	  output_asm_insn ("swapb.4\t%0, %1", xoperands);
+	  return;
+	}
+
+      if ((INTVAL (xoperands[1]) & 0xffff80ff) == 0x80ff)
+	{
+	  xoperands[1] = GEN_INT (INTVAL (xoperands[1]) >> 8);
+	  output_asm_insn ("swapb.2\t%0, %1", xoperands);
+	  return;
+	}
+    }
+
   if (REGNO_REG_CLASS (REGNO (xoperands[0])) == ADDRESS_REGS
       && ((INTVAL (xoperands[1]) & 0x80000000) == 0))
     {
       output_asm_insn ("moveai\t%0, #%%hi(%E1)", xoperands);
-      output_asm_insn ("lea.1\t%0, %%lo(%E1)(%0)", xoperands);
+      if ((INTVAL (xoperands[1]) & 0x7f) != 0)
+	output_asm_insn ("lea.1\t%0, %%lo(%E1)(%0)", xoperands);
       return;
     }
 
@@ -2085,6 +2200,30 @@ ubicom32_rtx_costs (rtx x, int code, int outer_code, int *total,
 	  return true;
 	}
 
+      /* Bit clearing costs nothing  */
+      if (outer_code == AND
+	  && exact_log2 (~INTVAL (x)) != -1)
+	{
+	  *total = 0;
+	  return true;
+	}
+
+      /* Masking the lower set of bits costs nothing.  */
+      if (outer_code == AND
+	  && exact_log2 (INTVAL (x) + 1) != -1)
+	{
+	  *total = 0;
+	  return true;
+	}
+
+      /* Bit setting costs nothing.  */
+      if (outer_code == IOR
+	  && exact_log2 (INTVAL (x)) != -1)
+	{
+	  *total = 0;
+	  return true;
+	}
+
       /* Larger constants that can be loaded via movei aren't too
          bad.  If we're just doing a set they cost nothing extra.  */
       if (satisfies_constraint_N (x))
@@ -2499,5 +2638,59 @@ ubicom32_assemble_integer (rtx value, unsigned int size, int aligned_p)
     }
 
   return default_assemble_integer (value, size, aligned_p);
+}
+
+/* If the constant I can be constructed by shifting a source-1 immediate
+   by a constant number of bits then return the bit count.  If not
+   return 0.  */
+
+int
+ubicom32_shiftable_const_int (int i)
+{
+  int shift = 0;
+
+  /* Note that any constant that can be represented as an immediate to
+     a movei instruction is automatically ignored here in the interests
+     of the clarity of the output asm code.  */
+  if (i >= -32768 && i <= 32767)
+    return 0;
+
+  /* Find the number of trailing zeroes.  We could use __builtin_ctz
+     here but it's not obvious if this is supported on all build
+     compilers so we err on the side of caution.  */
+  if ((i & 0xffff) == 0)
+    {
+      shift += 16;
+      i >>= 16;
+    }
+
+  if ((i & 0xff) == 0)
+    {
+      shift += 8;
+      i >>= 8;
+    }
+
+  if ((i & 0xf) == 0)
+    {
+      shift += 4;
+      i >>= 4;
+    }
+
+  if ((i & 0x3) == 0)
+    {
+      shift += 2;
+      i >>= 2;
+    }
+
+  if ((i & 0x1) == 0)
+    {
+      shift += 1;
+      i >>= 1;
+    }
+
+  if (i >= -128 && i <= 127)
+    return shift;
+
+  return 0;
 }
 
