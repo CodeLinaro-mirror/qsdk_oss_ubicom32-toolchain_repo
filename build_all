@@ -269,7 +269,9 @@ install_target_libs ()
 
 	cp -fv $TARGET_SHLIB $CROSS_RUNTIME/lib/$dir
 	$INSTALL/bin/$TARGET-strip -g $CROSS_RUNTIME/lib/$dir
-	ln -sfv $TARGET_SHLIB_NAME $CROSS_RUNTIME/lib/$dir/$1.so.$MAJOR_NUM;
+	if [ "$MAJOR_NUM" != "" ]; then
+	    ln -sfv $TARGET_SHLIB_NAME $CROSS_RUNTIME/lib/$dir/$1.so.$MAJOR_NUM;
+	fi
 
     done
 }
@@ -279,10 +281,9 @@ install_target_libs ()
 # main script starts here
 #
 
-
 SRC=$(cd $(dirname $0); pwd)
 
-while getopts "hdk:c:K:C:" OPTION
+while getopts "hdk:c:K:C:f:" OPTION
   do
      case $OPTION in
 	 h)
@@ -432,8 +433,7 @@ fi
 set_target elf
 
 if $CONFIG_BUILD_ELF_TOOLCHAIN; then
-    configure_and_build_toolchain $CONFIG_BUILD_ELF_LANGUAGES \
-	--enable-shared=no
+    configure_and_build_toolchain $CONFIG_BUILD_ELF_LANGUAGES
 
 fi
 
@@ -473,7 +473,6 @@ if $CONFIG_BUILD_UCLINUX_TOOLCHAIN; then
 
     # now build the c++ toolchain
     configure_and_build_toolchain $CONFIG_BUILD_UCLINUX_LANGUAGES \
-	--enable-shared=no \
 	--enable-threads=posix $EXTRA
 
     HOST=$($INSTALL/bin/$TARGET-gcc -v 2>&1 | grep "Configured" |
@@ -523,7 +522,6 @@ if $CONFIG_BUILD_LINUX_TOOLCHAIN; then
     # now build the c++ toolchain
 
     configure_and_build_toolchain $CONFIG_BUILD_LINUX_LANGUAGES \
-	--enable-shared=yes \
 	--enable-threads=posix $EXTRA
 
     Status "Install shared libs"
