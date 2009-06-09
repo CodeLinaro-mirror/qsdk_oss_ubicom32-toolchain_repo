@@ -211,6 +211,60 @@
       (clobber (reg:CC CC_REGNO))])]
   "")
 
+; For 32-bit constants that have bits 0 through 24 and bit 31 set the same
+; we can use swapb.4!
+;
+(define_peephole2
+  [(set (match_operand:SI 0 "nonimmediate_operand" "")
+	(match_operand:SI 1 "const_int_operand" ""))]
+  "(ubicom32_v4
+    && (INTVAL (operands[1]) & 0xffffffff) != 0xffffffff
+    && (INTVAL (operands[1]) & 0xffffffff) != 0
+    && ((INTVAL (operands[1]) & 0x80ffffff) == 0
+	|| (INTVAL (operands[1]) & 0x80ffffff) == 0x80ffffff))"
+  [(set (match_dup 0)
+	(bswap:SI (match_dup 2)))]
+  "{
+     operands[2] = GEN_INT (INTVAL (operands[1]) >> 24);
+   }")
+
+; If this is a write of a constant to memory look to see if we can usefully
+; transform this into 2 smaller writes.
+;
+(define_peephole2
+  [(set (match_operand:SI 0 "memory_operand" "")
+	(match_operand:SI 1 "const_int_operand" ""))]
+  "! satisfies_constraint_I (operands[1])
+   && ubicom32_legitimate_address_p (HImode, plus_constant (XEXP (operands[0], 0), 2), 1)"
+  [(set (match_dup 4) (match_dup 2))
+   (set (match_dup 5) (match_dup 3))]
+  "{
+     rtx low_hword_addr;
+
+     operands[2] = gen_highpart_mode (HImode, SImode, operands[1]);
+     operands[3] = gen_lowpart (HImode, operands[1]);
+
+     operands[4] = gen_rtx_MEM (HImode, XEXP (operands[0], 0));
+     MEM_COPY_ATTRIBUTES (operands[4], operands[0]);
+
+     low_hword_addr = plus_constant (XEXP (operands[0], 0), 2);
+     operands[5] = gen_rtx_MEM (HImode, low_hword_addr);
+     MEM_COPY_ATTRIBUTES (operands[5], operands[0]);
+   }")
+
+; If we're writing memory and we've not found a better way to do this then
+; try loading into a D register and then copying to memory.  This will
+; perform the fewest possible memory read/writes.
+;
+(define_peephole2
+  [(match_scratch:SI 2 "d")
+   (set (match_operand:SI 0 "memory_operand" "")
+	(match_operand:SI 1 "const_int_operand" ""))]
+  "! satisfies_constraint_I (operands[1])"
+  [(set (match_dup 2) (match_dup 1))
+   (set (match_dup 0) (match_dup 2))]
+  "")
+
 ; If we're not dependent on the state of the condition codes we can construct
 ; constants of value (2^n - 1) by using an lsr.4.
 ;
@@ -228,6 +282,9 @@
      operands[2] = GEN_INT (32 - exact_log2 (INTVAL (operands[1]) + 1));
    }")
 
+; If we're not dependent on the state of the condition codes we can construct
+; constants of value (2^n - 1) by using an lsr.4.
+;
 (define_peephole2
   [(match_scratch:SI 2 "d")
    (set (match_operand:SI 0 "nonimmediate_operand" "")
@@ -265,6 +322,10 @@
      operands[3] = GEN_INT (shift);
    }")
 
+; If we're not dependent on the state of the condition codes we can construct
+; some other constants by using an lsl.4 to shift 7 bits left by some
+; constant.
+;
 (define_peephole2
   [(match_scratch:SI 2 "d")
    (set (match_operand:SI 0 "nonimmediate_operand" "")
@@ -309,10 +370,6 @@
 ; then we need a movei/move.2 pair unless we can represent it
 ; via just a move.2.
 ;
-; Note that the movsi code emits the same sequence but by using a peephole2
-; we split the pattern early enough to allow instruction scheduling to
-; occur.
-;
 (define_peephole2
   [(set (match_operand:SI 0 "register_operand" "")
 	(match_operand:SI 1 "const_int_operand" ""))]
@@ -324,27 +381,6 @@
 	(zero_extend:SI (match_dup 2)))]
   "{
      operands[2] = gen_rtx_REG (HImode, REGNO (operands[0]));
-   }")
-
-; For 32-bit constants that have bits 0 through 24 and bit 31 set the same
-; we can use swapb.4!
-;
-; Note that the movsi code emits the same sequence but by using a peephole2
-; we split the pattern early enough to allow instruction scheduling to
-; occur.
-;
-(define_peephole2
-  [(set (match_operand:SI 0 "nonimmediate_operand" "")
-	(match_operand:SI 1 "const_int_operand" ""))]
-  "(ubicom32_v4
-    && (INTVAL (operands[1]) & 0xffffffff) != 0xffffffff
-    && (INTVAL (operands[1]) & 0xffffffff) != 0
-    && ((INTVAL (operands[1]) & 0x80ffffff) == 0
-	|| (INTVAL (operands[1]) & 0x80ffffff) == 0x80ffffff))"
-  [(set (match_dup 0)
-	(bswap:SI (match_dup 2)))]
-  "{
-     operands[2] = GEN_INT (INTVAL (operands[1]) >> 24);
    }")
 
 ; If we're not dependent on the state of the condition codes we can construct
@@ -373,12 +409,8 @@
 	       (match_dup 3))))
       (clobber (reg:CC CC_REGNO))])]
   "{
-     HOST_WIDE_INT i;
-     operands[2] = GEN_INT (INTVAL (operands[1]) >> 16);
-     i = INTVAL (operands[1]) & 0xffff;
-     if (i >= 0x8000)
-       i -= 0x10000;
-     operands[3] = GEN_INT (i);
+     operands[2] = gen_highpart_mode (HImode, SImode, operands[1]);
+     operands[3] = gen_lowpart (HImode, operands[1]);
    }")
 
 ; Exactly the same as the peephole2 preceding except that this targets a
@@ -410,12 +442,8 @@
    (set (match_dup 0)
 	(match_dup 2))]
   "{
-     HOST_WIDE_INT i;
-     operands[3] = GEN_INT (INTVAL (operands[1]) >> 16);
-     i = INTVAL (operands[1]) & 0xffff;
-     if (i >= 0x8000)
-       i -= 0x10000;
-     operands[4] = GEN_INT (i);
+     operands[3] = gen_highpart_mode (HImode, SImode, operands[1]);
+     operands[4] = gen_lowpart (HImode, operands[1]);
    }")
 
 ; If we have a load of a large integer constant which does not have bit 31
@@ -443,6 +471,65 @@
      HOST_WIDE_INT i = INTVAL (operands[1]);
      operands[3] = GEN_INT (i & 0xffffff80);
      operands[4] = GEN_INT (i & 0x7f);
+   }")
+
+; If we're not dependent on the state of the condition codes we can construct
+; a 32-bit constant with a movei/movei/shmrg.2 sequence if possible.
+;
+(define_peephole2
+  [(set (match_operand:SI 0 "ubicom32_data_register_operand" "")
+	(match_operand:SI 1 "const_int_operand" ""))]
+  "(INTVAL (operands[1]) & 0x80000000
+    && INTVAL (operands[1]) < -0x8000
+    && peep2_regno_dead_p (0, CC_REGNO)
+    && peep2_regno_dead_p (0, AUX_DATA_REGNO))"
+  [(set (match_dup 0)
+	(match_dup 2))
+   (set (reg:HI AUX_DATA_REGNO)
+	(match_dup 3))
+   (parallel
+     [(set (match_dup 0)
+	   (ior:SI
+	     (ashift:SI (match_dup 0)
+			(const_int 16))
+	     (zero_extend:SI
+	       (reg:HI AUX_DATA_REGNO))))
+      (clobber (reg:CC CC_REGNO))])]
+  "{
+     operands[2] = gen_highpart_mode (HImode, SImode, operands[1]);
+     operands[3] = gen_lowpart (HImode, operands[1]);
+   }")
+
+; Exactly the same as the peephole2 preceding except that this targets a
+; general register instead of D register.  Hopefully the later optimization
+; passes will notice that the value ended up in a D register first here
+; and eliminate away the other register!
+;
+(define_peephole2
+  [(match_scratch:SI 2 "d")
+   (set (match_operand:SI 0 "register_operand" "")
+	(match_operand:SI 1 "const_int_operand" ""))]
+  "(INTVAL (operands[1]) & 0x80000000
+    && INTVAL (operands[1]) < -0x8000
+    && peep2_regno_dead_p (0, CC_REGNO)
+    && peep2_regno_dead_p (0, AUX_DATA_REGNO))"
+  [(set (match_dup 2)
+	(match_dup 3))
+   (set (reg:HI AUX_DATA_REGNO)
+	(match_dup 4))
+   (parallel
+     [(set (match_dup 2)
+	   (ior:SI
+	     (ashift:SI (match_dup 2)
+			(const_int 16))
+	     (zero_extend:SI
+	       (reg:HI AUX_DATA_REGNO))))
+      (clobber (reg:CC CC_REGNO))])
+   (set (match_dup 0)
+	(match_dup 2))]
+  "{
+     operands[3] = gen_highpart_mode (HImode, SImode, operands[1]);
+     operands[4] = gen_lowpart (HImode, operands[1]);
    }")
 
 (define_insn "movsi_fdpic_got_offset"
@@ -488,18 +575,6 @@
 	(match_dup 0))]
   "ubicom32_match_cc_mode(insn, CCWmode)"
   "add.4\\t%1, #0, %0")
-
-; optimize (mem) = short-constant with the peephole2.
-;
-(define_peephole2
-  [(match_scratch:SI 2 "d")
-   (set (match_operand:SI 0 "memory_operand" "")
-	(match_operand:SI 1 "const_int_operand" ""))]
-  "satisfies_constraint_N (operands[1])
-   && ! satisfies_constraint_I (operands[1])"
-  [(set (match_dup 2) (match_dup 1))
-   (set (match_dup 0) (match_dup 2))]
-  "")
 
 (define_insn_and_split "movdi"
   [(set (match_operand:DI 0 "nonimmediate_operand" "=r,rm")

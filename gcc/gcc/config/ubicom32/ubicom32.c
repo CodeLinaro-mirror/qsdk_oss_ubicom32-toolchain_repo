@@ -1058,25 +1058,6 @@ ubicom32_emit_move_const_int (rtx dest, rtx imm)
       return;
     }
 
-  /* If we have a V4 or greater ISA then we can use byte swap ops.  */
-  if (ubicom32_v4)
-    {
-      if ((INTVAL (xoperands[1]) & 0x80ffffff) == 0
-	  || (INTVAL (xoperands[1]) & 0x80ffffff) == 0x80ffffff)
-	{
-	  xoperands[1] = GEN_INT (INTVAL (xoperands[1]) >> 24);
-	  output_asm_insn ("swapb.4\t%0, %1", xoperands);
-	  return;
-	}
-
-      if ((INTVAL (xoperands[1]) & 0xffff80ff) == 0x80ff)
-	{
-	  xoperands[1] = GEN_INT (INTVAL (xoperands[1]) >> 8);
-	  output_asm_insn ("swapb.2\t%0, %1", xoperands);
-	  return;
-	}
-    }
-
   if (REGNO_REG_CLASS (REGNO (xoperands[0])) == ADDRESS_REGS
       && ((INTVAL (xoperands[1]) & 0x80000000) == 0))
     {
@@ -1094,7 +1075,7 @@ ubicom32_emit_move_const_int (rtx dest, rtx imm)
     }
 
   /* This is very expensive.  The constant is so large that we
-     need to use a scratch memory to do the load. Using (sp).  */
+     need to use the stack to do the load.  */
   output_asm_insn ("movei\t-4(sp)++, #%%hi(%E1)", xoperands);
   output_asm_insn ("movei\t2(sp), #%%lo(%E1)", xoperands);
   output_asm_insn ("move.4\t%0, (sp)4++", xoperands);
