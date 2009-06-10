@@ -3185,6 +3185,32 @@
   "ubicom32_match_cc_mode(insn, CCWZmode)"
   "lsl.4\\t%2, %0, %1")
 
+; The combiner finds this canonical form for what is in essence a right
+; shift.
+;
+(define_insn "asr1_2"
+  [(set (match_operand:SI 0 "ubicom32_data_register_operand"	 "=d")
+	(sign_extract:SI (match_operand:QI 1 "memory_operand"	  "m")
+			 (match_operand:SI 2 "const_int_operand"  "M")
+			 (match_operand:SI 3 "const_int_operand"  "M")))
+   (clobber (reg:CC CC_REGNO))]
+  "(ubicom32_v4
+    && (INTVAL (operands[2]) + INTVAL (operands[3]) == 8))"
+  "asr.1\\t%0, %1, %3")
+
+; The combiner finds this canonical form for what is in essence a right
+; shift.
+;
+(define_insn "asr2_2"
+  [(set (match_operand:SI 0 "ubicom32_data_register_operand"	 "=d")
+	(sign_extract:SI (match_operand:HI 1 "memory_operand"	  "m")
+			 (match_operand:SI 2 "const_int_operand"  "M")
+			 (match_operand:SI 3 "const_int_operand"  "M")))
+   (clobber (reg:CC CC_REGNO))]
+  "(ubicom32_v4
+    && (INTVAL (operands[2]) + INTVAL (operands[3]) == 16))"
+  "asr.2\\t%0, %1, %3")
+
 (define_insn "ashrsi3"
   [(set (match_operand:SI 0 "ubicom32_data_register_operand"	   "=d")
 	(ashiftrt:SI (match_operand:SI 1 "ubicom32_arith_operand" "rmJ")
