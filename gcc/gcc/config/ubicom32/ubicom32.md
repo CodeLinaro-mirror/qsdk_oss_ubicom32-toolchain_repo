@@ -2893,19 +2893,17 @@
 
 (define_expand "tablejump"
   [(parallel [(set (pc)
-  		   (match_operand:SI 0 "register_operand" ""))
-	      (use (label_ref (match_operand 1 "" "")))
-	      (clobber (match_dup 0))])]
+  		   (match_operand:SI 0 "nonimmediate_operand" ""))
+	      (use (label_ref (match_operand 1 "" "")))])]
   ""
   "")
 
 (define_insn "tablejump_internal"
   [(set (pc)
-	(match_operand:SI 0 "register_operand" "a"))
-   (use (label_ref (match_operand 1 "" "")))
-   (clobber (match_dup 0))]
+	(match_operand:SI 0 "nonimmediate_operand" "rm"))
+   (use (label_ref (match_operand 1 "" "")))]
   ""
-  "calli\\t%0, 0(%0)")
+  "ret\\t%0")
 
 ; Call subroutine with no return value.
 ;
