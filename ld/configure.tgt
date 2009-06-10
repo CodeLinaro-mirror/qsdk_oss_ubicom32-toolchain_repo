@@ -607,12 +607,12 @@ tic4x-*-* | c4x-*-*)    targ_emul=tic4xcoff ; targ_extra_emuls="tic3xcoff tic3xc
 tic54x-*-* | c54x*-*-*)	targ_emul=tic54xcoff ;;
 tic80-*-*)		targ_emul=tic80coff
 			;;
-ubicom32-*-*)		targ_emul=elf32ubicom32 
-			targ_extra_emuls=elf32ubicom32fdpic
-			targ_extra_libpath=$targ_extra_emuls
-			;;
 ubicom32-*-linux-*)	targ_emul=elf32ubicom32fdpic
 			targ_extra_emuls=elf32ubicom32
+			targ_extra_libpath=$targ_extra_emuls
+			;;
+ubicom32-*-*)		targ_emul=elf32ubicom32
+			targ_extra_emuls=elf32ubicom32fdpic
 			targ_extra_libpath=$targ_extra_emuls
 			;;
 
