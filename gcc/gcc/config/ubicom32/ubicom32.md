@@ -3099,7 +3099,7 @@
      DONE;
    }")
 
-(define_insn "lsl1"
+(define_insn "lsl1_1"
   [(set (match_operand:SI 0 "ubicom32_data_register_operand"	 "=d")
 	(ashift:SI (subreg:SI
 		     (match_operand:QI 1 "memory_operand"	  "m")
@@ -3109,7 +3109,25 @@
   "(ubicom32_v4)"
   "lsl.1\\t%0, %1, %2")
 
-(define_insn "lsl2"
+; The combiner gets rather creative about left shifts of sub-word memory
+; operands because it's uncertain about whether the memory is sign or
+; zero extended.  It only wants zero-extended behaviour and so throws
+; in an extra and operation.
+;
+(define_insn "lsl1_2"
+  [(set (match_operand:SI 0 "ubicom32_data_register_operand" "=d")
+	(and:SI
+	  (ashift:SI (subreg:SI
+		       (match_operand:QI 1 "memory_operand"   "m")
+		       0)
+		     (match_operand:SI 2 "const_int_operand"  "M"))
+	  (match_operand:SI 3 "const_int_operand"	      "n")))
+   (clobber (reg:CC CC_REGNO))]
+  "(ubicom32_v4
+    && INTVAL (operands[3]) == (0xff << INTVAL (operands[2])))"
+  "lsl.1\\t%0, %1, %2")
+
+(define_insn "lsl2_1"
   [(set (match_operand:SI 0 "ubicom32_data_register_operand"	 "=d")
 	(ashift:SI (subreg:SI
 		     (match_operand:HI 1 "memory_operand"	  "m")
@@ -3119,13 +3137,23 @@
   "(ubicom32_v4)"
   "lsl.2\\t%0, %1, %2")
 
-;(define_insn "ashlsi3"
-;  [(set (match_operand:SI 0 "ubicom32_data_register_operand"	 "=d")
-;	(ashift:SI (match_operand:SI 1 "ubicom32_arith_operand" "rmJ")
-;		   (match_operand:SI 2 "ubicom32_arith_operand"  "dM")))
-;   (clobber (reg:CC CC_REGNO))]
-;  ""
-;  "lsl.4\\t%0, %1, %2")
+; The combiner gets rather creative about left shifts of sub-word memory
+; operands because it's uncertain about whether the memory is sign or
+; zero extended.  It only wants zero-extended behaviour and so throws
+; in an extra and operation.
+;
+(define_insn "lsl2_2"
+  [(set (match_operand:SI 0 "ubicom32_data_register_operand" "=d")
+	(and:SI
+	  (ashift:SI (subreg:SI
+		       (match_operand:HI 1 "memory_operand"   "m")
+		       0)
+		     (match_operand:SI 2 "const_int_operand"  "M"))
+	  (match_operand:SI 3 "const_int_operand"	      "n")))
+   (clobber (reg:CC CC_REGNO))]
+  "(ubicom32_v4
+    && INTVAL (operands[3]) == (0xffff << INTVAL (operands[2])))"
+  "lsl.2\\t%0, %1, %2")
 
 (define_insn "ashlsi3"
   [(set (match_operand:SI 0 "ubicom32_data_register_operand"	 "=d")
@@ -3187,7 +3215,7 @@
   "ubicom32_match_cc_mode(insn, CCWZNmode)"
   "asr.4\\t%2, %0, %1")
 
-(define_insn "lsr1"
+(define_insn "lsr1_1"
   [(set (match_operand:SI 0 "ubicom32_data_register_operand"	 "=d")
 	(lshiftrt:SI (subreg:SI
 		       (match_operand:QI 1 "memory_operand"	  "m")
@@ -3197,7 +3225,20 @@
   "(ubicom32_v4)"
   "lsr.1\\t%0, %1, %2")
 
-(define_insn "lsr2"
+; The combiner finds this canonical form for what is in essence a right
+; shift.
+;
+(define_insn "lsr1_2"
+  [(set (match_operand:SI 0 "ubicom32_data_register_operand"	 "=d")
+	(zero_extract:SI (match_operand:QI 1 "memory_operand"	  "m")
+			 (match_operand:SI 2 "const_int_operand"  "M")
+			 (match_operand:SI 3 "const_int_operand"  "M")))
+   (clobber (reg:CC CC_REGNO))]
+  "(ubicom32_v4
+    && (INTVAL (operands[2]) + INTVAL (operands[3]) == 8))"
+  "lsr.1\\t%0, %1, %3")
+
+(define_insn "lsr2_1"
   [(set (match_operand:SI 0 "ubicom32_data_register_operand"	 "=d")
 	(lshiftrt:SI (subreg:SI
 		       (match_operand:HI 1 "memory_operand"	  "m")
@@ -3206,6 +3247,19 @@
    (clobber (reg:CC CC_REGNO))]
   "(ubicom32_v4)"
   "lsr.2\\t%0, %1, %2")
+
+; The combiner finds this canonical form for what is in essence a right
+; shift.
+;
+(define_insn "lsr2_2"
+  [(set (match_operand:SI 0 "ubicom32_data_register_operand"	 "=d")
+	(zero_extract:SI (match_operand:HI 1 "memory_operand"	  "m")
+			 (match_operand:SI 2 "const_int_operand"  "M")
+			 (match_operand:SI 3 "const_int_operand"  "M")))
+   (clobber (reg:CC CC_REGNO))]
+  "(ubicom32_v4
+    && (INTVAL (operands[2]) + INTVAL (operands[3]) == 16))"
+  "lsr.2\\t%0, %1, %3")
 
 (define_insn "lshrsi3"
   [(set (match_operand:SI 0 "ubicom32_data_register_operand"	   "=d")
