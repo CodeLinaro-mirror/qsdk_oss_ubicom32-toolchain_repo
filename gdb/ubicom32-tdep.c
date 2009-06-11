@@ -835,10 +835,10 @@ ubicom32_parse_prologue (struct frame_info *next_frame,
       sp_offset = 0;
       while(start < pc)
 	{
-	  /* move.4 -4(sp)++,d14  Copy 1st varargs argument to stack.  */
+	  /* move.4 -4(sp)++,d13  Copy 1st varargs argument to stack.  */
 	  if (fetch_insn (UBICOM32_INSN_MOVE_4_D_INDIRECT_WITH_PRE_INCREMENT_4_S1_DIRECT,
 			  &start, &fields,
-			  &fields.f_s1_direct, eq, UBICOM32_D14_REGADDR,
+			  &fields.f_s1_direct, eq, UBICOM32_D13_REGADDR,
 			  &fields.f_d_An, eq, H_AR_SP,
 			  (long *) 0))
 	    {
@@ -846,9 +846,9 @@ ubicom32_parse_prologue (struct frame_info *next_frame,
 
 	      sp_offset += -fields.f_d_i4_4;
 
-	      for (i = 13; i >= 0; i--)
+	      for (i = 12; i >= 0; i--)
 		{
-		  /* move.4 -4(sp)++,d13  Copy 2nd - 14th varargs arguments to stack.  */
+		  /* move.4 -4(sp)++,d12  Copy 2nd - 13th varargs arguments to stack.  */
 		  if(start < pc)
 		    {
 		      if (!fetch_insn (UBICOM32_INSN_MOVE_4_D_INDIRECT_WITH_PRE_INCREMENT_4_S1_DIRECT,
@@ -909,8 +909,11 @@ ubicom32_parse_prologue (struct frame_info *next_frame,
 				  &fields.f_d_direct, eq, sp_regaddr,
 				  &fields.f_s1_direct, eq, sp_regaddr,
 				  &fields.f_s2, eq, regaddr / UBICOM32_REG_SIZE,
-				  (long*) 0))
-		break;
+				  (long*) 0)) 
+		{
+		  //break;
+		  continue;
+		}
 	    }
 	  /* move.4	-32(sp)++,a5 */
 	  else if(fetch_insn (UBICOM32_INSN_MOVE_4_D_INDIRECT_WITH_PRE_INCREMENT_4_S1_DIRECT,
@@ -996,8 +999,41 @@ ubicom32_parse_prologue (struct frame_info *next_frame,
 	    }
 	  else
 	    {
-	      /* nothing matches. Get out of here */
-	      break;
+	      int insn;
+	      int major_opcode, opcode_extension;
+	      
+	      /* read the instruction */
+	      insn = read_memory_integer (pc, 4);
+	  
+	      major_opcode = (insn >> 27) & 0x1f;
+	      opcode_extension = (insn >> 11) & 0x1f;
+	  
+	      /*
+	       * If the instruction is either JMP, CALL, CALLI or RET we are done.
+	       * RET Major opcode 0 Extension 4
+	       * BKPT Major opcode 0 Ex       7
+	       * SUSPEND                      1
+	       * For Major opc 0 if Ex is < 0A the exit.
+	       *
+	       * CALL Major opc 1B
+	       * CALLI Major opc 1C
+	       * JMP Major opc 1A
+	       */
+	      if ((major_opcode == 0) && (opcode_extension < 0xA))
+		{
+		  /* Time to get out.*/
+		  break;
+		}
+
+	      if ((major_opcode == 0x1A) || (major_opcode == 0x1B) || (major_opcode == 0x1E))
+		{
+		  break;
+		}
+
+	      /* nothing matches. Bump pc by 4 and try again.*/
+	      //printf("no match to mj opc 0x%x ext = 0x%x\n", major_opcode, opcode_s
+	      start += 4;
+	      continue;
 	    }
 	}
 
@@ -1061,10 +1097,12 @@ find_end_prologue (CORE_ADDR pc)
   CORE_ADDR start, end;
   CORE_ADDR old_pc = pc;
   int fpSetUp = 0;
-
+  CORE_ADDR end_prologue;
   int large;
 
   pc = GDB_IMEM (pc);
+
+  end_prologue = pc;
 
   /* find the start and the end of the function */
   (void)find_pc_partial_function (pc, NULL, &start, &end);
@@ -1105,7 +1143,7 @@ find_end_prologue (CORE_ADDR pc)
 		      (long *) 0))
 	{
 	  long regaddr = fields.f_d_direct;
-	  sp_offset += -fields.f_imm16_2;
+	  //sp_offset += -fields.f_imm16_2;
 
 	  /* Check that the code sequence really did compute ``SP = SP -
 	     SP_OFFSET''.  If it didn't bail out returning a PC pointing to
@@ -1125,9 +1163,13 @@ find_end_prologue (CORE_ADDR pc)
 			      &fields.f_s1_direct, eq, sp_regaddr,
 			      &fields.f_s2, eq, regaddr / UBICOM32_REG_SIZE,
 			      (long*) 0))
-	    return old_pc;
+	    {
+	      //return old_pc;
+	      continue;
+	    }
 
 	  fpSetUp = 1;
+	  end_prologue = pc;
 	}
       /* move.4	-32(sp)++,a5 */
       else if(fetch_insn (UBICOM32_INSN_MOVE_4_D_INDIRECT_WITH_PRE_INCREMENT_4_S1_DIRECT,
@@ -1136,6 +1178,7 @@ find_end_prologue (CORE_ADDR pc)
 			  (long *) 0))
 	{
 	  fpSetUp = 1;
+	  end_prologue = pc;
 	}
       /* pdec sp, 48(sp) */
       else if (fetch_insn (UBICOM32_INSN_PDEC_D_DIRECT_PDEC_S1_EA_INDIRECT_WITH_OFFSET_4,
@@ -1145,6 +1188,7 @@ find_end_prologue (CORE_ADDR pc)
 			   (long *) 0))
 	{
 	  fpSetUp = 1;
+	  end_prologue = pc;
 	}
       /* move.4 +4(sp),a6  Save call-preserved registers.  */
       else if (fetch_insn (UBICOM32_INSN_MOVE_4_D_INDIRECT_WITH_OFFSET_4_S1_DIRECT,
@@ -1154,6 +1198,7 @@ find_end_prologue (CORE_ADDR pc)
 			   (long *) 0))
 	{
 	  fpSetUp = 1;
+	  end_prologue = pc;
 	}
       /* move.4 (sp),a6  Likewise, in leaf frame.  */
       else if (fetch_insn (UBICOM32_INSN_MOVE_4_D_INDIRECT_4_S1_DIRECT,
@@ -1162,6 +1207,7 @@ find_end_prologue (CORE_ADDR pc)
 			   (long *) 0))
 	{
 	  fpSetUp = 1;
+	  end_prologue = pc;
 	}
       else if(fetch_insn (UBICOM32_INSN_MOVE_4_D_INDIRECT_WITH_PRE_INCREMENT_4_S1_DIRECT,
 			  &pc, &fields,
@@ -1169,6 +1215,7 @@ find_end_prologue (CORE_ADDR pc)
 			  (long *) 0))
 	{
 	  fpSetUp = 1;
+	  end_prologue = pc;
 	}
       /* lea.4 a6, offset(sp)  Setup frame pointer.  */
       else if (fetch_insn (UBICOM32_INSN_LEA_4_D_DIRECT_S1_EA_INDIRECT_WITH_OFFSET_4,
@@ -1178,11 +1225,45 @@ find_end_prologue (CORE_ADDR pc)
 			   (long *) 0))
 	{
 	  fpSetUp = 1;
+	  end_prologue = pc;
 	}
       else
 	{
-	  /* nothing matches. Get out of here */
-	  return pc;
+	  int insn;
+	  int major_opcode, opcode_extension;
+
+	  /* read the instruction */
+	  insn = read_memory_integer (pc, 4);
+
+	  major_opcode = (insn >> 27) & 0x1f;
+	  opcode_extension = (insn >> 11) & 0x1f;
+	  
+	  /*
+	   * If the instruction is either JMP, CALL, CALLI or RET we are done.
+	   * RET Major opcode 0 Extension 4
+	   * BKPT Major opcode 0 Ex       7
+	   * SUSPEND                      1
+	   * For Major opc 0 if Ex is < 0A the exit.
+	   *
+	   * CALL Major opc 1B
+	   * CALLI Major opc 1C
+	   * JMP Major opc 1A
+	   */
+	  if ((major_opcode == 0) && (opcode_extension < 0xA))
+	    {
+	      /* Time to get out.*/
+	      return end_prologue;
+	    }
+
+	  if ((major_opcode == 0x1A) || (major_opcode == 0x1B) || (major_opcode == 0x1E))
+	    {
+	      return end_prologue;
+	    }
+
+	  /* nothing matches. Bump pc by 4 and try again.*/
+	  //printf("no match to mj opc 0x%x ext = 0x%x\n", major_opcode, opcode_extension);
+	  pc += 4;
+	  continue;
 	}
     }
 
