@@ -38,6 +38,7 @@
 #include "opcodes/ubicom32-desc.h"
 #include "opcodes/ubicom32-opc.h"
 #include "ubicom32-tdep.h"
+#include "objfiles.h"
 
 static enum ubicom32_abi
 ubicom32_abi (struct gdbarch *gdbarch)
@@ -788,6 +789,7 @@ ubicom32_parse_prologue (struct frame_info *next_frame,
   CORE_ADDR start, end, start1, end1;
   CORE_ADDR old_pc, pc;
   int fpSetUp = 0;
+  int num_insns = 101;
 
   int large, i;
   int reg_val;
@@ -835,6 +837,10 @@ ubicom32_parse_prologue (struct frame_info *next_frame,
       sp_offset = 0;
       while(start < pc)
 	{
+	  num_insns --;
+	  if (num_insns == 0)
+	    break;
+
 	  /* move.4 -4(sp)++,d13  Copy 1st varargs argument to stack.  */
 	  if (fetch_insn (UBICOM32_INSN_MOVE_4_D_INDIRECT_WITH_PRE_INCREMENT_4_S1_DIRECT,
 			  &start, &fields,
@@ -886,8 +892,7 @@ ubicom32_parse_prologue (struct frame_info *next_frame,
 			       (long *) 0))
 	    {
 	      long regaddr;
-
-	      sp_offset += -fields.f_imm16_2;
+	      long subtrahend = fields.f_imm16_2;
 	      regaddr = fields.f_d_direct;
 
 	      /* Check that the code sequence really did compute ``SP = SP -
@@ -914,6 +919,7 @@ ubicom32_parse_prologue (struct frame_info *next_frame,
 		  //break;
 		  continue;
 		}
+	      sp_offset += -subtrahend;	
 	    }
 	  /* move.4	-32(sp)++,a5 */
 	  else if(fetch_insn (UBICOM32_INSN_MOVE_4_D_INDIRECT_WITH_PRE_INCREMENT_4_S1_DIRECT,
@@ -1099,7 +1105,7 @@ find_end_prologue (CORE_ADDR pc)
   int fpSetUp = 0;
   CORE_ADDR end_prologue;
   int large;
-
+  int insns = 101;
   pc = GDB_IMEM (pc);
 
   end_prologue = pc;
@@ -1112,6 +1118,12 @@ find_end_prologue (CORE_ADDR pc)
   pc = start;
   while(pc < end)
     {
+      insns--;
+      if (insns == 0)
+	{
+	  return end_prologue;
+	}
+
       /* move.4 -4(sp)++,d13  Copy 1st varargs argument to stack.  */
       if (fetch_insn (UBICOM32_INSN_MOVE_4_D_INDIRECT_WITH_PRE_INCREMENT_4_S1_DIRECT,
 		      &pc, &fields,
@@ -1310,7 +1322,7 @@ ubicom32_unwind_dummy_id (struct gdbarch *gdbarch, struct frame_info *next_frame
 #define UBICOM32_DATARAM_START 0x100000
 #define UBICOM32_DATARAM_END 0x10fffc
 
-extern unsigned int entry_point_address(void);
+//extern unsigned int entry_point_address(void);
 
 static int
 ubicom32_frame_chain_valid (struct frame_info *fi)
@@ -2499,6 +2511,9 @@ enum {
 #define UBICOM32V3_MAIN_STRING2 "system_main"
 #define UBICOM32V3_MAIN_STRING3 "arch_thread_main"
 #define UBICOM32V3_POSIX_STRING "posix_syscall"
+#define UBICOM32V3_LINUX_STRING "system_call"
+#define UBICOM32V3_START_KERNEL_STRING "start_kernel"
+#define UBICOM32V3_LINUX_INITRAMFS_STRING "__initramfs_start"
 #define UBICOM32V3_FLASH_START	0x60000000
 #define UBICOM32V3_FLASH_END		0x60fffffc
 #define UBICOM32V3_PRAM_START	0x40000000
@@ -2555,6 +2570,21 @@ ubicom32v3_frame_chain_valid (struct frame_info *fi)
 	      return 0;
 	    }
 	  else if(strcmp(name, UBICOM32V3_POSIX_STRING)==0)
+	    {
+	      /* it is present */
+	      return 0;
+	    }
+	  else if(strcmp(name, UBICOM32V3_LINUX_STRING)==0)
+	    {
+	      /* it is present */
+	      return 0;
+	    }
+	  else if(strcmp(name, UBICOM32V3_START_KERNEL_STRING)==0)
+	    {
+	      /* it is present */
+	      return 0;
+	    }
+	  else if(strcmp(name, UBICOM32V3_LINUX_INITRAMFS_STRING)==0)
 	    {
 	      /* it is present */
 	      return 0;
