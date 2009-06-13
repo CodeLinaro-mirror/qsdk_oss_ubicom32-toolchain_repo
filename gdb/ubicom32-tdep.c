@@ -932,13 +932,16 @@ ubicom32_parse_prologue (struct frame_info *next_frame,
 	      gdb_assert (regnum >= 0 && regnum < current_machine->num_regs);
 
 	      sp_offset += -fields.f_d_i4_4;
-	      saved_regs_offset[regnum] = sp_offset;
-
-	      if(regnum == UBICOM32_A5_REGNUM)
+	      if (saved_regs_offset[regnum] == -1)
 		{
-		  // this is the frame pointer offset ??
-		  fp_offset = sp_offset;
-		  fpSetUp = 1;
+		  saved_regs_offset[regnum] = sp_offset;
+		  
+		  if(regnum == UBICOM32_A5_REGNUM)
+		    {
+		      // this is the frame pointer offset ??
+		      fp_offset = sp_offset;
+		      fpSetUp = 1;
+		    }
 		}
 	    }
 	  /* pdec sp, 48(sp) */
@@ -965,14 +968,17 @@ ubicom32_parse_prologue (struct frame_info *next_frame,
 	      long regnum = machine_addr_to_num (saved_regaddr, "parse_prologue");
 	      gdb_assert (regnum >= 0 && regnum < current_machine->num_regs);
 
-	      saved_regs_offset[regnum] = saved_offset;
-	      if(regnum == UBICOM32_A5_REGNUM)
+	      if (saved_regs_offset[regnum] == -1)
 		{
-		  // this is the frame pointer offset ??
-		  fp_offset = sp_offset;
-		  fpSetUp = 1;
-		}
+		  saved_regs_offset[regnum] = saved_offset;
 
+		  if(regnum == UBICOM32_A5_REGNUM)
+		    {
+		      // this is the frame pointer offset ??
+		      fp_offset = sp_offset;
+		      fpSetUp = 1;
+		    }
+		}
 	    }
 	  /* move.4 (sp),a6  Likewise, in leaf frame.  */
 	  else if (fetch_insn (UBICOM32_INSN_MOVE_4_D_INDIRECT_4_S1_DIRECT,
@@ -985,14 +991,18 @@ ubicom32_parse_prologue (struct frame_info *next_frame,
 	      long regnum = machine_addr_to_num (saved_regaddr, "parse_prologue");
 	      gdb_assert (regnum >= 0 && regnum < current_machine->num_regs);
 
-	      saved_regs_offset[regnum] = saved_offset;
-	      if(regnum == UBICOM32_A5_REGNUM)
+	      if (saved_regs_offset[regnum] == -1)
 		{
-		  // this is the frame pointer offset ??
-		  fp_offset = sp_offset;
-		  fpSetUp = 1;
+		  saved_regs_offset[regnum] = saved_offset;
+		  if(regnum == UBICOM32_A5_REGNUM)
+		    {
+		      // this is the frame pointer offset ??
+		      fp_offset = sp_offset;
+		      fpSetUp = 1;
+		    }
 		}
 	    }
+
 	  /* lea.4 a6, offset(sp)  Setup frame pointer.  */
 	  else if (fetch_insn (UBICOM32_INSN_LEA_4_D_DIRECT_S1_EA_INDIRECT_WITH_OFFSET_4,
 			       &start, &fields,
@@ -1009,7 +1019,7 @@ ubicom32_parse_prologue (struct frame_info *next_frame,
 	      int major_opcode, opcode_extension;
 	      
 	      /* read the instruction */
-	      insn = read_memory_integer (pc, 4);
+	      insn = read_memory_integer (start, 4);
 	  
 	      major_opcode = (insn >> 27) & 0x1f;
 	      opcode_extension = (insn >> 11) & 0x1f;
