@@ -57,6 +57,10 @@ static void ubicom32_layout_frame (void);
 static void ubicom32_function_prologue (FILE *, HOST_WIDE_INT);
 static void ubicom32_function_epilogue (FILE *, HOST_WIDE_INT);
 static bool ubicom32_rtx_costs (rtx, int, int, int *, bool speed);
+static bool ubicom32_fixed_condition_code_regs (unsigned int *,
+						unsigned int *);
+static enum machine_mode ubicom32_cc_modes_compatible (enum machine_mode,
+						       enum machine_mode);
 static int ubicom32_naked_function_p (void);
 static void ubicom32_machine_dependent_reorg (void);
 static bool ubicom32_assemble_integer (rtx, unsigned int, int);
@@ -112,6 +116,12 @@ const struct attribute_spec ubicom32_attribute_table[] =
 
 #undef TARGET_RTX_COSTS
 #define TARGET_RTX_COSTS ubicom32_rtx_costs
+
+#undef TARGET_FIXED_CONDITION_CODE_REGS
+#define TARGET_FIXED_CONDITION_CODE_REGS ubicom32_fixed_condition_code_regs
+
+#undef TARGET_CC_MODES_COMPATIBLE
+#define TARGET_CC_MODES_COMPATIBLE ubicom32_cc_modes_compatible
 
 #undef TARGET_MACHINE_DEPENDENT_REORG
 #define TARGET_MACHINE_DEPENDENT_REORG ubicom32_machine_dependent_reorg
@@ -716,6 +726,79 @@ ubicom32_canonicalize_comparison (enum rtx_code *code, rtx *op0, rtx *op1)
       *op1 = tem;
       *code = swap_condition (*code);
       return;
+    }
+}
+
+/* Return the fixed registers used for condition codes.  */
+
+static bool
+ubicom32_fixed_condition_code_regs (unsigned int *p1, unsigned int *p2)
+{
+  *p1 = CC_REGNUM;
+  *p2 = INVALID_REGNUM;
+ 
+  return true;
+}
+
+/* If two condition code modes are compatible, return a condition code
+   mode which is compatible with both.  Otherwise, return
+   VOIDmode.  */
+
+static enum machine_mode
+ubicom32_cc_modes_compatible (enum machine_mode m1, enum machine_mode m2)
+{
+  if (m1 == m2)
+    return m1;
+
+  if (GET_MODE_CLASS (m1) != MODE_CC || GET_MODE_CLASS (m2) != MODE_CC)
+    return VOIDmode;
+
+  switch (m1)
+    {
+    case CCWmode:
+      if (m2 == CCWZNmode || m2 == CCWZmode)
+	return m1;
+
+      return VOIDmode;
+
+    case CCWZNmode:
+      if (m2 == CCWmode)
+	return m2;
+
+      if (m2 == CCWZmode)
+	return m1;
+
+      return VOIDmode;
+
+    case CCWZmode:
+      if (m2 == CCWmode || m2 == CCWZNmode)
+	return m2;
+
+      return VOIDmode;
+
+    case CCSmode:
+      if (m2 == CCSZNmode || m2 == CCSZmode)
+	return m1;
+
+      return VOIDmode;
+
+    case CCSZNmode:
+      if (m2 == CCSmode)
+	return m2;
+
+      if (m2 == CCSZmode)
+	return m1;
+
+      return VOIDmode;
+
+    case CCSZmode:
+      if (m2 == CCSmode || m2 == CCSZNmode)
+	return m2;
+
+      return VOIDmode;
+
+    default:
+      gcc_unreachable ();
     }
 }
 
