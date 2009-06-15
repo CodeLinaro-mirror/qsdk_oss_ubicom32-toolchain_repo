@@ -887,7 +887,8 @@
 			 (const_int 0)])
 		      (label_ref (match_operand 5 "" ""))
 		      (pc)))]
-  "peep2_reg_dead_p (2, operands[0])"
+  "(peep2_reg_dead_p (2, operands[0])
+    && peep2_regno_dead_p (3, CC_REGNO))"
   [(set (match_dup 2)
 	(compare (match_dup 1)
 		 (match_dup 3)))
@@ -983,7 +984,8 @@
 			 (const_int 0)])
 		      (label_ref (match_operand 5 "" ""))
 		      (pc)))]
-  "peep2_reg_dead_p (2, operands[0])"
+  "(peep2_reg_dead_p (2, operands[0])
+    && peep2_regno_dead_p (3, CC_REGNO))"
   [(set (match_dup 2)
 	(compare (match_dup 1)
 		 (match_dup 3)))
@@ -1101,7 +1103,8 @@
 			 (const_int 0)])
 		      (label_ref (match_operand 5 "" ""))
 		      (pc)))]
-  "peep2_reg_dead_p (2, operands[0])"
+  "(peep2_reg_dead_p (2, operands[0])
+    && peep2_regno_dead_p (3, CC_REGNO))"
   [(set (match_dup 2)
 	(compare (match_dup 1)
 		 (match_dup 3)))
@@ -1198,7 +1201,8 @@
 			 (const_int 0)])
 		      (label_ref (match_operand 5 "" ""))
 		      (pc)))]
-  "peep2_reg_dead_p (2, operands[0])"
+  "(peep2_reg_dead_p (2, operands[0])
+    && peep2_regno_dead_p (3, CC_REGNO))"
   [(set (match_dup 2)
 	(compare (match_dup 1)
 		 (match_dup 3)))
