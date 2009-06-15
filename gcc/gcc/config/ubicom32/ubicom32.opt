@@ -21,3 +21,7 @@ Enable inlining of PLT in function calls
 mfastcall
 Target Report Mask(FASTCALL)
 Enable default fast (call) calling sequence for smaller applications
+
+mipos-abi
+Target Report Mask(IPOS_ABI)
+Enable the ipOS ABI in which D10-D13 are caller-clobbered

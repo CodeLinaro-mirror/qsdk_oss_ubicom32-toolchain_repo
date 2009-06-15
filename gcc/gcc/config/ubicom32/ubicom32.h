@@ -161,6 +161,10 @@ extern int ubicom32_can_use_calli_to_ret;
 
 /* Machine-specific data register numbers.  */
 #define FIRST_DATA_REGNUM 0
+#define D10_REGNUM 10
+#define D11_REGNUM 11
+#define D12_REGNUM 12
+#define D13_REGNUM 13
 #define LAST_DATA_REGNUM 15
 
 /* Machine-specific address register numbers.  */
@@ -273,7 +277,7 @@ extern int ubicom32_can_use_calli_to_ret;
 #define CALL_USED_REGISTERS				\
   {							\
     1, 1, 1, 1, 1, 1, 1, 1,	/* d0 - d7 */		\
-    1, 1, 1, 1, 1, 1, 1, 1,	/* d8 - d15 */		\
+    1, 1, 0, 0, 0, 0, 1, 1,	/* d8 - d15 */		\
     1, 0, 0, 1, 1, 1, 0, 1,	/* a0 - a7 */		\
     1, 1,			/* acc0 hi/lo */	\
     1, 1,			/* acc1 hi/lo */	\
@@ -766,7 +770,7 @@ struct cum_arg
 		   : (int_size_in_bytes (TYPE) + 3) & ~3))
 
 /* For the Ubicom32 we define the upper function argument register here.  */
-#define UBICOM32_FUNCTION_ARG_REGS 14
+#define UBICOM32_FUNCTION_ARG_REGS 10
 
 /* A C expression that is nonzero if REGNO is the number of a hard register in
    which function arguments are sometimes passed.  This does *not* include

@@ -242,9 +242,15 @@ ubicom32_override_options (void)
 void
 ubicom32_conditional_register_usage (void)
 {
-// XXX - ipOS is broken if A0 is allowed right now :-(
-//  if (! TARGET_FDPIC)
-//    fixed_regs[FDPIC_REGNUM] = 1;
+  /* If we're using the old ipOS ABI we need to make D10 through D13
+     caller-clobbered.  */
+  if (TARGET_IPOS_ABI)
+    {
+      call_used_regs[D10_REGNUM] = 1;
+      call_used_regs[D11_REGNUM] = 1;
+      call_used_regs[D12_REGNUM] = 1;
+      call_used_regs[D13_REGNUM] = 1;
+    }
 }
 
 /* We have some number of optimizations that don't really work for the Ubicom32

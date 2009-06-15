@@ -35,6 +35,7 @@ dp-bit.c: $(srcdir)/config/fp-bit.c
 
 MULTILIB_OPTIONS = march=ubicom32v3/march=ubicom32v4
 MULTILIB_OPTIONS += mfdpic
+MULTILIB_OPTIONS += mno-ipos-abi/mipos-abi
 MULTILIB_OPTIONS += fno-leading-underscore/fleading-underscore
 
 # Assemble startup files.
