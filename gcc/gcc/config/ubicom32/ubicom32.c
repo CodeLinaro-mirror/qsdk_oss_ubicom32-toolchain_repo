@@ -248,7 +248,7 @@ ubicom32_override_options (void)
 
   /* There is no single unaligned SI op for PIC code.  Sometimes we
      need to use ".4byte" and sometimes we need to use ".picptr".
-     See bfin_assemble_integer for details.  */
+     See ubicom32_assemble_integer for details.  */
   if (TARGET_FDPIC)
     targetm.asm_out.unaligned_op.si = 0;
 }
@@ -2698,6 +2698,7 @@ ubicom32_expand_builtin (tree exp, rtx target, rtx subtarget ATTRIBUTE_UNUSED,
   return NULL_RTX;
 }
 
+/* Fold any constant argument for a swapb.2 instruction.  */
 static tree
 ubicom32_fold_builtin_ubicom32_swapb_2 (tree fndecl, tree arglist)
 {
@@ -2721,6 +2722,7 @@ ubicom32_fold_builtin_ubicom32_swapb_2 (tree fndecl, tree arglist)
   return NULL_TREE;
 }
 
+/* Fold any constant argument for a swapb.4 instruction.  */
 static tree
 ubicom32_fold_builtin_ubicom32_swapb_4 (tree fndecl, tree arglist)
 {
@@ -2746,6 +2748,7 @@ ubicom32_fold_builtin_ubicom32_swapb_4 (tree fndecl, tree arglist)
   return NULL_TREE;
 }
 
+/* Fold any constant arguments for builtin functions.  */
 static tree
 ubicom32_fold_builtin (tree fndecl, tree arglist, bool ignore ATTRIBUTE_UNUSED)
 {

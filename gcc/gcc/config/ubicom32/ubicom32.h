@@ -508,11 +508,6 @@ extern enum reg_class const ubicom32_regclass_map[FIRST_PSEUDO_REGISTER];
 /* When defined, the compiler allows registers explicitly used in the
    rtl to be used as spill registers but prevents the compiler from
    extending the lifetime of these registers.  */
-
-/* DJH - should we have small register classes?  2009-01-07 what I've found
-   so far is that this can improve a small number of cases but pessimizes
-   more.  It's possible this will change given other optimizations though */
-/*#define SMALL_REGISTER_CLASSES 1*/
 #define SMALL_REGISTER_CLASSES 1
 
 /* A C expression for the maximum number of consecutive registers of
