@@ -1751,14 +1751,15 @@ ubicom32_hard_regno_mode_ok (unsigned int regno, enum machine_mode mode)
 	return (mode == QImode || mode == HImode);
     }
 
-  /* We restrict the choice of DImode registers to only being data regs
-     or accumulator regs.  We also restrict them to only start on
+  /* We restrict the choice of DImode registers to only being address,
+     data or accumulator regs.  We also restrict them to only start on
      even register numbers so we never have to worry about partial
      overlaps between operands in instructions.  */
   if (mode == DImode)
     {
       switch (REGNO_REG_CLASS (regno))
 	{
+	case ADDRESS_REGS:
 	case DATA_REGS:
 	case ACC_REGS:
 	  return (regno & 1) != 1;
