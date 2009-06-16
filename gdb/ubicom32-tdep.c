@@ -841,44 +841,48 @@ ubicom32_parse_prologue (struct frame_info *next_frame,
 	  if (num_insns == 0)
 	    break;
 
-	  /* move.4 -4(sp)++,d13  Copy 1st varargs argument to stack.  */
-	  if (fetch_insn (UBICOM32_INSN_MOVE_4_D_INDIRECT_WITH_PRE_INCREMENT_4_S1_DIRECT,
-			  &start, &fields,
-			  &fields.f_s1_direct, eq, UBICOM32_D13_REGADDR,
-			  &fields.f_d_An, eq, H_AR_SP,
-			  (long *) 0))
+	  if (num_insns == 100)
 	    {
-	      int i;
-
-	      sp_offset += -fields.f_d_i4_4;
-
-	      for (i = 12; i >= 0; i--)
+	      /* Do this only if this the first instruciton in the prologue. */
+	      /* move.4 -4(sp)++,d13  Copy 1st varargs argument to stack.  */
+	      if (fetch_insn (UBICOM32_INSN_MOVE_4_D_INDIRECT_WITH_PRE_INCREMENT_4_S1_DIRECT,
+			      &start, &fields,
+			      &fields.f_s1_direct, eq, UBICOM32_D13_REGADDR,
+			      &fields.f_d_An, eq, H_AR_SP,
+			      (long *) 0))
 		{
-		  /* move.4 -4(sp)++,d12  Copy 2nd - 13th varargs arguments to stack.  */
-		  if(start < pc)
+		  int i;
+		  
+		  sp_offset += -fields.f_d_i4_4;
+		  
+		  for (i = 12; i >= 0; i--)
 		    {
-		      if (!fetch_insn (UBICOM32_INSN_MOVE_4_D_INDIRECT_WITH_PRE_INCREMENT_4_S1_DIRECT,
-				       &start, &fields,
-				       &fields.f_d_i4_4, eq, -4l,
-				       &fields.f_s1_direct, eq, UBICOM32_D0_REGADDR + 4 * i,
-				       &fields.f_d_An, eq, H_AR_SP,
-				       (long *) 0))
+		      /* move.4 -4(sp)++,d12  Copy 2nd - 13th varargs arguments to stack.  */
+		      if(start < pc)
 			{
-			  break;
+			  if (!fetch_insn (UBICOM32_INSN_MOVE_4_D_INDIRECT_WITH_PRE_INCREMENT_4_S1_DIRECT,
+					   &start, &fields,
+					   &fields.f_d_i4_4, eq, -4l,
+					   &fields.f_s1_direct, eq, UBICOM32_D0_REGADDR + 4 * i,
+					   &fields.f_d_An, eq, H_AR_SP,
+					   (long *) 0))
+			    {
+			      break;
+			    }
+			  else
+			    {
+			      sp_offset += -fields.f_d_i4_4;
+			    }
 			}
 		      else
-			{
-			  sp_offset += -fields.f_d_i4_4;
-			}
+			break;
 		    }
-		  else
-		    break;
-		}
 
-	      if(i >= 0)
-		{
-		  // did not quite complete the loop
-		  break;
+		  if(i >= 0)
+		    {
+		      // did not quite complete the loop
+		      break;
+		    }
 		}
 	    }
 
@@ -932,15 +936,18 @@ ubicom32_parse_prologue (struct frame_info *next_frame,
 	      gdb_assert (regnum >= 0 && regnum < current_machine->num_regs);
 
 	      sp_offset += -fields.f_d_i4_4;
-	      if (saved_regs_offset[regnum] == -1)
+	      if( regnum > 9)
 		{
-		  saved_regs_offset[regnum] = sp_offset;
-		  
-		  if(regnum == UBICOM32_A5_REGNUM)
+		  if (saved_regs_offset[regnum] == -1)
 		    {
-		      // this is the frame pointer offset ??
-		      fp_offset = sp_offset;
-		      fpSetUp = 1;
+		      saved_regs_offset[regnum] = sp_offset;
+		      
+		      if(regnum == UBICOM32_A5_REGNUM)
+			{
+			  // this is the frame pointer offset ??
+			  fp_offset = sp_offset;
+			  fpSetUp = 1;
+			}
 		    }
 		}
 	    }
@@ -968,15 +975,18 @@ ubicom32_parse_prologue (struct frame_info *next_frame,
 	      long regnum = machine_addr_to_num (saved_regaddr, "parse_prologue");
 	      gdb_assert (regnum >= 0 && regnum < current_machine->num_regs);
 
-	      if (saved_regs_offset[regnum] == -1)
+	      if (regnum > 9)
 		{
-		  saved_regs_offset[regnum] = saved_offset;
-
-		  if(regnum == UBICOM32_A5_REGNUM)
+		  if (saved_regs_offset[regnum] == -1)
 		    {
-		      // this is the frame pointer offset ??
-		      fp_offset = sp_offset;
-		      fpSetUp = 1;
+		      saved_regs_offset[regnum] = saved_offset;
+		      
+		      if(regnum == UBICOM32_A5_REGNUM)
+			{
+			  // this is the frame pointer offset ??
+			  fp_offset = sp_offset;
+			  fpSetUp = 1;
+			}
 		    }
 		}
 	    }
@@ -991,14 +1001,17 @@ ubicom32_parse_prologue (struct frame_info *next_frame,
 	      long regnum = machine_addr_to_num (saved_regaddr, "parse_prologue");
 	      gdb_assert (regnum >= 0 && regnum < current_machine->num_regs);
 
-	      if (saved_regs_offset[regnum] == -1)
+	      if (regnum > 9)
 		{
-		  saved_regs_offset[regnum] = saved_offset;
-		  if(regnum == UBICOM32_A5_REGNUM)
+		  if (saved_regs_offset[regnum] == -1)
 		    {
-		      // this is the frame pointer offset ??
-		      fp_offset = sp_offset;
-		      fpSetUp = 1;
+		      saved_regs_offset[regnum] = saved_offset;
+		      if(regnum == UBICOM32_A5_REGNUM)
+			{
+			  // this is the frame pointer offset ??
+			  fp_offset = sp_offset;
+			  fpSetUp = 1;
+			}
 		    }
 		}
 	    }
@@ -1134,26 +1147,29 @@ find_end_prologue (CORE_ADDR pc)
 	  return end_prologue;
 	}
 
-      /* move.4 -4(sp)++,d13  Copy 1st varargs argument to stack.  */
-      if (fetch_insn (UBICOM32_INSN_MOVE_4_D_INDIRECT_WITH_PRE_INCREMENT_4_S1_DIRECT,
-		      &pc, &fields,
-		      &fields.f_s1_direct, eq, UBICOM32_D13_REGADDR,
-		      &fields.f_d_An, eq, H_AR_SP,
-		      (long *) 0))
+      if (insns == 100)
 	{
-	  int i;
-
-	  for (i = 12; i >= 0; i--)
+	  /* move.4 -4(sp)++,d13  Copy 1st varargs argument to stack.  */
+	  if (fetch_insn (UBICOM32_INSN_MOVE_4_D_INDIRECT_WITH_PRE_INCREMENT_4_S1_DIRECT,
+			  &pc, &fields,
+			  &fields.f_s1_direct, eq, UBICOM32_D13_REGADDR,
+			  &fields.f_d_An, eq, H_AR_SP,
+			  (long *) 0))
 	    {
-	      /* move.4 -4(sp)++,d12  Copy 2nd - 13th varargs arguments to stack.  */
-	      if (!fetch_insn (UBICOM32_INSN_MOVE_4_D_INDIRECT_WITH_PRE_INCREMENT_4_S1_DIRECT,
-			       &pc, &fields,
-			       &fields.f_d_i4_4, eq, -4l,
-			       &fields.f_s1_direct, eq, UBICOM32_D0_REGADDR + 4 * i,
-			       &fields.f_d_An, eq, H_AR_SP,
-			       (long *) 0))
+	      int i;
+	      
+	      for (i = 12; i >= 0; i--)
 		{
-		  return pc;
+		  /* move.4 -4(sp)++,d12  Copy 2nd - 13th varargs arguments to stack.  */
+		  if (!fetch_insn (UBICOM32_INSN_MOVE_4_D_INDIRECT_WITH_PRE_INCREMENT_4_S1_DIRECT,
+				   &pc, &fields,
+				   &fields.f_d_i4_4, eq, -4l,
+				   &fields.f_s1_direct, eq, UBICOM32_D0_REGADDR + 4 * i,
+				   &fields.f_d_An, eq, H_AR_SP,
+				   (long *) 0))
+		    {
+		      return pc;
+		    }
 		}
 	    }
 	}
@@ -1199,8 +1215,14 @@ find_end_prologue (CORE_ADDR pc)
 			  &fields.f_d_An, eq, H_AR_SP,
 			  (long *) 0))
 	{
-	  fpSetUp = 1;
-	  end_prologue = pc;
+	  long saved_regaddr = fields.f_s1_direct;
+	  long regnum = machine_addr_to_num (saved_regaddr, "parse_prologue");
+
+	  if (regnum > 9)
+	    {
+	      fpSetUp = 1;
+	      end_prologue = pc;
+	    }
 	}
       /* pdec sp, 48(sp) */
       else if (fetch_insn (UBICOM32_INSN_PDEC_D_DIRECT_PDEC_S1_EA_INDIRECT_WITH_OFFSET_4,
@@ -1219,8 +1241,15 @@ find_end_prologue (CORE_ADDR pc)
 			   &fields.f_d_An, eq, H_AR_SP,
 			   (long *) 0))
 	{
-	  fpSetUp = 1;
-	  end_prologue = pc;
+	  long saved_regaddr = fields.f_s1_direct;
+	  long regnum = machine_addr_to_num (saved_regaddr, "parse_prologue");
+	  gdb_assert (regnum >= 0 && regnum < current_machine->num_regs);
+	  
+	  if (regnum > 9)
+	    {
+	      fpSetUp = 1;
+	      end_prologue = pc;
+	    }
 	}
       /* move.4 (sp),a6  Likewise, in leaf frame.  */
       else if (fetch_insn (UBICOM32_INSN_MOVE_4_D_INDIRECT_4_S1_DIRECT,
@@ -1228,8 +1257,15 @@ find_end_prologue (CORE_ADDR pc)
 			   &fields.f_d_An, eq, H_AR_SP,
 			   (long *) 0))
 	{
-	  fpSetUp = 1;
-	  end_prologue = pc;
+	  long saved_regaddr = fields.f_s1_direct;
+	  long regnum = machine_addr_to_num (saved_regaddr, "parse_prologue");
+	  gdb_assert (regnum >= 0 && regnum < current_machine->num_regs);
+	  
+	  if (regnum > 9)
+	    {
+	      fpSetUp = 1;
+	      end_prologue = pc;
+	    }
 	}
       else if(fetch_insn (UBICOM32_INSN_MOVE_4_D_INDIRECT_WITH_PRE_INCREMENT_4_S1_DIRECT,
 			  &pc, &fields,
@@ -2524,6 +2560,7 @@ enum {
 #define UBICOM32V3_LINUX_STRING "system_call"
 #define UBICOM32V3_START_KERNEL_STRING "start_kernel"
 #define UBICOM32V3_LINUX_INITRAMFS_STRING "__initramfs_start"
+#define UBICOM32V3_LINUX_DO_IRQ_STRING "do_IRQ"
 #define UBICOM32V3_FLASH_START	0x60000000
 #define UBICOM32V3_FLASH_END		0x60fffffc
 #define UBICOM32V3_PRAM_START	0x40000000
@@ -2595,6 +2632,11 @@ ubicom32v3_frame_chain_valid (struct frame_info *fi)
 	      return 0;
 	    }
 	  else if(strcmp(name, UBICOM32V3_LINUX_INITRAMFS_STRING)==0)
+	    {
+	      /* it is present */
+	      return 0;
+	    }
+	  else if(strcmp(name, UBICOM32V3_LINUX_DO_IRQ_STRING)==0)
 	    {
 	      /* it is present */
 	      return 0;

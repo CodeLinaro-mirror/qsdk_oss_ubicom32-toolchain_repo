@@ -2495,6 +2495,161 @@ ubicom32v3_kill (void)
   ubicom32v3_detach (NULL, 0);
 }
 
+/* ubicom32v3_add_module_file.  */
+static void
+ubicom32v3_add_module_file (char *args, int from_tty)
+{
+  bfd *loadfile_bfd;
+  asection *s;
+  char *arg;
+  char **argv;
+  struct cleanup *my_cleanups = make_cleanup (null_cleanup, NULL);
+  char *filename;
+  CORE_ADDR text_addr, ocm_text_addr, dyn_text_addr, dyn_ocm_text_addr, data_addr, dyn_data_addr;
+  int num_text, num_ocm_text, num_data, section_index;
+  int do_ocm_text = 0;
+  int argcnt = 0;
+  struct section_addr_info *section_addrs;
+  //int flags = OBJF_USERLOADED;
+  int flags = OBJF_READNOW;
+
+  if (args == NULL)
+    error (_("add-module-file takes a file name and an address"));
+
+  dont_repeat ();
+
+  argv = buildargv (args);
+  make_cleanup_freeargv (argv);
+
+  if (argv == NULL)
+    nomem (0);
+
+  for (arg = argv[0], argcnt = 0; arg != NULL; arg = argv[++argcnt])
+    {
+      /* Process the argument. */
+      if (argcnt == 0)
+	{
+	  /* The first argument is the file name. */
+	  filename = tilde_expand (arg);
+	  make_cleanup (xfree, filename);
+	}
+      else
+	if (argcnt == 1)
+	  {
+	    /* The second argument is always the address of the text section. */
+	       text_addr = parse_and_eval_address (arg);
+	  }
+	else if (argcnt == 2)
+	  {
+	    
+	    if (strncmp(arg, "(nil)", strlen("(nil)")) == 0)
+	      continue;
+
+	    /* The third argument is always the address of the ocm_text_section */
+	    ocm_text_addr = parse_and_eval_address (arg);
+	    do_ocm_text = 1;
+	  }
+	else
+	  {
+	    error("Too many parameters\n.Usage: add-module-name text_address <ocm_text_address>\n");
+	    return;
+	  }
+    }
+
+  if(do_ocm_text)
+    printf_filtered("add-module-file \"%s\" text_address= 0x%x ocm_text_address= 0x%x\n", filename, text_addr, ocm_text_addr);
+  else
+    printf_filtered("add-module-file %s text_address= 0x%x\n", filename, text_addr);
+
+  /* Open the file. */
+  //loadfile_bfd = bfd_openr (filename, gnutarget);
+  loadfile_bfd = symfile_bfd_open (filename);
+  if (loadfile_bfd == NULL)
+    error ("Error: Unable to open file %s\n", filename);
+
+  /* Loop through all the sections and find the OCM sections and calculate how many text and ocmtext sections we have. */
+  dyn_text_addr = text_addr;
+  dyn_ocm_text_addr = ocm_text_addr;
+
+  num_text = num_ocm_text = num_data = 0;
+
+  for (s = loadfile_bfd->sections; s; s = s->next)
+    {
+      if (strncmp(s->name, ".text", strlen(".text")) == 0)
+	{
+	  /* .text section. */
+	  num_text ++;
+	  dyn_text_addr += bfd_get_section_size (s);
+	}
+
+      else if (strncmp(s->name, ".ocm_text", strlen(".ocm_text")) == 0)
+	{
+	  if (do_ocm_text == 0)
+	    {
+	      /* The file has ocm_text but no address has been provided. */
+	      error("File has ocm_text sections but no ocm base address has been provided.");
+	    }
+
+	  num_ocm_text ++;
+	  dyn_ocm_text_addr += bfd_get_section_size (s);
+	}
+      else if (strncmp(s->name, ".data", strlen(".data")) == 0)
+	{
+	  /* .data section. */
+	  num_data ++;
+	}
+    }
+
+  dyn_data_addr = dyn_text_addr;
+  dyn_text_addr = text_addr;
+  dyn_ocm_text_addr = ocm_text_addr;
+
+  /* Alocation the structure to hold the addresses. */
+  section_addrs = alloc_section_addr_info (num_text + num_ocm_text + num_data);
+  section_index = 0;
+
+  for (s = loadfile_bfd->sections; s; s = s->next)
+    {
+      if (strncmp(s->name, ".text", strlen(".text")) == 0)
+	{
+	  /* .text section. */
+	  section_addrs->other[section_index].name = strdup(s->name);
+	  make_cleanup(xfree, section_addrs->other[section_index].name);
+	  section_addrs->other[section_index].addr = dyn_text_addr;
+	  dyn_text_addr += bfd_get_section_size (s);
+	  section_index ++;
+	}
+      else if (strncmp(s->name, ".ocm_text", strlen(".ocm_text")) == 0)
+	{
+	  section_addrs->other[section_index].name = strdup(s->name);
+	  make_cleanup(xfree, section_addrs->other[section_index].name);
+	  section_addrs->other[section_index].addr = dyn_ocm_text_addr;
+	  dyn_ocm_text_addr += bfd_get_section_size (s);
+	  section_index ++;
+	}
+      else if (strncmp(s->name, ".data", strlen(".data")) == 0)
+	{
+	  /* .data section. */
+	  section_addrs->other[section_index].name = strdup(s->name);
+	  make_cleanup(xfree, section_addrs->other[section_index].name);
+	  section_addrs->other[section_index].addr = dyn_data_addr;
+	  dyn_data_addr += bfd_get_section_size (s);
+	  section_index ++;
+	}
+    }
+
+  if (section_index != (num_text + num_ocm_text + num_data))
+    {
+      error("#of output sections does not match input.");
+    }
+
+  bfd_close (loadfile_bfd);
+  symbol_file_add (filename, from_tty, section_addrs, 0, flags);
+  reinit_frame_cache ();
+  do_cleanups (my_cleanups);
+
+}
+
 /* ubicom32v3_ocm_load_run.  */
 static void
 ubicom32v3_ocm_load_run (char *arg, int from_tty)
@@ -3330,6 +3485,8 @@ _initialize_ubicom32v3 (void)
 	   "Used to verify contents of flash.");
   add_com ("ocmrun", class_obscure, ubicom32v3_ocm_load_run,
 	   "Used to load code into OCM and run it.");
+  add_com ("add-module-file", class_obscure, ubicom32v3_add_module_file,
+	   "Used to load symbols from a loadable module.");
   add_com ("ubicom32v3coredump", class_obscure, ubicom32v3_core_dump,
 	   "Used to create a core dump of the machine state.\n\
 Usage:\n\
