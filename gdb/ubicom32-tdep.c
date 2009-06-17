@@ -844,10 +844,10 @@ ubicom32_parse_prologue (struct frame_info *next_frame,
 	  if (num_insns == 100)
 	    {
 	      /* Do this only if this the first instruciton in the prologue. */
-	      /* move.4 -4(sp)++,d13  Copy 1st varargs argument to stack.  */
+	      /* move.4 -4(sp)++,d9  Copy 1st varargs argument to stack.  */
 	      if (fetch_insn (UBICOM32_INSN_MOVE_4_D_INDIRECT_WITH_PRE_INCREMENT_4_S1_DIRECT,
 			      &start, &fields,
-			      &fields.f_s1_direct, eq, UBICOM32_D13_REGADDR,
+			      &fields.f_s1_direct, eq, UBICOM32_D9_REGADDR,
 			      &fields.f_d_An, eq, H_AR_SP,
 			      (long *) 0))
 		{
@@ -855,9 +855,9 @@ ubicom32_parse_prologue (struct frame_info *next_frame,
 		  
 		  sp_offset += -fields.f_d_i4_4;
 		  
-		  for (i = 12; i >= 0; i--)
+		  for (i = 8; i >= 0; i--)
 		    {
-		      /* move.4 -4(sp)++,d12  Copy 2nd - 13th varargs arguments to stack.  */
+		      /* move.4 -4(sp)++,d8  Copy 2nd - 13th varargs arguments to stack.  */
 		      if(start < pc)
 			{
 			  if (!fetch_insn (UBICOM32_INSN_MOVE_4_D_INDIRECT_WITH_PRE_INCREMENT_4_S1_DIRECT,
@@ -1149,16 +1149,16 @@ find_end_prologue (CORE_ADDR pc)
 
       if (insns == 100)
 	{
-	  /* move.4 -4(sp)++,d13  Copy 1st varargs argument to stack.  */
+	  /* move.4 -4(sp)++,d9  Copy 1st varargs argument to stack.  */
 	  if (fetch_insn (UBICOM32_INSN_MOVE_4_D_INDIRECT_WITH_PRE_INCREMENT_4_S1_DIRECT,
 			  &pc, &fields,
-			  &fields.f_s1_direct, eq, UBICOM32_D13_REGADDR,
+			  &fields.f_s1_direct, eq, UBICOM32_D9_REGADDR,
 			  &fields.f_d_An, eq, H_AR_SP,
 			  (long *) 0))
 	    {
 	      int i;
 	      
-	      for (i = 12; i >= 0; i--)
+	      for (i = 8; i >= 0; i--)
 		{
 		  /* move.4 -4(sp)++,d12  Copy 2nd - 13th varargs arguments to stack.  */
 		  if (!fetch_insn (UBICOM32_INSN_MOVE_4_D_INDIRECT_WITH_PRE_INCREMENT_4_S1_DIRECT,
