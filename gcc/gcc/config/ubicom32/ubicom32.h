@@ -1109,6 +1109,14 @@ struct cum_arg
 #define MEMORY_MOVE_COST(MODE, CLASS, IN) \
   (2 + memory_move_secondary_cost ((MODE), (CLASS), (IN)))
 
+/* A fall-through branch is very low cost but anything that changes the PC
+   incurs a major pipeline hazard.  We don't make the full extent of this
+   hazard visible because we hope that multiple threads will absorb much
+   of the cost and so we don't want a jump being replaced with, say, 7
+   instructions.  */
+#define BRANCH_COST(SPEED_P, PREDICTABLE_P) \
+  ((PREDICTABLE_P) ? 1 : 3)
+
 /* Define this macro as a C expression which is nonzero if accessing less than
    a word of memory (i.e. a `char' or a `short') is no faster than accessing a
    word of memory, i.e., if such access require more than one instruction or if
