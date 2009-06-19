@@ -26,11 +26,12 @@
 #undef  LIB_SPEC
 #define LIB_SPEC  \
 	"%{pthread:-lpthread} " \
-	"%{!shared:%{!symbolic: -lc}} "
+	"-lc"
 
 #undef LINK_GCC_C_SEQUENCE_SPEC
 #define LINK_GCC_C_SEQUENCE_SPEC \
-  "%{!shared:--start-group} %G %L %{!shared:--end-group}%{shared:%G} "
+  "%{static:--start-group} %G %L %{static:--end-group} " \
+  "%{!static: %G}"
 
 #undef STARTFILE_SPEC
 #define STARTFILE_SPEC \
