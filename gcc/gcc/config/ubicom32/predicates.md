@@ -203,6 +203,7 @@
     return false;
 
   return (regno >= FIRST_PSEUDO_REGISTER 
+	  || REGNO_REG_CLASS (regno) == FDPIC_REG
 	  || REGNO_REG_CLASS (regno) == ADDRESS_REGS);
 })
 
@@ -256,6 +257,7 @@
     return false;
 
   return (regno >= FIRST_PSEUDO_REGISTER 
+	  || REGNO_REG_CLASS (regno) == FDPIC_REG
 	  || REGNO_REG_CLASS (regno) == ADDRESS_REGS);
 })
 

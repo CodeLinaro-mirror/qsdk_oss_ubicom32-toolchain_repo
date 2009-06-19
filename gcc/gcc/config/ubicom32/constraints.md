@@ -19,7 +19,7 @@
 ; along with GCC; see the file COPYING3.  If not see
 ; <http://www.gnu.org/licenses/>.
 
-(define_register_constraint "a" "ADDRESS_REGS"
+(define_register_constraint "a" "ALL_ADDRESS_REGS"
   "An An register.")
 
 (define_register_constraint "d" "DATA_REGS"

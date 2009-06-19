@@ -387,6 +387,7 @@ enum reg_class
   DATA_REGS,
   FDPIC_REG,
   ADDRESS_REGS,
+  ALL_ADDRESS_REGS,
   ACC_LO_REGS,
   ACC_REGS,
   CC_REG,
@@ -410,6 +411,7 @@ enum reg_class
   "DATA_REGS",			\
   "FDPIC_REG",			\
   "ADDRESS_REGS",		\
+  "ALL_ADDRESS_REGS",		\
   "ACC_LO_REGS",		\
   "ACC_REGS",			\
   "CC_REG",			\
@@ -435,8 +437,9 @@ enum reg_class
 {								\
   {0x00000000, 0x00000000},	/* No regs */			\
   {0x0000ffff, 0x00000000},	/* DATA_REGS */			\
-  {0x00010000, 0x00000000},	/* FDPIC_REGS */		\
-  {0x20ff0000, 0x00000000},	/* ADDRESS_REGS */		\
+  {0x00010000, 0x00000000},	/* FDPIC_REG */			\
+  {0x20fe0000, 0x00000000},	/* ADDRESS_REGS */		\
+  {0x20ff0000, 0x00000000},	/* ALL_ADDRESS_REGS */		\
   {0x0a000000, 0x00000000},	/* ACC_LO_REGS */		\
   {0x0f000000, 0x00000000},	/* ACC_REGS */			\
   {0x40000000, 0x00000000},	/* CC_REG */			\
@@ -462,7 +465,7 @@ extern enum reg_class const ubicom32_regclass_map[FIRST_PSEUDO_REGISTER];
 
 /* Ubicom32 base registers must be address registers since addresses can
    only be reached via address registers.  */
-#define BASE_REG_CLASS ADDRESS_REGS
+#define BASE_REG_CLASS ALL_ADDRESS_REGS
 
 /* Ubicom32 index registers must be data registers since we cannot add
    two address registers together to form an address.  */
@@ -1106,8 +1109,7 @@ struct cum_arg
    size when building the Linux kernel!  */
 #define IRA_HARD_REGNO_ADD_COST_MULTIPLIER(regno) 0.5
 
-#define MEMORY_MOVE_COST(MODE, CLASS, IN) \
-  (2 + memory_move_secondary_cost ((MODE), (CLASS), (IN)))
+#define MEMORY_MOVE_COST(MODE, CLASS, IN) 2
 
 /* A fall-through branch is very low cost but anything that changes the PC
    incurs a major pipeline hazard.  We don't make the full extent of this

@@ -194,7 +194,7 @@ enum reg_class const ubicom32_regclass_map[FIRST_PSEUDO_REGISTER] =
   DATA_REGS, 
   DATA_REGS, 
   DATA_REGS, 
-  ADDRESS_REGS, 
+  FDPIC_REG, 
   ADDRESS_REGS, 
   ADDRESS_REGS, 
   ADDRESS_REGS, 
@@ -1151,7 +1151,8 @@ ubicom32_emit_move_const_int (rtx dest, rtx imm)
       return;
     }
 
-  if (REGNO_REG_CLASS (REGNO (xoperands[0])) == ADDRESS_REGS
+  if ((REGNO_REG_CLASS (REGNO (xoperands[0])) == ADDRESS_REGS
+       || REGNO_REG_CLASS (REGNO (xoperands[0])) == FDPIC_REG)
       && ((INTVAL (xoperands[1]) & 0x80000000) == 0))
     {
       output_asm_insn ("moveai\t%0, #%%hi(%E1)", xoperands);
@@ -1576,8 +1577,8 @@ ubicom32_preferred_reload_class (rtx x, enum reg_class class)
       || GET_CODE (x) == SYMBOL_REF
       || GET_CODE (x) == CONST)
     {
-      if (reg_class_subset_p (ADDRESS_REGS, class))
-	return ADDRESS_REGS;
+      if (reg_class_subset_p (ALL_ADDRESS_REGS, class))
+	return ALL_ADDRESS_REGS;
 
       return NO_REGS;
     }
@@ -1838,18 +1839,22 @@ ubicom32_hard_regno_mode_ok (unsigned int regno, enum machine_mode mode)
 	return (mode == QImode || mode == HImode);
     }
 
+  /* Only the flags reg can hold CCmode.  */
+  if (GET_MODE_CLASS (mode) == MODE_CC)
+    return regno == CC_REGNUM;
+
   /* We restrict the choice of DImode registers to only being address,
      data or accumulator regs.  We also restrict them to only start on
      even register numbers so we never have to worry about partial
      overlaps between operands in instructions.  */
-  if (mode == DImode)
+  if (GET_MODE_SIZE (mode) > 4)
     {
       switch (REGNO_REG_CLASS (regno))
 	{
 	case ADDRESS_REGS:
 	case DATA_REGS:
 	case ACC_REGS:
-	  return (regno & 1) != 1;
+	  return (regno & 1) == 0;
 
         default:
 	  return false;
