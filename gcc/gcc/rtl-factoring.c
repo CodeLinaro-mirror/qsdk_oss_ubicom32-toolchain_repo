@@ -1382,7 +1382,9 @@ compute_init_costs (void)
   seq_jump_cost = compute_rtx_cost (make_jump_insn_raw (rtx_jump));
 
   /* The cost of calling sequence.  */
-  seq_call_cost = seq_jump_cost + compute_rtx_cost (make_insn_raw (rtx_store));
+// DJH - workaround because the move doesn't work for estimating costs.
+//  seq_call_cost = seq_jump_cost + compute_rtx_cost (make_insn_raw (rtx_store));
+  seq_call_cost = seq_jump_cost + COSTS_N_INSNS (2);
 
   /* The cost of return.  */
   seq_return_cost = compute_rtx_cost (make_jump_insn_raw (rtx_return));
