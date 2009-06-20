@@ -221,6 +221,7 @@ function build_and_install_uClibc()
 {
     MULTILIB_DIR="$1"; shift
     KERNEL_HEADERS="$BUILD/$KERNEL_HDR/usr/include"
+    UCLIBC_EXTRA_CFLAGS="$@"
 
     Status "Build uClibc $MULITILIB_DIR , and CFLAGS=$@"
     set_dir logs/$TARGET/uClibc
