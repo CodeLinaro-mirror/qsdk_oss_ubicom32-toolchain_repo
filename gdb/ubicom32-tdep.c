@@ -890,7 +890,7 @@ ubicom32_parse_prologue (struct frame_info *next_frame,
 	     entry).  If this fails, return the address of the instructions
 	     being parsed.  Set LARGE if the frame is >8-bits.  */
 	  /* movei d15,#-96  Copy negative frame size to a register.  */
-	  else if (fetch_insn (UBICOM32_INSN_MOVEI_D_DIRECT,
+	  if (fetch_insn (UBICOM32_INSN_MOVEI_D_DIRECT,
 			       &start, &fields,
 			       &fields.f_imm16_2, lt, 0l,
 			       (long *) 0))
@@ -958,7 +958,7 @@ ubicom32_parse_prologue (struct frame_info *next_frame,
 			       &fields.f_d_direct, eq, sp_regaddr,
 			       (long *) 0))
 	    {
-	      sp_offset = fields.f_s1_imm7_4;
+	      sp_offset += fields.f_s1_imm7_4;
 	      fp_offset = sp_offset;
 	      fpSetUp = 1;
 	    }
