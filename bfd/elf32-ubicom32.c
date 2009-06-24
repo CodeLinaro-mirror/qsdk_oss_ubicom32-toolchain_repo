@@ -2103,6 +2103,7 @@ struct ubicom32fdpic_elf_link_hash_table
 #define ELF_DYNAMIC_INTERPRETER "/lib/ld.so.1"
 
 #define DEFAULT_STACK_SIZE 0x20000
+long ubicom32fdpic_stack_size = DEFAULT_STACK_SIZE;
 
 /* This structure is used to collect the number of entries present in
    each addressable range of the got.  */
@@ -3853,8 +3854,8 @@ ubicom32fdpic_elf_always_size_sections (bfd *output_bfd,
       if (! elf_tdata (output_bfd)->stack_flags)
 	elf_tdata (output_bfd)->stack_flags = PF_R | PF_W | PF_X;
 
-      /* Define __stacksize if it's not defined yet.  */
-      h = elf_link_hash_lookup (elf_hash_table (info), "__stacksize",
+      /* Define __stacksize__ if it's not defined yet.  */
+      h = elf_link_hash_lookup (elf_hash_table (info), "__stacksize__",
 				FALSE, FALSE, FALSE);
       if (! h || h->root.type != bfd_link_hash_defined
 	  || h->type != STT_OBJECT
@@ -3863,8 +3864,8 @@ ubicom32fdpic_elf_always_size_sections (bfd *output_bfd,
 	  struct bfd_link_hash_entry *bh = NULL;
 
 	  if (!(_bfd_generic_link_add_one_symbol
-		(info, output_bfd, "__stacksize",
-		 BSF_GLOBAL, bfd_abs_section_ptr, DEFAULT_STACK_SIZE,
+		(info, output_bfd, "__stacksize__",
+		 BSF_GLOBAL, bfd_abs_section_ptr, ubicom32fdpic_stack_size,
 		 (const char *) NULL, FALSE,
 		 get_elf_backend_data (output_bfd)->collect, &bh)))
 	    return FALSE;
@@ -3998,8 +3999,8 @@ ubicom32fdpic_elf_modify_program_headers (bfd *output_bfd,
     {
       struct elf_link_hash_entry *h;
 
-      /* Obtain the pointer to the __stacksize symbol.  */
-      h = elf_link_hash_lookup (elf_hash_table (info), "__stacksize",
+      /* Obtain the pointer to the __stacksize__ symbol.  */
+      h = elf_link_hash_lookup (elf_hash_table (info), "__stacksize__",
 				FALSE, FALSE, FALSE);
       if (h)
 	{
@@ -4014,7 +4015,7 @@ ubicom32fdpic_elf_modify_program_headers (bfd *output_bfd,
       if (h && h->root.type == bfd_link_hash_defined)
 	p->p_memsz = h->root.u.def.value;
       else
-	p->p_memsz = DEFAULT_STACK_SIZE;
+	p->p_memsz = ubicom32fdpic_stack_size;
 
       p->p_align = 8;
     }

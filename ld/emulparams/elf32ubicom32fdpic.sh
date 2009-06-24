@@ -26,3 +26,31 @@ CTOR_START='___ctors = .;'
 CTOR_END='___ctors_end = .;'
 DTOR_START='___dtors = .;'
 DTOR_END='___dtors_end = .;'
+# This code gets inserted into the generic elf32.sc linker script
+# and allows us to define our own command line switches.
+PARSE_AND_LIST_PROLOGUE='
+#define OPTION_SET_STACK_SIZE		300
+'
+
+PARSE_AND_LIST_LONGOPTS='
+  {"stack-size", required_argument, NULL, OPTION_SET_STACK_SIZE},
+'
+
+PARSE_AND_LIST_OPTIONS='
+  fprintf (file, _("  --stack-size=<stacksize>    Set stack size to value specified.\n"));
+'
+
+PARSE_AND_LIST_ARGS_CASES='
+    case OPTION_SET_STACK_SIZE:
+      {
+        char *end;
+        extern long ubicom32fdpic_stack_size;
+        long tmp_val = strtoul (optarg, &end, 0);
+        if (end == optarg)
+           einfo (_("%P%F: invalid hex number for stack size parameter '%s'\n"), optarg);
+	else
+	   ubicom32fdpic_stack_size = tmp_val;
+
+      }
+      break;
+'
