@@ -2512,6 +2512,8 @@ ubicom32v3_add_module_file (char *args, int from_tty)
   struct section_addr_info *section_addrs;
   //int flags = OBJF_USERLOADED;
   int flags = OBJF_READNOW;
+  struct objfile *ofiles = object_files;
+  struct partial_symtab *psymtabs;
 
   if (args == NULL)
     error (_("add-module-file takes a file name and an address"));
@@ -2648,6 +2650,25 @@ ubicom32v3_add_module_file (char *args, int from_tty)
   reinit_frame_cache ();
   do_cleanups (my_cleanups);
 
+  /* find the second last file on the object_file list. The newly added file is the last file on the list. */
+  ofiles = object_files;
+  while(ofiles->next->next)
+    {
+      ofiles = ofiles->next;
+    }
+
+  if (ofiles == NULL)
+    error("Cannot find %s of the object_file list\n", bfd_get_filename(loadfile_bfd));
+
+  /* Find the 2nd last files psymtab. */
+  psymtabs = ofiles->psymtabs;
+
+  /* find the last entry on this psymtab linked list. */
+  while(psymtabs->next)
+    psymtabs = psymtabs->next;
+
+  /* We have found the last entry. Chain the new file psymtab linked list to object_files psymtab linked list. */
+  psymtabs->next = ofiles->next->psymtabs;
 }
 
 /* ubicom32v3_ocm_load_run.  */
