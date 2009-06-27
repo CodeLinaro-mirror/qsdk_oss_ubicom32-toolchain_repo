@@ -25,18 +25,19 @@
 
 #undef  LIB_SPEC
 #define LIB_SPEC  \
-	"%{pthread:-lpthread} " \
-	"%{!shared:%{!symbolic: -lc}} "
+  "%{pthread:-lpthread} " \
+  "-lc"
 
 
 #undef LINK_GCC_C_SEQUENCE_SPEC
 #define LINK_GCC_C_SEQUENCE_SPEC \
-  "%{!shared:--start-group} %G %L %{!shared:--end-group}%{shared:%G} "
+  "%{static:--start-group} %G %L %{static:--end-group} " \
+  "%{!static: %G}"
 
 #undef STARTFILE_SPEC
 #define STARTFILE_SPEC \
-	"%{!shared: crt1%O%s}" \
-	" crti%O%s crtbegin%O%s"
+  "%{!shared: crt1%O%s}" \
+  " crti%O%s crtbegin%O%s"
 
 #undef ENDFILE_SPEC
 #define ENDFILE_SPEC "crtend%O%s crtn%O%s"

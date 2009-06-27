@@ -1516,7 +1516,7 @@ struct cum_arg
 /* The svr4.h LIB_SPEC with -leval and --*group tacked on */
 
 #undef  LIB_SPEC
-#define LIB_SPEC "%{!shared:%{!symbolic:--start-group -lc -leval -lgcc --end-group}}"
+#define LIB_SPEC "--start-group -lc -leval -lgcc --end-group"
 
 #undef HAVE_GAS_SHF_MERGE
 #define HAVE_GAS_SHF_MERGE 0

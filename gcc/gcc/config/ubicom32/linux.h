@@ -25,8 +25,8 @@
 
 #undef  LIB_SPEC
 #define LIB_SPEC  \
-	"%{pthread:-lpthread} " \
-	"-lc"
+  "%{pthread:-lpthread} " \
+  "-lc"
 
 #undef LINK_GCC_C_SEQUENCE_SPEC
 #define LINK_GCC_C_SEQUENCE_SPEC \
