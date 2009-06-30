@@ -1777,7 +1777,43 @@ ubicom32_elf_merge_private_bfd_data (ibfd, obfd)
       elf_flags_init (obfd) = TRUE;
       elf_elfheader (obfd)->e_flags = new_flags;
     }
+  else
+    {
+      if (new_flags != old_flags)
+	{
+	  /* Mismatched flags. */
+	  char *output_cpu_version = ((old_flags &0xffff) == 1) ? "V3" : (((old_flags &0xffff) == 2) ? "V4" : "unknown");
+	  char *input_cpu_version = ((new_flags &0xffff) == 1) ? "V3" : (((new_flags &0xffff) == 2) ? "V4" : "unknown");
+	  char *output_filename = bfd_get_filename (obfd);
+	  char *input_filename = bfd_get_filename (ibfd);
+	  char *output_pic = (old_flags & EF_UBICOM32_PIC_FLAGS) ? ((old_flags & EF_UBICOM32_PIC) ? "FPIC" : "FDPIC") : NULL;
+	  char *input_pic = (new_flags & EF_UBICOM32_PIC_FLAGS) ? ((new_flags & EF_UBICOM32_PIC) ? "FPIC" : "FDPIC") : NULL;
 
+	  (*_bfd_error_handler) ("Linking mismatched file types. Output file = %s file type 0x%.8lx, input file = %s file type 0x%.8lx",
+				 output_filename, old_flags, input_filename, new_flags);
+
+	  if (output_pic)
+	    {
+	      (*_bfd_error_handler)("Output file %s %s for cpu version %s", output_filename, output_pic, output_cpu_version);
+	    }
+	  else
+	    {
+	      (*_bfd_error_handler)("Output file %s for cpu version %s", output_filename, output_cpu_version);
+	    }
+
+	  if (input_pic)
+	    {
+	      (*_bfd_error_handler)("Input file %s %s for cpu version %s", input_filename, input_pic, input_cpu_version);
+	    }
+	  else
+	    {
+	      (*_bfd_error_handler)("Input file %s for cpu version %s", input_filename, input_cpu_version);
+	    }
+	  
+	  (*_bfd_error_handler) ("Link ABORTED.");
+	  _exit(EXIT_FAILURE);
+	}
+    }
   if (error)
     bfd_set_error (bfd_error_bad_value);
 
