@@ -77,8 +77,8 @@
 ; 8-bit move with no change to the flags reg.
 ;
 (define_insn "movqi"
-  [(set (match_operand:QI 0 "nonimmediate_operand" "=!d,*rm")
-	(match_operand:QI 1 "ubicom32_move_operand"  "g,  g"))]
+  [(set (match_operand:QI 0 "nonimmediate_operand" "=rm")
+	(match_operand:QI 1 "ubicom32_move_operand"  "g"))]
   ""
   "move.1\\t%0, %1")
 
@@ -93,11 +93,55 @@
   "ubicom32_match_cc_mode(insn, CCSZNmode)"
   "ext.1\\t%1, %0")
 
+; Combine isn't very good at merging some types of operations so we
+; have to make do with a peephole.  It's not as effective but it's better
+; than doing nothing.
+;
+(define_peephole2
+  [(set (match_operand:QI 0 "nonimmediate_operand" "")
+	(match_operand:QI 1 "nonimmediate_operand" ""))
+   (set (match_operand 2 "ubicom32_cc_register_operand" "")
+	(match_operator 3 "ubicom32_compare_operator"
+	  [(match_dup 0)
+	   (const_int 0)]))]
+  "(GET_MODE (operands[2]) == CCSZNmode
+    || GET_MODE (operands[2]) == CCSZmode)"
+  [(parallel
+     [(set (match_dup 2)
+	   (match_op_dup 3
+	     [(match_dup 1)
+	      (const_int 0)]))
+      (set (match_dup 0)
+	   (match_dup 1))])]
+   "")
+
+; Combine isn't very good at merging some types of operations so we
+; have to make do with a peephole.  It's not as effective but it's better
+; than doing nothing.
+;
+(define_peephole2
+  [(set (match_operand:QI 0 "nonimmediate_operand" "")
+	(match_operand:QI 1 "nonimmediate_operand" ""))
+   (set (match_operand 2 "ubicom32_cc_register_operand" "")
+	(match_operator 3 "ubicom32_compare_operator"
+	  [(match_dup 1)
+	   (const_int 0)]))]
+  "(GET_MODE (operands[2]) == CCSZNmode
+    || GET_MODE (operands[2]) == CCSZmode)"
+  [(parallel
+     [(set (match_dup 2)
+	   (match_op_dup 3
+	     [(match_dup 1)
+	      (const_int 0)]))
+      (set (match_dup 0)
+	   (match_dup 1))])]
+   "")
+
 ; 16-bit move with no change to the flags reg.
 ;
 (define_insn "movhi"
-  [(set (match_operand:HI 0 "nonimmediate_operand" "=!d,*rm")
-	(match_operand:HI 1 "ubicom32_move_operand"  "g,  g"))]
+  [(set (match_operand:HI 0 "nonimmediate_operand" "=rm")
+	(match_operand:HI 1 "ubicom32_move_operand"  "g"))]
   ""
   "*
    {
@@ -118,6 +162,50 @@
   "ubicom32_match_cc_mode(insn, CCSZNmode)"
   "ext.2\\t%1, %0")
 
+; Combine isn't very good at merging some types of operations so we
+; have to make do with a peephole.  It's not as effective but it's better
+; than doing nothing.
+;
+(define_peephole2
+  [(set (match_operand:HI 0 "nonimmediate_operand" "")
+	(match_operand:HI 1 "nonimmediate_operand" ""))
+   (set (match_operand 2 "ubicom32_cc_register_operand" "")
+	(match_operator 3 "ubicom32_compare_operator"
+	  [(match_dup 0)
+	   (const_int 0)]))]
+  "(GET_MODE (operands[2]) == CCSZNmode
+    || GET_MODE (operands[2]) == CCSZmode)"
+  [(parallel
+     [(set (match_dup 2)
+	   (match_op_dup 3
+	     [(match_dup 1)
+	      (const_int 0)]))
+      (set (match_dup 0)
+	   (match_dup 1))])]
+   "")
+
+; Combine isn't very good at merging some types of operations so we
+; have to make do with a peephole.  It's not as effective but it's better
+; than doing nothing.
+;
+(define_peephole2
+  [(set (match_operand:HI 0 "nonimmediate_operand" "")
+	(match_operand:HI 1 "nonimmediate_operand" ""))
+   (set (match_operand 2 "ubicom32_cc_register_operand" "")
+	(match_operator 3 "ubicom32_compare_operator"
+	  [(match_dup 1)
+	   (const_int 0)]))]
+  "(GET_MODE (operands[2]) == CCSZNmode
+    || GET_MODE (operands[2]) == CCSZmode)"
+  [(parallel
+     [(set (match_dup 2)
+	   (match_op_dup 3
+	     [(match_dup 1)
+	      (const_int 0)]))
+      (set (match_dup 0)
+	   (match_dup 1))])]
+   "")
+
 ; 32-bit move with no change to the flags reg.
 ;
 (define_expand "movsi"
@@ -137,9 +225,9 @@
   "moveai\\t%0, #%%hi(%E1)")
 
 (define_insn "movsi_lo_sum"
-  [(set (match_operand:SI 0 "nonimmediate_operand"			  "=rm")
-	(lo_sum:SI (match_operand:SI 1 "ubicom32_address_register_operand"  "a")
-                   (match_operand:SI 2 "immediate_operand"		    "s")))]
+  [(set (match_operand:SI 0 "nonimmediate_operand"			 "=rm")
+	(lo_sum:SI (match_operand:SI 1 "ubicom32_address_register_operand" "a")
+                   (match_operand:SI 2 "immediate_operand"		   "s")))]
   ""
   "lea.1\\t%0, %%lo(%E2)(%1)")
 
@@ -575,6 +663,103 @@
 	(match_dup 0))]
   "ubicom32_match_cc_mode(insn, CCWmode)"
   "add.4\\t%1, #0, %0")
+
+; Combine isn't very good at merging some types of operations so we
+; have to make do with a peephole.  It's not as effective but it's better
+; than doing nothing.
+;
+(define_peephole2
+  [(set (match_operand:SI 0 "ubicom32_data_register_operand" "")
+	(match_operand:SI 1 "nonimmediate_operand" ""))
+   (parallel
+     [(set (match_operand 2 "ubicom32_cc_register_operand" "")
+	   (match_operator 3 "ubicom32_compare_operator"
+	     [(match_dup 0)
+	      (const_int 0)]))
+      (clobber (match_operand:SI 4 "ubicom32_data_register_operand" ""))])]
+  "(GET_MODE (operands[2]) == CCWZNmode
+    || GET_MODE (operands[2]) == CCWZmode)"
+  [(parallel
+     [(set (match_dup 2)
+	   (match_op_dup 3
+	     [(match_dup 1)
+	      (const_int 0)]))
+      (set (match_dup 0)
+	   (match_dup 1))])]
+   "")
+
+; Combine isn't very good at merging some types of operations so we
+; have to make do with a peephole.  It's not as effective but it's better
+; than doing nothing.
+;
+(define_peephole2
+  [(set (match_operand:SI 0 "nonimmediate_operand" "")
+	(match_operand:SI 1 "ubicom32_data_register_operand" ""))
+   (parallel
+     [(set (match_operand 2 "ubicom32_cc_register_operand" "")
+	   (match_operator 3 "ubicom32_compare_operator"
+	     [(match_dup 1)
+	      (const_int 0)]))
+      (clobber (match_operand:SI 4 "ubicom32_data_register_operand" ""))])]
+  "(GET_MODE (operands[2]) == CCWZNmode
+    || GET_MODE (operands[2]) == CCWZmode)"
+  [(parallel
+     [(set (match_dup 2)
+	   (match_op_dup 3
+	     [(match_dup 1)
+	      (const_int 0)]))
+      (set (match_dup 0)
+	   (match_dup 1))])]
+   "")
+
+; Combine isn't very good at merging some types of operations so we
+; have to make do with a peephole.  It's not as effective but it's better
+; than doing nothing.
+;
+(define_peephole2
+  [(set (match_operand:SI 0 "register_operand" "")
+	(match_operand:SI 1 "nonimmediate_operand" ""))
+   (parallel
+     [(set (match_operand 2 "ubicom32_cc_register_operand" "")
+	   (match_operator 3 "ubicom32_compare_operator"
+	     [(match_dup 0)
+	      (const_int 0)]))
+      (set (match_operand:SI 4 "ubicom32_data_register_operand" "")
+	   (match_dup 0))])]
+  "(peep2_reg_dead_p (2, operands[0])
+    && (GET_MODE (operands[2]) == CCWZNmode
+	|| GET_MODE (operands[2]) == CCWZmode))"
+  [(parallel
+     [(set (match_dup 2)
+	   (match_op_dup 3
+	     [(match_dup 1)
+	      (const_int 0)]))
+      (set (match_dup 4)
+	   (match_dup 1))])]
+   "")
+
+; Register renaming may make a general reg into a D reg in which case
+; we may be able to simplify a compare.
+;
+(define_peephole2
+  [(set (match_operand:SI 0 "register_operand" "")
+	(match_operand:SI 1 "nonimmediate_operand" ""))
+   (parallel
+     [(set (match_operand 2 "ubicom32_cc_register_operand" "")
+	   (match_operator 3 "ubicom32_compare_operator"
+	     [(match_dup 0)
+	      (const_int 0)]))
+      (clobber (match_operand:SI 4 "ubicom32_data_register_operand" ""))])]
+  "(peep2_reg_dead_p (2, operands[0])
+    && (GET_MODE (operands[2]) == CCWZNmode
+	|| GET_MODE (operands[2]) == CCWZmode))"
+  [(parallel
+     [(set (match_dup 2)
+	   (match_op_dup 3
+	     [(match_dup 1)
+	      (const_int 0)]))
+      (clobber (match_dup 4))])]
+   "")
 
 (define_insn_and_split "movdi"
   [(set (match_operand:DI 0 "nonimmediate_operand" "=r,rm")
@@ -1031,6 +1216,15 @@
   "ubicom32_match_cc_mode(insn, CCWZNmode)"
   "lsl.4\\t%1, %0, #0")
 
+; Comparison for equality with -1.
+;
+(define_insn "cmpsi_not4_ccwz"
+  [(set (reg CC_REGNO)
+	(compare (match_operand:SI 0 "nonimmediate_operand" "rm")
+		 (const_int -1)))]
+  "ubicom32_match_cc_mode(insn, CCWZmode)"
+  "not.4\\t#0, %0")
+
 (define_expand "cmpsi"
   [(set (reg CC_REGNO)
 	(compare (match_operand:SI 0 "ubicom32_arith_operand" "")
@@ -1075,7 +1269,7 @@
 ;
 (define_insn "cmpsi_sub4_ccwz_1"
   [(set (reg CC_REGNO)
-	(compare (match_operand:SI 0 "nonimmediate_operand"	  "rm")
+	(compare (match_operand:SI 0 "nonimmediate_operand"	     "rm")
 		 (match_operand:SI 1 "ubicom32_data_register_operand" "d")))]
   "ubicom32_match_cc_mode(insn, CCWZmode)"
   "sub.4\\t#0, %0, %1")
@@ -1083,7 +1277,7 @@
 (define_insn "cmpsi_sub4_ccwz_2"
   [(set (reg CC_REGNO)
 	(compare (match_operand:SI 0 "ubicom32_data_register_operand" "d")
-		 (match_operand:SI 1 "nonimmediate_operand"	  "rm")))]
+		 (match_operand:SI 1 "nonimmediate_operand"	     "rm")))]
   "ubicom32_match_cc_mode(insn, CCWZmode)"
   "sub.4\\t#0, %1, %0")
 
@@ -1419,6 +1613,22 @@
 		 (reg:SI AUX_DATA_REGNO)))]
   ""
 )
+
+(define_insn "lea_2"
+  [(set (match_operand:SI 0 "nonimmediate_operand"			     "=rm")
+	(plus:SI (mult:SI (match_operand:SI 1 "ubicom32_data_register_operand" "d")
+			  (const_int 2))
+		 (match_operand:SI 2 "ubicom32_address_register_operand"       "a")))]
+  ""
+  "lea.2\\t%0, (%2,%1)")
+
+(define_insn "lea_4"
+  [(set (match_operand:SI 0 "nonimmediate_operand"			     "=rm")
+	(plus:SI (mult:SI (match_operand:SI 1 "ubicom32_data_register_operand" "d")
+			  (const_int 4))
+		 (match_operand:SI 2 "ubicom32_address_register_operand"       "a")))]
+  ""
+  "lea.4\\t%0, (%2,%1)")
 
 (define_expand "adddi3"
   [(parallel

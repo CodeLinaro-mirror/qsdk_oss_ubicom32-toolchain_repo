@@ -2215,6 +2215,8 @@ rtx
 ubicom32_legitimize_reload_address (rtx ad, enum machine_mode mode,
 				    int opnum, int type)
 {
+  /* Is this an address that we've already fixed up?  If it is then
+     recognize it and move on.  */
   if (GET_CODE (ad) == PLUS
       && GET_CODE (XEXP (ad, 0)) == PLUS
       && REG_P (XEXP (XEXP (ad, 0), 0))
@@ -2227,6 +2229,8 @@ ubicom32_legitimize_reload_address (rtx ad, enum machine_mode mode,
       return ad;
     }
 
+  /* Have we got an address where the offset is simply out of range?  If
+     yes then reload the range as a high part and smaller offset.  */
   if (GET_CODE (ad) == PLUS
       && REG_P (XEXP (ad, 0))
       && REGNO (XEXP (ad, 0)) < FIRST_PSEUDO_REGISTER
@@ -2250,6 +2254,26 @@ ubicom32_legitimize_reload_address (rtx ad, enum machine_mode mode,
 		   BASE_REG_CLASS, Pmode, VOIDmode, 0, 0,
 		   opnum, (enum reload_type) type);
       return new_rtx;
+    }
+
+  /* If we're presented with an pre/post inc/dec then we must force this
+     to be done in an address register.  The register allocator should
+     work this out for itself but at times ends up trying to use the wrong
+     class.  If we get the wrong class then reload will end up generating
+     at least 3 instructions whereas this way we can hopefully keep it to
+     just 2.  */
+  if ((GET_CODE (ad) == POST_INC 
+       || GET_CODE (ad) == PRE_INC 
+       || GET_CODE (ad) == POST_DEC 
+       || GET_CODE (ad) == PRE_DEC)
+      && REG_P (XEXP (ad, 0))
+      && REGNO (XEXP (ad, 0)) < FIRST_PSEUDO_REGISTER
+      && ! REGNO_OK_FOR_BASE_P (REGNO (XEXP (ad, 0))))
+    {
+      push_reload (XEXP (ad, 0), XEXP (ad, 0), &XEXP (ad, 0), &XEXP (ad, 0),
+		   BASE_REG_CLASS, GET_MODE (XEXP (ad, 0)), GET_MODE (XEXP (ad, 0)), 0, 0,
+		   opnum, RELOAD_OTHER);
+      return ad;
     }
 
   return NULL_RTX;

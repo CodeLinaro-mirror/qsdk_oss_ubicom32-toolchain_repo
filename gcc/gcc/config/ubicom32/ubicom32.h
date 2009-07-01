@@ -313,34 +313,24 @@ extern int ubicom32_can_use_calli_to_ret;
 #define CONDITIONAL_REGISTER_USAGE				\
   ubicom32_conditional_register_usage ();
 
-/* A C expression to determine whether it is worthwhile to consider
-   placing a pseudo-register in a call-clobbered hard register and
-   saving and restoring it around each function call.  The expression
-   should be 1 when this is worth doing, and 0 otherwise.
-
-   If you don't define this macro, a default is used which is good on
-   most machines: 4 * calls < refs.  */
-#undef CALLER_SAVE_PROFITABLE
-#define CALLER_SAVE_PROFITABLE(REFS, CALLS)  (6 * (CALLS) < (REFS))
-
 /* Order of allocation of registers.  */
 
 /* If defined, an initializer for a vector of integers, containing the numbers
    of hard registers in the order in which GNU CC should prefer to use them
    (from most preferred to least).
 
-   If this macro is not defined, registers are used lowest numbered first (all
-   else being equal).
+   For Ubicom32 we try using caller-clobbered data registers first, then
+   callee-saved data registers, then caller-clobbered address registers,
+   then callee-saved address registers and finally everything else.
 
-   One use of this macro is on machines where the highest numbered registers
-   must always be saved and the save-multiple-registers instruction supports
-   only sequences of consecutive registers.  On such machines, define
-   `REG_ALLOC_ORDER' to be an initializer that lists the highest numbered
-   allocatable register first.  */
+   The caller-clobbered registers are usually slightly cheaper to use because
+   there's no need to save/restore.  */
 #define REG_ALLOC_ORDER						\
   {								\
-    3, 2, 1, 0, 4, 5, 6, 7,	/* d0 - d7 */			\
-    8, 9, 10, 11, 12, 13, 14,	/* d8 - d14 */			\
+    0, 1, 2, 3, 4,		/* d0 - d4 */			\
+    5, 6, 7, 8, 9,		/* d5 - d9 */			\
+    14,				/* d14 */			\
+    10, 11, 12, 13,		/* d10 - d13 */			\
     19, 20, 16, 21,		/* a3, a4, a0, a5 */		\
     17, 18, 22,			/* a1, a2, a6 */		\
     24, 25,			/* acc0 hi/lo */		\
@@ -457,10 +447,10 @@ extern enum reg_class const ubicom32_regclass_map[FIRST_PSEUDO_REGISTER];
    is "minimal", meaning that no smaller class also contains the register.  */
 #define REGNO_REG_CLASS(REGNO) (ubicom32_regclass_map[REGNO])
 
-#define IRA_COVER_CLASSES               \
-{                                       \
+#define IRA_COVER_CLASSES		\
+{					\
   GENERAL_REGS,				\
-  LIM_REG_CLASSES		        \
+  LIM_REG_CLASSES			\
 }
 
 /* Ubicom32 base registers must be address registers since addresses can
@@ -507,11 +497,6 @@ extern enum reg_class const ubicom32_regclass_map[FIRST_PSEUDO_REGISTER];
    have to restrict certain types of address loads.  */
 #define PREFERRED_RELOAD_CLASS(X, CLASS) \
   ubicom32_preferred_reload_class (X, CLASS)
-
-/* When defined, the compiler allows registers explicitly used in the
-   rtl to be used as spill registers but prevents the compiler from
-   extending the lifetime of these registers.  */
-#define SMALL_REGISTER_CLASSES 1
 
 /* A C expression for the maximum number of consecutive registers of
    class CLASS needed to hold a value of mode MODE.  For Ubicom32 this
@@ -593,23 +578,6 @@ extern enum reg_class const ubicom32_regclass_map[FIRST_PSEUDO_REGISTER];
    machine-dependent stack frame: `OUTGOING_REG_PARM_STACK_SPACE' says
    which.  */
 #define REG_PARM_STACK_SPACE(FNDECL) ubicom32_reg_parm_stack_space(FNDECL)
-
-/* Define this if it is the responsibility of the caller to allocate the area
-   reserved for arguments passed in registers.
-
-   If `ACCUMULATE_OUTGOING_ARGS' is defined, this macro controls whether the
-   space for these arguments counts in the value of
-   `current_function_outgoing_args_size'.  */
-/* #define OUTGOING_REG_PARM_STACK_SPACE */
-
-/* Define this macro if `REG_PARM_STACK_SPACE' is defined, but the stack
-   parameters don't skip the area specified by it.
-
-   Normally, when a parameter is not passed in registers, it is placed on the
-   stack beyond the `REG_PARM_STACK_SPACE' area.  Defining this macro
-   suppresses this behavior and causes the parameter to be passed on the stack
-   in its natural location.  */
-/*#define STACK_PARMS_IN_REG_PARM_AREA*/
 
 /* A C expression that should indicate the number of bytes of its own arguments
    that a function pops on returning, or 0 if the function pops no arguments
@@ -1102,13 +1070,20 @@ struct cum_arg
 #define LEGITIMATE_CONSTANT_P(X) \
   ubicom32_legitimate_constant_p ((X))
 
-/* Moves between registers are pretty-much single instructions for Ubicom32.  */
+/* Moves between registers are pretty-much single instructions for
+   Ubicom32.  We make this the default "2" that gcc likes.  */
 #define REGISTER_MOVE_COST(MODE, FROM, TO) 2
 
 /* This is a little bit of magic from the S390 port that wins 2% on code
-   size when building the Linux kernel!  */
-#define IRA_HARD_REGNO_ADD_COST_MULTIPLIER(regno) 0.5
+   size when building the Linux kernel!  Unfortunately while it wins on
+   that size the user-space apps built using FD-PIC don't improve and the
+   performance is lower because we put more pressure on the caches.  We may
+   want this back on some future CPU that has higher cache performance.  */
+/* #define IRA_HARD_REGNO_ADD_COST_MULTIPLIER(regno) 0.5 */
 
+/* Moves between registers and memory are more expensive than between
+   registers because we have caches and write buffers that slow things
+   down!  */
 #define MEMORY_MOVE_COST(MODE, CLASS, IN) 2
 
 /* A fall-through branch is very low cost but anything that changes the PC
@@ -1219,10 +1194,6 @@ struct cum_arg
    defining this macro.  */
 #define ASM_OUTPUT_ALIGNED_BSS(FILE, DECL, NAME, SIZE, ALIGN) \
   asm_output_aligned_bss ((FILE), (DECL), (NAME), (SIZE), (ALIGN))
-
-/* Since register names don't have a prefix, we must preface all
-   user identifiers with the '_' to prevent confusion. */
-#define USER_LABEL_PREFIX ""
 
 /* A C expression to assign to OUTVAR (which is a variable of type `char *') a
    newly allocated string made from the string NAME and the number NUMBER, with

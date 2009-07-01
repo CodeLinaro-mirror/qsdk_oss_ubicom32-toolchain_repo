@@ -593,8 +593,9 @@ assign_hard_reg (ira_allocno_t allocno, bool retry_p)
 	{
 	  /* ??? If only part is call clobbered.  */
 	  rclass = REGNO_REG_CLASS (hard_regno);
-	  add_cost = (ira_memory_move_cost[mode][rclass][0]
-		      + ira_memory_move_cost[mode][rclass][1] - 1);
+	  add_cost = ((ira_memory_move_cost[mode][rclass][0]
+		       + ira_memory_move_cost[mode][rclass][1] /* - 1 */)
+		      * (optimize_size ? REG_FREQ_MAX : 1)) - 1;
 	  cost += add_cost;
 	  full_cost += add_cost;
 	}

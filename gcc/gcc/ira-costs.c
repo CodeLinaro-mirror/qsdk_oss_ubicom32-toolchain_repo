@@ -953,10 +953,13 @@ record_operand_costs (rtx insn, struct costs **op_costs,
       if (GET_CODE (recog_data.operand[i]) == SUBREG)
 	recog_data.operand[i] = SUBREG_REG (recog_data.operand[i]);
 
+      /* DJH - gcc has a default multiplier of 2 but we get much
+         better code gen for the Ubicom32 architecture by using a
+	 value slightly larger than 2.  */
       if (MEM_P (recog_data.operand[i]))
 	record_address_regs (GET_MODE (recog_data.operand[i]),
 			     XEXP (recog_data.operand[i], 0),
-			     0, MEM, SCRATCH, frequency * 2);
+			     0, MEM, SCRATCH, frequency * /*2*/ 33 / 16);
       else if (constraints[i][0] == 'p'
 	       || EXTRA_ADDRESS_CONSTRAINT (constraints[i][0],
 					    constraints[i]))
