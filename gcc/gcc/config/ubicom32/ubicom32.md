@@ -1537,14 +1537,12 @@
 ; those instructions don't clobber the condition codes.
 ;
 (define_insn_and_split "addsi3_1"
-  [(set (match_operand:SI 0 "nonimmediate_operand"	   "=rm,rm,rm,rm, a, a,rm, rm,rm")
-	(plus:SI (match_operand:SI 1 "nonimmediate_operand" "%a, a, a, a, 0, 0, a,  d,rm")
-		 (match_operand:SI 2 "ubicom32_move_operand" "L, K, J, P,W1,W2, d,rmI, d")))
+  [(set (match_operand:SI 0 "nonimmediate_operand"	   "=rm,rm,rm,rm,rm, rm,rm")
+	(plus:SI (match_operand:SI 1 "nonimmediate_operand" "%a, a, a, a, a,  d,rm")
+		 (match_operand:SI 2 "ubicom32_move_operand" "L, K, J, P, d,rmI, d")))
    (clobber (reg:CC CC_REGNO))]
   ""
   "@
-   #
-   #
    #
    #
    #
@@ -1585,17 +1583,15 @@
    add.4\\t#0, %0, %1")
 
 (define_insn_and_split "addsi3_2"
-  [(set (match_operand:SI 0 "nonimmediate_operand"			"=rm,rm,rm,rm, a, a,rm,rm")
-	(plus:SI (match_operand:SI 1 "ubicom32_address_register_operand" "%a, a, a, a, 0, 0, a, a")
-		 (match_operand:SI 2 "ubicom32_move_operand"		  "L, K, J, P,W1,W2, d, n")))]
+  [(set (match_operand:SI 0 "nonimmediate_operand"			"=rm,rm,rm,rm,rm,rm")
+	(plus:SI (match_operand:SI 1 "ubicom32_address_register_operand" "%a, a, a, a, a, a")
+		 (match_operand:SI 2 "ubicom32_move_operand"		  "L, K, J, P, d, n")))]
   ""
   "@
    lea.4\\t%0, %E2(%1)
    lea.2\\t%0, %E2(%1)
    lea.1\\t%0, %E2(%1)
    pdec\\t%0, %n2(%1)
-   lea.1\\t#0, %E2(%0)++
-   lea.2\\t#0, %E2(%0)++
    lea.1\\t%0, (%1,%2)
    #"
   "(reload_completed
@@ -1603,8 +1599,6 @@
     && ! satisfies_constraint_K (operands[2])
     && ! satisfies_constraint_J (operands[2])
     && ! satisfies_constraint_P (operands[2])
-    && ! satisfies_constraint_W1 (operands[2])
-    && ! satisfies_constraint_W2 (operands[2])
     && ! ubicom32_data_register_operand (operands[2], GET_MODE (operands[2])))"
   [(set (reg:SI AUX_DATA_REGNO)
   	(match_dup 2))
