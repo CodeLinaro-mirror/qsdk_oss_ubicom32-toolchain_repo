@@ -11,10 +11,8 @@ Builds the toolchain in the current directory and install to install_dir
 
 OPTIONS:
    -h		Show this message
-   -k <dir>	Explicity set the kernel source dir (disables git)
-   -c <dir>	Explicity set the uClibc source dir (disables git)
-   -K <url>	Set the kernel git repository
-   -C <url>	Set the uClibc git repository
+   -k <dir>	Explicity set the kernel source dir
+   -c <dir>	Explicity set the uClibc source dir
    -f <file>	Load configuration from file.
    -d	Set gcc/gcc/DATESTAMP today
 EOF
@@ -26,16 +24,10 @@ EOF
 
 SRC=$(cd $(dirname $0); pwd)
 
-BUILD=$PWD
-
-CONFIG_KERNEL_GIT_PATH=gitserver.scenix.com:/home/scm/central/kernel/ubicom/v2.6.28-ubi
-CONFIG_KERNEL_GIT_REF=origin/master
 CONFIG_KERNEL_HDR=kernel_hdr
-CONFIG_KERNEL_SRC=$BUILD/kernel_src
+CONFIG_KERNEL_SRC=$SRC/../linux-2.6.x
 CONFIG_SET_DATE=n
-CONFIG_UCLIBC_GIT_PATH=gitserver.scenix.com:/home/scm/central/uClinux/uClinux_uClibc
-CONFIG_UCLIBC_GIT_REF=origin/master
-CONFIG_UCLIBC_SRC=$BUILD/uClibc
+CONFIG_UCLIBC_SRC=$SRC/../uClibc
 
 CONFIG_BUILD_HOST_LIBS=true
 
@@ -296,19 +288,9 @@ while getopts "hdk:c:K:C:f:" OPTION
 	     ;;
 	 k)
 	     CONFIG_KERNEL_SRC=$OPTARG
-	     CONFIG_KERNEL_GIT_PATH=
 	     ;;
 	 c)
 	     CONFIG_UCLIBC_SRC=$OPTARG
-	     CONFIG_UCLIBC_GIT_PATH=
-	     ;;
-	 K)
-	     CONFIG_KERNEL_SRC=$BUILD/kernel_src
-	     CONFIG_KERNEL_GIT_PATH=$OPTARG
-	     ;;
-	 C)
-	     CONFIG_UCLIBC_SRC=$BUILD/uClibc
-	     CONFIG_UCLIBC_GIT_PATH=$OPTARG
 	     ;;
 	 f)
 	     echo Loading Config from $OPTARG
@@ -324,15 +306,10 @@ done
 # private variables
 SET_DATE=
 CLEAN_UP_DATE=
-BUILD=$PWD
 
-KERNEL_GIT_PATH=$CONFIG_KERNEL_GIT_PATH
-KERNEL_GIT_REF=$CONFIG_KERNEL_GIT_REF
 KERNEL_HDR=kernel_hdr
 KERNEL_SRC=$CONFIG_KERNEL_SRC
 
-UCLIBC_GIT_PATH=$CONFIG_UCLIBC_GIT_PATH
-UCLIBC_GIT_REF=$CONFIG_UCLIBC_GIT_REF
 UCLIBC_SRC=$CONFIG_UCLIBC_SRC
 
 # discard the options.
@@ -346,18 +323,21 @@ fi
 mkdir -p $INSTALL
 INSTALL=$(cd $INSTALL; pwd)
 
+if [ "$PWD" == "$SRC" ]; then
+    BUILD=$SRC/build
+    mkdir -p $BUILD
+else
+    BUILD=$PWD
+fi
+
 Status "Configuration Parameters"
 Info "Source	= $SRC"
 Info "Install	= $INSTALL"
 Info "Build	= $BUILD"
 
 Info "uClibc	= $UCLIBC_SRC"
-[ -z $UCLIBC_GIT_PATH ] || \
-Info "uClibc git	= $UCLIBC_GIT_PATH $UCLIBC_GIT_REF"
 
 Info "Kernel source	= $KERNEL_SRC"
-[ -z $KERNEL_GIT_PATH ] || \
-Info "Kernel git	= $KERNEL_GIT_PATH $KERNLE_GIT_REF"
 
 
 # always use elf toolchain
@@ -380,43 +360,15 @@ Info "Date	= $SET_DATE"
 ######################################################################
 if $CONFIG_BUILD_UCLINUX_UCLIBC || $CONFIG_BUILD_LINUX_UCLIBC; then
 
-    function git_it() {
-	Info git_it $@
-	local REF=$3
-	local DIR=$2
-	local GIT=$1
-
-	if [ ! -e "$DIR" ]; then
-	    git clone $GIT "$DIR" 2>&1 || error_and_exit "Unable to clone $GIT to $DIR"
-	fi
-	pushd $DIR
-	git fetch || warn "Unable to git fetch (gitserver down?)"
-	git checkout $REF || error_and_exit "Unable to checkout $REF"
-
-	# clean out everything not in git
-	git clean -fxd > /dev/null || error_and_exit "Unable to git clean"
-	popd
-    }
-
-    if [ "$UCLIBC_GIT_PATH" != "" ]; then
-	Status "Get uClibc from git"
-	git_it $UCLIBC_GIT_PATH $UCLIBC_SRC $UCLIBC_GIT_REF
-    else
-	if [ ! -e "$UCLIBC_SRC" ]; then
-	    error_and_exit "$UCLIBC_SRC not found";
-	fi
-	UCLIBC_SRC=$(cd $UCLIBC_SRC; pwd);
+    if [ ! -e "$UCLIBC_SRC" ]; then
+	error_and_exit "$UCLIBC_SRC not found";
     fi
+    UCLIBC_SRC=$(cd $UCLIBC_SRC; pwd);
 
-    if [ "$KERNEL_GIT_PATH" != "" ]; then
-	Status "Get Kernel from git"
-	git_it $KERNEL_GIT_PATH $KERNEL_SRC $KERNEL_GIT_REF
-    else
-	if [ ! -e "$KERNEL_SRC" ]; then
-	    error_and_exit "$KERNEL_SRC not found";
-	fi
-	KERNEL_SRC=$(cd $KERNEL_SRC; pwd);
+    if [ ! -e "$KERNEL_SRC" ]; then
+	error_and_exit "$KERNEL_SRC not found";
     fi
+    KERNEL_SRC=$(cd $KERNEL_SRC; pwd);
 
 fi
 
@@ -492,6 +444,12 @@ if $CONFIG_BUILD_UCLINUX_TOOLCHAIN; then
 	--with-binutils-include-dir=$SRC/include \
 	--with-libbfd="$INSTALL/$HOST/$TARGET/lib/libbfd.a" \
 	--with-libiberty=$INSTALL/lib/libiberty.a
+
+    # build gdbserver
+    configure_and_build $TARGET/gdb/gdbserver $SRC/gdb/gdbserver/configure \
+	--prefix="$CROSS_RUNTIME" \
+	--host=$TARGET \
+	CC=$INSTALL/bin/$TARGET-gcc CFLAGS="-static -elf2flt"
 fi
 
 ######################################################################
@@ -531,6 +489,13 @@ if $CONFIG_BUILD_LINUX_TOOLCHAIN; then
     install_target_libs libgcc_s
     install_target_libs libmudflap
     install_target_libs libmudflapth
+
+    # build gdbserver
+    configure_and_build $TARGET/gdb/gdbserver $SRC/gdb/gdbserver/configure \
+	--prefix="$CROSS_RUNTIME" \
+	--host=$TARGET \
+	CC=$INSTALL/bin/$TARGET-gcc CFLAGS="-static"
+
 fi
 ######################################################################
 Status "BUILD COMPLETE"
