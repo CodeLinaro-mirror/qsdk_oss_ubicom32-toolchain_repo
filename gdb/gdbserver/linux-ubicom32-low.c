@@ -26,13 +26,11 @@
 
 #include <asm/ptrace.h>
 
-#define UBICOM32_NUM_REGS 37
-
 /* This table maps gdb register file with the one provided through
  * ptrace.  It must line up with ubicom32_posix_regs[] in
  * gdb/ubicom32-tdep.c
  */
-static int ubicom32_regmap[UBICOM32_NUM_REGS] =
+static int ubicom32_regmap[] =
   {
     PT_D0,  PT_D1,  PT_D2,  PT_D3,  	/* 0-3 */
     PT_D4,  PT_D5,  PT_D6,  PT_D7,     	/* 4-7 */
@@ -51,7 +49,11 @@ static int ubicom32_regmap[UBICOM32_NUM_REGS] =
     PT_INT_MASK1,  			/* 34 */
     PT_TRAP_CAUSE,  			/* 35 */
     PT_PC,	  			/* 36 */
+    PT_TEXT_ADDR, PT_TEXT_END_ADDR, PT_DATA_ADDR, /* 37, 38, 39 */
+    PT_EXEC_FDPIC_LOADMAP, PT_INTERP_FDPIC_LOADMAP,/* 40, 41 */
   };
+
+#define UBICOM32_NUM_REGS (sizeof( ubicom32_regmap) / sizeof( ubicom32_regmap[0]))
 
 static int
 ubicom32_cannot_store_register (int regno)
@@ -76,37 +78,7 @@ ubicom32_cannot_fetch_register (int regno)
   return (regno >= UBICOM32_NUM_REGS);
 }
 
-#ifdef HAVE_PTRACE_GETREGS
-#include <sys/procfs.h>
-#include <sys/ptrace.h>
-
-static void
-ubicom32_fill_regset (void *buf)
-{
-  int i;
-
-  for (i = 0; i < UBICOM32_NUM_REGS; i++) {
-    collect_register (i, (char *) buf + ubicom32_regmap[i]);
-  }
-}
-
-static void
-ubicom32_store_regset (const void *buf)
-{
-  int i;
-
-  for (i = 0; i < UBICOM32_NUM_REGS; i++) {
-    supply_register (i, (const char *) buf + ubicom32_regmap[i]);
-  }
-}
-#endif /* HAVE_PTRACE_GETREGS */
-
 struct regset_info target_regsets[] = {
-#ifdef HAVE_PTRACE_GETREGS
-  { PTRACE_GETREGS, PTRACE_SETREGS, sizeof(struct pt_regs),
-    GENERAL_REGS,
-    ubicom32_fill_regset, ubicom32_store_regset },
-#endif /* HAVE_PTRACE_GETREGS */
   { 0, 0, -1, -1, NULL, NULL }
 };
 
@@ -136,6 +108,7 @@ ubicom32_breakpoint_at (CORE_ADDR pc)
   unsigned char c[UBICOM32_BREAKPOINT_LEN];
   read_inferior_memory (pc, c, UBICOM32_BREAKPOINT_LEN);
   
+
   if (memcmp(c, ubicom32_breakpoint, UBICOM32_BREAKPOINT_LEN) == 0) 
     return 1;
 

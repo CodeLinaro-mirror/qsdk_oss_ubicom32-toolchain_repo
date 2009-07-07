@@ -39,3 +39,9 @@ expedite:pc,sp,a5
 32:int_mask1
 32:trap_cause
 32:pc
+
+32:text_addr
+32:text_end_addr
+32:data_addr
+32:exec_fdpic
+32:interp_fdpic
