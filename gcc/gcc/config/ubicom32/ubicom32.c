@@ -2487,6 +2487,7 @@ ubicom32_function_epilogue (FILE *file ATTRIBUTE_UNUSED,
 static void
 ubicom32_machine_dependent_reorg (void)
 {
+#if 0 /* Commenting out this optimization until it is fixed */
   if (optimize)
     {
       compute_bb_for_insn ();
@@ -2499,6 +2500,7 @@ ubicom32_machine_dependent_reorg (void)
       if (flag_non_call_exceptions)
 	purge_all_dead_edges ();
     }
+#endif
   ubicom32_reorg_completed = 1;
 }
 
