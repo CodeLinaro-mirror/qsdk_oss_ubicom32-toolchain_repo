@@ -347,6 +347,11 @@ ubicom32_elf_generic_reloc (abfd,
 	{
 	  reloc_entry->addend -= symbol->value;
 	}
+      else
+	{
+	  if (reloc_entry->addend >= symbol->value)
+	    reloc_entry->addend -= symbol->value;
+	}
       return bfd_reloc_ok;
     }
 
