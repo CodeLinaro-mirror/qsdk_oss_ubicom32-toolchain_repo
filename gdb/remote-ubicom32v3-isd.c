@@ -2497,6 +2497,163 @@ ubicom32v3_kill (void)
 
 /* ubicom32v3_add_module_file.  */
 static void
+ubicom32v3_erase_flash (char *args, int from_tty)
+{
+  bfd *loadfile_bfd;
+  asection *s, *downloadersection;
+  char *arg;
+  char **argv;
+  struct cleanup *my_cleanups = make_cleanup (null_cleanup, NULL);
+  char *file, *data;
+  CORE_ADDR start_addr, end_addr, length;
+  int total_length = 0;
+  int progress = 0;
+  int has_downloader = 0;
+  unsigned int reply;
+  CORE_ADDR ocm_begin;
+  int offs, argcnt, ret;
+
+  if (args == NULL)
+    error (_("Usage: erase-flash start_addr length\n"));
+
+  dont_repeat ();
+
+  argv = buildargv (args);
+  make_cleanup_freeargv (argv);
+
+  if (argv == NULL)
+    nomem (0);
+
+  /*
+   * Find how many arguments were passed to us.
+   */
+  for (arg = argv[0], argcnt = 0; arg != NULL; arg = argv[++argcnt])
+    {
+    }
+
+  if (argcnt != 2)
+    error ("Usage: erase-flash start_address length\n");
+
+  for (arg = argv[0], argcnt = 0; arg != NULL; arg = argv[++argcnt])
+    {
+      /* Process the argument. */
+      if (argcnt == 0)
+	{
+	  /* The first argument is the start address. */
+	  start_addr = parse_and_eval_address (arg);
+	}
+      else if (argcnt == 1)
+	{
+	  /* The second argument is length. */
+	  length = parse_and_eval_address (arg);
+	  end_addr = start_addr + length;
+	}
+    }
+
+  /*
+   * range check the start and end addresses.
+   */
+  if ((start_addr < UBICOM32V3_FLASH_ADDR) || (start_addr > UBICOM32V3_FLASH_END))
+    error("Start address 0x%lx is out of range\n", start_addr);
+
+  if ((end_addr < UBICOM32V3_FLASH_ADDR) || (end_addr > UBICOM32V3_FLASH_END))
+    error("Start address 0x%lx is out of range\n", end_addr);
+
+  file = get_exec_file(1);
+
+  if (remote_debug)
+    printf_filtered ("ubicom32v3_load: %s (tty=%d)\n", file, from_tty);
+
+  /* Open the file.  */
+  loadfile_bfd = bfd_openr (file, gnutarget);
+  if (loadfile_bfd == NULL)
+    error ("Error: Unable to open file %s\n", file);
+
+  if (!bfd_check_format (loadfile_bfd, bfd_object))
+    {
+      bfd_close (loadfile_bfd);
+      error ("Error: File is not an object file\n");
+    }
+
+  /* 
+   * Scan through the sections looking for the .downloader section. We better find it
+   * because without it we are not going to be able to download any code to the board.
+   */
+  for (s = loadfile_bfd->sections; s; s = s->next)
+    {
+      if(strcmp(s->name, ".downloader"))
+	{
+	  continue;
+	}
+	  
+      has_downloader = 1;
+      break;
+    }
+
+  if(has_downloader == 0)
+    {
+      printf_unfiltered("%s has no \".downloader\" section. Unable to erase flash, no flash drivers.\n", file);
+      return;
+    }
+
+  downloadersection = s;
+  length = bfd_get_section_size (s);
+
+  /* Get the downloader section data. */
+  data = malloc(length+64);
+  if (!data)
+    {
+      printf_unfiltered ("error: unable to allocate memory for .downloader section data.\n");
+      return;
+    }
+
+  offs = 0;
+
+  /* read in the .downloader section data from the the file. */
+  bfd_get_section_contents (loadfile_bfd, s, data, offs, length);
+
+  /* xxxxxxxxxxxxxxxxxxxxxxxxxx call the backed init */
+  ocm_begin = ubicom32v3_lookup_symbol("__ocm_begin");
+  if (ocm_begin == 0)
+    {
+      printf_unfiltered("No __ocm_begin symbol. Unable to initialize Boot Kernel\n");
+      free(data);
+      ubicom32v3_reset(0,0);
+      return;
+    }
+
+  /*
+   * Turn off the 2 wire interface if possible.
+   */
+  ret = turnOff2wire();
+
+  ret = ubicom32v3isp_initBackendToBootKernel(length, (unsigned int*)data, ocm_begin);
+  if(ret)
+    {
+      /* Turn on turbo 2 wire if possible. */
+      ret = turnOn2wire();
+      printf_unfiltered("Unable to initialize Boot Kernel\n");
+      free(data);
+      ubicom32v3_reset(0,0);
+      return;
+    }
+
+  free(data);
+
+  end_addr -= start_addr;
+  printf("Begin Erase.\n 0x%lx length 0x%lx\n", start_addr, end_addr);
+
+  ret = eraseVerifyFlash(start_addr, end_addr, ubicom32_erase_progress_callback, NULL);
+
+  /* Turn on turbo 2 wire if possible. */
+  ret = turnOn2wire();
+  ubicom32v3_reset(0,0);
+
+  return;
+}
+
+/* ubicom32v3_add_module_file.  */
+static void
 ubicom32v3_add_module_file (char *args, int from_tty)
 {
   bfd *loadfile_bfd;
@@ -3508,6 +3665,8 @@ _initialize_ubicom32v3 (void)
 	   "Used to load code into OCM and run it.");
   add_com ("add-module-file", class_obscure, ubicom32v3_add_module_file,
 	   "Used to load symbols from a loadable module.");
+  add_com ("erase-flash", class_obscure, ubicom32v3_erase_flash,
+	   "Used to erase flash. Usage erase-flash start_addr length");
   add_com ("ubicom32v3coredump", class_obscure, ubicom32v3_core_dump,
 	   "Used to create a core dump of the machine state.\n\
 Usage:\n\
