@@ -1286,6 +1286,11 @@ ubicom32bf_cpu::ubicom32bf_cpu (const USI cpu) :
       /* Version 5+ */
       ubicom32bf_cpu_cgen::CC_CSR_INDEX = (ubicom32bf_cpu_cgen::UCSR_ADDR) / 4;
     }
+  else
+    {
+      /* Older versions */
+      ubicom32bf_cpu_cgen::CC_CSR_INDEX = (ubicom32bf_cpu_cgen::CSR_ADDR) / 4;
+    }
 }
 
 void
