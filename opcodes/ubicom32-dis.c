@@ -60,6 +60,19 @@ static int read_insn
 
 /* -- dis.c */
 
+static int
+ubicom32_internal_print_insn (CGEN_CPU_DESC cd, bfd_vma pc, disassemble_info *info)
+{
+  if ((info)->mach <= bfd_mach_ubicom32ver4)
+    (cd)->machs |= (1 << MACH_UBICOM32_OLDMOVEAI);
+  else
+    (cd)->machs |= (1 << MACH_UBICOM32_NEWMOVEAI);
+  return default_print_insn (cd, pc, info);
+}
+
+
+#define CGEN_PRINT_INSN  ubicom32_internal_print_insn
+
 /* Output a signed 4 bit integer */
 static void
 print_imm4 (CGEN_CPU_DESC cd ATTRIBUTE_UNUSED,
@@ -148,6 +161,18 @@ print_direct_addr (CGEN_CPU_DESC cd ATTRIBUTE_UNUSED,
 
 static void
 print_imm24 (CGEN_CPU_DESC cd ATTRIBUTE_UNUSED,
+	     PTR dis_info,
+	     long value,
+	     unsigned int attrs ATTRIBUTE_UNUSED,
+	     bfd_vma pc ATTRIBUTE_UNUSED,
+	     int length ATTRIBUTE_UNUSED)
+{
+  disassemble_info *info = (disassemble_info *) dis_info;
+  (*info->fprintf_func) (info->stream, "%%hi(0x%08lx)", value << 7);
+}
+
+static void
+print_imm25 (CGEN_CPU_DESC cd ATTRIBUTE_UNUSED,
 	     PTR dis_info,
 	     long value,
 	     unsigned int attrs ATTRIBUTE_UNUSED,
@@ -286,6 +311,9 @@ ubicom32_cgen_print_operand (CGEN_CPU_DESC cd,
       break;
     case UBICOM32_OPERAND_IMM24 :
       print_imm24 (cd, info, fields->f_imm24, 0|(1<<CGEN_OPERAND_VIRTUAL), pc, length);
+      break;
+    case UBICOM32_OPERAND_IMM25 :
+      print_imm25 (cd, info, fields->f_imm25, 0|(1<<CGEN_OPERAND_VIRTUAL), pc, length);
       break;
     case UBICOM32_OPERAND_INTERRUPT :
       print_normal (cd, info, fields->f_int, 0, pc, length);

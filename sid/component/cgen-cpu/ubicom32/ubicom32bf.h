@@ -28,6 +28,8 @@ namespace ubicom32bf
 
       inline void set_alignment_error() { /* nop for now */ }
 
+      SI    get_h_sep(void);
+
       static const int DR_ADDR = 0;
       static const int AR_ADDR = 0x80;
       static const int MAC_HI_ADDR = 0xA0;
@@ -36,6 +38,7 @@ namespace ubicom32bf
       static const int SRC_3_ADDR = 0xAC;
       static const int CONTEXT_COUNT_ADDR = 0xb0;
       static const int CSR_ADDR = 0xB4;
+      static const int UCSR_ADDR = 0xE4;
       static const int ROSR_ADDR = 0xB8;
       static const int IREAD_ADDR = 0xBC;
       static const int IRQ_MASK_0_ADDR = 0xC0;
@@ -77,6 +80,7 @@ namespace ubicom32bf
       static const int  MT_TRAP_ADDR = 0x1BC;
       static const int  MT_TRAP_SET_ADDR = 0x1C0;
       static const int  MT_TRAP_CLR_ADDR = 0x1C4;
+      static const int  SEP_ADDR = 0x1C8;
 
       static const int HRT_TABLE_ADDR_1 = 0x800;
       static const int HRT_TABLE_ADDR_2 = 0x900;
@@ -93,6 +97,8 @@ namespace ubicom32bf
       static const int SRC_3_INDEX = SRC_3_ADDR / 4;
       static const int CONTEXT_COUNT_INDEX = CONTEXT_COUNT_ADDR / 4;
       static const int CSR_INDEX = CSR_ADDR / 4;
+      static const int UCSR_INDEX = UCSR_ADDR / 4;
+      static int CC_CSR_INDEX;// Condition code register index. This will point to UCSR for Version 5+
       static const int ROSR_INDEX = ROSR_ADDR / 4;
       static const int IREAD_INDEX = IREAD_ADDR / 4;
       static const int IRQ_MASK_0_INDEX = IRQ_MASK_0_ADDR / 4;
@@ -130,6 +136,7 @@ namespace ubicom32bf
       static const int MT_TRAP_INDEX = MT_TRAP_ADDR/4;
       static const int MT_TRAP_SET_INDEX = MT_TRAP_SET_ADDR/4;
       static const int MT_TRAP_CLR_INDEX = MT_TRAP_CLR_ADDR/4;
+      static const int SEP_INDEX = SEP_ADDR/4;
 
     protected:
       // context support
@@ -212,12 +219,18 @@ namespace ubicom32bf
       static const long CSR_CBIT_16_MASK = 1 << 0;
 
       static const long CSR_DSP_OBIT_MASK = 1 << 20;
+      static const long CSR_PRIVILEGE_MASK = 1 << 21;
+      static const long CSR_PREV_PRIVILEGE_MASK = 1 << 22;
 	    
       static const long CSR_READ_ONLY_MASK = 0x0017dfff;
       USI  get_h_csr () const;
       USI  get_h_csr_c (int context) const;
       void set_h_csr (USI value);
       void set_h_csr_c (USI value, int context);
+      USI  get_h_cc_csr () const;
+      USI  get_h_cc_csr_c (int context) const;
+      void set_h_cc_csr (USI value);
+      void set_h_cc_csr_c (USI value, int context);
 
       void set_h_nbit_16 (BI value);
       void set_h_zbit_16 (BI value);
@@ -228,42 +241,54 @@ namespace ubicom32bf
       void set_h_vbit_32 (BI value);
       void set_h_cbit_32 (BI value);
       void set_h_dsp_obit(BI value);
+      void set_h_privbit(BI value);
+      void set_h_prev_privbit(BI value);
       
       inline BI get_h_nbit_16 () const
       {
-	return (get_h_csr () & CSR_NBIT_16_MASK) != 0;
+	return (get_h_cc_csr () & CSR_NBIT_16_MASK) != 0;
       }
       inline BI get_h_zbit_16 () const
       {
-	return (get_h_csr () & CSR_ZBIT_16_MASK) != 0;
+	return (get_h_cc_csr () & CSR_ZBIT_16_MASK) != 0;
       }
       inline BI get_h_vbit_16 () const
       {
-	return (get_h_csr () & CSR_VBIT_16_MASK) != 0;
+	return (get_h_cc_csr () & CSR_VBIT_16_MASK) != 0;
       }
       inline BI get_h_cbit_16 () const
       {
-	return (get_h_csr () & CSR_CBIT_16_MASK) != 0;
+	return (get_h_cc_csr () & CSR_CBIT_16_MASK) != 0;
       }
       inline BI get_h_nbit_32 () const
       {
-	return (get_h_csr () & CSR_NBIT_32_MASK) != 0;
+	return (get_h_cc_csr () & CSR_NBIT_32_MASK) != 0;
       }
       inline BI get_h_zbit_32 () const
       {
-	return (get_h_csr () & CSR_ZBIT_32_MASK) != 0;
+	return (get_h_cc_csr () & CSR_ZBIT_32_MASK) != 0;
       }
       inline BI get_h_vbit_32 () const
       {
-	return (get_h_csr () & CSR_VBIT_32_MASK) != 0;
+	return (get_h_cc_csr () & CSR_VBIT_32_MASK) != 0;
       }
       inline BI get_h_cbit_32 () const
       {
-	return (get_h_csr () & CSR_CBIT_32_MASK) != 0;
+	return (get_h_cc_csr () & CSR_CBIT_32_MASK) != 0;
       }
       inline BI get_h_dsp_obit () const
       {
-	return (get_h_csr () & CSR_DSP_OBIT_MASK) != 0;
+	return (get_h_cc_csr () & CSR_DSP_OBIT_MASK) != 0;
+      }
+
+      inline BI get_h_privbit () const
+      {
+	return (get_h_csr () & CSR_PRIVILEGE_MASK) != 0;
+      }
+
+      inline BI get_h_prev_privbit () const
+      {
+	return (get_h_csr () & CSR_PREV_PRIVILEGE_MASK) != 0;
       }
 
       static const long ROSR_CONTEXT_SHIFT = 2;
@@ -395,7 +420,6 @@ namespace ubicom32bf
 
       USI   get_h_scratchpad (UINT index) const;
       void set_h_scratchpad (UINT index, USI value);
-
 
       USI  get_h_count () const;
       void inc_h_count ();
@@ -710,6 +734,11 @@ namespace ubicom32bf
       SI syscall_arg3;
       SI syscall_error;
       SI syscall_result;
+
+      inline USI thread_get_self(void)
+      {
+	return context;
+      }
 
       void do_syscall ();
 #if 0

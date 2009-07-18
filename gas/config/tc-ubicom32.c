@@ -135,7 +135,8 @@ static symbolS *ubicom32_register_table[40];	/* 32 data & 8 address */
 #define OPTION_CPU_UBICOM32VER4  (OPTION_MD_BASE+2)
 #define OPTION_CPU_UBICOM32VER3FDPIC  (OPTION_MD_BASE+3)
 #define OPTION_CPU_UBICOM32VER4FDPIC  (OPTION_MD_BASE+4)
-#define OPTION_CPU_UBICOM32_FDPIC  (OPTION_MD_BASE+5)
+#define OPTION_CPU_UBICOM32VER5  (OPTION_MD_BASE+5)
+#define OPTION_CPU_UBICOM32_FDPIC  (OPTION_MD_BASE+6)
 
 struct option md_longopts[] =
 {
@@ -146,6 +147,7 @@ struct option md_longopts[] =
   { "mubicom32v3fdpic", no_argument, NULL, OPTION_CPU_UBICOM32VER3FDPIC },
   { "mubicom32v4fdpic",	no_argument, NULL, OPTION_CPU_UBICOM32VER4FDPIC },
   { "mfdpic",	no_argument, NULL, OPTION_CPU_UBICOM32_FDPIC },
+  { "mubicom32v5",	no_argument, NULL, OPTION_CPU_UBICOM32VER5 },
   { NULL,	no_argument, NULL, 0 },
 };
 size_t md_longopts_size = sizeof (md_longopts);
@@ -166,27 +168,32 @@ md_parse_option (c, arg)
     {
     case OPTION_CPU_IP3035:
       ubicom32_mach = bfd_mach_ubicom32;
-      ubicom32_mach_bitmask = 1 << MACH_IP3035;
+      ubicom32_mach_bitmask = (1 << MACH_IP3035) | (1 << MACH_UBICOM32_OLDMOVEAI);
       break;
 
     case OPTION_CPU_UBICOM32DSP:
       ubicom32_mach = bfd_mach_ubicom32dsp;
-      ubicom32_mach_bitmask = (1 << MACH_UBICOM32DSP)| (1 << MACH_IP3023COMPATIBILITY);
+      ubicom32_mach_bitmask = (1 << MACH_UBICOM32DSP)| (1 << MACH_IP3023COMPATIBILITY)| (1 << MACH_UBICOM32_OLDMOVEAI);
       break;
 
     case OPTION_CPU_UBICOM32VER4:
       ubicom32_mach = bfd_mach_ubicom32ver4;
-      ubicom32_mach_bitmask = (1 << MACH_UBICOM32DSP)| (1 << MACH_IP3023COMPATIBILITY) | (1 << MACH_UBICOM32_VER4);
+      ubicom32_mach_bitmask = (1 << MACH_UBICOM32DSP)| (1 << MACH_IP3023COMPATIBILITY) | (1 << MACH_UBICOM32_VER4)| (1 << MACH_UBICOM32_OLDMOVEAI);
+      break;
+
+    case OPTION_CPU_UBICOM32VER5:
+      ubicom32_mach = bfd_mach_ubicom32ver5;
+      ubicom32_mach_bitmask = (1 << MACH_UBICOM32DSP)| (1 << MACH_IP3023COMPATIBILITY) | (1 << MACH_UBICOM32_VER4) | (1 << MACH_UBICOM32_VER5)| (1 << MACH_UBICOM32_NEWMOVEAI);
       break;
 
     case OPTION_CPU_UBICOM32VER3FDPIC:
       ubicom32_mach = bfd_mach_ubicom32dsp | EF_UBICOM32_FDPIC;
-      ubicom32_mach_bitmask = (1 << MACH_UBICOM32DSP)| (1 << MACH_IP3023COMPATIBILITY);
+      ubicom32_mach_bitmask = (1 << MACH_UBICOM32DSP)| (1 << MACH_IP3023COMPATIBILITY)| (1 << MACH_UBICOM32_OLDMOVEAI);
       break;
 
     case OPTION_CPU_UBICOM32VER4FDPIC:
       ubicom32_mach = bfd_mach_ubicom32ver4 | EF_UBICOM32_FDPIC;
-      ubicom32_mach_bitmask = (1 << MACH_UBICOM32DSP)| (1 << MACH_IP3023COMPATIBILITY) | (1 << MACH_UBICOM32_VER4);
+      ubicom32_mach_bitmask = (1 << MACH_UBICOM32DSP)| (1 << MACH_IP3023COMPATIBILITY) | (1 << MACH_UBICOM32_VER4)| (1 << MACH_UBICOM32_OLDMOVEAI);
       break;
 
     case OPTION_CPU_UBICOM32_FDPIC:
@@ -466,6 +473,7 @@ md_cgen_lookup_reloc (insn, operand, fixP)
     {
     case UBICOM32_OPERAND_IMM16_2:
     case UBICOM32_OPERAND_IMM24:
+    case UBICOM32_OPERAND_IMM25:
     case UBICOM32_OPERAND_S1_IMM7_1:
     case UBICOM32_OPERAND_S1_IMM7_2:
     case UBICOM32_OPERAND_S1_IMM7_4:

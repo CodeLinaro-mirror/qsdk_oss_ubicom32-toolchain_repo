@@ -141,6 +141,14 @@ public:
   inline void h_cbit_32_set (BI newval) { current_cpu->set_h_cbit_32 (newval);
  }
 
+  inline BI h_prev_privbit_get () const { return current_cpu->get_h_prev_privbit (); }
+  inline void h_prev_privbit_set (BI newval) { current_cpu->set_h_prev_privbit (newval);
+ }
+
+  inline BI h_privbit_get () const { return current_cpu->get_h_privbit (); }
+  inline void h_privbit_set (BI newval) { current_cpu->set_h_privbit (newval);
+ }
+
   inline USI h_DSP_S2_Acc_reg_mul_get (UINT regno) const { return current_cpu->get_acc_lo (regno); }
   inline void h_DSP_S2_Acc_reg_mul_set (UINT regno, USI newval) { ((void) 0); /*nop*/
  }

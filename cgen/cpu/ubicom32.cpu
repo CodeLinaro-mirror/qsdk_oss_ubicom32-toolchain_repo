@@ -11,7 +11,7 @@
   (comment "Ubicom IP")
   (default-alignment aligned)
   (insn-lsb0? #t)
-  (machs ip3035 ubicom32dsp ip3023compatibility ubicom32_ver4)
+  (machs ip3035 ubicom32dsp ip3023compatibility ubicom32_ver4 ubicom32_ver5 ubicom32_oldmoveai ubicom32_newmoveai)
   (isas ubicom32)
 )
 
@@ -64,6 +64,28 @@
   (cpu ubicom32bf)
   (bfd-name "ubicom32ver4")
 )
+
+(define-mach
+  (name ubicom32_ver5)
+  (comment "Ubicom IP ubicom32 DSPb Variant version 5")
+  (cpu ubicom32bf)
+  (bfd-name "ubicom32ver5")
+)
+
+(define-mach
+  (name ubicom32_oldmoveai)
+  (comment "Ubicom IP ubicom32. 5 bit Moveai major opcode")
+  (cpu ubicom32bf)
+  (bfd-name "ubicom32ver4")
+)
+
+(define-mach
+  (name ubicom32_newmoveai)
+  (comment "Ubicom IP ubicom32. 4 bit Moveai major opcode")
+  (cpu ubicom32bf)
+  (bfd-name "ubicom32ver5")
+)
+
 
 ; Model descriptions.
 
@@ -225,6 +247,7 @@
 (f-11-bit-fields-op s1 source-1 10)
 
 (dnf f-op1       "op1"                    () 31 5)
+(dnf f-opmoveai  "op MOVEAI"              () 31 4)
 (dnf f-op2       "op2"                    () 15 5)
 (dnf f-bit26     "bit 26"                 () 26 1)
 (dnf f-opext     "op extension"           () 25 5)
@@ -259,11 +282,11 @@
 )
 
 ; make top sub-field f-imm23-21 unsigned
-(dnf f-imm23-21  "offset [23:21]"         () 26 3)
+(dnf f-imm23-21  "offset [23:21]"         ((MACH ubicom32_oldmoveai)) 26 3)
 (define-multi-ifield
   (name f-imm24)
   (comment "24 bit immediate offset")
-  (attrs)
+  (attrs (MACH ubicom32_oldmoveai))
   (mode UINT)
   (subfields f-imm23-21 f-o20-0)
   (insert (sequence ()
@@ -273,6 +296,24 @@
   (extract (sequence ()
                      (set (ifield f-imm24) (or (ifield f-o20-0)
                                             (sll (ifield f-imm23-21) (const 21))))
+                     ))
+)
+
+; make top sub-field f-imm24-21 unsigned
+(dnf f-imm24-21  "offset [24:21]"         ((MACH ubicom32_newmoveai)) 27 4)
+(define-multi-ifield
+  (name f-imm25)
+  (comment "25 bit immediate offset")
+  (attrs (MACH ubicom32_newmoveai))
+  (mode UINT)
+  (subfields f-imm24-21 f-o20-0)
+  (insert (sequence ()
+                    (set (ifield f-imm24-21) (and (srl (ifield f-imm25) (const 21)) (const #xf)))
+                    (set (ifield f-o20-0)   (and (ifield f-imm25) (const #x1fffff)))
+                    ))
+  (extract (sequence ()
+                     (set (ifield f-imm25) (or (ifield f-o20-0)
+                                            (sll (ifield f-imm24-21) (const 21))))
                      ))
 )
 
@@ -323,6 +364,11 @@
 
 ; Enums.
 
+; insn-moveai: bits 31-28
+(define-normal-insn-enum insn-opmoveai "insn format enums for moveai" ((MACH ubicom32_newmoveai)) OP_MOVEAI_ f-opmoveai
+  ((MOVEAI #xe))
+)
+
 ; insn-op1: bits 31-27
 (define-normal-insn-enum insn-op1 "insn format enums" () OP_ f-op1
   (
@@ -340,12 +386,12 @@
 ; insn-op2: bits 15-11
 (define-normal-insn-enum insn-op2 "insn x0 opcode ext enums" () OPX0_ f-op2
   (
-   (UNUSED_00 #x00) (SUSPEND   #x01) (UNUSED_02 #x02) (UNUSED_03 #x03) 
-   (RET       #x04) (IERASE    #x05) (IREAD     #x06) (BKPT      #x07) 
-   (UNUSED_08 #x08) (UNUSED_09 #x09) (NOT_4     #x0a) (NOT_2     #x0b)
+   (UNUSED_00 #x00) (SUSPEND   #x01) (FLUSH     #x02) (SYNC      #x03) 
+   (RET       #x04) (PREFETCH  #x05) (IREAD     #x06) (BKPT      #x07) 
+   (SYSRET    #x08) (SYSCALL   #x09) (NOT_4     #x0a) (NOT_2     #x0b)
    (MOVE_4    #x0c) (MOVE_2    #x0d) (MOVEA     #x0e) (MOVE_1    #x0f)
-   (IWRITE    #x10) (UNUSED_11 #x11) (SETCSR    #x12) (UNUSED_13 #x13)
-   (UNUSED_14 #x14) (EXT_2     #x15) (UNUSED_16 #x16) (EXT_1     #x17)
+   (IWRITE    #x10) (UNUSED_11 #x11) (SETCSR    #x12) (TBSET     #x13)
+   (TBCLR     #x14) (EXT_2     #x15) (UNUSED_16 #x16) (EXT_1     #x17)
    (SWAPB_2   #x18) (SWAPB_4   #x19) (PXCNV     #x1a) (PXCNV_T   #x1b)
    (LEA_4     #x1c) (LEA_2     #x1d) (PDEC      #x1e) (LEA_1     #x1f)
   )
@@ -368,8 +414,8 @@
 (define-normal-insn-enum insn-dsp-subop "insn dsp opcode ext enums" () OPDSP_ f-opext
   (
    (MULS      #x00) (MACS      #x01) (MULU      #x02) (MACU      #x03) 
-   (MULF      #x04) (MACF      #x05) (UNUSED_06 #x06) (MACUS     #x07) 
-   (MULS_4    #x08) (MSUF      #x09) (MULU_4    #x0a) (UNUSED_0b #x0b) 
+   (MULF      #x04) (MACF      #x05) (MACS_4    #x06) (MACUS     #x07) 
+   (MULS_4    #x08) (MSUF      #x09) (MULU_4    #x0a) (MACU_4    #x0b) 
    (UNUSED_0c #x0c) (UNUSED_0d #x0d) (UNUSED_0e #x0e) (UNUSED_0f #x0f) 
    (MADD_4    #x10) (MADD_2    #x11) (MSUB_4    #x12) (MSUB_2    #x13)
    (UNUSED_14 #x14) (UNUSED_15 #x15) (UNUSED_16 #x16) (UNUSED_17 #x17)
@@ -574,6 +620,24 @@
   (set (newval) (c-call VOID "set_h_cbit_32" newval))
 )
 
+(define-hardware
+  (name h-prev-privbit)
+  (comment "Previous Privilege bit from CSR")
+  (attrs VIRTUAL)
+  (type register BI)
+  (get () (c-call BI "get_h_prev_privbit"))
+  (set (newval) (c-call VOID "set_h_prev_privbit" newval))
+)
+
+(define-hardware
+  (name h-privbit)
+  (comment "Privilege bit from CSR")
+  (attrs VIRTUAL)
+  (type register BI)
+  (get () (c-call BI "get_h_privbit"))
+  (set (newval) (c-call VOID "set_h_privbit" newval))
+)
+
 ; fake hardware to help parse
 (define-hardware
   (name h-cc)
@@ -667,7 +731,7 @@
   (name spad-names)
   (print-name h-sp)
   (prefix "")
-  (values (scratchpad0 0) (scratchpad1 0) (scratchpad2 0) (scratchpad3 0))
+  (values (scratchpad0 0) (scratchpad1 0) (scratchpad2 0) (scratchpad3 0) (scratchpad4 0) (scratchpad5 0))
 )
 
 (define-hardware
@@ -1007,6 +1071,16 @@
   (handlers (parse "imm24") (print "imm24"))
 )
 
+; Support for 25-bit immediate for moveai instruction which may be constant or
+; %hi(address) for jupiter + architectures
+(define-operand
+  (name imm25)
+  (comment "25-bit immediate")
+  (type h-uint)
+  (index f-imm25)
+  (handlers (parse "imm25") (print "imm25"))
+)
+
 ; Condition code bits - 16-bit condition codes are separated from 32-bit condition codes
 (dnop nbit-16 "16-bit negative    bit"      (SEM-ONLY) h-nbit-16 f-nil)
 (dnop vbit-16 "16-bit overflow    bit"      (SEM-ONLY) h-vbit-16 f-nil)
@@ -1017,6 +1091,10 @@
 (dnop vbit-32 "32-bit overflow    bit"      (SEM-ONLY) h-vbit-32 f-nil)
 (dnop zbit-32 "32-bit zero        bit"      (SEM-ONLY) h-zbit-32 f-nil)
 (dnop cbit-32 "32-bit carry       bit"      (SEM-ONLY) h-cbit-32 f-nil)
+
+; Privilege bits from CSR
+(dnop privilege-bit "Privilege bit from CSR"      (SEM-ONLY) h-privbit f-nil)
+(dnop prev-privilege-bit "Previous Privilege bit from CSR"      (SEM-ONLY) h-prev-privbit f-nil)
 
 ; source 1 operand
 
@@ -2720,11 +2798,22 @@
 ; moveai
 (dni (moveai)
      ("moveai An,#imm-24")
-     ()
+     ((MACH ubicom32_oldmoveai))
      ("moveai ${An},#${imm24}")
      (+ OP_MOVEAI An imm24)
      (sequence ()
 	       (set An (sll (zext SI imm24) 7)))
+     ()
+)
+
+; moveai
+(dni (moveai_v5)
+     ("moveai An,#imm-25")
+     ((MACH ubicom32_newmoveai))
+     ("moveai ${An},#${imm25}")
+     (+ OP_MOVEAI_MOVEAI An imm25)
+     (sequence ()
+	       (set An (sll (zext SI imm25) 7)))
      ()
 )
 
@@ -2922,6 +3011,38 @@
      ()
 )
 
+; tbset
+(dni (tbset)
+     ("tbset d,s")
+     ((MACH ubicom32_ver5))
+     ("tbset ${d-4},${s1-4}")
+     (+ OP_X0 OPX0_TBSET d-4 s1-4)
+     (sequence ((USI tid) (USI s1) (USI mask))
+	       (set s1 s1-4)
+	       (set tid (c-call USI "thread_get_self"))
+               (set mask (sll USI (const 1) tid))
+               (set zbit-32 (eq (and USI mask s1) 0))
+	       (set zbit-16 zbit-32)
+               (set d-4 (or USI s1 mask)))
+     ()
+)
+
+; tbclr
+(dni (tbclr)
+     ("tbclr d,s")
+     ((MACH ubicom32_ver5))
+     ("tbclr ${d-4},${s1-4}")
+     (+ OP_X0 OPX0_TBCLR d-4 s1-4)
+     (sequence ((USI tid) (USI s1) (USI mask))
+	       (set s1 s1-4)
+	       (set tid (c-call USI "thread_get_self"))
+               (set mask (sll USI (const 1) tid))
+               (set zbit-32 (eq (and USI mask s1) 0))
+	       (set zbit-16 zbit-32)
+               (set d-4 (and USI s1 (inv USI mask))))
+     ()
+)
+
 ; nop
 (dnmi (nop) 
       ("nop")
@@ -2954,13 +3075,69 @@
 )
                                          
 ; ierase
-(dni (ierase)
-     ("ierase pea_d")
-     ((MACH ip3035))
-     ("ierase ${d-pea}")
-     (+ OP_X0 OPX0_IERASE d-pea (f-s1 0))
+;(dni (ierase)
+;     ("ierase pea_d")
+;     ((MACH ip3035))
+;     ("ierase ${d-pea}")
+;     (+ OP_X0 OPX0_IERASE d-pea (f-s1 0))
+;     (sequence ()
+;               (c-call VOID "ierase" d-pea))
+;     ()
+;)
+;               (c-call VOID "flush" d-4))
+(dni (flush)
+     ("flush d")
+     ((MACH ubicom32_ver5))
+     ("flush ${d-4}")
+     (+ OP_X0 OPX0_FLUSH d-4 (f-s1 0))
      (sequence ()
-               (c-call VOID "ierase" d-pea))
+               (nop))
+     ()
+)
+
+(dni (sync)
+     ("sync d")
+     ((MACH ubicom32_ver5))
+     ("sync ${d-4}")
+     (+ OP_X0 OPX0_SYNC d-4 (f-s1 0))
+     (sequence ()
+               (nop))
+     ()
+)
+
+(dni (prefetch)
+     ("prefetch d")
+     ((MACH ubicom32_ver5))
+     ("prefetch ${d-4}")
+     (+ OP_X0 OPX0_PREFETCH d-4 (f-s1 0))
+     (sequence ()
+               (nop))
+     ()
+)
+
+(dni (syscall)
+     ("syscall d")
+     ((MACH ubicom32_ver5))
+     ("syscall ${d-4}")
+     (+ OP_X0 OPX0_SYSCALL d-4 (f-s1 0))
+     (sequence ((SI tmp) (SI sep))
+               (set tmp (add SI pc (const 4)))
+               (set pc (and SI (c-call SI "get_h_sep") (inv SI 3)))
+               (set prev-privilege-bit privilege-bit)
+               (set privilege-bit (const 0))
+	       (set d-4 tmp))
+     ()
+)
+
+(dni (sysret)
+     ("sysret d, s")
+     ((MACH ubicom32_ver5))
+     ("sysret ${d-4},${s1-4}")
+     (+ OP_X0 OPX0_SYSRET d-4 s1-4)
+     (sequence ()
+	       (set pc (and SI s1-4 (inv SI 3)))
+	       (set d-4 (const 0))
+               (set privilege-bit prev-privilege-bit))
      ()
 )
 
@@ -3007,6 +3184,28 @@
 		   (sequence ()
 			     (set acc1hi (trunc SI (sra result (const 32))))
 			     (set acc1lo (trunc SI result)))
+		   )
+               )
+     ()
+)
+
+(dni (dsp-macs.4)
+     ("macs.4 acc, src1, src2")
+     ((MACH ubicom32_ver5))
+     ("macs.4 ${dsp-destA},${s1-4},${dsp-src2-mul}")
+     (+ OP_DSP OPDSP_MACS_4 dsp-destA s1-4 dsp-src2-mul (f-dsp-C 0) (f-dsp-R 0) (f-dsp-T 0) )
+     (sequence ((DI result) (DI tmp1) (DI tmp2))
+	       (set tmp1 (ext DI s1-4))
+	       (set tmp2 (ext DI dsp-src2-mul))
+	       (set result (mul tmp1 tmp2))
+	       (if (eq dsp-destA (const 0))
+		   (sequence ()
+			     (set maclo (add (trunc SI result) maclo))
+			     (set machi (const 0))
+			     (c-call VOID "finish_multiply"))
+		   (sequence ()
+			     (set acc1lo (add (trunc SI result) maclo))
+			     (set acc1hi (const 0)))
 		   )
                )
      ()
@@ -3103,6 +3302,28 @@
 		   (sequence ()
 			     (set acc1hi (trunc USI (srl result (const 32))))
 			     (set acc1lo (trunc USI result)))
+		   )
+               )
+     ()
+)
+
+(dni (dsp-macu.4)
+     ("macu.4 acc, src1, src2")
+     ((MACH ubicom32_ver5))
+     ("macu.4 ${dsp-destA},${s1-4},${dsp-src2-mul}")
+     (+ OP_DSP OPDSP_MACU_4 dsp-destA s1-4 dsp-src2-mul (f-dsp-C 0) (f-dsp-R 0) (f-dsp-T 0))
+     (sequence ((UDI result) (UDI tmp1) (UDI tmp2))
+	       (set tmp1 (zext UDI s1-4))
+	       (set tmp2 (zext UDI dsp-src2-mul))
+	       (set result (mul tmp1 tmp2))
+	       (if (eq dsp-destA (const 0))
+		   (sequence ()
+			     (set maclo (add USI (trunc USI result) maclo))
+			     (set machi (const 0))
+			     (c-call VOID "finish_multiply"))
+		   (sequence ()
+			     (set acc1lo (add USI (trunc USI result) maclo))
+			     (set acc1hi (const 0)))
 		   )
                )
      ()
@@ -3313,8 +3534,8 @@
 )
 
 (unused-op OP_X0 OPX0_UNUSED_11 00_11)
-(unused-op OP_X0 OPX0_UNUSED_13 00_13)
-(unused-op OP_X0 OPX0_UNUSED_14 00_14)
+;(unused-op OP_X0 OPX0_UNUSED_13 00_13)
+;(unused-op OP_X0 OPX0_UNUSED_14 00_14)
 (unused-op OP_X0 OPX0_UNUSED_16 00_16)
 ;(unused-op OP_X0 OPX0_UNUSED_18 00_18)
 ;(unused-op OP_X0 OPX0_UNUSED_19 00_19)
@@ -3361,8 +3582,8 @@
   )
 )
 
-(unused-dsp OP_DSP  OPDSP_UNUSED_06 "DSP_06")
-(unused-dsp OP_DSP  OPDSP_UNUSED_0b "DSP_0b")
+;(unused-dsp OP_DSP  OPDSP_UNUSED_06 "DSP_06")
+;(unused-dsp OP_DSP  OPDSP_UNUSED_0b "DSP_0b")
 (unused-dsp OP_DSP  OPDSP_UNUSED_0c "DSP_0c")
 (unused-dsp OP_DSP  OPDSP_UNUSED_0d "DSP_0d")
 (unused-dsp OP_DSP  OPDSP_UNUSED_0e "DSP_0e")

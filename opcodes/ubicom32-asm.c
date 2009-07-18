@@ -188,8 +188,9 @@ struct ubicom32_cgen_data_space_map ubicom32_cgen_data_space_map_mars[] = {
 	{ 0xd8,		"acc1_hi", RW, }, /* Defines for acc1 */
 	{ 0xdc,		"acc1_lo", RW, },
 	{ 0xe0,		"previous_pc", RO, },
+	{ 0xe4,		"ucsr", RW, },
 
-	/* 0xe4 - ff reserved */
+	/* 0xe8 - ff reserved */
 	{ 0x100,        "chip_id", RO, },
 	{ 0x104,	"int_stat0", RO, },
 	{ 0x108,	"int_stat1", RO, },
@@ -225,8 +226,11 @@ struct ubicom32_cgen_data_space_map ubicom32_cgen_data_space_map_mars[] = {
 	{ 0x184,        "scratchpad1", RW, },
 	{ 0x188,        "scratchpad2", RW, },
 	{ 0x18c,        "scratchpad3", RW, },
+	{ 0x190,        "scratchpad4", RW, },
+	{ 0x194,        "scratchpad5", RW, },
+	{ 0x198,        "scratchpad6", RW, },
 
-	/* 0x190 - 0x19f Reserved */
+	/* 0x19c - 0x19f Reserved */
 	{ 0x1a0,        "chip_cfg", RW, },
 	{ 0x1a4,        "mt_i_blocked", RO, },
 	{ 0x1a8,	"mt_d_blocked", RO, },
@@ -237,7 +241,8 @@ struct ubicom32_cgen_data_space_map ubicom32_cgen_data_space_map_mars[] = {
 	{ 0x1bc,        "mt_trap", RO, },
 	{ 0x1c0,        "mt_trap_set", WO, },
 	{ 0x1c4,        "mt_trap_clr", WO, },
-	/* 0x1c8-0x1FF Reserved */
+	{ 0x1c8,        "sep", RW, },
+	/* 0x1cc-0x1FF Reserved */
  	{ 0x200,	"i_range0_hi", RW},
 	{ 0x204,	"i_range1_hi", RW},
 	{ 0x208,	"i_range2_hi", RW},
@@ -1082,6 +1087,72 @@ parse_imm24 (CGEN_CPU_DESC cd,
   return errmsg;
 }
 
+/* Parse 24-bit immediate for moveai instruction and allow %hi() operator */
+static const char *
+parse_imm25 (CGEN_CPU_DESC cd,
+	     const char **strp,
+	     int opindex,
+	     unsigned long *valuep)
+{
+  const char *errmsg;
+  enum cgen_parse_operand_result result_type = CGEN_PARSE_OPERAND_RESULT_NUMBER;
+  bfd_vma value;
+
+  if (strncasecmp (*strp, "%hi(", 4) == 0)
+    {
+      *strp += 4;
+      errmsg = cgen_parse_address (cd, strp, opindex, BFD_RELOC_UBICOM32_HI24,
+				   &result_type, &value);
+      if (**strp != ')')
+	return _("missing `)'");
+      ++*strp;
+      if (errmsg == NULL
+  	  && result_type == CGEN_PARSE_OPERAND_RESULT_NUMBER)
+	value >>= 7;
+      *valuep = value;
+      return errmsg;
+    }
+  else if (strncasecmp (*strp, "%got_hi(", strlen("%got_hi(")) == 0)
+    {
+      *strp += strlen("%got_hi(");
+      errmsg = cgen_parse_address (cd, strp, opindex, BFD_RELOC_UBICOM32_GOT_HI24,
+				   &result_type, &value);
+      if (**strp != ')')
+	return _("missing `)'");
+      ++*strp;
+      if (errmsg == NULL
+  	  && result_type == CGEN_PARSE_OPERAND_RESULT_NUMBER)
+	value >>= 7;
+      *valuep = value;
+      return errmsg;
+    }
+  else if (strncasecmp (*strp, "%funcdesc_got_hi(", strlen("%funcdesc_got_hi(")) == 0)
+    {
+      *strp += strlen("%funcdesc_got_hi(");
+      errmsg = cgen_parse_address (cd, strp, opindex, BFD_RELOC_UBICOM32_FUNCDESC_GOT_HI24,
+				   &result_type, &value);
+      if (**strp != ')')
+	return _("missing `)'");
+      ++*strp;
+      if (errmsg == NULL
+  	  && result_type == CGEN_PARSE_OPERAND_RESULT_NUMBER)
+	value >>= 7;
+      *valuep = value;
+      return errmsg;
+    }
+  else
+    {
+      errmsg = cgen_parse_unsigned_integer (cd, strp, opindex, &value);
+    }
+
+  if (errmsg == NULL
+      && ((long)value > 33554431 || (long)value < 0))
+    return _("24-bit immediate value out of range");
+
+  *valuep = value;
+  return errmsg;
+}
+
 static const char *
 parse_offset21 (CGEN_CPU_DESC cd,
 		const char **strp,
@@ -1363,6 +1434,9 @@ ubicom32_cgen_parse_operand (CGEN_CPU_DESC cd,
       break;
     case UBICOM32_OPERAND_IMM24 :
       errmsg = parse_imm24 (cd, strp, UBICOM32_OPERAND_IMM24, (unsigned long *) (& fields->f_imm24));
+      break;
+    case UBICOM32_OPERAND_IMM25 :
+      errmsg = parse_imm25 (cd, strp, UBICOM32_OPERAND_IMM25, (unsigned long *) (& fields->f_imm25));
       break;
     case UBICOM32_OPERAND_INTERRUPT :
       errmsg = cgen_parse_unsigned_integer (cd, strp, UBICOM32_OPERAND_INTERRUPT, (unsigned long *) (& fields->f_int));

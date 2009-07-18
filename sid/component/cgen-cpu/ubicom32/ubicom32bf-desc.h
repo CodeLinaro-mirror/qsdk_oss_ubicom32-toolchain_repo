@@ -16,6 +16,11 @@ namespace ubicom32 {
 
 // Enums.
 
+/* Enum declaration for insn format enums for moveai.  */
+typedef enum insn_opmoveai {
+  OP_MOVEAI_MOVEAI = 14
+} INSN_OPMOVEAI;
+
 /* Enum declaration for insn format enums.  */
 typedef enum insn_op1 {
   OP_X0, OP_UNUSED_01, OP_X2, OP_UNUSED_03
@@ -30,12 +35,12 @@ typedef enum insn_op1 {
 
 /* Enum declaration for insn x0 opcode ext enums.  */
 typedef enum insn_op2 {
-  OPX0_UNUSED_00, OPX0_SUSPEND, OPX0_UNUSED_02, OPX0_UNUSED_03
- , OPX0_RET, OPX0_IERASE, OPX0_IREAD, OPX0_BKPT
- , OPX0_UNUSED_08, OPX0_UNUSED_09, OPX0_NOT_4, OPX0_NOT_2
+  OPX0_UNUSED_00, OPX0_SUSPEND, OPX0_FLUSH, OPX0_SYNC
+ , OPX0_RET, OPX0_PREFETCH, OPX0_IREAD, OPX0_BKPT
+ , OPX0_SYSRET, OPX0_SYSCALL, OPX0_NOT_4, OPX0_NOT_2
  , OPX0_MOVE_4, OPX0_MOVE_2, OPX0_MOVEA, OPX0_MOVE_1
- , OPX0_IWRITE, OPX0_UNUSED_11, OPX0_SETCSR, OPX0_UNUSED_13
- , OPX0_UNUSED_14, OPX0_EXT_2, OPX0_UNUSED_16, OPX0_EXT_1
+ , OPX0_IWRITE, OPX0_UNUSED_11, OPX0_SETCSR, OPX0_TBSET
+ , OPX0_TBCLR, OPX0_EXT_2, OPX0_UNUSED_16, OPX0_EXT_1
  , OPX0_SWAPB_2, OPX0_SWAPB_4, OPX0_PXCNV, OPX0_PXCNV_T
  , OPX0_LEA_4, OPX0_LEA_2, OPX0_PDEC, OPX0_LEA_1
 } INSN_OP2;
@@ -55,8 +60,8 @@ typedef enum insn_opext {
 /* Enum declaration for insn dsp opcode ext enums.  */
 typedef enum insn_dsp_subop {
   OPDSP_MULS, OPDSP_MACS, OPDSP_MULU, OPDSP_MACU
- , OPDSP_MULF, OPDSP_MACF, OPDSP_UNUSED_06, OPDSP_MACUS
- , OPDSP_MULS_4, OPDSP_MSUF, OPDSP_MULU_4, OPDSP_UNUSED_0B
+ , OPDSP_MULF, OPDSP_MACF, OPDSP_MACS_4, OPDSP_MACUS
+ , OPDSP_MULS_4, OPDSP_MSUF, OPDSP_MULU_4, OPDSP_MACU_4
  , OPDSP_UNUSED_0C, OPDSP_UNUSED_0D, OPDSP_UNUSED_0E, OPDSP_UNUSED_0F
  , OPDSP_MADD_4, OPDSP_MADD_2, OPDSP_MSUB_4, OPDSP_MSUB_2
  , OPDSP_UNUSED_14, OPDSP_UNUSED_15, OPDSP_UNUSED_16, OPDSP_UNUSED_17
@@ -87,6 +92,7 @@ typedef enum acc_names {
 /* Enum declaration for .  */
 typedef enum spad_names {
   H_SP_SCRATCHPAD0 = 0, H_SP_SCRATCHPAD1 = 0, H_SP_SCRATCHPAD2 = 0, H_SP_SCRATCHPAD3 = 0
+ , H_SP_SCRATCHPAD4 = 0, H_SP_SCRATCHPAD5 = 0
 } SPAD_NAMES;
 
 // Insn attribute indices.
@@ -107,7 +113,8 @@ typedef enum cgen_insn_attr {
 /* Enum declaration for machine type selection.  */
 typedef enum mach_attr {
   MACH_BASE, MACH_IP3035, MACH_UBICOM32DSP, MACH_IP3023COMPATIBILITY
- , MACH_UBICOM32_VER4, MACH_MAX
+ , MACH_UBICOM32_VER4, MACH_UBICOM32_VER5, MACH_UBICOM32_OLDMOVEAI, MACH_UBICOM32_NEWMOVEAI
+ , MACH_MAX
 } MACH_ATTR;
 
 /* Enum declaration for instruction set selection.  */
@@ -136,6 +143,7 @@ struct ubicom32_insn_attr {
 #define MACH_IP3035_INSN_CHUNK_BITSIZE 0
 #define MACH_UBICOM32DSP_INSN_CHUNK_BITSIZE 0
 #define MACH_UBICOM32_VER4_INSN_CHUNK_BITSIZE 0
+#define MACH_UBICOM32_VER5_INSN_CHUNK_BITSIZE 0
 
 } // end ubicom32 namespace
 

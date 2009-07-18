@@ -715,6 +715,20 @@ ubicom32_cgen_insert_operand (CGEN_CPU_DESC cd,
           break;
       }
       break;
+    case UBICOM32_OPERAND_IMM25 :
+      {
+{
+  FLD (f_imm24_21) = ((((unsigned int) (FLD (f_imm25)) >> (21))) & (15));
+  FLD (f_o20_0) = ((FLD (f_imm25)) & (2097151));
+}
+        errmsg = insert_normal (cd, fields->f_imm24_21, 0, 0, 27, 4, 32, total_length, buffer);
+        if (errmsg)
+          break;
+        errmsg = insert_normal (cd, fields->f_o20_0, 0, 0, 20, 21, 32, total_length, buffer);
+        if (errmsg)
+          break;
+      }
+      break;
     case UBICOM32_OPERAND_INTERRUPT :
       errmsg = insert_normal (cd, fields->f_int, 0, 0, 5, 6, 32, total_length, buffer);
       break;
@@ -1072,6 +1086,17 @@ ubicom32_cgen_extract_operand (CGEN_CPU_DESC cd,
 }
       }
       break;
+    case UBICOM32_OPERAND_IMM25 :
+      {
+        length = extract_normal (cd, ex_info, insn_value, 0, 0, 27, 4, 32, total_length, pc, & fields->f_imm24_21);
+        if (length <= 0) break;
+        length = extract_normal (cd, ex_info, insn_value, 0, 0, 20, 21, 32, total_length, pc, & fields->f_o20_0);
+        if (length <= 0) break;
+{
+  FLD (f_imm25) = ((FLD (f_o20_0)) | (((FLD (f_imm24_21)) << (21))));
+}
+      }
+      break;
     case UBICOM32_OPERAND_INTERRUPT :
       length = extract_normal (cd, ex_info, insn_value, 0, 0, 5, 6, 32, total_length, pc, & fields->f_int);
       break;
@@ -1361,6 +1386,9 @@ ubicom32_cgen_get_int_operand (CGEN_CPU_DESC cd ATTRIBUTE_UNUSED,
     case UBICOM32_OPERAND_IMM24 :
       value = fields->f_imm24;
       break;
+    case UBICOM32_OPERAND_IMM25 :
+      value = fields->f_imm25;
+      break;
     case UBICOM32_OPERAND_INTERRUPT :
       value = fields->f_int;
       break;
@@ -1563,6 +1591,9 @@ ubicom32_cgen_get_vma_operand (CGEN_CPU_DESC cd ATTRIBUTE_UNUSED,
       break;
     case UBICOM32_OPERAND_IMM24 :
       value = fields->f_imm24;
+      break;
+    case UBICOM32_OPERAND_IMM25 :
+      value = fields->f_imm25;
       break;
     case UBICOM32_OPERAND_INTERRUPT :
       value = fields->f_int;
@@ -1772,6 +1803,9 @@ ubicom32_cgen_set_int_operand (CGEN_CPU_DESC cd ATTRIBUTE_UNUSED,
     case UBICOM32_OPERAND_IMM24 :
       fields->f_imm24 = value;
       break;
+    case UBICOM32_OPERAND_IMM25 :
+      fields->f_imm25 = value;
+      break;
     case UBICOM32_OPERAND_INTERRUPT :
       fields->f_int = value;
       break;
@@ -1963,6 +1997,9 @@ ubicom32_cgen_set_vma_operand (CGEN_CPU_DESC cd ATTRIBUTE_UNUSED,
       break;
     case UBICOM32_OPERAND_IMM24 :
       fields->f_imm24 = value;
+      break;
+    case UBICOM32_OPERAND_IMM25 :
+      fields->f_imm25 = value;
       break;
     case UBICOM32_OPERAND_INTERRUPT :
       fields->f_int = value;
