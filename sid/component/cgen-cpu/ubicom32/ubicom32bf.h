@@ -29,6 +29,7 @@ namespace ubicom32bf
       inline void set_alignment_error() { /* nop for now */ }
 
       SI    get_h_sep(void);
+      int CC_CSR_INDEX;// Condition code register index. This will point to UCSR for Version 5+
 
       static const int DR_ADDR = 0;
       static const int AR_ADDR = 0x80;
@@ -98,7 +99,6 @@ namespace ubicom32bf
       static const int CONTEXT_COUNT_INDEX = CONTEXT_COUNT_ADDR / 4;
       static const int CSR_INDEX = CSR_ADDR / 4;
       static const int UCSR_INDEX = UCSR_ADDR / 4;
-      static int CC_CSR_INDEX;// Condition code register index. This will point to UCSR for Version 5+
       static const int ROSR_INDEX = ROSR_ADDR / 4;
       static const int IREAD_INDEX = IREAD_ADDR / 4;
       static const int IRQ_MASK_0_INDEX = IRQ_MASK_0_ADDR / 4;
