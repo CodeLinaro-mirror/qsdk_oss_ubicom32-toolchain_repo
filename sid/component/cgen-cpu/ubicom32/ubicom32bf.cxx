@@ -1951,7 +1951,7 @@ USI
 ubicom32bf_cpu_cgen::get_h_cc_csr_c (int context_num) const
 {
   USI *ptr = (USI *)register_file[context_num];
-  return ptr[CC_CSR_INDEX];
+  return ptr[UCSR_ADDR/4];
 }
 
 void
@@ -1963,14 +1963,14 @@ ubicom32bf_cpu_cgen::set_h_cc_csr (USI value)
 void
 ubicom32bf_cpu_cgen::set_h_cc_csr_c (USI value, int context_num)
 {
-  USI *ptr = (USI *)&register_file[context_num][CC_CSR_INDEX];
+  USI *ptr = (USI *)&register_file[context_num][UCSR_ADDR/4];
   *ptr = value;
 }
 
 void
 ubicom32bf_cpu_cgen::set_h_nbit_16 (BI newval)
 {
-  USI *ptr = (USI *)&register_file[context][CC_CSR_INDEX];
+  USI *ptr = (USI *)&register_file[context][UCSR_ADDR/4];
   if (newval)
     *ptr |= CSR_NBIT_16_MASK;
   else
@@ -1980,7 +1980,7 @@ ubicom32bf_cpu_cgen::set_h_nbit_16 (BI newval)
 void
 ubicom32bf_cpu_cgen::set_h_zbit_16 (BI newval)
 {
-  USI *ptr = (USI *)&register_file[context][CC_CSR_INDEX];
+  USI *ptr = (USI *)&register_file[context][UCSR_ADDR/4];
   if (newval)
     *ptr |= CSR_ZBIT_16_MASK;
   else
@@ -1990,7 +1990,7 @@ ubicom32bf_cpu_cgen::set_h_zbit_16 (BI newval)
 void
 ubicom32bf_cpu_cgen::set_h_vbit_16 (BI newval)
 {
-  USI *ptr = (USI *)&register_file[context][CC_CSR_INDEX];
+  USI *ptr = (USI *)&register_file[context][UCSR_ADDR/4];
   if (newval)
     *ptr |= CSR_VBIT_16_MASK;
   else
@@ -2000,7 +2000,7 @@ ubicom32bf_cpu_cgen::set_h_vbit_16 (BI newval)
 void
 ubicom32bf_cpu_cgen::set_h_cbit_16 (BI newval)
 {
-  USI *ptr = (USI *)&register_file[context][CC_CSR_INDEX];
+  USI *ptr = (USI *)&register_file[context][UCSR_ADDR/4];
   if (newval)
     *ptr |= CSR_CBIT_16_MASK;
   else
@@ -2010,7 +2010,7 @@ ubicom32bf_cpu_cgen::set_h_cbit_16 (BI newval)
 void
 ubicom32bf_cpu_cgen::set_h_nbit_32 (BI newval)
 {
-  USI *ptr = (USI *)&register_file[context][CC_CSR_INDEX];
+  USI *ptr = (USI *)&register_file[context][UCSR_ADDR/4];
   if (newval)
     *ptr |= CSR_NBIT_32_MASK;
   else
@@ -2020,7 +2020,7 @@ ubicom32bf_cpu_cgen::set_h_nbit_32 (BI newval)
 void
 ubicom32bf_cpu_cgen::set_h_zbit_32 (BI newval)
 {
-  USI *ptr = (USI *)&register_file[context][CC_CSR_INDEX];
+  USI *ptr = (USI *)&register_file[context][UCSR_ADDR/4];
   if (newval)
     *ptr |= CSR_ZBIT_32_MASK;
   else
@@ -2030,7 +2030,7 @@ ubicom32bf_cpu_cgen::set_h_zbit_32 (BI newval)
 void
 ubicom32bf_cpu_cgen::set_h_vbit_32 (BI newval)
 {
-  USI *ptr = (USI *)&register_file[context][CC_CSR_INDEX];
+  USI *ptr = (USI *)&register_file[context][UCSR_ADDR/4];
   if (newval)
     *ptr |= CSR_VBIT_32_MASK;
   else
@@ -2040,7 +2040,7 @@ ubicom32bf_cpu_cgen::set_h_vbit_32 (BI newval)
 void
 ubicom32bf_cpu_cgen::set_h_cbit_32 (BI newval)
 {
-  USI *ptr = (USI *)&register_file[context][CC_CSR_INDEX];
+  USI *ptr = (USI *)&register_file[context][UCSR_ADDR/4];
   if (newval)
     *ptr |= CSR_CBIT_32_MASK;
   else
@@ -2050,7 +2050,7 @@ ubicom32bf_cpu_cgen::set_h_cbit_32 (BI newval)
 void
 ubicom32bf_cpu_cgen::set_h_dsp_obit (BI newval)
 {
-  USI *ptr = (USI *)&register_file[context][CC_CSR_INDEX];
+  USI *ptr = (USI *)&register_file[context][UCSR_ADDR/4];
   if (newval)
     *ptr |= CSR_DSP_OBIT_MASK;
   else
@@ -4708,7 +4708,7 @@ ubicom32bf_cpu::my_get_acc (UINT index)
 void
 ubicom32bf_cpu::my_set_h_dsp_obit (BI newval)
 {
-  USI *ptr = (USI *)&register_file[context][CC_CSR_INDEX];
+  USI *ptr = (USI *)&register_file[context][UCSR_ADDR/4];
   if (newval)
     *ptr |= CSR_DSP_OBIT_MASK;
   else

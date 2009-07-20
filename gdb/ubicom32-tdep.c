@@ -2413,6 +2413,185 @@ enum {
   NUM_UBICOM32V3_VER4_REGS = sizeof (ubicom32v3_ver4_regs) / sizeof (ubicom32v3_ver4_regs[0])
 };
 
+struct ubicom32_reg ubicom32v3_ver5_regs[] = {
+  /* General data.  */
+  { "d0", 0, 4, &builtin_type_int32, 0x0, 0 },
+  { "d1", 1, 4, &builtin_type_int32, UBICOM32_D1_REGADDR, 0 },
+  { "d2", 2, 4, &builtin_type_int32, 0x8, 0 },
+  { "d3", 3, 4, &builtin_type_int32, 0xc, 0 },
+  { "d4", 4, 4, &builtin_type_int32, 0x10, 0 },
+  { "d5", 5, 4, &builtin_type_int32, 0x14, 0 },
+  { "d6", 6, 4, &builtin_type_int32, 0x18, 0 },
+  { "d7", 7, 4, &builtin_type_int32, 0x1c, 0 },
+  { "d8", 8, 4, &builtin_type_int32, UBICOM32_D8_REGADDR, 0 },
+  { "d9", 9, 4, &builtin_type_int32, 0x24, 0 },
+  { "d10", 10, 4, &builtin_type_int32, 0x28, 0 },
+  { "d11", 11, 4, &builtin_type_int32, 0x2c, 0 },
+  { "d12", 12, 4, &builtin_type_int32, 0x30, 0 },
+  { "d13", 13, 4, &builtin_type_int32, 0x34, 0 },
+  { "d14", 14, 4, &builtin_type_int32, 0x38, 0 },
+  { "d15", 15, 4, &builtin_type_int32, 0x3c, 0 },
+
+  /* 0x40 - 0x7f Reserved */
+
+ /* General address.  */
+  { "a0", UBICOM32_A0_REGNUM, 4, &builtin_type_int32, 0x80, 0 },
+  { "a1", UBICOM32_A1_REGNUM, 4, &builtin_type_int32, 0x84, 0 },
+  { "a2", UBICOM32_A2_REGNUM, 4, &builtin_type_int32, 0x88, 0 },
+  { "a3", UBICOM32_A3_REGNUM, 4, &builtin_type_int32, 0x8c, 0 },
+  { "a4", UBICOM32_A4_REGNUM, 4, &builtin_type_int32, 0x90, 0 },
+  { "a5", UBICOM32_A5_REGNUM, 4, &builtin_type_int32, 0x94, 0 },
+  { "a6", UBICOM32_A6_REGNUM, 4, &builtin_type_int32, UBICOM32_A6_REGADDR, 0 },
+  /* Stack pointer.  */
+  { "sp", UBICOM32_SP_REGNUM, 4, &builtin_type_int32, UBICOM32_SP_REGADDR, 0 },
+  /* High 16 bits of multiply accumulator.  */
+  { "mac_hi", 24, 4, &builtin_type_int32, 0xa0, REG_HIDESOME },
+  /* Low 32 bits of multiply accumulator.  */
+  { "mac_lo", 25, 4, &builtin_type_int32, 0xa4, REG_HIDESOME },
+  /* Rounded and clipped S16.15 image of multiply accumulator.  */
+  { "mac_rc16", 26, 4, &builtin_type_int32, 0xa8, REG_HIDESOME | REG_RDONLY },
+  /* 3rd source operand.  */
+  { "source_3", 27, 4, &builtin_type_uint32, 0xac, 0 },
+  /* Current thread's execution count. */
+  { "context_cnt", 28, 4, &builtin_type_uint32, 0xb0, REG_HIDESOME | REG_RDONLY },
+  /* Control/status.  */
+  { "csr", 29, 4, &builtin_type_uint32, 0xb4, 0 },
+  /* Read-only status.  */
+  { "rosr", UBICOM32_ROSR_REGNUM, 4, &builtin_type_uint32, 0xb8, 0 | REG_RDONLY },
+  /* Iread output.  */
+  { "iread_data", 31, 4, &builtin_type_uint32, 0xbc, 0 },
+  /* Low 32 bits of interrupt mask.  */
+  { "int_mask0", 32, 4, &builtin_type_uint32, 0xc0, REG_HIDESOME },
+  /* High 32 bits of interrupt mask.  */
+  { "int_mask1", 33, 4, &builtin_type_uint32, 0xc4, REG_HIDESOME },
+
+  /* 0xc8 - 0xcf Reserved */
+  /* Program counter.  */
+  { "pc", UBICOM32_PC_REGNUM, 4, &void_func_ptr, 0xd0, 0 },
+  { "trap_cause", 35, 4, &builtin_type_uint32, 0xd4, REG_HIDESOME },
+  { "acc1_hi", 36, 4, &builtin_type_uint32, 0xd8, 0 },
+  { "acc1_lo", 37, 4, &builtin_type_uint32, 0xdc, 0 },
+  { "previous_pc", 38, 4, &void_func_ptr, 0xe0, REG_RDONLY },
+
+  /* 0xd0 - 0xff  Reserved */
+  /* Chip identification.  */
+  { "chip_id", 39, 4, &builtin_type_uint32, 0x100, REG_HIDESOME | REG_RDONLY },
+  /* Low 32 bits of interrupt status.  */
+  { "int_stat0", 40, 4, &builtin_type_uint32, 0x104, REG_HIDESOME | REG_RDONLY },
+  /* High 32 bits of interrupt status.  */
+  { "int_stat1", 41, 4, &builtin_type_uint32, 0x108, REG_HIDESOME | REG_RDONLY },
+
+  /* 0x10c - 0x113 Reserved */
+  /* Set bits in int_stat0.  */
+  { "int_set0", 42, 4, &builtin_type_uint32, 0x114, REG_HIDESOME | REG_WRONLY },
+  /* Set bits in int_stat1.  */
+  { "int_set1", 43, 4, &builtin_type_uint32, 0x118, REG_HIDESOME | REG_WRONLY },
+
+  /* 0x11c - 0x123 Reserved */
+  /* Clear bits in int_stat0.  */
+  { "int_clr0", 44, 4, &builtin_type_uint32, 0x124, REG_HIDESOME | REG_WRONLY },
+  /* Clear bits in int_stat1.  */
+  { "int_clr1", 45, 4, &builtin_type_uint32, 0x128, REG_HIDESOME | REG_WRONLY },
+
+  /* 0x12c - 0x133 Reserved */
+  /* Global control.  */
+  { "global_ctrl", 46, 4, &builtin_type_uint32, 0x134, 0 },
+  /* Threads active status.  */
+  { "mt_active", UBICOM32V3_MT_ACTIVE_REGNUM, 4, &builtin_type_uint32, 0x138, REG_HIDESOME | REG_RDONLY },
+  /* Set bits in mt_active.  */
+  { "mt_active_set", 48, 4, &builtin_type_uint32, 0x13c, REG_HIDESOME | REG_WRONLY },
+  /* Clear bits in mt_active.  */
+  { "mt_active_clr", 49, 4, &builtin_type_uint32, 0x140, REG_HIDESOME | REG_WRONLY },
+  /* Debugging threads active status.  */
+  { "mt_dbg_active", 50, 4, &builtin_type_uint32, 0x144, REG_HIDESOME | REG_RDONLY },
+  /* Set bits in mt_dbg_active.  */
+  { "mt_dbg_active_set", 51, 4, &builtin_type_uint32, 0x148, REG_HIDESOME | REG_WRONLY },
+  /* Threads enabled.  */
+  { "mt_en", UBICOM32V3_MT_EN_REGNUM, 4, &builtin_type_uint32, 0x14C, REG_HIDESOME },
+  /* Thread priorities.  */
+  { "mt_pri", UBICOM32V3_MT_PRI_REGNUM, 4, &builtin_type_uint32, 0x150, REG_HIDESOME },
+  /* Thread scheduling policies.  */
+  { "mt_sched", UBICOM32V3_MT_SCHED_REGNUM, 4, &builtin_type_uint32, 0x154, REG_HIDESOME },
+  /* Threads stopped on a break condition.  */
+  { "mt_break", 55, 4, &builtin_type_uint32, 0x158, REG_HIDESOME | REG_RDONLY },
+  /* Clear bits in mt_break.  */
+  { "mt_break_clr", 56, 4, &builtin_type_uint32, 0x15C, REG_HIDESOME | REG_WRONLY },
+  /* Single-step threads.  */
+  { "mt_single_step", 57, 4, &builtin_type_uint32, 0x160, REG_HIDESOME },
+  /* Threads with minimum delay scheduling constraing.  */
+  { "mt_min_del_en", 58, 4, &builtin_type_uint32, 0x164, REG_HIDESOME },
+  { "mt_break_set", 59, 4, &builtin_type_uint32, 0x168, REG_HIDESOME | REG_WRONLY },
+
+  /* 0x16c - 0x16f reserved */
+  /* Data capture address.  */
+  { "dcapt", 60, 4, &builtin_type_uint32, 0x170, REG_HIDESOME },
+
+  /* 0x174 - 0x17b reserved */
+  /* Debugging threads active status clear register.  */
+  { "mt_dbg_active_clr", 61, 4, &builtin_type_int32, 0x17c, REG_HIDESOME | REG_WRONLY },
+  /* scratchpad registers */
+  { "scratchpad0", 62, 4, &builtin_type_uint32, 0x180, 0 },
+  { "scratchpad1", 63, 4, &builtin_type_uint32, 0x184, 0 },
+  { "scratchpad2", 64, 4, &builtin_type_uint32, 0x188, 0 },
+  { "scratchpad3", 65, 4, &builtin_type_uint32, 0x18c, 0 },
+
+  /* 0x190 - 0x19f Reserved */
+  { "chip_cfg", 66, 4, &builtin_type_uint32, 0x1a0, REG_HIDESOME },
+  { "mt_i_blocked", 67, 4, &builtin_type_uint32, 0x1a4, REG_HIDESOME|REG_RDONLY },
+  { "mt_d_blocked", 68, 4, &builtin_type_uint32, 0x1a8, REG_HIDESOME|REG_RDONLY },
+  { "mt_i_blocked_set", 69, 4, &builtin_type_uint32, 0x1ac, REG_HIDESOME|REG_WRONLY},
+  { "mt_d_blocked_set", 70, 4, &builtin_type_uint32, 0x1b0, REG_HIDESOME|REG_WRONLY},
+  { "mt_blocked_clr", 71, 4, &builtin_type_uint32, 0x1b4, REG_HIDESOME|REG_WRONLY},
+  { "mt_trap_en", 72, 4, &builtin_type_uint32, 0x1b8, REG_HIDESOME },
+  { "mt_trap", 73, 4, &builtin_type_uint32, 0x1bc, REG_HIDESOME|REG_RDONLY },
+  { "mt_trap_set", 74, 4, &builtin_type_uint32, 0x1c0, REG_HIDESOME|REG_WRONLY },
+  { "mt_trap_clr", 75, 4, &builtin_type_uint32, 0x1c4, REG_HIDESOME|REG_WRONLY },
+
+  /* 0x1c8-0x1FF Reserved */
+  { "i_range0_hi", 76, 4, &builtin_type_uint32, 0x200, REG_HIDESOME},
+  { "i_range1_hi", 77, 4, &builtin_type_uint32, 0x204, REG_HIDESOME},
+  { "i_range2_hi", 78, 4, &builtin_type_uint32, 0x208, REG_HIDESOME},
+  { "i_range3_hi", 79, 4, &builtin_type_uint32, 0x20c, REG_HIDESOME},
+
+  /* 0x210-0x21f Reserved */
+  { "i_range0_lo", 80, 4, &builtin_type_uint32, 0x220, REG_HIDESOME},
+  { "i_range1_lo", 81, 4, &builtin_type_uint32, 0x224, REG_HIDESOME},
+  { "i_range2_lo", 82, 4, &builtin_type_uint32, 0x228, REG_HIDESOME},
+  { "i_range3_lo", 83, 4, &builtin_type_uint32, 0x22c, REG_HIDESOME},
+
+  /* 0x230-0x23f Reserved */
+  { "i_range0_en", 84, 4, &builtin_type_uint32, 0x240, REG_HIDESOME},
+  { "i_range1_en", 85, 4, &builtin_type_uint32, 0x244, REG_HIDESOME},
+  { "i_range2_en", 86, 4, &builtin_type_uint32, 0x248, REG_HIDESOME},
+  { "i_range3_en", 87, 4, &builtin_type_uint32, 0x24c, REG_HIDESOME},
+
+  /* 0x250-0x25f Reserved */
+  { "d_range0_hi", 88, 4, &builtin_type_uint32, 0x260, REG_HIDESOME},
+  { "d_range1_hi", 89, 4, &builtin_type_uint32, 0x264, REG_HIDESOME},
+  { "d_range2_hi", 90, 4, &builtin_type_uint32, 0x268, REG_HIDESOME},
+  { "d_range3_hi", 91, 4, &builtin_type_uint32, 0x26c, REG_HIDESOME},
+  { "d_range4_hi", 92, 4, &builtin_type_uint32, 0x270, REG_HIDESOME},
+
+  /* 0x274-0x27f Reserved */
+  { "d_range0_lo", 93, 4, &builtin_type_uint32, 0x280, REG_HIDESOME},
+  { "d_range1_lo", 94, 4, &builtin_type_uint32, 0x284, REG_HIDESOME},
+  { "d_range2_lo", 95, 4, &builtin_type_uint32, 0x288, REG_HIDESOME},
+  { "d_range3_lo", 96, 4, &builtin_type_uint32, 0x28c, REG_HIDESOME},
+  { "d_range4_lo", 97, 4, &builtin_type_uint32, 0x290, REG_HIDESOME},
+
+  /* 0x294-0x29f Reserved */
+  { "d_range0_en", 98, 4, &builtin_type_uint32, 0x2a0, REG_HIDESOME},
+  { "d_range1_en", 99, 4, &builtin_type_uint32, 0x2a4, REG_HIDESOME},
+  { "d_range2_en", 100, 4, &builtin_type_uint32, 0x2a8, REG_HIDESOME},
+  { "d_range3_en", 101, 4, &builtin_type_uint32, 0x2ac, REG_HIDESOME},
+  { "d_range4_en", 102, 4, &builtin_type_uint32, 0x2b0, REG_HIDESOME},
+};
+
+/* Number of registers.  */
+enum {
+  NUM_UBICOM32V3_VER5_REGS = sizeof (ubicom32v3_ver5_regs) / sizeof (ubicom32v3_ver5_regs[0])
+};
+
 struct ubicom32_reg ubicom32_posix_regs[] = {
   /* General data.  */
   { "d0", 0, 4, &builtin_type_int32, 0x0, 0 },
@@ -2993,6 +3172,20 @@ ubicom32v3_ver4_arch_init (struct gdbarch_info info, struct gdbarch_list *arches
 }
 
 static struct gdbarch *
+ubicom32v3_ver5_arch_init (struct gdbarch_info info, struct gdbarch_list *arches)
+{
+  struct gdbarch *gdbarch;
+  gdbarch = ubicom32_arch_init_common(&info, "Ubicom32 Version 4",
+				      UBICOM32_ABI_FLAT);
+
+  set_gdbarch_sp_regnum (gdbarch, UBICOM32V3_SP_REGNUM);
+  set_gdbarch_pc_regnum (gdbarch, UBICOM32V3_PC_REGNUM);
+  set_gdbarch_num_regs (gdbarch, NUM_UBICOM32V3_VER5_REGS);
+  set_gdbarch_breakpoint_from_pc (gdbarch, ubicom32_breakpoint_from_pc);
+  return gdbarch;
+}
+
+static struct gdbarch *
 ubicom32_posix_arch_init (struct gdbarch_info info, struct gdbarch_list *arches)
 {
   struct gdbarch *gdbarch;
@@ -3069,6 +3262,7 @@ char *bfd_print_names[] = {
   "ubicom32ver4",
   "ubicom32posix",
   "ubicom32uclinux",
+  "ubicom32ver5",
   NULL
 };
 
@@ -3083,7 +3277,8 @@ struct ubicom32_machine machines[] = {
   /* Linux without mmu */
   { ubicom32_uclinux_regs, NUM_UBICOM32_UCLINUX_REGS, NULL, {NULL, {0, 0}},
     ubicom32_uclinux_arch_init, ubicom32_posix_frame_chain_valid,
-    UBICOM32_UCLINUX_PC_REGNUM, UBICOM32V3_SP_REGNUM } /* ubicom32 uclinux entry */
+    UBICOM32_UCLINUX_PC_REGNUM, UBICOM32V3_SP_REGNUM }, /* ubicom32 uclinux entry */
+  { ubicom32v3_ver5_regs, NUM_UBICOM32V3_VER5_REGS, NULL, {NULL, {0, 0}}, ubicom32v3_ver5_arch_init, ubicom32v3_frame_chain_valid, UBICOM32V3_PC_REGNUM, UBICOM32V3_SP_REGNUM} /* ubicom32 jupiter entry */
 };
 
 
@@ -3143,6 +3338,7 @@ _initialize_ubicom32_tdep (void)
   init_regsdisp(&machines[2]);
   init_regsdisp(&machines[3]);
   init_regsdisp(&machines[4]);
+  init_regsdisp(&machines[5]);
 
   gdbarch_register (bfd_arch_ubicom32, ubicom32_gdbarch_init, NULL);
 }

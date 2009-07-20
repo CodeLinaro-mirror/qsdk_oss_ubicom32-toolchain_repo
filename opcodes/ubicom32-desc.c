@@ -53,6 +53,7 @@ static const CGEN_ATTR_ENTRY MACH_attr[] ATTRIBUTE_UNUSED =
   { "ubicom32_ver5", MACH_UBICOM32_VER5 },
   { "ubicom32_oldmoveai", MACH_UBICOM32_OLDMOVEAI },
   { "ubicom32_newmoveai", MACH_UBICOM32_NEWMOVEAI },
+  { "ubicom32_newmoveaisimulate", MACH_UBICOM32_NEWMOVEAISIMULATE },
   { "max", MACH_MAX },
   { 0, 0 }
 };
@@ -15660,15 +15661,20 @@ static const CGEN_IBASE ubicom32_cgen_insn_table[MAX_INSNS] =
     UBICOM32_INSN_AND_2_D_INDIRECT_WITH_PRE_INCREMENT_2_S1_INDIRECT_WITH_PRE_INCREMENT_2, "and.2-d-indirect-with-pre-increment-2-s1-indirect-with-pre-increment-2", "and.2", 32,
     { 0, { { { (1<<MACH_BASE), 0 } } } }
   },
-/* moveai ${An},#${imm24} */
-  {
-    UBICOM32_INSN_MOVEAI, "moveai", "moveai", 32,
-    { 0, { { { (1<<MACH_UBICOM32_OLDMOVEAI), 0 } } } }
-  },
 /* moveai ${An},#${imm25} */
   {
     UBICOM32_INSN_MOVEAI_V5, "moveai_v5", "moveai", 32,
     { 0, { { { (1<<MACH_UBICOM32_NEWMOVEAI), 0 } } } }
+  },
+/* moveaih ${An},#${imm24} */
+  {
+    UBICOM32_INSN_MOVEAIH, "moveaih", "moveaih", 32,
+    { 0, { { { (1<<MACH_UBICOM32_NEWMOVEAISIMULATE), 0 } } } }
+  },
+/* moveai ${An},#${imm24} */
+  {
+    UBICOM32_INSN_MOVEAI, "moveai", "moveai", 32,
+    { 0, { { { (1<<MACH_UBICOM32_OLDMOVEAI), 0 } } } }
   },
 /* __nop__ */
   {
@@ -15773,11 +15779,6 @@ static const CGEN_IBASE ubicom32_cgen_insn_table[MAX_INSNS] =
 /* __unused__17 */
   {
     UBICOM32_INSN_UNUSED_17, "unused.17", "__unused__17", 32,
-    { 0|A(NO_DIS), { { { (1<<MACH_BASE), 0 } } } }
-  },
-/* __unused__1D */
-  {
-    UBICOM32_INSN_UNUSED_1D, "unused.1D", "__unused__1D", 32,
     { 0|A(NO_DIS), { { { (1<<MACH_BASE), 0 } } } }
   },
 /* __unused__1F */

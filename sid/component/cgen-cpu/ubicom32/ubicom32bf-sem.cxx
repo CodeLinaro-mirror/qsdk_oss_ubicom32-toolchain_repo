@@ -145281,6 +145281,56 @@ ubicom32_sem_x_invalid (ubicom32bf_cpu* current_cpu, ubicom32_scache* sem)
 #undef FLD
 }
 
+// ********** moveaih: moveaih ${An},#${imm24}
+
+sem_status
+ubicom32_sem_moveaih (ubicom32bf_cpu* current_cpu, ubicom32_scache* sem)
+{
+#define FLD(f) abuf->fields.sfmt_moveaih.f
+  sem_status status = SEM_STATUS_NORMAL;
+  ubicom32_scache* abuf = sem;
+  PCADDR pc = abuf->addr;
+  PCADDR npc = pc + 4;
+
+{
+  {
+    USI opval = ORSI (SLLSI (ZEXTSISI (FLD (f_imm24)), 7), 0x80000000);
+    current_cpu->h_ar_set (FLD (f_An), opval);
+    if (UNLIKELY(current_cpu->trace_result_p))
+      current_cpu->trace_stream << "ar" << '[' << FLD (f_An) << ']' << ":=0x" << hex << opval << dec << "  ";
+  }
+}
+
+  current_cpu->done_insn (npc, status);
+  return status;
+#undef FLD
+}
+
+// ********** moveai: moveai ${An},#${imm24}
+
+sem_status
+ubicom32_sem_moveai (ubicom32bf_cpu* current_cpu, ubicom32_scache* sem)
+{
+#define FLD(f) abuf->fields.sfmt_moveaih.f
+  sem_status status = SEM_STATUS_NORMAL;
+  ubicom32_scache* abuf = sem;
+  PCADDR pc = abuf->addr;
+  PCADDR npc = pc + 4;
+
+{
+  {
+    USI opval = SLLSI (ZEXTSISI (FLD (f_imm24)), 7);
+    current_cpu->h_ar_set (FLD (f_An), opval);
+    if (UNLIKELY(current_cpu->trace_result_p))
+      current_cpu->trace_stream << "ar" << '[' << FLD (f_An) << ']' << ":=0x" << hex << opval << dec << "  ";
+  }
+}
+
+  current_cpu->done_insn (npc, status);
+  return status;
+#undef FLD
+}
+
 // ********** nop-insn: __nop__
 
 sem_status
@@ -145751,26 +145801,6 @@ current_cpu->unused_insn ();
 
 sem_status
 ubicom32_sem_unused_17 (ubicom32bf_cpu* current_cpu, ubicom32_scache* sem)
-{
-#define FLD(f) abuf->fields.fmt_empty.f
-  sem_status status = SEM_STATUS_NORMAL;
-  ubicom32_scache* abuf = sem;
-  PCADDR pc = abuf->addr;
-  PCADDR npc = pc + 4;
-
-{
-current_cpu->unused_insn ();
-}
-
-  current_cpu->done_insn (npc, status);
-  return status;
-#undef FLD
-}
-
-// ********** unused.1D: __unused__1D
-
-sem_status
-ubicom32_sem_unused_1D (ubicom32bf_cpu* current_cpu, ubicom32_scache* sem)
 {
 #define FLD(f) abuf->fields.fmt_empty.f
   sem_status status = SEM_STATUS_NORMAL;

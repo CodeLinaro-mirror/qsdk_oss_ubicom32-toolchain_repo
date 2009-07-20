@@ -2863,6 +2863,8 @@ ubicom32_idesc ubicom32_idesc::idesc_table[UBICOM32_INSN_UNUSED_DSP_1F + 1] =
   { ubicom32_sem_and_2_d_indirect_with_post_increment_2_s1_indirect_with_pre_increment_2, "AND_2_D_INDIRECT_WITH_POST_INCREMENT_2_S1_INDIRECT_WITH_PRE_INCREMENT_2", UBICOM32_INSN_AND_2_D_INDIRECT_WITH_POST_INCREMENT_2_S1_INDIRECT_WITH_PRE_INCREMENT_2, { 0, (1<<MACH_BASE) } },
   { ubicom32_sem_and_2_d_indirect_with_pre_increment_2_s1_indirect_with_pre_increment_2, "AND_2_D_INDIRECT_WITH_PRE_INCREMENT_2_S1_INDIRECT_WITH_PRE_INCREMENT_2", UBICOM32_INSN_AND_2_D_INDIRECT_WITH_PRE_INCREMENT_2_S1_INDIRECT_WITH_PRE_INCREMENT_2, { 0, (1<<MACH_BASE) } },
   { ubicom32_sem_x_invalid, "X_INVALID", UBICOM32_INSN_X_INVALID, { 0|(1<<CGEN_INSN_VIRTUAL), (1<<MACH_BASE) } },
+  { ubicom32_sem_moveaih, "MOVEAIH", UBICOM32_INSN_MOVEAIH, { 0, (1<<MACH_UBICOM32_NEWMOVEAISIMULATE) } },
+  { ubicom32_sem_moveai, "MOVEAI", UBICOM32_INSN_MOVEAI, { 0, (1<<MACH_UBICOM32_OLDMOVEAI) } },
   { ubicom32_sem_nop_insn, "NOP_INSN", UBICOM32_INSN_NOP_INSN, { 0, (1<<MACH_BASE) } },
   { ubicom32_sem_jmpcc, "JMPCC", UBICOM32_INSN_JMPCC, { 0|(1<<CGEN_INSN_COND_CTI), (1<<MACH_BASE) } },
   { ubicom32_sem_call, "CALL", UBICOM32_INSN_CALL, { 0|(1<<CGEN_INSN_UNCOND_CTI), (1<<MACH_BASE) } },
@@ -2884,7 +2886,6 @@ ubicom32_idesc ubicom32_idesc::idesc_table[UBICOM32_INSN_UNUSED_DSP_1F + 1] =
   { ubicom32_sem_unused_03, "UNUSED_03", UBICOM32_INSN_UNUSED_03, { 0|(1<<CGEN_INSN_NO_DIS), (1<<MACH_BASE) } },
   { ubicom32_sem_unused_07, "UNUSED_07", UBICOM32_INSN_UNUSED_07, { 0|(1<<CGEN_INSN_NO_DIS), (1<<MACH_BASE) } },
   { ubicom32_sem_unused_17, "UNUSED_17", UBICOM32_INSN_UNUSED_17, { 0|(1<<CGEN_INSN_NO_DIS), (1<<MACH_BASE) } },
-  { ubicom32_sem_unused_1D, "UNUSED_1D", UBICOM32_INSN_UNUSED_1D, { 0|(1<<CGEN_INSN_NO_DIS), (1<<MACH_BASE) } },
   { ubicom32_sem_unused_1F, "UNUSED_1F", UBICOM32_INSN_UNUSED_1F, { 0|(1<<CGEN_INSN_NO_DIS), (1<<MACH_BASE) } },
   { ubicom32_sem_unused_DSP_0c, "UNUSED_DSP_0C", UBICOM32_INSN_UNUSED_DSP_0C, { 0|(1<<CGEN_INSN_NO_DIS), (1<<MACH_BASE) } },
   { ubicom32_sem_unused_DSP_0d, "UNUSED_DSP_0D", UBICOM32_INSN_UNUSED_DSP_0D, { 0|(1<<CGEN_INSN_NO_DIS), (1<<MACH_BASE) } },
@@ -5857,6 +5858,8 @@ static void
 ubicom32_extract_sfmt_xor_2_d_indirect_with_post_increment_2_s1_indirect_with_pre_increment_2 (ubicom32_scache* abuf, ubicom32bf_cpu* current_cpu, PCADDR pc, ubicom32_insn_word base_insn, ubicom32_insn_word entire_insn);
 static void
 ubicom32_extract_sfmt_xor_2_d_indirect_with_pre_increment_2_s1_indirect_with_pre_increment_2 (ubicom32_scache* abuf, ubicom32bf_cpu* current_cpu, PCADDR pc, ubicom32_insn_word base_insn, ubicom32_insn_word entire_insn);
+static void
+ubicom32_extract_sfmt_moveaih (ubicom32_scache* abuf, ubicom32bf_cpu* current_cpu, PCADDR pc, ubicom32_insn_word base_insn, ubicom32_insn_word entire_insn);
 static void
 ubicom32_extract_sfmt_jmpcc (ubicom32_scache* abuf, ubicom32bf_cpu* current_cpu, PCADDR pc, ubicom32_insn_word base_insn, ubicom32_insn_word entire_insn);
 static void
@@ -52019,7 +52022,16 @@ ubicom32_scache::decode (ubicom32bf_cpu* current_cpu, PCADDR pc, ubicom32_insn_w
       case 1916 : /* fall through */
       case 1917 : /* fall through */
       case 1918 : /* fall through */
-      case 1919 : itype = UBICOM32_INSN_UNUSED_1D; ubicom32_extract_sfmt_prefetch_d_direct (this, current_cpu, pc, base_insn, entire_insn); goto done;
+      case 1919 :
+        {
+          unsigned int val = (((insn >> 27) & (1 << 0)));
+          switch (val)
+          {
+          case 0 : itype = UBICOM32_INSN_MOVEAI; ubicom32_extract_sfmt_moveaih (this, current_cpu, pc, base_insn, entire_insn); goto done;
+          case 1 : itype = UBICOM32_INSN_MOVEAIH; ubicom32_extract_sfmt_moveaih (this, current_cpu, pc, base_insn, entire_insn); goto done;
+          default : itype = UBICOM32_INSN_X_INVALID; ubicom32_extract_sfmt_empty (this, current_cpu, pc, base_insn, entire_insn);  goto done;
+          }
+        }
       case 1920 : /* fall through */
       case 1921 : /* fall through */
       case 1922 : /* fall through */
@@ -100933,6 +100945,37 @@ ubicom32_extract_sfmt_xor_2_d_indirect_with_pre_increment_2_s1_indirect_with_pre
         << " f_s2:0x" << hex << f_s2 << dec
         << " f_d_i4_2:0x" << hex << f_d_i4_2 << dec
         << " f_d_An:0x" << hex << f_d_An << dec
+        << endl;
+    }
+
+#undef FLD
+}
+
+void
+ubicom32_extract_sfmt_moveaih (ubicom32_scache* abuf, ubicom32bf_cpu* current_cpu, PCADDR pc, ubicom32_insn_word base_insn, ubicom32_insn_word entire_insn){
+    ubicom32_insn_word insn = entire_insn;
+#define FLD(f) abuf->fields.sfmt_moveaih.f
+    UINT f_imm23_21;
+    UINT f_An;
+    UINT f_o20_0;
+    UINT f_imm24;
+
+    f_imm23_21 = EXTRACT_LSB0_UINT (insn, 32, 26, 3);
+    f_An = EXTRACT_LSB0_UINT (insn, 32, 23, 3);
+    f_o20_0 = EXTRACT_LSB0_UINT (insn, 32, 20, 21);
+{
+  f_imm24 = ((f_o20_0) | (((f_imm23_21) << (21))));
+}
+
+  /* Record the fields for the semantic handler.  */
+  FLD (f_imm24) = f_imm24;
+  FLD (f_An) = f_An;
+  if (UNLIKELY(current_cpu->trace_extract_p))
+    {
+      current_cpu->trace_stream 
+        << "0x" << hex << pc << dec << " (sfmt_moveaih)\t"
+        << " f_imm24:0x" << hex << f_imm24 << dec
+        << " f_An:0x" << hex << f_An << dec
         << endl;
     }
 

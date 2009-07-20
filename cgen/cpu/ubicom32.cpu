@@ -11,7 +11,7 @@
   (comment "Ubicom IP")
   (default-alignment aligned)
   (insn-lsb0? #t)
-  (machs ip3035 ubicom32dsp ip3023compatibility ubicom32_ver4 ubicom32_ver5 ubicom32_oldmoveai ubicom32_newmoveai)
+  (machs ip3035 ubicom32dsp ip3023compatibility ubicom32_ver4 ubicom32_ver5 ubicom32_oldmoveai ubicom32_newmoveai ubicom32_newmoveaisimulate)
   (isas ubicom32)
 )
 
@@ -379,7 +379,7 @@
    (ADDC      #x10) (SUB_2     #x11) (SUB_4     #x12) (SUBC      #x13)
    (PXBLEND   #x14) (PXVI      #x15) (PXADDS    #x16) (UNUSED_17 #x17) 
    (CMPI      #x18) (MOVEI     #x19) (JMP       #x1a) (CALL      #x1b) 
-   (MOVEAI    #x1c) (UNUSED_1d #x1d) (CALLI     #x1e) (UNUSED_1f #x1f) 
+   (MOVEAI    #x1c) (MOVEAIH   #x1d) (CALLI     #x1e) (UNUSED_1f #x1f) 
   )
 )
 
@@ -2796,17 +2796,6 @@
 )
 
 ; moveai
-(dni (moveai)
-     ("moveai An,#imm-24")
-     ((MACH ubicom32_oldmoveai))
-     ("moveai ${An},#${imm24}")
-     (+ OP_MOVEAI An imm24)
-     (sequence ()
-	       (set An (sll (zext SI imm24) 7)))
-     ()
-)
-
-; moveai
 (dni (moveai_v5)
      ("moveai An,#imm-25")
      ((MACH ubicom32_newmoveai))
@@ -2814,6 +2803,28 @@
      (+ OP_MOVEAI_MOVEAI An imm25)
      (sequence ()
 	       (set An (sll (zext SI imm25) 7)))
+     ()
+)
+
+; moveaiH
+(dni (moveaih)
+     ("moveaih An,#imm-24")
+     ((MACH ubicom32_newmoveaisimulate))
+     ("moveaih ${An},#${imm24}")
+     (+ OP_MOVEAIH An imm24)
+     (sequence ()
+	       (set An (or SI (sll (zext SI imm24) 7) (const #x80000000))))
+     ()
+)
+
+; moveai
+(dni (moveai)
+     ("moveai An,#imm-24")
+     ((MACH ubicom32_oldmoveai))
+     ("moveai ${An},#${imm24}")
+     (+ OP_MOVEAI An imm24)
+     (sequence ()
+	       (set An (sll (zext SI imm24) 7)))
      ()
 )
 
@@ -3565,7 +3576,7 @@
 ;(unused-op OP_UNUSED_15 x-op2 15)
 ;(unused-op OP_UNUSED_16 x-op2 16)
 (unused-op OP_UNUSED_17 x-op2 17)
-(unused-op OP_UNUSED_1d x-op2 1D)
+;(unused-op OP_UNUSED_1d x-op2 1D)
 (unused-op OP_UNUSED_1f x-op2 1F)
          
 (define-pmacro (unused-dsp opc opc2 code)

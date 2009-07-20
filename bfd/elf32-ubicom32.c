@@ -409,15 +409,29 @@ ubicom32_elf_relocate_hi24 (input_bfd, relhi, contents, value)
   insn = bfd_get_32 (input_bfd, contents + relhi->r_offset);
 
   value += relhi->r_addend;
-  if (value & 0x80000000) {
-    fprintf (stderr,"@@@: You are trying load the address of something at %08lx\n  This is >= 0x80000000 and the moveai instruction does not support it!\n",value);
-  }
-  value &= 0x7fffffff; /* zero off top bit of virtual address */
-  value >>= 7;
-  insn = (insn & ~0x071FFFFF);
 
-  insn |= (value & 0x1FFFFF);
-  insn |= (value & 0xe00000) << 3;
+  if ((elf_elfheader (input_bfd)->e_flags & 0xffff) < bfd_mach_ubicom32ver5)
+    {
+      /* We are dealing with Ubicom cpus that are version 4 or earlier. The moveai instruction assumes that the msb of the address is zero. */
+      if (value & 0x80000000)
+	fprintf (stderr,"@@@: You are trying load the address of something at %08lx\n  This is >= 0x80000000 and the moveai instruction does not support it!\n",value);
+
+      value &= 0x7fffffff; /* zero off top bit of virtual address */
+      value >>= 7;
+      insn = (insn & ~0x071FFFFF);
+      
+      insn |= (value & 0x1FFFFF);
+      insn |= (value & 0xe00000) << 3;
+    }
+  else
+    {
+      /* Cpu versions 5+. The address value is 25 bits in width. */
+      value >>= 7;
+      insn = (insn & ~0x0f1FFFFF);
+      
+      insn |= (value & 0x1FFFFF);
+      insn |= (value & 0x1e00000) << 3;
+    }
 
   bfd_put_32 (input_bfd, insn, contents + relhi->r_offset);
   return bfd_reloc_ok;

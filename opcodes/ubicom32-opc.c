@@ -3210,12 +3210,12 @@ static const CGEN_IFMT ifmt_sub_2_d_indirect_with_pre_increment_2_s1_indirect_wi
   32, 32, 0xff108710, { { F (F_OP1) }, { F (F_B15) }, { F (F_S2) }, { F (F_D_BIT10) }, { F (F_D_TYPE) }, { F (F_D_M) }, { F (F_D_I4_2) }, { F (F_D_AN) }, { F (F_S1_BIT10) }, { F (F_S1_TYPE) }, { F (F_S1_M) }, { F (F_S1_I4_2) }, { F (F_S1_AN) }, { 0 } }
 };
 
-static const CGEN_IFMT ifmt_moveai ATTRIBUTE_UNUSED = {
-  32, 32, 0xf8000000, { { F (F_OP1) }, { F (F_AN) }, { F (F_IMM24) }, { 0 } }
-};
-
 static const CGEN_IFMT ifmt_moveai_v5 ATTRIBUTE_UNUSED = {
   32, 32, 0xf0000000, { { F (F_OPMOVEAI) }, { F (F_AN) }, { F (F_IMM25) }, { 0 } }
+};
+
+static const CGEN_IFMT ifmt_moveaih ATTRIBUTE_UNUSED = {
+  32, 32, 0xf8000000, { { F (F_OP1) }, { F (F_AN) }, { F (F_IMM24) }, { 0 } }
 };
 
 static const CGEN_IFMT ifmt_nop_insn ATTRIBUTE_UNUSED = {
@@ -20897,17 +20897,23 @@ static const CGEN_OPCODE ubicom32_cgen_insn_opcode_table[MAX_INSNS] =
     { { MNEM, ' ', OP (D_I4_2), '(', OP (D_AN), ')', '+', '+', ',', OP (S1_I4_2), '(', OP (S1_AN), ')', '+', '+', ',', OP (S2), 0 } },
     & ifmt_sub_2_d_indirect_with_pre_increment_2_s1_indirect_with_pre_increment_2, { 0x42100210 }
   },
-/* moveai ${An},#${imm24} */
-  {
-    { 0, 0, 0, 0 },
-    { { MNEM, ' ', OP (AN), ',', '#', OP (IMM24), 0 } },
-    & ifmt_moveai, { 0xe0000000 }
-  },
 /* moveai ${An},#${imm25} */
   {
     { 0, 0, 0, 0 },
     { { MNEM, ' ', OP (AN), ',', '#', OP (IMM25), 0 } },
     & ifmt_moveai_v5, { 0xe0000000 }
+  },
+/* moveaih ${An},#${imm24} */
+  {
+    { 0, 0, 0, 0 },
+    { { MNEM, ' ', OP (AN), ',', '#', OP (IMM24), 0 } },
+    & ifmt_moveaih, { 0xe8000000 }
+  },
+/* moveai ${An},#${imm24} */
+  {
+    { 0, 0, 0, 0 },
+    { { MNEM, ' ', OP (AN), ',', '#', OP (IMM24), 0 } },
+    & ifmt_moveaih, { 0xe0000000 }
   },
 /* __nop__ */
   {
@@ -21034,12 +21040,6 @@ static const CGEN_OPCODE ubicom32_cgen_insn_opcode_table[MAX_INSNS] =
     { 0, 0, 0, 0 },
     { { MNEM, 0 } },
     & ifmt_unused_01, { 0xb8000000 }
-  },
-/* __unused__1D */
-  {
-    { 0, 0, 0, 0 },
-    { { MNEM, 0 } },
-    & ifmt_unused_01, { 0xe8000000 }
   },
 /* __unused__1F */
   {

@@ -222,7 +222,7 @@ namespace ubicom32bf
       static const long CSR_PRIVILEGE_MASK = 1 << 21;
       static const long CSR_PREV_PRIVILEGE_MASK = 1 << 22;
 	    
-      static const long CSR_READ_ONLY_MASK = 0x0017dfff;
+      static const long CSR_READ_ONLY_MASK = 0x077dfff;
       USI  get_h_csr () const;
       USI  get_h_csr_c (int context) const;
       void set_h_csr (USI value);
