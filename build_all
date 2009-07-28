@@ -364,6 +364,8 @@ fi
 [ -z $SET_DATE ] || \
 Info "Date	= $SET_DATE"
 
+export LD_LIBRARY_PATH="$INSTALL/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+
 ######################################################################
 if $CONFIG_BUILD_UCLINUX_UCLIBC || $CONFIG_BUILD_LINUX_UCLIBC; then
 
