@@ -1333,9 +1333,10 @@ find_end_prologue (CORE_ADDR pc)
    found at PC.  */
 
 static CORE_ADDR
-ubicom32_skip_prologue (CORE_ADDR pc)
+ubicom32_skip_prologue (struct gdbarch *gdbarch, CORE_ADDR start_pc)
 {
-  return find_end_prologue (pc);
+  /* TOOD: make use of gdbarch? */
+  return find_end_prologue (start_pc);
 }
 
 /* Assuming NEXT_FRAME->prev is a dummy, return the frame ID of that
@@ -1735,7 +1736,8 @@ ubicom32_return_value (struct gdbarch *gdbarch, struct type *type,
    necessary, and store in LENPTR the size of the returned instruction.  */
 
 static const unsigned char *
-ubicom32_breakpoint_from_pc (CORE_ADDR *pcptr, int *lenptr)
+ubicom32_breakpoint_from_pc (struct gdbarch *gdbarch,
+			     CORE_ADDR *pcptr, int *lenptr)
 {
   /* BKPT instruction.  */
   static unsigned char breakpoint[] = { 0x00, 0x00, 0x38, 0x00 };
@@ -1752,7 +1754,8 @@ ubicom32_breakpoint_from_pc (CORE_ADDR *pcptr, int *lenptr)
    necessary, and store in LENPTR the size of the returned instruction.  */
 
 static const unsigned char *
-ubicom32_software_breakpoint_from_pc (CORE_ADDR *pcptr, int *lenptr)
+ubicom32_software_breakpoint_from_pc (struct gdbarch *gdbarch,
+				      CORE_ADDR *pcptr, int *lenptr)
 {
   /* Software Breakpoint 'instruction' (not actually a valid
    * instruction). Note that this used to be 0xaabbccdd, but in the mach

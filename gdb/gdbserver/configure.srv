@@ -160,6 +160,12 @@ case "${target}" in
   spu*-*-*)		srv_regobj=reg-spu.o
 			srv_tgtobj="spu-low.o"
 			;;
+  ubicom32-*)		srv_regobj=reg-ubicom32-uclinux.o
+			srv_tgtobj="linux-low.o linux-ubicom32-low.o"
+			srv_linux_usrregs=yes
+			srv_linux_regsets=yes
+			srv_linux_thread_db=yes
+			;;
   x86_64-*-linux*)	srv_regobj=reg-x86-64-linux.o
 			srv_tgtobj="linux-low.o linux-x86-64-low.o i387-fp.o"
 			srv_linux_regsets=yes
@@ -173,12 +179,6 @@ case "${target}" in
   xtensa*-*-linux*)	srv_regobj=reg-xtensa.o
 			srv_tgtobj="linux-low.o linux-xtensa-low.o"
 			srv_linux_regsets=yes
-			;;
-  ubicom32-*)		srv_regobj=reg-ubicom32-uclinux.o
-			srv_tgtobj="linux-low.o linux-ubicom32-low.o"
-			srv_linux_usrregs=yes
-			srv_linux_regsets=yes
-			srv_linux_thread_db=yes
 			;;
   *)			echo "Error: target not supported by gdbserver."
 			exit 1
