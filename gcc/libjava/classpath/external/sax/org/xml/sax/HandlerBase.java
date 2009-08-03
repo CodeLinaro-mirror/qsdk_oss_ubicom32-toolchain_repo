@@ -1,7 +1,7 @@
 // SAX default handler base class.
 // http://www.saxproject.org
 // No warranty; no copyright -- use this as you will.
-// $Id$
+// $Id: HandlerBase.java,v 1.1 2004/12/23 22:38:42 mark Exp $
 
 package org.xml.sax;
 

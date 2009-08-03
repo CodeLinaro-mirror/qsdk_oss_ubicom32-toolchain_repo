@@ -1,3 +1,27 @@
+2009-07-22  Release Manager
+
+	* GCC 4.4.1 released.
+
+2009-07-17  Kai Tietz  <kai.tietz@onevision.com>
+
+        * configure.ac: Add rule for mingw targets to add -DGC_BUILD=1 to
+        cflags.
+        * configure: Regenerated.
+
+2009-04-21  Release Manager
+
+	* GCC 4.4.0 released.
+
+2009-03-01  Ralf Wildenhues  <Ralf.Wildenhues@gmx.de>
+
+	* configure: Regenerate.
+
+2009-02-09  Mark Mitchell  <mark@codesourcery.com>
+
+	* Makefile.am (LTLDFLAGS): New variable.
+	(LINK): Use it.
+	* Makefile.in: Regenerated.
+
 2008-12-18  Ralf Wildenhues  <Ralf.Wildenhues@gmx.de>
 
 	* configure: Regenerate.
