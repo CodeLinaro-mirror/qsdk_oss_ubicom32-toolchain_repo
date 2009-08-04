@@ -98,7 +98,7 @@ struct target_ops ubicom32_ops;
 struct target_ops ubicom32_core_ops;
 
 #define UBICOM32_FLASH_ADDR 0x20000000
-#define UBICOM32_FLASH_END 	0x2ffffffc
+#define UBICOM32_FLASH_END	0x2ffffffc
 #define UBICOM32_LOAD_BLOCK_SIZE 1024*2
 
 #define UBICOM32_PRAM_ADDR 0x40000000
@@ -169,10 +169,10 @@ swizzle_for_write_register (int regnum, const void *val)
     {
       ptr[i] = value[i];
     }
-  
+
   free(value);
-}  
-  
+}
+
 
 static void
 swizzled_supply_register (struct regcache *regcache, int regnum, const void *val)
@@ -188,7 +188,7 @@ swizzled_supply_register (struct regcache *regcache, int regnum, const void *val
 
   regcache_raw_supply(regcache, regnum, (const void *)value);
   free(value);
-}  
+}
 
 void
 toggleMtEn(void)
@@ -200,7 +200,7 @@ toggleMtEn(void)
   for(i=0; i< 8; i++)
     {
       int threadMask = 1 << i;
-      
+
       if(i == debuggerThreadNo)
 	continue;
 
@@ -220,20 +220,20 @@ toggleMtEn(void)
 	    {
 	      /* We have to toggle the mt_en bit to off */
 	      mainRegisters.globals.mt_en &= ~threadMask;
-	      
-	      ret = writeRegisters(i, 48, 
+
+	      ret = writeRegisters(i, 48,
 				   &mainRegisters.globals.mt_en, 1);
-	      
+
 	      /* turn mt_en for this thread back to on */
 	      mainRegisters.globals.mt_en |= threadMask;
-	      
-	      ret = writeRegisters(i, 48, 
+
+	      ret = writeRegisters(i, 48,
 				   &mainRegisters.globals.mt_en, 1);
 	    }
 	}
     }
 }
-	    
+
 static void
 set_thread (int th)
 {
@@ -271,9 +271,9 @@ ubicom32_open (char *args, int from_tty)
   if (remote_debug)
     {
       if (args)
-        printf_filtered ("ubicom32_open (%s)\n", args);
+	printf_filtered ("ubicom32_open (%s)\n", args);
       else
-        printf_filtered ("ubicom32_open ()\n");
+	printf_filtered ("ubicom32_open ()\n");
     }
 
   target_preopen (from_tty);
@@ -298,7 +298,7 @@ ubicom32_open (char *args, int from_tty)
    * Turn off the 2 wire interface if possible.
    */
   ret = turnOff2wire();
-  
+
 
   /* Attach to target.  */
   ret = ubicom32isp_attach ();
@@ -330,11 +330,11 @@ ubicom32_open (char *args, int from_tty)
 	}
     }
 
-  if (current_gdbarch == NULL) 
+  if (current_gdbarch == NULL)
     {
       gdbarch_info_init (&info);
       info.bfd_arch_info = bfd_scan_arch ("ubicom32");
-	  
+
       if (info.bfd_arch_info == NULL)
 	internal_error (__FILE__, __LINE__,
 			"set_architecture: bfd_scan_arch failed");
@@ -349,7 +349,7 @@ ubicom32_open (char *args, int from_tty)
 	  /* Architecture mismatch. We need to go find the "ubicom32dsp" arch. */
 	  gdbarch_info_init (&info);
 	  info.bfd_arch_info = bfd_scan_arch ("ubicom32");
-	      
+
 	  if (info.bfd_arch_info == NULL)
 	    internal_error (__FILE__, __LINE__,
 			    "set_architecture: bfd_scan_arch failed");
@@ -445,7 +445,7 @@ ubicom32_fetch_register (struct regcache *regcache, int regno)
   /* first supply the thread specific registers */
   for(i=0; i< perThreadRegs; i++)
     swizzled_supply_register(regcache, i, rptr++);
-  
+
   /* Now supply the global registers */
   perThreadRegs += (sizeof(ubicom32MainGlobalRegs_t)/4);
   rptr = (int *)&mainRegisters.globals;
@@ -486,13 +486,13 @@ ubicom32_core_open (char *args, int from_tty)
   if (remote_debug)
     {
       if (args)
-        printf_filtered ("ubicom32_core_open (%s)\n", args);
+	printf_filtered ("ubicom32_core_open (%s)\n", args);
       else
-        printf_filtered ("ubicom32_core_open ()\n");
+	printf_filtered ("ubicom32_core_open ()\n");
     }
 
   target_preopen (from_tty);
-  
+
   remote_ubicom32_state = UBICOM32_DETACHED;
 
   /* Open and read in the core file. */
@@ -512,7 +512,7 @@ ubicom32_core_open (char *args, int from_tty)
       /*
        * If it is a 5k corefile let the 5k functions deal with it and we are done.
        */
-      
+
       if(coreHeader.magic == 0x123455aa || coreHeader.magic == 0x123455ab)
 	{
 	  extern void ubicom32v3_core_open(char *args, int from_tty);
@@ -533,7 +533,7 @@ ubicom32_core_open (char *args, int from_tty)
 
   /* read in the debuggerThreadNo */
   (void) fread(&debuggerThreadNo, 1, 4, fp);
-  
+
   /* read in the flashSecorSize */
   (void) fread(&flashSectorSize, 1, 4, fp);
 
@@ -582,7 +582,7 @@ ubicom32_core_open (char *args, int from_tty)
 
   /* read in register data from the core */
   (void) fread(&mainRegisters, 1, sizeof(mainRegisters), fp);
-  
+
   /* malloc space for hrts and read in the data */
   ubicom32_core.hrts = malloc(512);
   if(ubicom32_core.hrts == NULL)
@@ -597,7 +597,7 @@ ubicom32_core_open (char *args, int from_tty)
 
   /*read data memory size */
   (void) fread(&ubicom32_core.data_size, 1, 4, fp);
-    
+
   /* malloc space for it */
   ubicom32_core.data_mem = malloc(ubicom32_core.data_size);
   if(ubicom32_core.data_mem == NULL)
@@ -609,10 +609,10 @@ ubicom32_core_open (char *args, int from_tty)
 
   /*read data memory */
   (void) fread(ubicom32_core.data_mem, 1, ubicom32_core.data_size, fp);
-  
+
   /*read pram memory size */
   (void) fread(&ubicom32_core.pram_size, 1, 4, fp);
-    
+
   /* malloc space for it */
   ubicom32_core.pram_mem = malloc(ubicom32_core.pram_size);
   if(ubicom32_core.pram_mem == NULL)
@@ -624,10 +624,10 @@ ubicom32_core_open (char *args, int from_tty)
 
   /*read pram memory */
   (void) fread(ubicom32_core.pram_mem, 1, ubicom32_core.pram_size, fp);
-  
+
   /*read sdram memory size */
   (void) fread(&ubicom32_core.sdram_size, 1, 4, fp);
-    
+
   /* malloc space for it */
   ubicom32_core.sdram_mem = malloc(ubicom32_core.sdram_size);
   if(ubicom32_core.sdram_mem == NULL)
@@ -639,7 +639,7 @@ ubicom32_core_open (char *args, int from_tty)
 
   /*read sdram memory */
   (void) fread(ubicom32_core.sdram_mem, 1, ubicom32_core.sdram_size, fp);
-  
+
   /* reload the dynamic_non_volatile_block */
   /* read the dynamic block begin address */
   (void) fread(&dyn_begin, 1, 4, fp);
@@ -654,11 +654,11 @@ ubicom32_core_open (char *args, int from_tty)
 
   fclose(fp);
 
-  if (current_gdbarch == NULL) 
+  if (current_gdbarch == NULL)
     {
       gdbarch_info_init (&info);
       info.bfd_arch_info = bfd_scan_arch ("ubicom32");
-      
+
       if (info.bfd_arch_info == NULL)
 	internal_error (__FILE__, __LINE__,
 			"set_architecture: bfd_scan_arch failed");
@@ -673,7 +673,7 @@ ubicom32_core_open (char *args, int from_tty)
 	  /* Architecture mismatch. We need to go find the "ubicom32dsp" arch. */
 	  gdbarch_info_init (&info);
 	  info.bfd_arch_info = bfd_scan_arch ("ubicom32");
-	      
+
 	  if (info.bfd_arch_info == NULL)
 	    internal_error (__FILE__, __LINE__,
 			    "set_architecture: bfd_scan_arch failed");
@@ -732,10 +732,10 @@ ubicom32_attach (char *args, int from_tty)
   remote_ubicom32_state = UBICOM32_STOPPED;
   set_thread(currentThread +1);
 
-  if (current_gdbarch == NULL) 
+  if (current_gdbarch == NULL)
     {
       info.bfd_arch_info = bfd_scan_arch ("ubicom32");
-      
+
       if (info.bfd_arch_info == NULL)
 	internal_error (__FILE__, __LINE__,
 			"set_architecture: bfd_scan_arch failed");
@@ -750,7 +750,7 @@ ubicom32_attach (char *args, int from_tty)
 	  /* Architecture mismatch. We need to go find the "ubicom32dsp" arch. */
 	  gdbarch_info_init (&info);
 	  info.bfd_arch_info = bfd_scan_arch ("ubicom32");
-	      
+
 	  if (info.bfd_arch_info == NULL)
 	    internal_error (__FILE__, __LINE__,
 			    "set_architecture: bfd_scan_arch failed");
@@ -758,7 +758,7 @@ ubicom32_attach (char *args, int from_tty)
 	}
     }
 }
-  
+
 /* ubicom32_core_detach.
    Detach from core.  */
 static void
@@ -787,7 +787,7 @@ ubicom32_detach (char *args, int from_tty)
 	  /* Time to ship out this block */
 	  ret = ubicom32WriteFlashBlock(fBlock);
 	}
-      
+
       fBlock = fBlock->next;
     }
 
@@ -811,7 +811,7 @@ ubicom32_detach (char *args, int from_tty)
 
       fBlock = next;
     }
-  
+
   firstFlashBlock = lastFlashBlock = NULL;
 
   toggleMtEn();
@@ -948,7 +948,7 @@ ubicom32_wait (ptid_t ptid, struct target_waitstatus *status)
 
   status->kind = TARGET_WAITKIND_EXITED;
   status->value.integer = 0;
-  
+
   if(remote_ubicom32_state == UBICOM32_STEPPING_PROBLEMS)
     {
       /* single stepping was attempted on a suspended thread */
@@ -968,11 +968,11 @@ ubicom32_wait (ptid_t ptid, struct target_waitstatus *status)
     {
       /* set the PC to target_pc */
       mask = 1 << currentThread;
-      writeRegisters(stepinterpret.stepping_thread, 34, 
+      writeRegisters(stepinterpret.stepping_thread, 34,
 		     &stepinterpret.target1_pc, 1);
 
       stepinterpret.current_pc += 4;
-      writeRegisters(stepinterpret.stepping_thread, (16 + stepinterpret.address_register), 
+      writeRegisters(stepinterpret.stepping_thread, (16 + stepinterpret.address_register),
 		     &stepinterpret.current_pc, 1);
 
       ret = createTpacketMP((unsigned char *)mpTpacketRegs, ubicom32_current_thread-1);
@@ -983,7 +983,7 @@ ubicom32_wait (ptid_t ptid, struct target_waitstatus *status)
 	  signal (SIGINT, prev_sigint);
 	  return null_ptid;
 	}
-  
+
       swizzled_supply_register(current_regcache, 0, &mainRegisters.tRegs[currentThread].dr[0]);
       swizzled_supply_register(current_regcache, 21, &mainRegisters.tRegs[currentThread].ar[5]);
       swizzled_supply_register(current_regcache, 22, &mainRegisters.tRegs[currentThread].ar[6]);
@@ -993,17 +993,17 @@ ubicom32_wait (ptid_t ptid, struct target_waitstatus *status)
       swizzled_supply_register(current_regcache, 45, &mainRegisters.globals.mt_active);
       swizzled_supply_register(current_regcache, 47, &mainRegisters.globals.mt_dbg_active);
       swizzled_supply_register(current_regcache, 48, &mainRegisters.globals.mt_en);
-      
+
       /* We have to toggle the mt_en bit to off */
       mainRegisters.globals.mt_en &= ~mask;
-      
-      ret = writeRegisters(currentThread, 48, 
+
+      ret = writeRegisters(currentThread, 48,
 			   &mainRegisters.globals.mt_en, 1);
-      
+
       /* turn mt_en for this thread back to on */
       mainRegisters.globals.mt_en |= mask;
-      
-      ret = writeRegisters(currentThread, 48, 
+
+      ret = writeRegisters(currentThread, 48,
 			   &mainRegisters.globals.mt_en, 1);
 
       status->kind = TARGET_WAITKIND_STOPPED;
@@ -1064,7 +1064,7 @@ ubicom32_wait (ptid_t ptid, struct target_waitstatus *status)
 	  signal (SIGINT, prev_sigint);
 	  return null_ptid;
 	}
-  
+
       switch(remote_ubicom32_state)
 	{
 	case UBICOM32_STEP_INTERPRET_JMP:
@@ -1087,7 +1087,7 @@ ubicom32_wait (ptid_t ptid, struct target_waitstatus *status)
 	  {
 	    /* Need to fix the address register */
 	    stepinterpret.current_pc += 4;
-	    writeRegisters(stepinterpret.stepping_thread, (16 + stepinterpret.address_register), 
+	    writeRegisters(stepinterpret.stepping_thread, (16 + stepinterpret.address_register),
 			   &stepinterpret.current_pc, 1);
 
 	    break;
@@ -1119,14 +1119,14 @@ ubicom32_wait (ptid_t ptid, struct target_waitstatus *status)
 
 	  /* We have to toggle the mt_en bit to off */
 	  mainRegisters.globals.mt_en &= ~mask;
-	  
-	  ret = writeRegisters(ubicom32_current_thread-1, 48, 
+
+	  ret = writeRegisters(ubicom32_current_thread-1, 48,
 			       &mainRegisters.globals.mt_en, 1);
-	  
+
 	  /* turn mt_en for this thread back to on */
 	  mainRegisters.globals.mt_en |= mask;
-	  
-	  ret = writeRegisters(ubicom32_current_thread-1, 48, 
+
+	  ret = writeRegisters(ubicom32_current_thread-1, 48,
 			       &mainRegisters.globals.mt_en, 1);
 	}
 
@@ -1145,7 +1145,7 @@ ubicom32_wait (ptid_t ptid, struct target_waitstatus *status)
 	case DCAPT_ERROR:
 	  {
 	    unsigned tnum = reason.status & 0x1f;
-	    
+
 	    printf_unfiltered("DCAPT error in thread %d at address 0x%08x\n", tnum, reason.addr);
 
 	    if (reason.status & (1 << 5)) {
@@ -1169,16 +1169,16 @@ ubicom32_wait (ptid_t ptid, struct target_waitstatus *status)
 	    status->kind = TARGET_WAITKIND_STOPPED;
 	    status->value.sig = TARGET_SIGNAL_STOP;
 	    remote_ubicom32_state = UBICOM32_DCAPT_ERROR;
-  	  }
+	  }
 	  break;
-	    
+
 	case PARITY_ERROR:
 	  printf_unfiltered("PARITY error at address 0x%08x\n", reason.addr);
 	  status->kind = TARGET_WAITKIND_STOPPED;
 	  status->value.sig = TARGET_SIGNAL_STOP;
 	  remote_ubicom32_state = UBICOM32_PARITY_ERROR;
 	  break;
-	  
+
 	default:
 	  status->kind = TARGET_WAITKIND_STOPPED;
 	  status->value.sig = TARGET_SIGNAL_TRAP;
@@ -1209,16 +1209,16 @@ ubicom32_resume (ptid_t ptid, int step, enum target_signal siggnal)
     printf_filtered ("ubicom32_resume\n");
 
   pc = read_pc();
- 
+
  //inferior_ptid = ptid;
 
   if (step)
     {
       int ret;
       thread_num = PIDGET (inferior_ptid);
-      
+
       set_thread(thread_num);
-      
+
       /* we are single stepping the main processor */
       if(mainRegisters.globals.mt_dbg_active&mask)
 	{
@@ -1238,20 +1238,20 @@ ubicom32_resume (ptid_t ptid, int step, enum target_signal siggnal)
 	}
       if(remote_ubicom32_state == UBICOM32_STEPPING_PROBLEMS)
 	return;
-      
+
       if(0x20000000 <= pc && pc < 0x20000000 + flashSize)
 	{
 	  /* This is a flash address */
 	  unsigned int blockNo = pc & ~(flashSectorSize-1);
-	  
+
 	  while(fBlock)
 	    {
 	      if(fBlock->blockNumber == blockNo)
 		break;
-	      
+
 	      fBlock = fBlock->next;
 	    }
-	  
+
 	  if(fBlock)
 	    {
 	      unsigned int i;
@@ -1259,20 +1259,20 @@ ubicom32_resume (ptid_t ptid, int step, enum target_signal siggnal)
 	      for(i=0; i< fBlock->numRemoveBPs; i++)
 		if(fBlock->breakpointRemoveList[i] == (unsigned int)pc)
 		  break;
-	      
+
 	      if(i < fBlock->numRemoveBPs)
 		{
 		  if(single_step_buffer_address)
 		    {
-		      unsigned char *cptr  = 
+		      unsigned char *cptr  =
 			(char *) &fBlock->code[(fBlock->breakpointRemoveList[i] & (flashSectorSize -1))/sizeof(unsigned int)];
-		      
+
 		      unsigned int insn = cptr[0] <<24 | cptr[1] << 16 | cptr[2] << 8 | cptr[3];
-		      
+
 		      unsigned char base_opcode = (cptr[0] >> 3) & 0x1f;
 		      stepinterpret.current_pc = (unsigned int )pc;
 		      stepinterpret.stepping_thread = currentThread;
-		      
+
 		      /* analyze the instruction */
 		      switch(base_opcode)
 			{
@@ -1281,7 +1281,7 @@ ubicom32_resume (ptid_t ptid, int step, enum target_signal siggnal)
 			    /* jump conditionals */
 			    int offset = (insn & 0x1fffff)<<2;
 			    ;
-			    if (insn & 0x00400000) 
+			    if (insn & 0x00400000)
 			      {
 				/* set up a negative number */
 				offset |= 0xff800000;
@@ -1321,28 +1321,28 @@ ubicom32_resume (ptid_t ptid, int step, enum target_signal siggnal)
 			    break;
 			  }
 			}
-		      
+
 		      if(remote_ubicom32_state != UBICOM32_STEP_INTERPRET_CALL)
 			{
 			  /* load the single step buffer with this instruction */
 			  (void) ubicom32_write_bytes(single_step_buffer_address, cptr, 4);
-			  
+
 			  /* we have to change this threads pc to point to the single step buffer */
-			  ret = writeRegisters(currentThread, 34, 
+			  ret = writeRegisters(currentThread, 34,
 					       &single_step_buffer_address, 1);
-			  
+
 			  /* We have to toggle the mt_en bit to off */
 			  mainRegisters.globals.mt_en &= ~mask;
-			  
-			  ret = writeRegisters(thread_num, 48, 
+
+			  ret = writeRegisters(thread_num, 48,
 					       &mainRegisters.globals.mt_en, 1);
-			  
+
 			  /* turn mt_en for this thread back to on */
 			  mainRegisters.globals.mt_en |= mask;
-			  
-			  ret = writeRegisters(thread_num, 48, 
+
+			  ret = writeRegisters(thread_num, 48,
 					       &mainRegisters.globals.mt_en, 1);
-			  
+
 			  /* force the single step */
 			  ret = singleStep(currentThread);
 			}
@@ -1352,19 +1352,19 @@ ubicom32_resume (ptid_t ptid, int step, enum target_signal siggnal)
 		  /* We have to update the flash so step can happen */
 		  /* Time to ship out this block */
 		  ret = ubicom32WriteFlashBlock(fBlock);
-		  
+
 		  fBlock = firstFlashBlock;
-		  
+
 		      /* We have to toggle the mt_en bit to off */
 		  mainRegisters.globals.mt_en &= ~mask;
 
-		  ret = writeRegisters(thread_num, 48, 
+		  ret = writeRegisters(thread_num, 48,
 				       &mainRegisters.globals.mt_en, 1);
 
 		  /* turn mt_en for this thread back to on */
 		  mainRegisters.globals.mt_en |= mask;
 
-		  ret = writeRegisters(thread_num, 48, 
+		  ret = writeRegisters(thread_num, 48,
 				       &mainRegisters.globals.mt_en, 1);
 		}
 	    }
@@ -1429,13 +1429,13 @@ ubicom32_read_bytes (CORE_ADDR address, char *buffer, int length)
     }
   else
     leadBytes =0;
-  
+
   leadAddr = truncAddress;
-		
+
   endAddr = address + length;
   endBytes = endAddr & 0x3;
   endAddr &= ~0x3;
-		
+
   midBytes = length - endBytes;
   midAddr = address;
 
@@ -1443,7 +1443,7 @@ ubicom32_read_bytes (CORE_ADDR address, char *buffer, int length)
 
   if(leadBytes)
     toReadWords++;
-  
+
   if(endBytes)
     toReadWords++;
 
@@ -1477,9 +1477,9 @@ ubicom32_read_bytes (CORE_ADDR address, char *buffer, int length)
 	     fBlock->breakpointRemoveList[i] < blockEnd)
 	    {
 	      /* This location is in the block and we need to replace it with data from the code block */
-	      unsigned char *opcode = 
+	      unsigned char *opcode =
 		(unsigned char *)&fBlock->code[(fBlock->breakpointRemoveList[i] & (flashSectorSize -1))/sizeof(unsigned int)];
-	      unsigned char *fixLocation = 
+	      unsigned char *fixLocation =
 		&recvBuffer[fBlock->breakpointRemoveList[i] - leadAddr];
 
 	      fixLocation[0] = opcode[3];
@@ -1556,13 +1556,13 @@ ubicom32_verify_bytes (CORE_ADDR address, char *buffer, int length)
       length -= leadBytes;
       address = truncAddress + 4;
     }
-  
+
   leadAddr = truncAddress;
-		
+
   endAddr = address + length;
   endBytes = endAddr & 0x3;
   endAddr &= ~0x3;
-		
+
   midBytes = length - endBytes;
   midAddr = address;
 
@@ -1572,7 +1572,7 @@ ubicom32_verify_bytes (CORE_ADDR address, char *buffer, int length)
   if(leadBytes)
     {
       // Misaligned start. Deal with it by first backing up the address to nearest
-      // Go read 4 bytes from the backed up address 
+      // Go read 4 bytes from the backed up address
       switch (leadAddr >> 28)
 	{
 	  case 0x2:
@@ -1582,26 +1582,26 @@ ubicom32_verify_bytes (CORE_ADDR address, char *buffer, int length)
 	  default:
 	    printf_unfiltered("unknown address: 0x%08x\n", leadAddr);
 	}
-		    
+
       for(i=0; i<leadBytes; i++)
 	{
 	  if (cptr[leadIndex--] != (unsigned char) *buffer++)
 	    return -1;
 	}
     }
-		    
+
   // Deal with the midsection if any
   if(midBytes)
     {
       if (crcPgmMemory(midAddr, toVerifyWords, (int *)buffer) != 0)
-        return -1;
+	return -1;
       buffer += midBytes;
     }
-  
+
   if(endBytes)
     {
       // trailing cruft to deal with
-      // Go read 4 bytes from the backed up end address 
+      // Go read 4 bytes from the backed up end address
       switch (endAddr >> 28)
 	{
 	  case 0x2:
@@ -1610,7 +1610,7 @@ ubicom32_verify_bytes (CORE_ADDR address, char *buffer, int length)
 	  default:
 	    printf_unfiltered("unknown address: 0x%08x\n", endAddr);
 	}
-      
+
       for(i=0; i< endBytes; i++)
 	{
 	  if (cptr[3-i] != (unsigned char) *buffer++)
@@ -1652,7 +1652,7 @@ ubicom32_xfer_memory (CORE_ADDR mem_addr, gdb_byte *buffer, int mem_len,
   // Check if we got a valid address
   if(targ_addr >= bounds[numBoundsEntries-1].upper)
     {
-      // address is too high 
+      // address is too high
       return 0;
     }
 
@@ -1709,7 +1709,7 @@ ubicom32_core_xfer_memory (CORE_ADDR mem_addr, gdb_byte *buffer, int mem_len,
   // Check if we got a valid address
   if(targ_addr >= bounds[numBoundsEntries-1].upper)
     {
-      // address is too high 
+      // address is too high
       return 0;
     }
 
@@ -1737,7 +1737,7 @@ ubicom32_core_xfer_memory (CORE_ADDR mem_addr, gdb_byte *buffer, int mem_len,
   index = targ_addr -= bounds[res].lower;
   switch_res = res;
   res = targ_len;
-  
+
   switch(switch_res)
     {
     case 0:
@@ -1840,13 +1840,13 @@ ubicom32_hw_mon (char *args, int from_tty)
 	  unsigned int threadNo = (resBuf[i]>>26)&0xf;
 
 	  switch ((resBuf[i] &0x03000000)>>24) {
-	  case 1: 
+	  case 1:
 	    pc |= 0x3c000000;
 	    break;
-	  case 2: 
+	  case 2:
 	    pc |= 0x40000000;
 	    break;
-	  case 3: 
+	  case 3:
 	    pc |= 0x60000000;
 	    break;
 	  }
@@ -1855,7 +1855,7 @@ ubicom32_hw_mon (char *args, int from_tty)
 	    printf("Thread # %d at pc 0x%08x Valid\n", threadNo, pc);
 	  else
 	    printf("Thread # %d at pc 0x%08x Cancelled\n", threadNo, pc);
-	} 
+	}
       else
 	{
 	  unsigned int pc = ((resBuf[i] &0x03000000)<<6)|((resBuf[i] &0x00ffffff)<<2);
@@ -1864,7 +1864,7 @@ ubicom32_hw_mon (char *args, int from_tty)
 	    printf("Thread # %d at pc 0x%08x Valid\n", threadNo, pc);
 	  else
 	    printf("Thread # %d at pc 0x%08x Cancelled\n", threadNo, pc);
-	} 
+	}
     }
 }
 
@@ -1877,7 +1877,7 @@ ubicom32_hw_mon_sample (char *args, int from_tty)
   unsigned int numEntries;
   unsigned int threadNo;
   unsigned int pc;
- 
+
   numEntries = 2;
 
   /* we are going to grab a 1000 samples every 10ms */
@@ -1920,15 +1920,15 @@ ubicom32_hw_mon_sample (char *args, int from_tty)
 	  pc = ((sample_buffer[i][0] & 0x00ffffff)<<2);
 	  threadNo = (sample_buffer[i][0]>>26)&0xf;
 
-	  switch ((sample_buffer[i][0] &0x03000000)>>24) 
+	  switch ((sample_buffer[i][0] &0x03000000)>>24)
 	    {
-	    case 1: 
+	    case 1:
 	      pc |= 0x3c000000;
 	      break;
-	    case 2: 
+	    case 2:
 	      pc |= 0x40000000;
 	      break;
-	    case 3: 
+	    case 3:
 	      pc |= 0x60000000;
 	      break;
 	    }
@@ -1938,7 +1938,7 @@ ubicom32_hw_mon_sample (char *args, int from_tty)
 	  threadNo = (sample_buffer[i][0]>>26)&0x7;
 	  pc = ((sample_buffer[i][0] &0x03000000)<<6)|((sample_buffer[i][0] &0x00ffffff)<<2);
 	}
-      
+
       if(sample_buffer[i][0] == 0xdeadbeef) {
 	printf("Sample #%d Dead threads\n", i);
 	continue;
@@ -1952,15 +1952,15 @@ ubicom32_hw_mon_sample (char *args, int from_tty)
 	  pc = ((sample_buffer[i][1] &0x00ffffff)<<2);
 	  threadNo = (sample_buffer[i][1]>>26)&0xf;
 
-	  switch ((sample_buffer[i][1] &0x03000000)>>24) 
+	  switch ((sample_buffer[i][1] &0x03000000)>>24)
 	    {
-	    case 1: 
+	    case 1:
 	      pc |= 0x3c000000;
 	      break;
-	    case 2: 
+	    case 2:
 	      pc |= 0x40000000;
 	      break;
-	    case 3: 
+	    case 3:
 	      pc |= 0x60000000;
 	      break;
 	    }
@@ -1976,7 +1976,7 @@ ubicom32_hw_mon_sample (char *args, int from_tty)
       else
 	printf("Thread # %d at pc 0x%08x Cancelled\n", threadNo, pc);
 
-    } 
+    }
 }
 
 /* ubicom32_reset.  */
@@ -2055,9 +2055,9 @@ ubicom32_kill (void)
 /* ubicom32_show_load_progress_default.  */
 static void
 ubicom32_show_load_progress_default (const char *section,
-			    unsigned int section_sent, 
-			    unsigned int section_size, 
-			    unsigned int total_sent, 
+			    unsigned int section_sent,
+			    unsigned int section_size,
+			    unsigned int total_sent,
 			    unsigned int total_size)
 {
   static int progress;
@@ -2073,7 +2073,7 @@ ubicom32_show_load_progress_default (const char *section,
       gdb_flush (gdb_stdout);
       progress ++;
     }
-  
+
   if (total_sent == total_size)
     {
       putchar_unfiltered ('\n');
@@ -2150,7 +2150,7 @@ ubicom32_load (char *file, int from_tty)
 
       fBlock = next;
     }
-  
+
   firstFlashBlock = lastFlashBlock = NULL;
 
   /* Force the bootkernel to run */
@@ -2184,7 +2184,7 @@ ubicom32_load (char *file, int from_tty)
   /* see if we can use the new download mechanism. */
   if((dkmajor >2) || ((dkmajor == 2) && (dkunique >= 5)))
     {
-      /* 
+      /*
        * Scan through the sections looking for the .downloder section. We better find it
        * because without it we are not going to be able to download any code to the board.
        */
@@ -2195,12 +2195,12 @@ ubicom32_load (char *file, int from_tty)
 	  int sec;
 	  unsigned int section_last_address;
 	  size_t len;
-	  
+
 	  if(strcmp(s->name, ".downloader"))
 	    {
 	      continue;
 	    }
-	  
+
 	  useNewDownloadMethod = 1;
 	  break;
 	}
@@ -2223,7 +2223,7 @@ ubicom32_load (char *file, int from_tty)
 
 	    /* read in the data size bytes at a time from the section */
 	    bfd_get_section_contents (loadfile_bfd, s, data, offs, size);
-	  
+
 	    addr = s->vma + offs;
 
 	    myaddr = addr;
@@ -2235,12 +2235,12 @@ ubicom32_load (char *file, int from_tty)
 	    if (memcmp (data, verifybuf, transfer) != 0)
 	      {
 		printf_unfiltered ("error: verify: data does not match!\n");
-		printf_unfiltered ("Data in block starting at 0x%lx length %d\n", 
+		printf_unfiltered ("Data in block starting at 0x%lx length %d\n",
 				   addr, transfer);
 		free (data);
 		return ;
 	      }
-	  
+
 	    offs += transfer;
 	    length -= transfer;
 	  }
@@ -2267,7 +2267,7 @@ ubicom32_load (char *file, int from_tty)
 	    ubicom32_reset(0,0);
 	    return;
 	  }
-      
+
 	ret = setupForDownload();
       }
     }
@@ -2392,13 +2392,13 @@ ubicom32_load (char *file, int from_tty)
       total_length += length;
       section_last_address = length + s->lma;
       section_last_address +=3;
-      
+
       /* round up the last address */
       section_last_address &= ~0x3;
 
       if(section_last_address > last_address)
 	last_address = section_last_address;
-      
+
       if(s->lma < first_address)
 	first_address = s->lma;
     }
@@ -2438,7 +2438,7 @@ to download the \".protect\" section to flash.\n\n");
      This will block till the chip erase returns. */
   data[0] = 0;
   sprintf(data,"Begin Erase of non \".protect\" sections.\n\
-0x%lx length 0x%lx", first_address, last_address);
+0x%x length 0x%x", first_address, last_address);
   printf("%s\n", data);
 
   ret = eraseVerifyFlash(first_address, last_address, ubicom32_erase_progress_callback, NULL);
@@ -2463,7 +2463,7 @@ to download the \".protect\" section to flash.\n\n");
       if (remote_debug)
 	printf_filtered("%s: 0 / %ld\n", s->name, length);
       ubicom32_show_load_progress_default (s->name, 0, length, progress, total_length);
-      
+
       size = UBICOM32_LOAD_BLOCK_SIZE;
 
       offs = 0;
@@ -2474,7 +2474,7 @@ to download the \".protect\" section to flash.\n\n");
 
 	  /* read in the data size bytes at a time from the section */
 	  bfd_get_section_contents (loadfile_bfd, s, data, offs, size);
-	  
+
 	  addr = s->lma + offs;
 
 	  ubicom32_write_bytes(addr, data, size);
@@ -2506,7 +2506,7 @@ to download the \".protect\" section to flash.\n\n");
 
       if (remote_debug)
 	printf_filtered("%s: 0 / %ld\n", s->name, length);
-      
+
       size = UBICOM32_LOAD_BLOCK_SIZE;
 
       offs = 0;
@@ -2517,11 +2517,11 @@ to download the \".protect\" section to flash.\n\n");
 
 	  /* read in the data size bytes at a time from the section */
 	  bfd_get_section_contents (loadfile_bfd, s, data, offs, size);
-	  
+
 	  addr = s->lma + offs;
 
 	  if (common_verify_bytes(addr, data, size) < 0)
-            printf_unfiltered("verify error in section %s (0x%08lx - 0x%08lx)\n", s->name, addr, addr + size);
+	    printf_unfiltered("verify error in section %s (0x%08lx - 0x%08lx)\n", s->name, addr, addr + size);
 
 	  offs += size;
 	  length -= size;
@@ -2659,16 +2659,16 @@ ubicom32_load_protect (char *arg, int from_tty)
       total_length += length;
       section_last_address = length + s->lma;
       section_last_address +=3;
-      
+
       /* round up the last address */
       section_last_address &= ~0x3;
 
       if(section_last_address > last_address)
 	last_address = section_last_address;
-      
+
       if(s->lma < first_address)
 	first_address = s->lma;
-      
+
       size = UBICOM32_LOAD_BLOCK_SIZE;
 
       offs = 0;
@@ -2761,7 +2761,7 @@ box under \"ipHAL-ubicom32 GDB Support\" is turned on.\n\
 
 	  /* read in the data size bytes at a time from the section */
 	  bfd_get_section_contents (loadfile_bfd, s, data, offs, size);
-	  
+
 	  addr = s->lma + offs;
 
 	  /* read the data from .protect and verify */
@@ -2796,7 +2796,7 @@ box under \"ipHAL-ubicom32 GDB Support\" is turned on.\n\
   if((dkmajor >2) || ((dkmajor == 2) && (dkunique >= 5)))
     {
       unsigned char useNewDownloadMethod = 0;
-      /* 
+      /*
        * Scan through the sections looking for the .downloder section. We better find it
        * because without it we are not going to be able to download any code to the board.
        */
@@ -2812,7 +2812,7 @@ box under \"ipHAL-ubicom32 GDB Support\" is turned on.\n\
 	    {
 	      continue;
 	    }
-	  
+
 	  useNewDownloadMethod = 1;
 	  break;
 	}
@@ -2836,7 +2836,7 @@ box under \"ipHAL-ubicom32 GDB Support\" is turned on.\n\
 
 	    /* read in the data size bytes at a time from the section */
 	    bfd_get_section_contents (loadfile_bfd, s, data, offs, size);
-	  
+
 	    addr = s->vma + offs;
 
 	    myaddr = addr;
@@ -2848,12 +2848,12 @@ box under \"ipHAL-ubicom32 GDB Support\" is turned on.\n\
 	    if (memcmp (data, verifybuf, transfer) != 0)
 	      {
 		printf_unfiltered ("error: verify: data does not match!\n");
-		printf_unfiltered ("Data in block starting at 0x%lx length %d\n", 
+		printf_unfiltered ("Data in block starting at 0x%lx length %d\n",
 				   addr, transfer);
 		free (data);
 		return ;
 	      }
-	  
+
 	    offs += transfer;
 	    length -= transfer;
 	  }
@@ -2870,7 +2870,7 @@ box under \"ipHAL-ubicom32 GDB Support\" is turned on.\n\
 
 	/* sleep for about .2 seconds */
 	usleep(1000000);
-      
+
 	free(data);
 	ubicom32_reset(0,0);
 	return;
@@ -2879,7 +2879,7 @@ box under \"ipHAL-ubicom32 GDB Support\" is turned on.\n\
 
   /* Issue the chip erase. This will block till the chip erase returns. */
   data[0] = 0;
-  sprintf(data,"beginErase 0x%lx length 0x%lx", first_address, last_address);
+  sprintf(data,"beginErase 0x%x length 0x%x", first_address, last_address);
   printf("%s\n", data);
 
   ret = eraseVerifyFlash(first_address, last_address, ubicom32_erase_progress_callback, NULL);
@@ -2904,7 +2904,7 @@ box under \"ipHAL-ubicom32 GDB Support\" is turned on.\n\
       if (remote_debug)
 	printf_filtered("%s: 0 / %ld\n", s->name, length);
       ubicom32_show_load_progress_default (s->name, 0, length, progress, total_length);
-      
+
       size = UBICOM32_LOAD_BLOCK_SIZE;
 
       offs = 0;
@@ -2916,7 +2916,7 @@ box under \"ipHAL-ubicom32 GDB Support\" is turned on.\n\
 
 	  /* read in the data size bytes at a time from the section */
 	  bfd_get_section_contents (loadfile_bfd, s, data, offs, size);
-	  
+
 	  addr = s->lma + offs;
 
 	  transfer = ubicom32_write_bytes(addr, data, size);
@@ -2944,7 +2944,7 @@ box under \"ipHAL-ubicom32 GDB Support\" is turned on.\n\
 
 	  /* read in the data size bytes at a time from the section */
 	  bfd_get_section_contents (loadfile_bfd, s, data, offs, size);
-	  
+
 	  addr = s->lma + offs;
 
 	  /* read the data and verify */
@@ -2952,12 +2952,12 @@ box under \"ipHAL-ubicom32 GDB Support\" is turned on.\n\
 	  if (memcmp (data, verifybuf, readtransfer) != 0)
 	    {
 	      printf_unfiltered ("error: verify: data does not match!\n");
-	      printf_unfiltered ("Data in block starting at 0x%lx length %d\n", 
+	      printf_unfiltered ("Data in block starting at 0x%lx length %d\n",
 				 addr, readtransfer);
 	      free (data);
 	      return ;
 	    }
-	  
+
 	  offs += readtransfer;
 	  length -= readtransfer;
 
@@ -3011,8 +3011,8 @@ ubicom32_core_dump (char *args, int from_tty)
 
       if(isdigit(space[0]))
 	{
-	  /* 
-	   * we do no allow filenames to start with a number. So this is a case of 
+	  /*
+	   * we do no allow filenames to start with a number. So this is a case of
 	   * coredump n.
 	   */
 	  int ret = sscanf(space, "%d", &sdsize);
@@ -3105,19 +3105,19 @@ ubicom32_core_dump (char *args, int from_tty)
 
   if(begin_data == 0)
     printf("begin_data not found\n");
-  
+
   if(end_data == 0)
     printf("end_pram not found\n");
 
   if(begin_pram == 0)
     printf("begin_pram not found\n");
-  
+
   if(end_pram == 0)
     printf("end_pram not found\n");
 
   if(begin_sdram == 0)
     printf("begin_sdram not found\n");
-  
+
   if(end_sdram == 0)
     printf("end_sdram not found\n");
 
@@ -3174,7 +3174,7 @@ ubicom32_core_dump (char *args, int from_tty)
       /* read in the data */
       //(void) ubicom32_read_bytes(begin_data, buffer, length);
       (void) readDataMemoryRaw(begin_data, length/4, (int *)buffer);
-      
+
       /* write out the data. */
       (void) fwrite(buffer, 1, length, fp);
 
@@ -3221,7 +3221,7 @@ ubicom32_core_dump (char *args, int from_tty)
 
   /* read and write out the sdram */
   total_size = mem_size = default_sdram_size;
-  if((end_sdram - begin_sdram) < mem_size) 
+  if((end_sdram - begin_sdram) < mem_size)
     mem_size = (end_sdram - begin_sdram);
 
   total_size = mem_size;
@@ -3241,7 +3241,7 @@ ubicom32_core_dump (char *args, int from_tty)
       /* read in the data */
       //(void) ubicom32_read_bytes(begin_sdram, buffer, length);
       (void) readDataMemoryRaw(begin_sdram, length/4, (int *)buffer);
-      
+
       /* write out the data. */
       (void) fwrite(buffer, 1, length, fp);
 
@@ -3266,7 +3266,7 @@ ubicom32_core_dump (char *args, int from_tty)
 
   /* write out the dynamic_non_volatile block start address to core file */
   (void) fwrite(&begin_data, 1, 4, fp);
-  
+
   printf_unfiltered("Dumping FLASH. This will take time\n");
   /* write out the data memory size */
   total_size = mem_size = end_data - begin_data;
@@ -3285,7 +3285,7 @@ ubicom32_core_dump (char *args, int from_tty)
       /* read in the data */
       //(void) ubicom32_read_bytes(begin_data, buffer, length);
       (void) readPgmMemoryRaw(begin_data, length/4, (int *)buffer);
-      
+
       /* write out the data. */
       (void) fwrite(buffer, 1, length, fp);
 
@@ -3358,7 +3358,7 @@ ubicom32_verify (char *arg, int from_tty)
 
       if (remote_debug)
 	printf_filtered("%s: 0 / %ld\n", s->name, length);
-      
+
       size = UBICOM32_LOAD_BLOCK_SIZE;
 
       offs = 0;
@@ -3370,7 +3370,7 @@ ubicom32_verify (char *arg, int from_tty)
 
 	  /* read in the data size bytes at a time from the section */
 	  bfd_get_section_contents (loadfile_bfd, s, data, offs, size);
-	  
+
 	  addr = s->lma + offs;
 
 	  /* read the data and verify */
@@ -3388,7 +3388,7 @@ ubicom32_verify (char *arg, int from_tty)
 		}
 	      }
 	    }
-	  
+
 	  offs += readtransfer;
 	  length -= readtransfer;
 
@@ -3467,16 +3467,16 @@ ubicom32_fix_protect (char *arg, int from_tty)
       total_length += length;
       section_last_address = length + s->lma;
       section_last_address +=3;
-      
+
       /* round up the last address */
       section_last_address &= ~0x3;
 
       if(section_last_address > last_address)
 	last_address = section_last_address;
-      
+
       if(s->lma < first_address)
 	first_address = s->lma;
-      
+
       size = UBICOM32_LOAD_BLOCK_SIZE;
 
       offs = 0;
@@ -3567,7 +3567,7 @@ box under \"ipHAL-ubicom32 GDB Support\" is turned on.\n\
       if (remote_debug)
 	printf_filtered("%s: 0 / %ld\n", s->name, length);
       ubicom32_show_load_progress_default (s->name, 0, length, progress, total_length);
-      
+
       size = UBICOM32_LOAD_BLOCK_SIZE;
 
       offs = 0;
@@ -3582,7 +3582,7 @@ box under \"ipHAL-ubicom32 GDB Support\" is turned on.\n\
 
 	  /* read in the data size bytes at a time from the section */
 	  bfd_get_section_contents (loadfile_bfd, s, data, offs, size);
-	  
+
 	  addr = s->lma + offs;
 
 	  myaddr = addr;
@@ -3597,12 +3597,12 @@ box under \"ipHAL-ubicom32 GDB Support\" is turned on.\n\
 	  if (memcmp (data, verifybuf, transfer) != 0)
 	    {
 	      printf_unfiltered ("error: verify: data does not match!\n");
-	      printf_unfiltered ("Data in block starting at 0x%lx length %d\n", 
+	      printf_unfiltered ("Data in block starting at 0x%lx length %d\n",
 				 addr, transfer);
 	      free (data);
 	      return ;
 	    }
-	  
+
 	  offs += transfer;
 	  length -= transfer;
 	  progress += transfer;
@@ -3697,7 +3697,7 @@ ubicom32WriteFlashBlock(FBlock_t * fBlock)
 
       for(i=0; i< fBlock->numBreakpoints; i++)
 	{
-	  unsigned int insn = 
+	  unsigned int insn =
 	    fBlock->code[(fBlock->breakpointList[i] & (flashSectorSize -1))/sizeof(unsigned int)];
 
 	  if((insn & bpToSend) != bpToSend)
@@ -3709,15 +3709,15 @@ ubicom32WriteFlashBlock(FBlock_t * fBlock)
 	  fBlock->code[(fBlock->breakpointList[i] & (flashSectorSize -1))/sizeof(unsigned int)] = bpToSend;
 	}
     }
-  
+
   if(iWrite)
     {
       /* We have to remove some BPs case to check */
       for(i=0; i< fBlock->numRemoveBPs; i++)
 	{
-	  unsigned int opcode = 
+	  unsigned int opcode =
 	    fBlock->code[(fBlock->breakpointRemoveList[i] & (flashSectorSize -1))/sizeof(unsigned int)];
-	  
+
 	  if((opcode!= 0))
 	    {
 	      /* too bad can't do iWrites */
@@ -3753,9 +3753,9 @@ ubicom32WriteFlashBlock(FBlock_t * fBlock)
 	  size = 1024;
 	  if(size > length)
 	    size = length;
-	  
+
 	  ret = ubicom32_write_bytes (current_block, destptr, size);
-	  
+
 	  length -= size;
 	  current_block += size;
 	  destptr += size;
@@ -3767,16 +3767,16 @@ ubicom32WriteFlashBlock(FBlock_t * fBlock)
       /* write out the Break points if any */
       for(i=0; i< fBlock->numBreakpoints; i++)
 	{
-	  ret = ubicom32_write_bytes(fBlock->breakpointList[i], 
-				 (char *)&fBlock->code[(fBlock->breakpointList[i] & (flashSectorSize -1))/sizeof(unsigned int)], 
+	  ret = ubicom32_write_bytes(fBlock->breakpointList[i],
+				 (char *)&fBlock->code[(fBlock->breakpointList[i] & (flashSectorSize -1))/sizeof(unsigned int)],
 				 sizeof(unsigned int));
 	}
-      
+
       /* remove Breakpoints if any */
       for(i=0; i< fBlock->numRemoveBPs; i++)
 	{
-	  ret = ubicom32_write_bytes(fBlock->breakpointRemoveList[i], 
-				 (char *)&fBlock->code[(fBlock->breakpointRemoveList[i] & (flashSectorSize -1))/sizeof(unsigned int)], 
+	  ret = ubicom32_write_bytes(fBlock->breakpointRemoveList[i],
+				 (char *)&fBlock->code[(fBlock->breakpointRemoveList[i] & (flashSectorSize -1))/sizeof(unsigned int)],
 				 sizeof(unsigned int));
 	}
     }
@@ -3897,9 +3897,9 @@ ubicom32_insert_breakpoint (struct bp_target_info *bp_tgt)
 	      size = UBICOM32_LOAD_BLOCK_SIZE;
 	      if(size > length)
 		size = length;
-		
+
 	      ret = ubicom32_read_bytes (current_block, destptr, size);
-	      	      
+
 	      length -= size;
 	      current_block += size;
 	      destptr += size;
@@ -3928,12 +3928,12 @@ ubicom32_insert_breakpoint (struct bp_target_info *bp_tgt)
 	{
 	  /* we need to collapse the breakpointRemoveList queue by one */
 	  memcpy((void *)&fBlock->breakpointRemoveList[i],
-		(void *)&fBlock->breakpointRemoveList[i+1], 
+		(void *)&fBlock->breakpointRemoveList[i+1],
 		(fBlock->numRemoveBPs-- - i)* sizeof(unsigned int));
 	  BPState = 1;		/* indicate this is an old installed Breakpoint  */
 	}
-      
-      /* We now have a valid Flash Block pointer. 
+
+      /* We now have a valid Flash Block pointer.
        * Walk down the breakpointList to see if this address is already there.
        */
       for(i=0; i< fBlock->numBreakpoints; i++)
@@ -3951,10 +3951,10 @@ ubicom32_insert_breakpoint (struct bp_target_info *bp_tgt)
 	  if(fBlock->numBreakpoints == fBlock->bpListSpace)
 	    {
 	      /* we are out of space. Time to realloc and bump up by 16 entries */
-	      unsigned int *temp = 
-		(unsigned int *)realloc(fBlock->breakpointList, 
+	      unsigned int *temp =
+		(unsigned int *)realloc(fBlock->breakpointList,
 					sizeof(unsigned int)*(fBlock->bpListSpace + 16));
-	      
+
 	      if(temp == NULL)
 		exit(3);
 
@@ -3963,14 +3963,14 @@ ubicom32_insert_breakpoint (struct bp_target_info *bp_tgt)
 	    }
 
 	  /* send back the original code back to GDB */
-	  memcpy((void *) bp_tgt->shadow_contents, 
+	  memcpy((void *) bp_tgt->shadow_contents,
 		 (void *) &fBlock->code[(addr & (flashSectorSize -1))/sizeof(unsigned int)],
 		 sizeof(unsigned int));
 
 	  /* copy the address into the breakpointList */
 	  fBlock->breakpointList[fBlock->numBreakpoints ++] = (unsigned int)addr;
 
-      	  /* if is an old Breakpoint change is to the break instruction */
+	  /* if is an old Breakpoint change is to the break instruction */
 	  if(BPState)
 	    {
 	      fBlock->code[(addr & (flashSectorSize -1))/sizeof(unsigned int)] = bpToSend;
@@ -4009,7 +4009,7 @@ ubicom32_remove_breakpoint (struct bp_target_info *bp_tgt)
       for(ret =0; ret< bp_tgt->placed_size-1; ret++)
 	if(cptr[ret] != prev_contents[ret])
 	  return 0;
-  
+
       /* write in the old contents */
       ret = ubicom32_write_bytes (addr, (char *) bp_tgt->shadow_contents, bp_tgt->placed_size);
 
@@ -4042,7 +4042,7 @@ ubicom32_remove_breakpoint (struct bp_target_info *bp_tgt)
 	  exit(5);
 	}
 
-      /* We now have a valid Flash Block pointer. 
+      /* We now have a valid Flash Block pointer.
        * Walk down the breakpointList to see if this address is already there.
        */
       for(i=0; i< fBlock->numBreakpoints; i++)
@@ -4062,12 +4062,12 @@ ubicom32_remove_breakpoint (struct bp_target_info *bp_tgt)
 
       /* we need to collapse the breakpointList queue by one */
       memcpy((void *)&fBlock->breakpointList[i],
-	     (void *)&fBlock->breakpointList[i+1], 
+	     (void *)&fBlock->breakpointList[i+1],
 	    (fBlock->numBreakpoints-- - i)* sizeof(unsigned int));
 
       if(fBlock->flashState == 1)
 	{
-	  /* 
+	  /*
 	   * We are dealing with a BP that is installed in the flash.
 	   * We need to install it in the remove list.
 	   *
@@ -4082,17 +4082,17 @@ ubicom32_remove_breakpoint (struct bp_target_info *bp_tgt)
 	      if(fBlock->numRemoveBPs == fBlock->bpListRemoveSpace)
 		{
 		  /* we are out of space. Time to realloc and bump up by 16 entries */
-		  unsigned int *temp = 
-		    (unsigned int *)realloc(fBlock->breakpointRemoveList, 
+		  unsigned int *temp =
+		    (unsigned int *)realloc(fBlock->breakpointRemoveList,
 					    (fBlock->bpListRemoveSpace + 16) * sizeof (unsigned int));
-		  
+
 		  if(temp == NULL)
 		    exit(3);
 
 		  fBlock->breakpointRemoveList = temp;
 		  fBlock->bpListRemoveSpace +=16;
 		}
-	      
+
 	      /* copy the address into the breakpointRemoveList */
 	      fBlock->breakpointRemoveList[fBlock->numRemoveBPs ++] = (unsigned int)addr;
 	    }
@@ -4110,12 +4110,12 @@ ubicom32_remove_breakpoint (struct bp_target_info *bp_tgt)
     return EINVAL;
 }
 
-/* 
+/*
  * Collect a descriptive string about the given thread.
  * The target may say anything it wants to about the thread
  * (typically info about its blocked / runnable state, name, etc.).
  * This string will appear in the info threads display.
- * 
+ *
  * Optional: targets are not required to implement this function.
  */
 

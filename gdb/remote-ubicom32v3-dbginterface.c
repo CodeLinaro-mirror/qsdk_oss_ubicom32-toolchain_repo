@@ -1,6 +1,6 @@
 /* Target-dependent code for GDB, the GNU debugger.
 
-   Copyright (C) 2000, 2001, 2002, 2003, 2004, 2005, 2006, 2007, 2008, 
+   Copyright (C) 2000, 2001, 2002, 2003, 2004, 2005, 2006, 2007, 2008,
    2009
    Free Software Foundation, Inc.
 
@@ -164,9 +164,9 @@ int ubicom32v3writeRegisters( int threadNo, int regIndex, int *inBuf, unsigned i
 int ubicom32v4writeRegisters( int threadNo, int regIndex, int *inBuf, unsigned int length);
 
 struct ubicom32_cpu ubicom32_cpus[] = {
-  {(void *)&ubicom32v3Registers, sizeof(ubicom32v3Registers), 10, NUM_PER_THREAD_REGS_UBI32V3, NUM_GLOBAL_REGS_UBI32V3, 0x123455aa, ubicom32v3GdbIndexToRegAddrMap, 
+  {(void *)&ubicom32v3Registers, sizeof(ubicom32v3Registers), 10, NUM_PER_THREAD_REGS_UBI32V3, NUM_GLOBAL_REGS_UBI32V3, 0x123455aa, ubicom32v3GdbIndexToRegAddrMap,
    ubicom32v3gdbGetallRegs, ubicom32v3gdbGetTPacketRegs, NULL, NULL, ubicom32v3writeRegisters, NULL, NULL},
-  {(void *)&ubicom32v4Registers, sizeof(ubicom32v4Registers), 12, NUM_PER_THREAD_REGS_UBI32V3, NUM_GLOBAL_REGS_UBI32V4, 0x123455ab, ubicom32v4GdbIndexToRegAddrMap, 
+  {(void *)&ubicom32v4Registers, sizeof(ubicom32v4Registers), 12, NUM_PER_THREAD_REGS_UBI32V3, NUM_GLOBAL_REGS_UBI32V4, 0x123455ab, ubicom32v4GdbIndexToRegAddrMap,
    ubicom32v4gdbGetallRegs, ubicom32v4gdbGetTPacketRegs, NULL, NULL, ubicom32v4writeRegisters, NULL, NULL},
   { NULL, 0, 0, 0, 0, 0, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL}
 };
@@ -227,7 +227,7 @@ struct direct_read_registers {
   unsigned int mt_trap;
 } direct_read_regs;
 
-unsigned int save_previous_pc = 0x01606138; 	//move.4 scratchpad0,previous_pc
+unsigned int save_previous_pc = 0x01606138;	//move.4 scratchpad0,previous_pc
 
 #if 0
 unsigned int save_current_thread_state [] = {
@@ -251,7 +251,7 @@ unsigned int restore_current_thread_state [] = {
   0x01006400,  //move.4 d0,(a0)
   0x012d6400,  //move.4 csr,(a0)
   0x01216400,  //move.4 a1,(a0)
-  0x01206400,  //move.4 a0,(a0) 
+  0x01206400,  //move.4 a0,(a0)
   0xc9600003,  //movei scratchpad0,#3
   0xc9630000,  //movei scratchpad3,#0
 };
@@ -265,19 +265,19 @@ unsigned int restore_watchdog [] = {
 };
 
 unsigned int move_register_to_scratchpad0 = 0x01606100; // move.4 scratchpad0, d0 (lowest 8 bits = reg address / 4
-unsigned int move_a2_to_scratchpad0 = 0x01606122; 	//move.4 scratchpad0,a2
-unsigned int move_scratchpad0_to_a2 = 0x01226160; 	//move.4 a2,scratchpad0
-unsigned int move_memory_to_scratchpad0 = 0x01606221; 	//move.4 scratchpad0,(a1)4++
-unsigned int move_from_mailbox_to_register = 0x01006400; //move.4 d0, (a0) bits 16-23 is register address / 4 
+unsigned int move_a2_to_scratchpad0 = 0x01606122;	//move.4 scratchpad0,a2
+unsigned int move_scratchpad0_to_a2 = 0x01226160;	//move.4 a2,scratchpad0
+unsigned int move_memory_to_scratchpad0 = 0x01606221;	//move.4 scratchpad0,(a1)4++
+unsigned int move_from_mailbox_to_register = 0x01006400; //move.4 d0, (a0) bits 16-23 is register address / 4
 unsigned int move_from_mailbox_to_memory = 0x02216400; // move.4 (a1)4++, (a0)
 unsigned int move_from_memory_to_mailbox = 0x04016221; // move.4 4(a0), (a1)4++
 unsigned int move_from_mailbox_to_mailbox = 0x04016400; // move.4 4(a0),(a0)
 unsigned int move_dcache_base_to_a1 = 0xe022000c; // moveai a1, #%hi(0x01000600)
 unsigned int move_icache_base_to_a1 = 0xe022000a; // moveai a1, #%hi(0x01000500)
-unsigned int move_icache_base_to_a2 = 0xe042000a; 	// moveai a2,#%hi(0x01000500)
-unsigned int load_dcache_control_reg = 0x04246400; 	// move.4 16(a1), (a0)
-unsigned int load_cache_control_reg = 0x04246400; 	// move.4 16(a1), (a0)
-unsigned int load_icache_control_reg = 0x04446400; 	// move.4 16(a2),(a0)
+unsigned int move_icache_base_to_a2 = 0xe042000a;	// moveai a2,#%hi(0x01000500)
+unsigned int load_dcache_control_reg = 0x04246400;	// move.4 16(a1), (a0)
+unsigned int load_cache_control_reg = 0x04246400;	// move.4 16(a1), (a0)
+unsigned int load_icache_control_reg = 0x04446400;	// move.4 16(a2),(a0)
 unsigned int move_from_cache_dreg_to_mailbox = 0x04016421;	// move.4 4(a0),4(a1)
 unsigned int load_dcache_addr_and_activate[] = {
 	0x04206400, // move.4 (a1), (a0)
@@ -290,41 +290,41 @@ unsigned int load_cache_addr_and_activate[] = {
 };
 
 unsigned int load_icache_addr_and_activate[] = {
-  0x04406400, 	//move.4 (a2),(a0)
-  0x24441c44, 	//bset 16(a2),16(a2),#0x3
+  0x04406400,	//move.4 (a2),(a0)
+  0x24441c44,	//bset 16(a2),16(a2),#0x3
 };
 
 unsigned int mailbox_base_to_a0 = 0xe0020006; // moveai a0, #%hi(0x01000300)
-unsigned int move_from_mailbox_to_a1 = 0x01216400; 	//move.4 a1,(a0)
+unsigned int move_from_mailbox_to_a1 = 0x01216400;	//move.4 a1,(a0)
 
-unsigned single_step_deactivate_threads = 0xc95fffff; 	//movei mt_dbg_active_clr,#-1
-unsigned single_step_activate_thread = 0xc9520000; 	//movei mt_dbg_active_set,#0
-unsigned activate_all_threads = 0xc952ffff; 	//movei mt_dbg_active_set,#-1
-unsigned setup_mt_single_step = 0xc9580000; 	//movei mt_single_step,#0
+unsigned single_step_deactivate_threads = 0xc95fffff;	//movei mt_dbg_active_clr,#-1
+unsigned single_step_activate_thread = 0xc9520000;	//movei mt_dbg_active_set,#0
+unsigned activate_all_threads = 0xc952ffff;	//movei mt_dbg_active_set,#-1
+unsigned setup_mt_single_step = 0xc9580000;	//movei mt_single_step,#0
 
-unsigned int clear_break_register = 0xc9570000; 	//movei mt_break_clr,#0
-unsigned int clear_trap_register = 0xc9710000; 	//movei mt_trap_clr,#0
+unsigned int clear_break_register = 0xc9570000;	//movei mt_break_clr,#0
+unsigned int clear_trap_register = 0xc9710000;	//movei mt_trap_clr,#0
 
 unsigned int bist_sequence_1[] = {
-  0xe022000e, 	//moveai a1,#%hi(0x01000700)
-  0x04216060, 	//move.4 4(a1),#96
-  0x04216000, 	//move.4 4(a1),#0
-  0x24213c21, 	//bset 4(a1),4(a1),#0x7
-  0xd6e00001, 	//jmpt.t 60000108 <__pram_bist+0x14>
-  0x2c213c21, 	//bclr 4(a1),4(a1),#0x7
-  0x24211c21, 	//bset 4(a1),4(a1),#0x3
-  0x24211421, 	//bset 4(a1),4(a1),#0x2
-  0x24212421, 	//bset 4(a1),4(a1),#0x4
-  0xd6a00001, 	//jmpt.f 6000011c <__pram_bist+0x28>
-  0xd6e00001, 	//jmpt.t 60000120 <__pram_bist+0x2c>
+  0xe022000e,	//moveai a1,#%hi(0x01000700)
+  0x04216060,	//move.4 4(a1),#96
+  0x04216000,	//move.4 4(a1),#0
+  0x24213c21,	//bset 4(a1),4(a1),#0x7
+  0xd6e00001,	//jmpt.t 60000108 <__pram_bist+0x14>
+  0x2c213c21,	//bclr 4(a1),4(a1),#0x7
+  0x24211c21,	//bset 4(a1),4(a1),#0x3
+  0x24211421,	//bset 4(a1),4(a1),#0x2
+  0x24212421,	//bset 4(a1),4(a1),#0x4
+  0xd6a00001,	//jmpt.f 6000011c <__pram_bist+0x28>
+  0xd6e00001,	//jmpt.t 60000120 <__pram_bist+0x2c>
 };
 
 unsigned int bist_sequence_2[] = {
-  0x24213c21, 	//bset 4(a1),4(a1),#0x7
-  0xd6e00001, 	//jmpt.t 60000128 <__pram_bist+0x34>
-  0x2c213c21, 	//bclr 4(a1),4(a1),#0x7
-  0x10c01c22, 	//btst 8(a1),#0x3
-  0xd1fffffc, 	//jmpeq.t 60000120 <__pram_bist+0x2c>
+  0x24213c21,	//bset 4(a1),4(a1),#0x7
+  0xd6e00001,	//jmpt.t 60000128 <__pram_bist+0x34>
+  0x2c213c21,	//bclr 4(a1),4(a1),#0x7
+  0x10c01c22,	//btst 8(a1),#0x3
+  0xd1fffffc,	//jmpeq.t 60000120 <__pram_bist+0x2c>
 };
 
 static int fast_write_code_address;
@@ -345,7 +345,7 @@ ubicom32v3haltMPandRreadDirectRegisters(struct direct_read_registers *direct_reg
 
   // stop all the threads by sending ISD_HALT_MP
   count = ubicom32command_packet_append(&packet, 0, ISD_HALT_MP, 1);
-  
+
   /* Ship the packet down for execution */
   ret = ubicom32command_packet_send(&packet);
   if(ret)
@@ -417,78 +417,78 @@ ubicom32v3haltMPandRreadDirectRegisters(struct direct_read_registers *direct_reg
   command = &packet.commands[0];
 
   // extract reply
-  reply = (command->operand0<<24)| (command->operand1<<16) | (command->operand2<<8) | command->operand3;
+  reply = (command->operand0<<24) | (command->operand1<<16) | (command->operand2<<8) | command->operand3;
   direct_regs->chip_id = reply;
   command +=2;
-  
+
   // extract reply
-  reply = (command->operand0<<24)| (command->operand1<<16) | (command->operand2<<8) | command->operand3;
+  reply = (command->operand0<<24) | (command->operand1<<16) | (command->operand2<<8) | command->operand3;
   direct_regs->int_stat0 = reply;
   command +=2;
-  
+
   // extract reply
-  reply = (command->operand0<<24)| (command->operand1<<16) | (command->operand2<<8) | command->operand3;
+  reply = (command->operand0<<24) | (command->operand1<<16) | (command->operand2<<8) | command->operand3;
   direct_regs->int_stat1 = reply;
   command +=2;
-  
+
   // extract reply
-  reply = (command->operand0<<24)| (command->operand1<<16) | (command->operand2<<8) | command->operand3;
+  reply = (command->operand0<<24) | (command->operand1<<16) | (command->operand2<<8) | command->operand3;
   direct_regs->mt_active = reply;
   mt_active = reply;
   command +=2;
-  
+
   // extract reply
-  reply = (command->operand0<<24)| (command->operand1<<16) | (command->operand2<<8) | command->operand3;
+  reply = (command->operand0<<24) | (command->operand1<<16) | (command->operand2<<8) | command->operand3;
   direct_regs->mt_dbg_active = reply;
   mt_dbg_active = reply;
   command +=2;
-  
+
   // extract reply
-  reply = (command->operand0<<24)| (command->operand1<<16) | (command->operand2<<8) | command->operand3;
+  reply = (command->operand0<<24) | (command->operand1<<16) | (command->operand2<<8) | command->operand3;
   direct_regs->mt_en = reply;
   mt_en = reply;
   command +=2;
-  
+
   // extract reply
-  reply = (command->operand0<<24)| (command->operand1<<16) | (command->operand2<<8) | command->operand3;
+  reply = (command->operand0<<24) | (command->operand1<<16) | (command->operand2<<8) | command->operand3;
   direct_regs->mt_break = reply;
   command +=2;
-  
+
   // extract reply
-  reply = (command->operand0<<24)| (command->operand1<<16) | (command->operand2<<8) | command->operand3;
+  reply = (command->operand0<<24) | (command->operand1<<16) | (command->operand2<<8) | command->operand3;
   direct_regs->scratchpad0 = reply;
   command +=2;
-  
+
   // extract reply
-  reply = (command->operand0<<24)| (command->operand1<<16) | (command->operand2<<8) | command->operand3;
+  reply = (command->operand0<<24) | (command->operand1<<16) | (command->operand2<<8) | command->operand3;
   direct_regs->scratchpad1 = reply;
   command +=2;
-  
+
   // extract reply
-  reply = (command->operand0<<24)| (command->operand1<<16) | (command->operand2<<8) | command->operand3;
+  reply = (command->operand0<<24) | (command->operand1<<16) | (command->operand2<<8) | command->operand3;
   direct_regs->scratchpad2 = reply;
   command +=2;
-  
+
   // extract reply
-  reply = (command->operand0<<24)| (command->operand1<<16) | (command->operand2<<8) | command->operand3;
+  reply = (command->operand0<<24) | (command->operand1<<16) | (command->operand2<<8) | command->operand3;
   direct_regs->scratchpad3 = reply;
   command +=2;
-  
+
   // extract reply
-  reply = (command->operand0<<24)| (command->operand1<<16) | (command->operand2<<8) | command->operand3;
+  reply = (command->operand0<<24) | (command->operand1<<16) | (command->operand2<<8) | command->operand3;
   direct_regs->mt_i_blocked = reply;
   command +=2;
-  
+
   // extract reply
-  reply = (command->operand0<<24)| (command->operand1<<16) | (command->operand2<<8) | command->operand3;
+  reply = (command->operand0<<24) | (command->operand1<<16) | (command->operand2<<8) | command->operand3;
   direct_regs->mt_d_blocked = reply;
   command +=2;
-  
+
   // extract reply
-  reply = (command->operand0<<24)| (command->operand1<<16) | (command->operand2<<8) | command->operand3;
+  reply = (command->operand0<<24) | (command->operand1<<16) | (command->operand2<<8) | command->operand3;
   direct_regs->mt_trap = reply;
   command +=2;
-  
+
   return 0;
 }
 
@@ -528,7 +528,7 @@ ubicom32v3setupDebuggerThread(unsigned int threadNo)
 
   /* force the current thread to execute out of debug space */
   count = ubicom32command_packet_append(&packet, 0, ISD_FORCE_MP, (1<< ubicom32v3currentThread));
-  
+
   count = ubicom32command_packet_append(&packet, 0, ISD_RD_IPORT_STAT, 0);
   count = ubicom32command_packet_append(&packet, 0, ISD_RD_IPORT_STAT, 0);
 
@@ -571,7 +571,7 @@ ubicom32v3setupDebuggerThread(unsigned int threadNo)
 
   /* load mailbox base address into a0 */
   count = ubicom32command_packet_append(&packet, IBUF_CHECK, ISD_WR_IBUF, save_current_thread_state[4]);
-  
+
   /* issue RD_IPORT_STAT command. */
   count = ubicom32command_packet_append(&packet, 0, ISD_RD_IPORT_STAT, 0);
   count = ubicom32command_packet_append(&packet, 0, ISD_NOP, 0);
@@ -582,10 +582,10 @@ ubicom32v3setupDebuggerThread(unsigned int threadNo)
     return ret;
 
   command = &packet.commands[pcIndex];
-  
+
   // extract reply
-  reply = (command->operand0<<24)| (command->operand1<<16) | (command->operand2<<8) | command->operand3;
-  
+  reply = (command->operand0<<24) | (command->operand1<<16) | (command->operand2<<8) | command->operand3;
+
   if((reply & 0xff000000) == 0x01000000)
     {
       /* This is bad. Issue a reset and try to recover */
@@ -600,13 +600,13 @@ ubicom32v3setupDebuggerThread(unsigned int threadNo)
       for (i=0; i< 400; i++)
 	{
 	  ret = ubicom32v3waitForBP(&reason);
-	  
+
 	  if(ret< 0)
 	    {
 	      //printf_unfiltered ("error: unable to read status\n");
 	      break;
 	    }
-	  
+
 	  if(ret == 0)
 	    {
 	      /* wait for 10 ms before trying again */
@@ -641,31 +641,31 @@ ubicom32v3setupDebuggerThread(unsigned int threadNo)
   command = &packet.commands[previous_pc_index];
 
   // extract previous_pc
-  reply = (command->operand0<<24)| (command->operand1<<16) | (command->operand2<<8) | command->operand3;
+  reply = (command->operand0<<24) | (command->operand1<<16) | (command->operand2<<8) | command->operand3;
   current_thread_saved_state.previous_pc = reply;
 
   command = &packet.commands[d0Index];
-  
+
   // extract reply d0
-  reply = (command->operand0<<24)| (command->operand1<<16) | (command->operand2<<8) | command->operand3;
+  reply = (command->operand0<<24) | (command->operand1<<16) | (command->operand2<<8) | command->operand3;
   current_thread_saved_state.d0 = reply;
 
   command+= 3;
 
   // extract reply a1
-  reply = (command->operand0<<24)| (command->operand1<<16) | (command->operand2<<8) | command->operand3;
+  reply = (command->operand0<<24) | (command->operand1<<16) | (command->operand2<<8) | command->operand3;
   current_thread_saved_state.a1 = reply;
 
   command+=3;
 
   // extract reply a0
-  reply = (command->operand0<<24)| (command->operand1<<16) | (command->operand2<<8) | command->operand3;
+  reply = (command->operand0<<24) | (command->operand1<<16) | (command->operand2<<8) | command->operand3;
   current_thread_saved_state.a0 = reply;
 
   command+=3;
 
   // extract reply csr
-  reply = (command->operand0<<24)| (command->operand1<<16) | (command->operand2<<8) | command->operand3;
+  reply = (command->operand0<<24) | (command->operand1<<16) | (command->operand2<<8) | command->operand3;
   current_thread_saved_state.csr = reply;
 
   return ret;
@@ -698,7 +698,7 @@ ubicom32v3setupDebuggerThread(unsigned int threadNo)
 
   /* force the current thread to execute out of debug space */
   count = ubicom32command_packet_append(&packet, 0, ISD_FORCE_MP, (1<< ubicom32v3currentThread));
-  
+
   count = ubicom32command_packet_append(&packet, 0, ISD_RD_IPORT_STAT, 0);
   count = ubicom32command_packet_append(&packet, 0, ISD_RD_IPORT_STAT, 0);
 
@@ -715,7 +715,7 @@ ubicom32v3setupDebuggerThread(unsigned int threadNo)
     {
       count = ubicom32command_packet_append(&packet, IBUF_CHECK, ISD_WR_IBUF, save_current_thread_state[i]);
     }
-  
+
   /* retrieve contents of scratchpad0 using ISD_RD_MP_REG. Scratchpad0 has d0 contents */
   count = ubicom32command_packet_append(&packet, 0, ISD_RD_MP_REG, 0x180);
   d0Index = count;
@@ -742,10 +742,10 @@ ubicom32v3setupDebuggerThread(unsigned int threadNo)
     return ret;
 
   command = &packet.commands[pcIndex];
-  
+
   // extract reply
-  reply = (command->operand0<<24)| (command->operand1<<16) | (command->operand2<<8) | command->operand3;
-  
+  reply = (command->operand0<<24) | (command->operand1<<16) | (command->operand2<<8) | command->operand3;
+
   if((reply & 0xff000000) == 0x01000000)
     {
       /* This is bad. Issue a reset and try to recover */
@@ -762,13 +762,13 @@ ubicom32v3setupDebuggerThread(unsigned int threadNo)
       for (i=0; i< 400; i++)
 	{
 	  ret = ubicom32v3waitForBP(&reason);
-	  
+
 	  if(ret< 0)
 	    {
 	      //printf_unfiltered ("error: unable to read status\n");
 	      break;
 	    }
-	  
+
 	  if(ret == 0)
 	    {
 	      /* wait for 10 ms before trying again */
@@ -803,34 +803,34 @@ ubicom32v3setupDebuggerThread(unsigned int threadNo)
   command = &packet.commands[previous_pc_index];
 
   // extract previous_pc
-  reply = (command->operand0<<24)| (command->operand1<<16) | (command->operand2<<8) | command->operand3;
+  reply = (command->operand0<<24) | (command->operand1<<16) | (command->operand2<<8) | command->operand3;
   current_thread_saved_state.previous_pc = reply;
 
   command = &packet.commands[d0Index];
-  
+
   // extract reply
-  reply = (command->operand0<<24)| (command->operand1<<16) | (command->operand2<<8) | command->operand3;
+  reply = (command->operand0<<24) | (command->operand1<<16) | (command->operand2<<8) | command->operand3;
   current_thread_saved_state.d0 = reply;
 
   command++;
   command++;
 
   // extract reply
-  reply = (command->operand0<<24)| (command->operand1<<16) | (command->operand2<<8) | command->operand3;
+  reply = (command->operand0<<24) | (command->operand1<<16) | (command->operand2<<8) | command->operand3;
   current_thread_saved_state.csr = reply;
 
   command++;
   command++;
 
   // extract reply
-  reply = (command->operand0<<24)| (command->operand1<<16) | (command->operand2<<8) | command->operand3;
+  reply = (command->operand0<<24) | (command->operand1<<16) | (command->operand2<<8) | command->operand3;
   current_thread_saved_state.a0 = reply;
 
   command++;
   command++;
 
   // extract reply
-  reply = (command->operand0<<24)| (command->operand1<<16) | (command->operand2<<8) | command->operand3;
+  reply = (command->operand0<<24) | (command->operand1<<16) | (command->operand2<<8) | command->operand3;
   current_thread_saved_state.a1 = reply;
 
   return ret;
@@ -920,9 +920,9 @@ ubicom32v3restoreDebuggerThread(unsigned int scratch3value)
 }
 
 int
-ubicom32v3readRegisters( int threadNo, 
-		   int regIndex, 
-		   int *dest, 
+ubicom32v3readRegisters( int threadNo,
+		   int regIndex,
+		   int *dest,
 		   unsigned int length)
 {
   int ret, count;
@@ -938,7 +938,7 @@ ubicom32v3readRegisters( int threadNo,
     {
       unsigned int transferLength = (ubicom32command_packet_get_free(&packet))/3;
       unsigned int i;
-      int transferStartIndex; 
+      int transferStartIndex;
       struct ubicom32command *command;
       unsigned int move_reg = move_register_to_scratchpad0;
       unsigned int reply;
@@ -947,7 +947,7 @@ ubicom32v3readRegisters( int threadNo,
 	transferLength = length;
 
       // Index of the first transfer entry
-      transferStartIndex = ubicom32command_packet_get_next(&packet) + 1; 
+      transferStartIndex = ubicom32command_packet_get_next(&packet) + 1;
 
       for(i=0; i< transferLength; i++)
 	{
@@ -968,9 +968,9 @@ ubicom32v3readRegisters( int threadNo,
       command = &packet.commands[transferStartIndex];
       for(i=0; i< transferLength; i++, command+= 3)
 	{
-	  reply = (command->operand0<<24)| (command->operand1<<16) | 
+	  reply = (command->operand0<<24) | (command->operand1<<16) |
 	    (command->operand2<<8) | command->operand3;
-    
+
 	  if(regIndex == 34)
 	    *dest++ = current_thread_saved_state.pc;
 	  else if(regIndex == 0)
@@ -998,9 +998,9 @@ ubicom32v3readRegisters( int threadNo,
 }
 
 int
-ubicom32v3writeRegisters( int threadNo, 
-		int regIndex, 
-		int *inBuf, 
+ubicom32v3writeRegisters( int threadNo,
+		int regIndex,
+		int *inBuf,
 		unsigned int length)
 {
   int ret, count;
@@ -1105,7 +1105,7 @@ ubicom32v3writeRegisters( int threadNo,
 	    default:
 	      {
 		must_send = 1;
-		count = ubicom32command_packet_append(&packet, WRITE_CHECK, ISD_WRITE_MAIL_BOX, 
+		count = ubicom32command_packet_append(&packet, WRITE_CHECK, ISD_WRITE_MAIL_BOX,
 						  (unsigned int)(*inBuf++));
 		count = ubicom32command_packet_append(&packet, IBUF_CHECK, ISD_WR_IBUF, (move_reg | (( *regAddrMap++>>2) << 16)));
 	      }
@@ -1126,9 +1126,9 @@ ubicom32v3writeRegisters( int threadNo,
 }
 
 int
-ubicom32v4writeRegisters( int threadNo, 
-		int regIndex, 
-		int *inBuf, 
+ubicom32v4writeRegisters( int threadNo,
+		int regIndex,
+		int *inBuf,
 		unsigned int length)
 {
   int ret, count;
@@ -1233,7 +1233,7 @@ ubicom32v4writeRegisters( int threadNo,
 	    default:
 	      {
 		must_send = 1;
-		count = ubicom32command_packet_append(&packet, WRITE_CHECK, ISD_WRITE_MAIL_BOX, 
+		count = ubicom32command_packet_append(&packet, WRITE_CHECK, ISD_WRITE_MAIL_BOX,
 						  (unsigned int)(*inBuf++));
 		count = ubicom32command_packet_append(&packet, IBUF_CHECK, ISD_WR_IBUF, (move_reg | (( *regAddrMap++>>2) << 16)));
 	      }
@@ -1290,7 +1290,7 @@ int ubicom32v3gdbGetallRegs(struct ubicom32_cpu *cpu, int threadNo)
 	return ret;
 
       mt_active = direct_regs->mt_active = mainRegs->globals.mt_active;
-      
+
       /* read mt_dbg_active */
       mainRegs->globals.mt_dbg_active = direct_regs->mt_dbg_active;
 
@@ -1568,8 +1568,8 @@ ubicom32v3readMemory(unsigned int destAddr, unsigned int length, int *data)
   ret = ubicom32command_packet_send(&packet);
   if(ret)
     return ret;
-      
-  
+
+
   /*
    * Each memory read command is made up of 2 Debug Port commands a) Execute move.4 scratchpad0, (a1)4++
    * b) ISD_RD_MP_REG scratchpad0 (this moves the data to host) c) ISD_NOP (rtl bug).
@@ -1579,23 +1579,23 @@ ubicom32v3readMemory(unsigned int destAddr, unsigned int length, int *data)
     {
       unsigned int transferLength = (ubicom32command_packet_get_free(&packet));
       unsigned int i;
-      int transferStartIndex; 
+      int transferStartIndex;
       struct ubicom32command *command;
       unsigned int reply;
-      
+
       //transferLength -= ubicom32command_packet_get_next(&packet);
       transferLength /= 3;
       // Index of the first transfer entry
-      transferStartIndex = ubicom32command_packet_get_next(&packet) + 1; 
-      
+      transferStartIndex = ubicom32command_packet_get_next(&packet) + 1;
+
       if(transferLength > length)
 	transferLength = length;
-     
+
       for(i=0; i< transferLength; i++)
 	{
 	  /* issue move.4 scratchpad0), (a1)4++ */
 	  count = ubicom32command_packet_append(&packet, IBUF_CHECK, ISD_WR_IBUF, move_memory_to_scratchpad0);
-	  
+
 	  /* retrieve scratchpad0 contents */
 	  count = ubicom32command_packet_append(&packet, 0, ISD_RD_MP_REG, 0x180);
 
@@ -1606,14 +1606,14 @@ ubicom32v3readMemory(unsigned int destAddr, unsigned int length, int *data)
       ret = ubicom32command_packet_send(&packet);
       if(ret)
 	return ret;
-      
+
       // Move the reply data into destination buffer
       command = &packet.commands[transferStartIndex];
       for(i=0; i< transferLength; i++, command+= 3)
 	{
-	  reply = (command->operand0<<24)| (command->operand1<<16) | 
+	  reply = (command->operand0<<24) | (command->operand1<<16) |
 	    (command->operand2<<8) | command->operand3;
-	  
+
 	  *data++ = (int)reply;
 	}
 
@@ -1638,7 +1638,7 @@ ubicom32v3writeMemory(unsigned int destAddr, unsigned int length, int *data)
   count = ubicom32command_packet_append(&packet, WRITE_CHECK, ISD_WRITE_MAIL_BOX, (unsigned int)(destAddr));
   //count = ubicom32command_packet_append(&packet, 0, ISD_RD_IPORT_STAT, 0);
   count = ubicom32command_packet_append(&packet, IBUF_CHECK, ISD_WR_IBUF, move_from_mailbox_to_a1);
-  
+
   /*
    * Each memory write command is made up of 2. a) Write mailbox with content of the memory location
    * b) Execute move.4 (a1)4++, (a0)
@@ -1649,7 +1649,7 @@ ubicom32v3writeMemory(unsigned int destAddr, unsigned int length, int *data)
 
       if(transferLength > length)
 	transferLength = length;
-      
+
       for(i=0; i< transferLength; i++)
 	{
 	  count = ubicom32command_packet_append(&packet, WRITE_CHECK, ISD_WRITE_MAIL_BOX, (unsigned int)(*data++));
@@ -1710,7 +1710,7 @@ ubicom32v3UltraFastReadMemoryRaw(unsigned int destAddr, unsigned int length, int
   int pending_transferStartIndex = 0;
   int pending_transferLength = 0;
   unsigned char *cptr;
-  
+
   packet = packets;
   ubicom32command_packet_init(packet);
 
@@ -1718,7 +1718,7 @@ ubicom32v3UltraFastReadMemoryRaw(unsigned int destAddr, unsigned int length, int
   count = ubicom32command_packet_append(packet, WRITE_CHECK, ISD_WRITE_MAIL_BOX, (unsigned int)(destAddr));
   //count = ubicom32command_packet_append(packet, 0, ISD_RD_IPORT_STAT, 0);
   count = ubicom32command_packet_append(packet, IBUF_CHECK, ISD_WR_IBUF, move_from_mailbox_to_a1);
-  
+
   /* set up d0 with the length */
   count = ubicom32command_packet_append(packet, WRITE_CHECK, ISD_WRITE_MAIL_BOX, (unsigned int)(length));
   count = ubicom32command_packet_append(packet, IBUF_CHECK, ISD_WR_IBUF, move_from_mailbox_to_register);
@@ -1729,7 +1729,7 @@ ubicom32v3UltraFastReadMemoryRaw(unsigned int destAddr, unsigned int length, int
     return ret;
 
   /* Get the cpu executing the fast code for write */
-  ubicom32v3isp_force_run_cpu(fast_read_code_address);  
+  ubicom32v3isp_force_run_cpu(fast_read_code_address);
 
   /* Go into double buffered mode */
   pending_packet = NULL;
@@ -1751,11 +1751,11 @@ ubicom32v3UltraFastReadMemoryRaw(unsigned int destAddr, unsigned int length, int
 
       if(transferLength > length)
 	transferLength = length;
-      
+
       // load length into operand field
       packet->header.operand = transferLength;
       packet->header.length = 16;
-      
+
       // Ship the packet for processing
       ret = ubicom32command_packet_send(packet);
       if(ret)
@@ -1777,38 +1777,38 @@ ubicom32v3UltraFastReadMemoryRaw(unsigned int destAddr, unsigned int length, int
 	    }
 	}
 
-      // Setup the pending packet 
+      // Setup the pending packet
       pending_packet = packet;
       pending_packet_length = (ntohl (pending_packet->header.length) + 4*transferLength);
       pending_packet_opcode = ntohl (pending_packet->header.opcode);
       pending_transferLength = transferLength;
-	  
+
       if(packet == packets)
 	packet = &packets[1];
       else
 	packet = packets;
-	  
+
       // readjust length etc.
       length = length - transferLength;
     }
-      
+
   if(pending_packet)
     {
       retrieve_pending_packet();
-	  
+
       // Move the reply data into destination buffer
       cptr = (unsigned char *)&pending_packet->commands[pending_transferStartIndex];
 
       (void) memcpy(data,cptr, pending_transferLength*4);
       data += pending_transferLength;
     }
-  
+
   pending_packet = NULL;
   doubleBuffer = 0;
-  
+
   /* Force the thread to debug space */
-  ret = ubicom32v3isp_force_run_cpu(0x01000000);  
-  
+  ret = ubicom32v3isp_force_run_cpu(0x01000000);
+
   return 0;
 }
 
@@ -1818,7 +1818,7 @@ ubicom32v3UltrafastWriteMemory(unsigned int destAddr, unsigned int length, int *
   int ret, count;
   unsigned int i;
   struct ubicom32command_packet packets[2], *packet;
-  
+
   packet = packets;
   pending_packet = NULL;
 
@@ -1828,7 +1828,7 @@ ubicom32v3UltrafastWriteMemory(unsigned int destAddr, unsigned int length, int *
   count = ubicom32command_packet_append(packet, WRITE_CHECK, ISD_WRITE_MAIL_BOX, (unsigned int)(destAddr));
   //count = ubicom32command_packet_append(&packet, 0, ISD_RD_IPORT_STAT, 0);
   count = ubicom32command_packet_append(packet, IBUF_CHECK, ISD_WR_IBUF, move_from_mailbox_to_a1);
-  
+
   /* set up d0 with the length */
   count = ubicom32command_packet_append(packet, WRITE_CHECK, ISD_WRITE_MAIL_BOX, (unsigned int)(length));
   count = ubicom32command_packet_append(packet, IBUF_CHECK, ISD_WR_IBUF, move_from_mailbox_to_register);
@@ -1839,7 +1839,7 @@ ubicom32v3UltrafastWriteMemory(unsigned int destAddr, unsigned int length, int *
     return ret;
 
   /* Get the cpu executing the fast code for write */
-  ubicom32v3isp_force_run_cpu(fast_write_code_address);  
+  ubicom32v3isp_force_run_cpu(fast_write_code_address);
 
   /* Go into double buffered mode */
   pending_packet = NULL;
@@ -1855,14 +1855,14 @@ ubicom32v3UltrafastWriteMemory(unsigned int destAddr, unsigned int length, int *
 
       // initialize packet for writing mailbox
       ubicom32command_packet_init_opcode(packet, ISPISD_OPCODE_UBICOM32COMMAND_WRITE_MAILBOX);
-	  
+
       if(transferLength > length)
 	transferLength = length;
 
       // load length into operand field
       packet->header.operand = transferLength;
       packet->header.length = 16 + transferLength * 4;
-	  
+
       // adjust length
       length -= transferLength;
 
@@ -1873,14 +1873,14 @@ ubicom32v3UltrafastWriteMemory(unsigned int destAddr, unsigned int length, int *
 	  unsigned char *s, *d;
 	  d = (unsigned char *)dest;
 	  s = (unsigned char *)data;
-	  
+
 	  d[3] = s[0];
 	  d[2] = s[1];
 	  d[1] = s[2];
 	  d[0] = s[3];
 	}
       //memcpy(dest, (void *) data, transferLength * 4);
-	  
+
       // Ship the packet for processing
       ret = ubicom32command_packet_send(packet);
       if(ret)
@@ -1890,11 +1890,11 @@ ubicom32v3UltrafastWriteMemory(unsigned int destAddr, unsigned int length, int *
 	  return ret;
 	}
 
-      // Setup the pending packet 
+      // Setup the pending packet
       pending_packet = packet;
       pending_packet_length = 16;
       pending_packet_opcode = ntohl (pending_packet->header.opcode);
-      
+
       if(packet == packets)
 	packet = &packets[1];
       else
@@ -1910,7 +1910,7 @@ ubicom32v3UltrafastWriteMemory(unsigned int destAddr, unsigned int length, int *
   doubleBuffer = 0;
 
   /* Force the thread to debug space */
-  ubicom32v3isp_force_run_cpu(0x01000000);  
+  ubicom32v3isp_force_run_cpu(0x01000000);
   return 0;
 }
 
@@ -1965,7 +1965,7 @@ ubicom32v3cacheflushinvalidate(unsigned int startAddr, unsigned int length)
 
       if(transferLength > numcachelines)
 	transferLength = numcachelines;
-      
+
       for(i=0; i< transferLength; i++)
 	{
 	  /* write cacheline start address to mailbox */
@@ -2002,7 +2002,7 @@ ubicom32v3cacheflushinvalidate(unsigned int startAddr, unsigned int length)
 
 /*
  *ubicom32v3chacheinvalidate
- * This routine will invalidate the Dcache by address. 
+ * This routine will invalidate the Dcache by address.
  * Length is specified in number of bytes.
  */
 int
@@ -2041,7 +2041,7 @@ ubicom32v3cacheinvalidate(unsigned int startAddr, unsigned int length)
 
       if(transferLength > numcachelines)
 	transferLength = numcachelines;
-      
+
       for(i=0; i< transferLength; i++)
 	{
 	  /* write cacheline start address to mailbox */
@@ -2070,7 +2070,7 @@ ubicom32v3cacheinvalidate(unsigned int startAddr, unsigned int length)
 /*
  *ubicom32v3readchachetags
  * This routine will read cache TAG entries
- * numcachelines is the number of Tags to read. 
+ * numcachelines is the number of Tags to read.
  * startAddr is the address of the first TAG to read (lower 5 bits will be forced to zero).
  * cache  0=dcache 1=icache
  * buffer is the destination data buffer.
@@ -2118,8 +2118,8 @@ ubicom32v3readcachetags(unsigned int startAddr, unsigned int numcachelines, unsi
 
       if(transferLength > numcachelines)
 	transferLength = numcachelines;
-      
-      
+
+
       for(i=0; i< transferLength; i++)
 	{
 	  /* write cacheline start address to mailbox */
@@ -2152,7 +2152,7 @@ ubicom32v3readcachetags(unsigned int startAddr, unsigned int numcachelines, unsi
       command = &packet.commands[read_tag_entry];
       for(i=0; i< transferLength; i++)
 	{
-	  reply = (command->operand0<<24)| (command->operand1<<16) | 
+	  reply = (command->operand0<<24) | (command->operand1<<16) |
 	    (command->operand2<<8) | command->operand3;
 
 	  /* copy the reply to buffer */
@@ -2160,11 +2160,11 @@ ubicom32v3readcachetags(unsigned int startAddr, unsigned int numcachelines, unsi
 
 	  /* bump up the buffer. */
 	  buffer += 4;
-	  
+
 	  /* bump up to the next entry. */
 	  command += 5;
 	}
-      
+
       ubicom32command_packet_init(&packet);
     }
 
@@ -2174,7 +2174,7 @@ ubicom32v3readcachetags(unsigned int startAddr, unsigned int numcachelines, unsi
 /*
  *ubicom32v3readchachedata
  * This routine will read cache Data entries
- * numdata is the number of cache bytes to read. 
+ * numdata is the number of cache bytes to read.
  * startAddr is the address of the first byte to read (lower 2 bits will be forced to zero).
  * cache = 0 for dcache = 1 for icache
  * buffer is the destination data buffer.
@@ -2223,8 +2223,8 @@ ubicom32v3readcachedata(unsigned int startAddr, unsigned int numdata, unsigned i
 
       if(transferLength > numtransfers)
 	transferLength = numtransfers;
-      
-      
+
+
       for(i=0; i< transferLength; i++)
 	{
 	  /* write cacheline start address to mailbox */
@@ -2257,7 +2257,7 @@ ubicom32v3readcachedata(unsigned int startAddr, unsigned int numdata, unsigned i
       command = &packet.commands[read_tag_entry];
       for(i=0; i< transferLength; i++)
 	{
-	  reply = (command->operand0<<24)| (command->operand1<<16) | 
+	  reply = (command->operand0<<24) | (command->operand1<<16) |
 	    (command->operand2<<8) | command->operand3;
 
 	  /* copy the reply to buffer */
@@ -2265,11 +2265,11 @@ ubicom32v3readcachedata(unsigned int startAddr, unsigned int numdata, unsigned i
 
 	  /* bump up the buffer. */
 	  buffer += 4;
-	  
+
 	  /* bump up to the next entry. */
 	  command += 5;
 	}
-      
+
       ubicom32command_packet_init(&packet);
     }
 
@@ -2326,7 +2326,7 @@ unclog_mailbox(void)
 
 	/* pull the data out of mailbox. */
 	count = ubicom32command_packet_append(&packet, READ_CHECK, ISD_READ_MAIL_BOX, 0);
-	
+
 	/* Ship the packet down for execution */
 	ret = ubicom32command_packet_send(&packet);
 	if(ret)
@@ -2334,7 +2334,7 @@ unclog_mailbox(void)
 
 	command = &packet.commands[1];
 
-	reply = (command->operand0<<24)| (command->operand1<<16) | 
+	reply = (command->operand0<<24) | (command->operand1<<16) |
 	  (command->operand2<<8) | command->operand3;
 
 	console_data[send_console_data++] = reply;
@@ -2367,7 +2367,7 @@ ubicom32v3singleStep(unsigned int threadNo)
 
   memset(current_cpu->registers, 0, current_cpu->reg_area_size);
 
-  /* All the single step manipulations take place via some other thread. 
+  /* All the single step manipulations take place via some other thread.
    * Restore the current thread and setup a second thread do the manipulations.
    */
   ret = ubicom32v3restoreDebuggerThread(1);
@@ -2421,19 +2421,19 @@ ubicom32v3singleStep(unsigned int threadNo)
 	  count = ubicom32command_packet_append(&packet, 0, ISD_RD_MP_REG, 0x144);
 	  command = &packet.commands[count];
 	  count = ubicom32command_packet_append(&packet, 0, ISD_NOP, 0);
-	  
+
 	  /* read back single step thread's pc */
 	  count = ubicom32command_packet_append(&packet, 0, ISD_RD_MP_REG, (0xd0 | single_step_thread <<10));
 	  count = ubicom32command_packet_append(&packet, 0, ISD_NOP, 0);
-	  
+
 	  ret = ubicom32command_packet_send(&packet);
 	  if(ret)
 	    return ret;
 
-	  mt_dbg_active = (command->operand0<<24)| (command->operand1<<16) | (command->operand2<<8) | command->operand3;
+	  mt_dbg_active = (command->operand0<<24) | (command->operand1<<16) | (command->operand2<<8) | command->operand3;
 	  command++;
 	  command++;
-	  current_pc = (command->operand0<<24)| (command->operand1<<16) | (command->operand2<<8) | command->operand3;
+	  current_pc = (command->operand0<<24) | (command->operand1<<16) | (command->operand2<<8) | command->operand3;
 
 	  if (mt_dbg_active == 0)
 	    {
@@ -2462,7 +2462,7 @@ ubicom32v3stopProcessor(void)
   if(already_in_ubicom32v3StopProcessor)
     {
       ret = debugReset();
-      
+
       /* sleep for .2 s before you attempt a connection */
       usleep(200000);
       ret = debugOpen();
@@ -2481,7 +2481,7 @@ ubicom32v3stopProcessor(void)
   /* setup the debugger thread */
   ret = ubicom32v3setupDebuggerThread(ubicom32v3currentThread);
   already_in_ubicom32v3StopProcessor = 0;
-  
+
   ret = unclog_mailbox();
   if(ret)
     return ret;
@@ -2596,23 +2596,23 @@ ubicom32v3waitForBP(bpReason_t *reason)
     }
 
   /* Go recover the registers */
-  mt_dbg_active = (command->operand0<<24)| (command->operand1<<16) | 
+  mt_dbg_active = (command->operand0<<24) | (command->operand1<<16) |
     (command->operand2<<8) | command->operand3;
 
   command++;
   command++;
-  
-  mt_break = (command->operand0<<24)| (command->operand1<<16) | 
+
+  mt_break = (command->operand0<<24) | (command->operand1<<16) |
     (command->operand2<<8) | command->operand3;
 
   command++;
   command++;
-  mt_trap = (command->operand0<<24)| (command->operand1<<16) | 
+  mt_trap = (command->operand0<<24) | (command->operand1<<16) |
     (command->operand2<<8) | command->operand3;
 
   command++;
   command++;
-  dbg_halt_mp = (command->operand0<<24)| (command->operand1<<16) | 
+  dbg_halt_mp = (command->operand0<<24) | (command->operand1<<16) |
     (command->operand2<<8) | command->operand3;
 
   if(mt_dbg_active && mt_break == 0 && mt_trap == 0 && ((dbg_halt_mp & 0x2) == 0))
@@ -2642,10 +2642,10 @@ ubicom32v3waitForBP(bpReason_t *reason)
 	      return 1;
 	    }
 
-	  mt_trap = (command->operand0<<24)| (command->operand1<<16) | 
+	  mt_trap = (command->operand0<<24) | (command->operand1<<16) |
 	    (command->operand2<<8) | command->operand3;
 	  may_be_posix_gdb_event++;
-	  
+
 	  if (mt_trap == 0)
 	    {
 	      return 0;
@@ -2711,18 +2711,18 @@ ubicom32v3waitForBP(bpReason_t *reason)
       ret = ubicom32v3setupDebuggerThread(thread_number);
       if(ret)
 	return -1;
- 
+
       thread_number ++;
       if(thread_number == current_cpu->num_threads)
 	thread_number = 0;
-      
+
 #ifdef DEBUG
       printf ("NR mt_dbg_active = 0x%x mt_break = 0x%x mt_trap = 0x%x dbg_halt_mp = 0x%x\n",
 			 mt_dbg_active, mt_break, mt_trap, dbg_halt_mp);
 #endif
       return ubicom32v3_current_thread;
     }
-     
+
   if(dbg_halt_mp & 0x2)
     {
       reason->reason = HALT;
@@ -2734,11 +2734,11 @@ ubicom32v3waitForBP(bpReason_t *reason)
       ret = ubicom32v3readMemory(0x01000084, 1, &reason->status);
       if(ret)
 	return -1;
- 
+
       thread_number ++;
       if(thread_number == current_cpu->num_threads)
 	thread_number = 0;
-      
+
 #ifdef DEBUG
       printf ("HLT mt_dbg_active = 0x%x mt_break = 0x%x mt_trap = 0x%x dbg_halt_mp = 0x%x\n",
 			 mt_dbg_active, mt_break, mt_trap, dbg_halt_mp);
@@ -2746,7 +2746,7 @@ ubicom32v3waitForBP(bpReason_t *reason)
       return ubicom32v3_current_thread;
     }
 
-#if 0     
+#if 0
   if (mt_trap)
     {
       may_be_posix_gdb_event = 0;
@@ -2769,10 +2769,10 @@ ubicom32v3waitForBP(bpReason_t *reason)
 	      return 1;
 	    }
 
-	  mt_trap = (command->operand0<<24)| (command->operand1<<16) | 
+	  mt_trap = (command->operand0<<24) | (command->operand1<<16) |
 	    (command->operand2<<8) | command->operand3;
 	  may_be_posix_gdb_event++;
-	  
+
 	  if (mt_trap == 0)
 	    {
 	      break;
@@ -2915,23 +2915,23 @@ ubicom32v3waitForBPNoTrap(bpReason_t *reason)
     }
 
   /* Go recover the registers */
-  mt_dbg_active = (command->operand0<<24)| (command->operand1<<16) | 
+  mt_dbg_active = (command->operand0<<24) | (command->operand1<<16) |
     (command->operand2<<8) | command->operand3;
 
   command++;
   command++;
-  
-  mt_break = (command->operand0<<24)| (command->operand1<<16) | 
+
+  mt_break = (command->operand0<<24) | (command->operand1<<16) |
     (command->operand2<<8) | command->operand3;
 
   command++;
   command++;
-  mt_trap = (command->operand0<<24)| (command->operand1<<16) | 
+  mt_trap = (command->operand0<<24) | (command->operand1<<16) |
     (command->operand2<<8) | command->operand3;
 
   command++;
   command++;
-  dbg_halt_mp = (command->operand0<<24)| (command->operand1<<16) | 
+  dbg_halt_mp = (command->operand0<<24) | (command->operand1<<16) |
     (command->operand2<<8) | command->operand3;
 
   if(mt_dbg_active && mt_break == 0 && ((dbg_halt_mp & 0x2) == 0))
@@ -2983,18 +2983,18 @@ ubicom32v3waitForBPNoTrap(bpReason_t *reason)
       ret = ubicom32v3setupDebuggerThread(thread_number);
       if(ret)
 	return -1;
- 
+
       thread_number ++;
       if(thread_number == current_cpu->num_threads)
 	thread_number = 0;
-      
+
 #ifdef DEBUG
       printf ("NR mt_dbg_active = 0x%x mt_break = 0x%x mt_trap = 0x%x dbg_halt_mp = 0x%x\n",
 			 mt_dbg_active, mt_break, mt_trap, dbg_halt_mp);
 #endif
       return ubicom32v3_current_thread;
     }
-     
+
   if(dbg_halt_mp & 0x2)
     {
       reason->reason = HALT;
@@ -3006,18 +3006,18 @@ ubicom32v3waitForBPNoTrap(bpReason_t *reason)
       ret = ubicom32v3readMemory(0x01000084, 1, (int *)&reason->status);
       if(ret)
 	return -1;
- 
+
       thread_number ++;
       if(thread_number == current_cpu->num_threads)
 	thread_number = 0;
-      
+
 #ifdef DEBUG
       printf ("HLT mt_dbg_active = 0x%x mt_break = 0x%x mt_trap = 0x%x dbg_halt_mp = 0x%x\n",
 			 mt_dbg_active, mt_break, mt_trap, dbg_halt_mp);
 #endif
       return ubicom32v3_current_thread;
     }
-     
+
   if(mt_break)
     {
       int i;
@@ -3104,16 +3104,16 @@ ubicom32v3isp_connect(char *remote)
   errorExpected = 1;
   ret = ubicom32command_packet_send(&packet);
   errorExpected = 0;
-  
+
   if(ret == 0)
     {
       ubipodControlconsole = 1;
     }
-  else 
+  else
     {
       ubipodControlconsole = 0;
       dongle_close();
-      
+
       if(dongle_open(remote) == -1)
 	return -1;
     }
@@ -3140,13 +3140,13 @@ ubicom32v3isp_connect(char *remote)
 	{
 	  ubipodControl2wire = 1;
 	}
-      else 
+      else
 	{
 	  ubipodControl2wire = 0;
 	  dongle_close();
 
 	  if(dongle_open(remote) == -1)
- 	    return -1;
+	    return -1;
 	}
       return 0;
     }
@@ -3158,7 +3158,7 @@ ubicom32v3isp_connect(char *remote)
       if(dongle_open(remote) == -1)
 	return -1;
     }
-    
+
   ubicom32command_packet_init_opcode(&packet, ISPISD_OPCODE_UBICOM32COMMAND_DONGLE_CHECK_MARS);
   errorExpected = 1;
   ret = ubicom32command_packet_send(&packet);
@@ -3176,7 +3176,7 @@ ubicom32v3isp_connect(char *remote)
       /* inform that the dongle has no Mars support */
       return -2;
     }
-     
+
   okToDoubleBuffer = 1;
   return 0;
 }
@@ -3214,7 +3214,7 @@ ubicom32v3isp_force_open(void)
   return 0;
 }
 
-/* 
+/*
  * This routine will contact the Ubicom32v3 hardware via the debug port.
  * By the time this is called the serial connection is alive.
  */
@@ -3276,7 +3276,7 @@ ubicom32v3isp_reset(void)
     }
 
   ret = debugReset();
-				
+
   /* sleep for .2 s before you attempt a connection */
   usleep(200000);
 
@@ -3286,13 +3286,13 @@ ubicom32v3isp_reset(void)
 #if 0
 int
 ubicom32v3_hw_monitor(unsigned int addr, unsigned int needEvent,
-	   unsigned int triggerEvent, unsigned int eventPattern, 
+	   unsigned int triggerEvent, unsigned int eventPattern,
 	   unsigned int eventMask,
 	   unsigned int runCounter, unsigned int *resBuf, char *args)
 {
   int ret, count;
   unsigned int stat, numTimes;
-  
+
   struct ubicom32command_packet packet;
   struct ubicom32command *command;
   unsigned int reply;
@@ -3363,10 +3363,10 @@ ubicom32v3_hw_monitor(unsigned int addr, unsigned int needEvent,
 	return ret;
 
       command = &packet.commands[0];
-  
+
       // extract status
-      stat = (command->operand0<<24)| (command->operand1<<16) | (command->operand2<<8) | command->operand3;
-      
+      stat = (command->operand0<<24) | (command->operand1<<16) | (command->operand2<<8) | command->operand3;
+
       if(stat &1)
 	break;
 
@@ -3389,23 +3389,23 @@ ubicom32v3_hw_monitor(unsigned int addr, unsigned int needEvent,
 
   for(numTimes=0; numTimes< runCounter; numTimes++)
     {
-      // send down ISD_WR_MBRE command 
+      // send down ISD_WR_MBRE command
       count = ubicom32command_packet_append(&packet, 0, ISD_WR_MBRE, 0);
     }
 
   ret = ubicom32command_packet_send(&packet);
   if(ret)
     return ret;
-  
+
   command = &packet.commands[runCounter-1];
-      
+
   for(numTimes=0; numTimes< runCounter; numTimes++, command--)
     {
-      stat = (command->operand0<<24)| (command->operand1<<16) | (command->operand2<<8) | command->operand3;
+      stat = (command->operand0<<24) | (command->operand1<<16) | (command->operand2<<8) | command->operand3;
 
       *resBuf++ = stat;
     }
-  
+
   return 0;
 }
 #endif
@@ -3452,7 +3452,7 @@ ubicom32v3isp_bist(void)
   ubicom32command_packet_send(&packet);
 
   command = &packet.commands[count];
-  reply1 = (command->operand0<<24)| (command->operand1<<16) | 
+  reply1 = (command->operand0<<24) | (command->operand1<<16) |
     (command->operand2<<8) | command->operand3;
 
   reply1 &= ~3;
@@ -3470,7 +3470,7 @@ ubicom32v3isp_bist(void)
 
       command = &packet.commands[count];
 
-      reply2 = (command->operand0<<24)| (command->operand1<<16) | 
+      reply2 = (command->operand0<<24) | (command->operand1<<16) |
 	(command->operand2<<8) | command->operand3;
 
       reply2 &= ~3;
@@ -3483,47 +3483,47 @@ ubicom32v3isp_bist(void)
 }
 
 unsigned int init_pll_sequence_1[] = {
-  0xe0040000, 	//moveai a0,#%hi(0x02000000)
-  0xc9000b20, 	//movei d0,#2848 250Mhz Flash access time 20ns
-  0xc9010615, 	//movei d1,#2581 250Mhz Flash access time 20ns
-  0x17c00101, 	//shmrg.2 d0,d1,d0
-  0x040c6100, 	//move.4 48(a0),d0
-  0xe0020000, 	//moveai a0,#%hi(0x01000000)
-  0xe0220002, 	//moveai a1,#%hi(0x01000100)
-  0x2c002400, 	//bclr (a0),(a0),#0x4
-  //  0x2c012401, 	//bclr 4(a0),4(a0),#0x4
-  //0x2c022402, 	//bclr 8(a0),8(a0),#0x4
-  //0x2c032403, 	//bclr 12(a0),12(a0),#0x4
-  0x24003c00, 	//bset (a0),(a0),#0x7
-  //0x24013c01, 	//bset 4(a0),4(a0),#0x7
-  //0x24023c02, 	//bset 8(a0),8(a0),#0x7
-  //0x24033c03, 	//bset 12(a0),12(a0),#0x7
-  0xcc004283, 	//movei (a0),#17027
-  //0xcc014880, 	//movei 2(a0),#18560 125 Mhz
-  0xcc019880, 	//movei 2(a0),#-26496 250 Hhz
-  //0xcc024202, 	//movei 4(a0),#16898
-  //0xcc03f880, 	//movei 6(a0),#-1920
-  //0xcc044000, 	//movei 8(a0),#16384
-  //0xcc059980, 	//movei 10(a0),#-26240
-  //0xcc060000, 	//movei 12(a0),#0
-  //0xcc070080, 	//movei 14(a0),#128
-  0x2c003c00, 	//bclr (a0),(a0),#0x7
-  //0x2c013c01, 	//bclr 4(a0),4(a0),#0x7
-  //0x2c023c02, 	//bclr 8(a0),8(a0),#0x7
+  0xe0040000,	//moveai a0,#%hi(0x02000000)
+  0xc9000b20,	//movei d0,#2848 250Mhz Flash access time 20ns
+  0xc9010615,	//movei d1,#2581 250Mhz Flash access time 20ns
+  0x17c00101,	//shmrg.2 d0,d1,d0
+  0x040c6100,	//move.4 48(a0),d0
+  0xe0020000,	//moveai a0,#%hi(0x01000000)
+  0xe0220002,	//moveai a1,#%hi(0x01000100)
+  0x2c002400,	//bclr (a0),(a0),#0x4
+  //  0x2c012401,	//bclr 4(a0),4(a0),#0x4
+  //0x2c022402,	//bclr 8(a0),8(a0),#0x4
+  //0x2c032403,	//bclr 12(a0),12(a0),#0x4
+  0x24003c00,	//bset (a0),(a0),#0x7
+  //0x24013c01,	//bset 4(a0),4(a0),#0x7
+  //0x24023c02,	//bset 8(a0),8(a0),#0x7
+  //0x24033c03,	//bset 12(a0),12(a0),#0x7
+  0xcc004283,	//movei (a0),#17027
+  //0xcc014880,	//movei 2(a0),#18560 125 Mhz
+  0xcc019880,	//movei 2(a0),#-26496 250 Hhz
+  //0xcc024202,	//movei 4(a0),#16898
+  //0xcc03f880,	//movei 6(a0),#-1920
+  //0xcc044000,	//movei 8(a0),#16384
+  //0xcc059980,	//movei 10(a0),#-26240
+  //0xcc060000,	//movei 12(a0),#0
+  //0xcc070080,	//movei 14(a0),#128
+  0x2c003c00,	//bclr (a0),(a0),#0x7
+  //0x2c013c01,	//bclr 4(a0),4(a0),#0x7
+  //0x2c023c02,	//bclr 8(a0),8(a0),#0x7
 };
 
 unsigned int init_pll_sequence_2[] = {
-  0x24002400, 	//bset (a0),(a0),#0x4
-  //0x24012401, 	//bset 4(a0),4(a0),#0x4
-  //0x24022402, 	//bset 8(a0),8(a0),#0x4
-  //0x2c033c03, 	//bclr 12(a0),12(a0),#0x7 ??
+  0x24002400,	//bset (a0),(a0),#0x4
+  //0x24012401,	//bset 4(a0),4(a0),#0x4
+  //0x24022402,	//bset 8(a0),8(a0),#0x4
+  //0x2c033c03,	//bclr 12(a0),12(a0),#0x7 ??
 };
 
 unsigned int pll_delay[] = {
-  0xc90003e8, 	//movei d0,#1000
-  0x79000420, 	//add.4 d0,(a1),d0
-  0x90000420, 	//sub.4 #0,(a1),d0
-  0xd3ffffff, 	//jmple.t 6002acf8
+  0xc90003e8,	//movei d0,#1000
+  0x79000420,	//add.4 d0,(a1),d0
+  0x90000420,	//sub.4 #0,(a1),d0
+  0xd3ffffff,	//jmple.t 6002acf8
 };
 
 int
@@ -3545,7 +3545,7 @@ ubicom32v3isp_pll_init(void)
   ubicom32command_packet_send(&packet);
 
   command = &packet.commands[count];
-  reply1 = (command->operand0<<24)| (command->operand1<<16) | 
+  reply1 = (command->operand0<<24) | (command->operand1<<16) |
     (command->operand2<<8) | command->operand3;
 
   reply1 &= ~3;
@@ -3564,7 +3564,7 @@ ubicom32v3isp_pll_init(void)
 
       command = &packet.commands[count];
 
-      reply2 = (command->operand0<<24)| (command->operand1<<16) | 
+      reply2 = (command->operand0<<24) | (command->operand1<<16) |
 	(command->operand2<<8) | command->operand3;
 
       reply2 &= ~3;
@@ -3583,7 +3583,7 @@ ubicom32v3isp_pll_init(void)
   ubicom32command_packet_send(&packet);
 
   command = &packet.commands[count];
-  reply1 = (command->operand0<<24)| (command->operand1<<16) | 
+  reply1 = (command->operand0<<24) | (command->operand1<<16) |
     (command->operand2<<8) | command->operand3;
 
   reply1 &= ~3;
@@ -3602,7 +3602,7 @@ ubicom32v3isp_pll_init(void)
 
       command = &packet.commands[count];
 
-      reply2 = (command->operand0<<24)| (command->operand1<<16) | 
+      reply2 = (command->operand0<<24) | (command->operand1<<16) |
 	(command->operand2<<8) | command->operand3;
 
       reply2 &= ~3;
@@ -3615,20 +3615,20 @@ ubicom32v3isp_pll_init(void)
 
 unsigned int fast_transfer_code[] = {
   /* read into processor */
-  0x10c0f402, 	//btst 8(a0),#0x1e
-  0xd5ffffff, 	//jmpne.t 3ffc0000 <__data_begin>
-  0x02216400, 	//move.4 (a1)4++,(a0)
-  0x790000ff, 	//add.4 d0,#-1,d0
-  0xd5fffffc, 	//jmpne.t 3ffc0000 <__data_begin>
-  0xd6e00000, 	//jmpt.t 3ffc0014 <__data_begin+0x14>
+  0x10c0f402,	//btst 8(a0),#0x1e
+  0xd5ffffff,	//jmpne.t 3ffc0000 <__data_begin>
+  0x02216400,	//move.4 (a1)4++,(a0)
+  0x790000ff,	//add.4 d0,#-1,d0
+  0xd5fffffc,	//jmpne.t 3ffc0000 <__data_begin>
+  0xd6e00000,	//jmpt.t 3ffc0014 <__data_begin+0x14>
 
   /* read out of processor */
-  0x10c0ec02, 	//btst 8(a0),#0x1d
-  0xd5ffffff, 	//jmpne.t 3ffc0018 <mem_read_out>
-  0x04016221, 	//move.4 4(a0),(a1)4++
-  0x790000ff, 	//add.4 d0,#-1,d0
-  0xd5fffffc, 	//jmpne.t 3ffc0018 <mem_read_out>
-  0xd6e00000, 	//jmpt.t 3ffc002c <mem_read_out+0x14>
+  0x10c0ec02,	//btst 8(a0),#0x1d
+  0xd5ffffff,	//jmpne.t 3ffc0018 <mem_read_out>
+  0x04016221,	//move.4 4(a0),(a1)4++
+  0x790000ff,	//add.4 d0,#-1,d0
+  0xd5fffffc,	//jmpne.t 3ffc0018 <mem_read_out>
+  0xd6e00000,	//jmpt.t 3ffc002c <mem_read_out+0x14>
 
 #if defined DOING_RTL
   0xc8000000,	//nop to satisfy RTL
@@ -3695,7 +3695,7 @@ ubicom32v3isp_wakeup_downloader(void)
 
   command = &packet.commands[0];
 
-  reply = (command->operand0<<24)| (command->operand1<<16) | 
+  reply = (command->operand0<<24) | (command->operand1<<16) |
     (command->operand2<<8) | command->operand3;
 
   if(reply != READ_STATUS_DONE)
@@ -3708,8 +3708,8 @@ ubicom32v3isp_wakeup_downloader(void)
 }
 
 unsigned int make_thread0_alive[] = {
-  0xc9530001, 	//movei mt_en,#1
-  0xc94f0001, 	//movei mt_active_set,#1
+  0xc9530001,	//movei mt_en,#1
+  0xc94f0001,	//movei mt_active_set,#1
 };
 
 int
@@ -3717,7 +3717,7 @@ ubicom32v3isp_make_thread0_alive(void)
 {
   int ret, count;
   struct ubicom32command_packet packet;
- 
+
   ubicom32command_packet_init(&packet);
   count = ubicom32command_packet_append(&packet, IBUF_CHECK, ISD_WR_IBUF, make_thread0_alive[0]);
   count = ubicom32command_packet_append(&packet, IBUF_CHECK, ISD_WR_IBUF, make_thread0_alive[1]);
@@ -3729,12 +3729,12 @@ ubicom32v3isp_make_thread0_alive(void)
 
 int
 ubicom32v3hw_monitor_setup(unsigned int addr, unsigned int needEvent,
-	   unsigned int triggerEvent, unsigned int eventPattern, 
+	   unsigned int triggerEvent, unsigned int eventPattern,
 	   unsigned int eventMask,
 	   unsigned int runCounter)
 {
   int ret, count;
-  
+
   struct ubicom32command_packet packet;
 
   if(dongle_interface_status() == 0)
@@ -3783,7 +3783,7 @@ ubicom32v3hw_monitor_setup(unsigned int addr, unsigned int needEvent,
 }
 
 int
-ubicom32v3isp_hw_monitor_status(unsigned int *status, 
+ubicom32v3isp_hw_monitor_status(unsigned int *status,
 			  unsigned int *resBuf,
 			  unsigned int runCounter)
 {
@@ -3807,11 +3807,11 @@ ubicom32v3isp_hw_monitor_status(unsigned int *status,
 	return ret;
 
       command = &packet.commands[0];
-  
+
       // extract status
-      stat = (command->operand0<<24)| (command->operand1<<16) | (command->operand2<<8) | command->operand3;
-      
-      if(stat &1) 
+      stat = (command->operand0<<24) | (command->operand1<<16) | (command->operand2<<8) | command->operand3;
+
+      if(stat &1)
 	{
 	  *status = 1;
 	  break;
@@ -3834,23 +3834,23 @@ ubicom32v3isp_hw_monitor_status(unsigned int *status,
 
   for(numTimes=0; numTimes< runCounter; numTimes++)
     {
-      // send down ISD_WR_MBRE command 
+      // send down ISD_WR_MBRE command
       count = ubicom32command_packet_append(&packet, 0, ISD_WR_MBRE, 0);
     }
 
   ret = ubicom32command_packet_send(&packet);
   if(ret)
     return ret;
-  
+
   command = &packet.commands[runCounter-1];
-      
+
   for(numTimes=0; numTimes< runCounter; numTimes++, command--)
     {
-      stat = (command->operand0<<24)| (command->operand1<<16) | (command->operand2<<8) | command->operand3;
+      stat = (command->operand0<<24) | (command->operand1<<16) | (command->operand2<<8) | command->operand3;
 
       *resBuf++ = stat;
     }
-  
+
   return 0;
 }
 
@@ -3887,33 +3887,33 @@ void verify_reg_read(void)
     return;
 
   command = &packet.commands[0];
-      
-  reply = (command->operand0<<24)| (command->operand1<<16) | (command->operand2<<8) | command->operand3;
+
+  reply = (command->operand0<<24) | (command->operand1<<16) | (command->operand2<<8) | command->operand3;
   command++;
   command++;
   printf("Chip ID 0x%x\n", reply);
 
-  reply = (command->operand0<<24)| (command->operand1<<16) | (command->operand2<<8) | command->operand3;
+  reply = (command->operand0<<24) | (command->operand1<<16) | (command->operand2<<8) | command->operand3;
   command++;
   command++;
   printf("Int Stat0 0x%x\n", reply);
 
-  reply = (command->operand0<<24)| (command->operand1<<16) | (command->operand2<<8) | command->operand3;
+  reply = (command->operand0<<24) | (command->operand1<<16) | (command->operand2<<8) | command->operand3;
   command++;
   command++;
   printf("Int Stat1 0x%x\n", reply);
 
-  reply = (command->operand0<<24)| (command->operand1<<16) | (command->operand2<<8) | command->operand3;
+  reply = (command->operand0<<24) | (command->operand1<<16) | (command->operand2<<8) | command->operand3;
   command++;
   command++;
   printf("Mt_active 0x%x\n", reply);
 
-  reply = (command->operand0<<24)| (command->operand1<<16) | (command->operand2<<8) | command->operand3;
+  reply = (command->operand0<<24) | (command->operand1<<16) | (command->operand2<<8) | command->operand3;
   command++;
   command++;
   printf("MT_I_BLOCKED 0x%x\n", reply);
 
-  reply = (command->operand0<<24)| (command->operand1<<16) | (command->operand2<<8) | command->operand3;
+  reply = (command->operand0<<24) | (command->operand1<<16) | (command->operand2<<8) | command->operand3;
   command++;
   command++;
   printf("MT_D_BLOCKED 0x%x\n", reply);
@@ -3945,13 +3945,13 @@ ubicom32v3_fast_write_bytes (unsigned int address, char *buffer, unsigned int le
       length -= leadBytes;
       address = truncAddress + 4;
     }
-  
+
   leadAddr = truncAddress;
-		
+
   endAddr = address + length;
   endBytes = endAddr & 0x3;
   endAddr &= ~0x3;
-		
+
   midBytes = length - endBytes;
   midAddr = address;
 
@@ -3959,7 +3959,7 @@ ubicom32v3_fast_write_bytes (unsigned int address, char *buffer, unsigned int le
 
   if(leadBytes)
     toWriteWords++;
-  
+
   if(endBytes)
     toWriteWords++;
 
@@ -3967,22 +3967,22 @@ ubicom32v3_fast_write_bytes (unsigned int address, char *buffer, unsigned int le
   sendBuffer = (unsigned char *)malloc(toWriteWords*4);
   freeBuffer = sendBuffer;
   cptr = sendBuffer;
-  
+
   if(leadBytes)
     {
       // Misaligned start. Deal with it by first backing up the address to nearest
-      // Go read 4 bytes from the backed up address 
+      // Go read 4 bytes from the backed up address
       ret = ubicom32v3readMemory(leadAddr, 1, (int *)cptr);
 
       for(i=0; i<leadBytes; i++)
 	{
 	  cptr[leadIndex--] = (unsigned char) *buffer++;
 	}
-      
+
       // Bump up cptr by 4
       cptr += 4;
     }
-		    
+
   // Deal with the midsection if any
   if(midBytes)
     {
@@ -3996,11 +3996,11 @@ ubicom32v3_fast_write_bytes (unsigned int address, char *buffer, unsigned int le
 	  cptr+= 4;
 	}
     }
-  
+
   if(endBytes)
     {
       // trailing cruft to deal with
-      // Go read 4 bytes from the backed up end address 
+      // Go read 4 bytes from the backed up end address
       ret = ubicom32v3readMemory(endAddr, 1, (int *)cptr);
 
       for(i=0; i< endBytes; i++)
@@ -4042,13 +4042,13 @@ ubicom32v3_fast_read_bytes (unsigned int address, char *buffer, unsigned int len
     }
   else
     leadBytes =0;
-  
+
   leadAddr = truncAddress;
-		
+
   endAddr = address + length;
   endBytes = endAddr & 0x3;
   endAddr &= ~0x3;
-		
+
   midBytes = length - endBytes;
   midAddr = address;
 
@@ -4056,7 +4056,7 @@ ubicom32v3_fast_read_bytes (unsigned int address, char *buffer, unsigned int len
 
   if(leadBytes)
     toReadWords++;
-  
+
   if(endBytes)
     toReadWords++;
 
@@ -4102,7 +4102,7 @@ int ubicom32v3isp_initBackendToBootKernel( unsigned int downloader_len, int *dow
   int ret;
   char *verifybuf;
   unsigned int retlen;
-  
+
   ret = ubicom32v3isp_reset();
   if (ret)
     {
@@ -4162,7 +4162,7 @@ int ubicom32v3isp_initBackendToBootKernel( unsigned int downloader_len, int *dow
 
   /* guarantee that thread0 will be alive when we give it control. */
   ret = ubicom32v3isp_make_thread0_alive();
-  
+
   /* now transfer control to the .downloader section */
   vma += 12*4;
 
@@ -4173,7 +4173,7 @@ int ubicom32v3isp_initBackendToBootKernel( unsigned int downloader_len, int *dow
     {
       /* Jump to PC failed */
       char buffer[180];
-      sprintf(buffer, "Failed to revector the debugger thread to 0x%lx.\n", vma);
+      sprintf(buffer, "Failed to revector the debugger thread to 0x%x.\n", vma);
       dongle_error(buffer);
       return -1;
     }
@@ -4217,13 +4217,13 @@ ubicom32v3_write_flash_bytes (unsigned int address, char *buffer, unsigned int l
       length -= leadBytes;
       address = truncAddress + 4;
     }
-  
+
   leadAddr = truncAddress;
-		
+
   endAddr = address + length;
   endBytes = endAddr & 0x3;
   endAddr &= ~0x3;
-		
+
   midBytes = length - endBytes;
   midAddr = address;
 
@@ -4231,7 +4231,7 @@ ubicom32v3_write_flash_bytes (unsigned int address, char *buffer, unsigned int l
 
   if(leadBytes)
     toWriteWords++;
-  
+
   if(endBytes)
     toWriteWords++;
 
@@ -4239,22 +4239,22 @@ ubicom32v3_write_flash_bytes (unsigned int address, char *buffer, unsigned int l
   sendBuffer = (unsigned char *)malloc(toWriteWords*4);
   freeBuffer = sendBuffer;
   cptr = sendBuffer;
-  
+
   if(leadBytes)
     {
       // Misaligned start. Deal with it by first backing up the address to nearest
-      // Go read 4 bytes from the backed up address 
+      // Go read 4 bytes from the backed up address
       ret = readPgmMemory(leadAddr, 1, (int *)cptr);
 
       for(i=0; i<leadBytes; i++)
 	{
 	  cptr[leadIndex--] = (unsigned char) *buffer++;
 	}
-      
+
       // Bump up cptr by 4
       cptr += 4;
     }
-		    
+
   // Deal with the midsection if any
   if(midBytes)
     {
@@ -4268,11 +4268,11 @@ ubicom32v3_write_flash_bytes (unsigned int address, char *buffer, unsigned int l
 	  cptr+= 4;
 	}
     }
-  
+
   if(endBytes)
     {
       // trailing cruft to deal with
-      // Go read 4 bytes from the backed up end address 
+      // Go read 4 bytes from the backed up end address
       ret = readPgmMemory(endAddr, 1, (int *)cptr);
 
       for(i=0; i< endBytes; i++)
@@ -4297,7 +4297,7 @@ ubicom32v3pollThreads(unsigned int threadNo, char *args)
   int pcIndex;
   unsigned int reply;
 
-  if(dongle_interface_status() == 0) 
+  if(dongle_interface_status() == 0)
     {
       if (args == NULL)
 	return -1;
@@ -4349,10 +4349,10 @@ ubicom32v3pollThreads(unsigned int threadNo, char *args)
   while(pcIndex < count)
     {
       command = &packet.commands[pcIndex];
-  
+
       // extract reply
-      reply = (command->operand0<<24)| (command->operand1<<16) | (command->operand2<<8) | command->operand3;
-      
+      reply = (command->operand0<<24) | (command->operand1<<16) | (command->operand2<<8) | command->operand3;
+
       printf("Thread %d at 0x%x\n", threadNo, reply);
 
       pcIndex++;

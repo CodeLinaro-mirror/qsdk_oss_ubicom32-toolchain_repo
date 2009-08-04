@@ -1,6 +1,6 @@
 /* Target-dependent code for GDB, the GNU debugger.
 
-   Copyright (C) 2000, 2001, 2002, 2003, 2004, 2005, 2006, 2007, 2008, 
+   Copyright (C) 2000, 2001, 2002, 2003, 2004, 2005, 2006, 2007, 2008,
    2009
    Free Software Foundation, Inc.
 
@@ -124,13 +124,13 @@ int ubicom32MainGdbIndexToRegAddrMap []={
   0x114, 0x118,			// int_set0 inst_set1
   0x124, 0x128,			// int_clr0 inst_clr1
   0x134,			// 42  Global Control
-  0x13c, 0x140, 		// Mt_active_set, mt_active clr
+  0x13c, 0x140,		// Mt_active_set, mt_active clr
   0x138,			// 45  mt_active
-  0x148, 			// mt_dbg_active_set
+  0x148,			// mt_dbg_active_set
   0x144,			// 47 mt_dbg_active
   0x14c, 0x150, 0x154,		// 48 mt_en, mt_hpri, mt_hrt
-  0x15c, 			// mt_break_clr
-  0x158, 			// 52 mt_break
+  0x15c,			// mt_break_clr
+  0x158,			// 52 mt_break
   0x160, 0x164,			// 53 mt_single_step, mt_min_delay_en
   0x17c,			// mt_dbg_active_clr
   0x16c,			// 56 perr_addr
@@ -168,8 +168,8 @@ unsigned char dkmajor, dkminro, dkstate, dkincrement;
 unsigned int dkunique;
 unsigned int single_step_buffer_address;
 
-int 
-compareVersion(unsigned char maj, unsigned char min, unsigned char st, 
+int
+compareVersion(unsigned char maj, unsigned char min, unsigned char st,
 	       unsigned char inc, unsigned int unk)
 {
   if(maj != dkmajor)
@@ -210,7 +210,7 @@ retrieve_pending_packet(void)
   pending_packet_header->length = ntohl (pending_packet_header->length);
   pending_packet_header->opcode = ntohl (pending_packet_header->opcode);
   pending_packet_header->operand = ntohl (pending_packet_header->operand);
-      
+
   if ((pending_packet_header->magic != ISPISD_PACKET_MAGIC) || (pending_packet_header->length != pending_packet_length)
       || (pending_packet_header->opcode != pending_packet_opcode))
     {
@@ -274,7 +274,7 @@ ubicom32ispisd_packet_send (struct ubicom32ispisd_packet *packet)
 	  /* expecting back header size + operand * 4 */
 	  length = 16 + operand * 4;
 	}
-      
+
       count = 0;
       ptr = (char *) packet;
 
@@ -282,7 +282,7 @@ ubicom32ispisd_packet_send (struct ubicom32ispisd_packet *packet)
 	{
 	  if(errorExpected)
 	    return -1;
-	  
+
 	  dongle_close ();
 	  dongle_error ("error: recv communication error!");
 	}
@@ -291,7 +291,7 @@ ubicom32ispisd_packet_send (struct ubicom32ispisd_packet *packet)
       packet->length = ntohl (packet->length);
       packet->opcode = ntohl (packet->opcode);
       packet->operand = ntohl (packet->operand);
-      
+
       if ((packet->magic != ISPISD_PACKET_MAGIC) || (packet->length != length)
 	  || (packet->opcode != opcode))
 	{
@@ -357,7 +357,7 @@ ubicom32command_packet_send (struct ubicom32command_packet *packet)
 	sizeof (struct ubicom32ispisd_packet) +
 	sizeof (struct ubicom32command) * packet->header.operand;
     }
-  
+
   ret = ubicom32ispisd_packet_send ((struct ubicom32ispisd_packet *) packet);
   if (ret < 0)
     return -1;
@@ -429,15 +429,15 @@ getSingleStepBufferAddress(void)
 
   ubicom32command_packet_init(&packet);
 
-  // Issue the command to get debugger thread # 
+  // Issue the command to get debugger thread #
   count = ubicom32command_packet_append(&packet, WRITE_CHECK, ISD_WRITE_MAIL_BOX, (unsigned int)GET_SGL_STP_BUF);
-  
+
   // the command is echoed back. Go get it
   count = ubicom32command_packet_append(&packet, READ_CHECK, ISD_READ_MAIL_BOX, 0);
-  
+
   // get the buffer address
   count = ubicom32command_packet_append(&packet, READ_CHECK, ISD_READ_MAIL_BOX, 0);
-  
+
   /* Ship the packet down for execution */
   ret = ubicom32command_packet_send(&packet);
   if(ret)
@@ -445,15 +445,15 @@ getSingleStepBufferAddress(void)
 
   command = &packet.commands[1];
 
-  reply = (command->operand0<<24)| (command->operand1<<16) | 
+  reply = (command->operand0<<24) | (command->operand1<<16) |
     (command->operand2<<8) | command->operand3;
 
   if(reply != GET_SGL_STP_BUF_DONE)
     exit(1);
-  
+
   command++;
 
-  single_step_buffer_address = (command->operand0<<24)| (command->operand1<<16) | 
+  single_step_buffer_address = (command->operand0<<24) | (command->operand1<<16) |
     (command->operand2<<8) | command->operand3;
 
   return 0;
@@ -486,17 +486,17 @@ debugOpen(void)
     return ret;
 
   command = &packet.commands[1];
-  
+
   // extract deviceId
-  deviceId = (command->operand0<<24)| (command->operand1<<16) | (command->operand2<<8) | command->operand3;
+  deviceId = (command->operand0<<24) | (command->operand1<<16) | (command->operand2<<8) | command->operand3;
 
   // extract deviceVersion
   command++;
-  deviceVersion = (command->operand0<<24)| (command->operand1<<16) | (command->operand2<<8) | command->operand3;
+  deviceVersion = (command->operand0<<24) | (command->operand1<<16) | (command->operand2<<8) | command->operand3;
 
   // extract chipID
   command++;
-  chipID = (command->operand0<<24)| (command->operand1<<16) | (command->operand2<<8) | command->operand3;
+  chipID = (command->operand0<<24) | (command->operand1<<16) | (command->operand2<<8) | command->operand3;
 
   //printf("devID =0x%x version =0x%x chipID =0x%x\n", deviceId, deviceVersion, chipID);
   if(deviceId == 0 && deviceVersion == 0 && (chipID >= 0x20000))
@@ -511,7 +511,7 @@ int
 debugReset(void)
 {
   int ret, count;
-  
+
   struct ubicom32command_packet packet;
   ubicom32command_packet_init(&packet);
 
@@ -519,7 +519,7 @@ debugReset(void)
   count = ubicom32command_packet_append(&packet, OPTION_IGNORE_RESPONSE|OPTION_EXTENDED_TIMEOUT, ISD_DEBUG_RST_REQ, 0);
 
   ret = ubicom32command_packet_send(&packet);
-  
+
   return ret;
 }
 
@@ -527,7 +527,7 @@ int
 debugClose(void)
 {
   int ret, count;
-  
+
   struct ubicom32command_packet packet;
   ubicom32command_packet_init(&packet);
 
@@ -543,7 +543,7 @@ int
 readStatus(int *status)
 {
   int ret, count;
-  
+
   unsigned int stat;
   struct ubicom32command *command;
   struct ubicom32command_packet packet;
@@ -557,9 +557,9 @@ readStatus(int *status)
     return ret;
 
   command = &packet.commands[0];
-  
+
   // extract status
-  stat = (command->operand0<<24)| (command->operand1<<16) | (command->operand2<<8) | command->operand3;
+  stat = (command->operand0<<24) | (command->operand1<<16) | (command->operand2<<8) | command->operand3;
   *status = (int)stat;
   return ret;
 }
@@ -568,7 +568,7 @@ int
 readMailbox(int *mboxData)
 {
   int ret, count;
-  
+
   unsigned int stat;
   struct ubicom32command *command;
   struct ubicom32command_packet packet;
@@ -582,17 +582,17 @@ readMailbox(int *mboxData)
     return ret;
 
   command = &packet.commands[0];
-  
+
   // extract status
-  stat = (command->operand0<<24)| (command->operand1<<16) | (command->operand2<<8) | command->operand3;
+  stat = (command->operand0<<24) | (command->operand1<<16) | (command->operand2<<8) | command->operand3;
   *mboxData = (int)stat;
   return ret;
 }
 
 int
-readRegisters( int threadNo, 
-	       int regIndex, 
-	       int *dest, 
+readRegisters( int threadNo,
+	       int regIndex,
+	       int *dest,
 	       unsigned int length)
 {
   int ret, count;
@@ -601,28 +601,28 @@ readRegisters( int threadNo,
   struct ubicom32command_packet packet;
   ubicom32command_packet_init(&packet);
 
-  // send down the READ_REGISTERS command 
+  // send down the READ_REGISTERS command
   count = ubicom32command_packet_append(&packet, WRITE_CHECK, ISD_WRITE_MAIL_BOX, READ_REGISTERS);
 
   // send down the thread #
   count = ubicom32command_packet_append(&packet, WRITE_CHECK, ISD_WRITE_MAIL_BOX, (unsigned int)threadNo);
 
-  // send down the start address of the first register to read back 
+  // send down the start address of the first register to read back
   count = ubicom32command_packet_append(&packet, WRITE_CHECK, ISD_WRITE_MAIL_BOX,
 				    ubicom32MainGdbIndexToRegAddrMap[regIndex]);
 
-  // Send a length of transfer 
+  // Send a length of transfer
   count = ubicom32command_packet_append(&packet, WRITE_CHECK, ISD_WRITE_MAIL_BOX, (unsigned int)length);
 
   // The entry at this index is going to contain READ_REGISTERS_DONE
   count = ubicom32command_packet_append(&packet, READ_CHECK, ISD_READ_MAIL_BOX, 0);
-  commandEchoIndex = count;	
+  commandEchoIndex = count;
 
   while(length)
     {
       unsigned int transferLength = ubicom32command_packet_get_free(&packet);
       unsigned int i;
-      int transferStartIndex; 
+      int transferStartIndex;
       struct ubicom32command *command;
       unsigned int reply;
 
@@ -630,7 +630,7 @@ readRegisters( int threadNo,
 	transferLength = length;
 
       // Index of the first transfer entry
-      transferStartIndex = ubicom32command_packet_get_next(&packet); 
+      transferStartIndex = ubicom32command_packet_get_next(&packet);
       command = &packet.commands[transferStartIndex];
 
       for(i=0; i< transferLength; i++)
@@ -646,7 +646,7 @@ readRegisters( int threadNo,
 	{
 	  // Test the reply for READ_REGISTERS_DONE
 	  command = &packet.commands[commandEchoIndex];
-	  reply = (command->operand0<<24)| (command->operand1<<16) | 
+	  reply = (command->operand0<<24) | (command->operand1<<16) |
 	    (command->operand2<<8) | command->operand3;
 
 	  if(reply != READ_REGISTERS_DONE)
@@ -662,9 +662,9 @@ readRegisters( int threadNo,
       command = &packet.commands[transferStartIndex];
       for(i=0; i< transferLength; i++, command++)
 	{
-	  reply = (command->operand0<<24)| (command->operand1<<16) | 
+	  reply = (command->operand0<<24) | (command->operand1<<16) |
 	    (command->operand2<<8) | command->operand3;
-    
+
 	  *dest++ = (int)reply;
 	}
 
@@ -678,9 +678,9 @@ readRegisters( int threadNo,
 
 
 int
-writeRegisters( int threadNo, 
-		int regIndex, 
-		int *inBuf, 
+writeRegisters( int threadNo,
+		int regIndex,
+		int *inBuf,
 		unsigned int length)
 {
   int ret, count;
@@ -725,7 +725,7 @@ writeRegisters( int threadNo,
 
       for(i=0; i< transferLength; i++)
 	{
-	  count = ubicom32command_packet_append(&packet, WRITE_CHECK, ISD_WRITE_MAIL_BOX, 
+	  count = ubicom32command_packet_append(&packet, WRITE_CHECK, ISD_WRITE_MAIL_BOX,
 					    (unsigned int)(*inBuf++));
 	}
 
@@ -755,7 +755,7 @@ writeRegisters( int threadNo,
   // Test the reply
   command = &packet.commands[commandEchoIndex];
 
-  reply = (command->operand0<<24)| (command->operand1<<16) | 
+  reply = (command->operand0<<24) | (command->operand1<<16) |
     (command->operand2<<8) | command->operand3;
 
   if(reply != WRITE_REGISTERS_DONE)
@@ -809,7 +809,7 @@ gdbMainGetallRegs(unsigned int threadNo, mercuryMainRegs_t *mainRegs)
   temp &= ~0xc;
   temp |= (threadNo<<2);
   mainRegs->tRegs[threadNo].rosr = temp;
-    
+
 
   if(mainRegs->globalsRead == 0)
     {
@@ -923,7 +923,7 @@ gdbMainGetTPacketRegs(int threadNo, mercuryMainRegs_t *mainRegs)
   temp &= ~0xc;
   temp |= (threadNo<<2);
   *dptr = temp;
-    
+
   /* read the thread pc */
   dptr = &mainRegs->tRegs[threadNo].threadPc;
   ret = readRegisters(threadNo, 34, dptr, 1);
@@ -980,22 +980,22 @@ readDataMemory(unsigned int destAddr, unsigned int length, int *data)
       struct ubicom32command_packet *packet;
       struct ubicom32command *command= NULL;
       unsigned char *cptr;
-      
+
       packet = packets;
       ubicom32command_packet_init(packet);
-      
+
       doubleBuffer = 1;
       pending_packet = NULL;
-      
+
       /* send down the READ_DATA_MEMORY command */
       count = ubicom32command_packet_append(packet, WRITE_CHECK|OPTION_IGNORE_RESPONSE, ISD_WRITE_MAIL_BOX, READ_DATA_MEMORY);
-      
+
       /* send down the start address of where to read from */
       count = ubicom32command_packet_append(packet, WRITE_CHECK|OPTION_IGNORE_RESPONSE, ISD_WRITE_MAIL_BOX, destAddr);
 
       /* Send a length of transfer */
       count = ubicom32command_packet_append(packet, WRITE_CHECK|OPTION_IGNORE_RESPONSE, ISD_WRITE_MAIL_BOX, (unsigned int)(length*4));
-      
+
       count = ubicom32command_packet_append(packet, READ_CHECK, ISD_READ_MAIL_BOX, 0);
       commandEchoIndex = count;	// The entry at this index is going to contain READ_DATA_MEMORY_DONE
 
@@ -1008,30 +1008,30 @@ readDataMemory(unsigned int destAddr, unsigned int length, int *data)
 	  return ret;
 	}
 
-      // Setup the pending packet 
+      // Setup the pending packet
       pending_packet = packet;
       pending_packet_length = ntohl (pending_packet->header.length);
       pending_packet_opcode = ntohl (pending_packet->header.opcode);
-      
+
       if(packet == packets)
 	packet = &packets[1];
       else
 	packet = packets;
-      
+
       while(length)
 	{
 	  unsigned int transferLength = 256;
-	  
+
 	  // initialize packet for reading mailbox
 	  ubicom32command_packet_init_opcode(packet, ISPISD_OPCODE_UBICOM32COMMAND_READ_MAILBOX);
-	  
+
 	  if(transferLength > length)
 	    transferLength = length;
-	  
+
 	  // load length into operand field
 	  packet->header.operand = transferLength;
 	  packet->header.length = 16;
-	  
+
 	  // Ship the packet for processing
 	  ret = ubicom32command_packet_send(packet);
 	  if(ret)
@@ -1048,9 +1048,9 @@ readDataMemory(unsigned int destAddr, unsigned int length, int *data)
 		{
 		  // Test the reply for READ_DATA_MEMORY_DONE
 		  command = &pending_packet->commands[commandEchoIndex];
-		  reply = (command->operand0<<24)| (command->operand1<<16) | 
+		  reply = (command->operand0<<24) | (command->operand1<<16) |
 		    (command->operand2<<8) | command->operand3;
-		  
+
 		  if(reply != READ_DATA_MEMORY_DONE)
 		    {
 		      printf("Reply 0x%x does not match READ_DATA_MEMORY_DONE\n", reply);
@@ -1061,46 +1061,46 @@ readDataMemory(unsigned int destAddr, unsigned int length, int *data)
 		  else
 		    commandEchoIndex = 0;
 		}
-	      
+
 	      // Move the reply data into destination buffer
 	      cptr = (unsigned char *)&pending_packet->commands[pending_transferStartIndex];
 	      for(i=0; i< pending_transferLength; i++, cptr +=4)
 		{
-		  reply = (cptr[0]<<24)| (cptr[1]<<16) | 
+		  reply = (cptr[0]<<24) | (cptr[1]<<16) |
 		    (cptr[2]<<8) | cptr[3];
-		  
+
 		  *data++ = (int)reply;
 		}
 	    }
-	  
-	  // Setup the pending packet 
+
+	  // Setup the pending packet
 	  pending_packet = packet;
 	  pending_packet_length = (ntohl (pending_packet->header.length) + 4*transferLength);
 	  pending_packet_opcode = ntohl (pending_packet->header.opcode);
 	  pending_transferLength = transferLength;
-	  
+
 	  if(packet == packets)
 	    packet = &packets[1];
 	  else
 	    packet = packets;
-	  
+
 	  // readjust length etc.
 	  // ubicom32command_packet_init_opcode(packet, ISPISD_OPCODE_UBICOM32COMMAND_READ_MAILBOX);
 	  length = length - transferLength;
 	}
-      
+
       if(pending_packet)
 	{
 	  retrieve_pending_packet();
-	  
+
 	  // Process the return data
 	  if(commandEchoIndex)
 	    {
 	      // Test the reply for READ_DATA_MEMORY_DONE
 	      command = &pending_packet->commands[commandEchoIndex];
-	      reply = (command->operand0<<24)| (command->operand1<<16) | 
+	      reply = (command->operand0<<24) | (command->operand1<<16) |
 		(command->operand2<<8) | command->operand3;
-	      
+
 	      if(reply != READ_DATA_MEMORY_DONE)
 		{
 		  printf("Reply 0x%x does not match READ_DATA_MEMORY_DONE\n", reply);
@@ -1111,18 +1111,18 @@ readDataMemory(unsigned int destAddr, unsigned int length, int *data)
 	      else
 		commandEchoIndex = 0;
 	    }
-      
+
 	  // Move the reply data into destination buffer
 	  cptr = (unsigned char *)&pending_packet->commands[pending_transferStartIndex];
 	  for(i=0; i< pending_transferLength; i++, cptr +=4)
 	    {
-	      reply = (cptr[0]<<24)| (cptr[1]<<16) | 
+	      reply = (cptr[0]<<24) | (cptr[1]<<16) |
 		(cptr[2]<<8) | cptr[3];
-	      
+
 	      *data++ = (int)reply;
 	    }
 	}
-      
+
       pending_packet = NULL;
       doubleBuffer = 0;
       return 0;
@@ -1138,7 +1138,7 @@ readDataMemory(unsigned int destAddr, unsigned int length, int *data)
 
       /* send down the READ_DATA_MEMORY command */
       count = ubicom32command_packet_append(&packet, WRITE_CHECK, ISD_WRITE_MAIL_BOX, READ_DATA_MEMORY);
-      
+
       /* send down the start address of where to read from */
       count = ubicom32command_packet_append(&packet, WRITE_CHECK, ISD_WRITE_MAIL_BOX, destAddr);
 
@@ -1148,7 +1148,7 @@ readDataMemory(unsigned int destAddr, unsigned int length, int *data)
       // The entry at this index is going to contain READ_DATA_MEMORY_DONE
       count = ubicom32command_packet_append(&packet, READ_CHECK, ISD_READ_MAIL_BOX, 0);
 
-      commandEchoIndex = count;	
+      commandEchoIndex = count;
 
       while(length)
 	{
@@ -1161,9 +1161,9 @@ readDataMemory(unsigned int destAddr, unsigned int length, int *data)
 	    transferLength = length;
 
 	  // Index of the first transfer entry
-	  transferStartIndex = ubicom32command_packet_get_next(&packet); 
+	  transferStartIndex = ubicom32command_packet_get_next(&packet);
 	  command = &packet.commands[transferStartIndex];
-      
+
 	  for(i=0; i< transferLength; i++)
 	    count = ubicom32command_packet_append(&packet, READ_CHECK, ISD_READ_MAIL_BOX, 0);
 
@@ -1177,7 +1177,7 @@ readDataMemory(unsigned int destAddr, unsigned int length, int *data)
 	    {
 	      // Test the reply for READ_REGISTERS_DONE
 	      command = &packet.commands[commandEchoIndex];
-	      reply = (command->operand0<<24)| (command->operand1<<16) | 
+	      reply = (command->operand0<<24) | (command->operand1<<16) |
 		(command->operand2<<8) | command->operand3;
 
 	      if(reply != READ_DATA_MEMORY_DONE)
@@ -1193,9 +1193,9 @@ readDataMemory(unsigned int destAddr, unsigned int length, int *data)
 	  command = &packet.commands[transferStartIndex];
 	  for(i=0; i< transferLength; i++, command++)
 	    {
-	      reply = (command->operand0<<24)| (command->operand1<<16) | 
+	      reply = (command->operand0<<24) | (command->operand1<<16) |
 		(command->operand2<<8) | command->operand3;
-    
+
 	      *data++ = (int)reply;
 	    }
 
@@ -1222,22 +1222,22 @@ readDataMemoryRaw(unsigned int destAddr, unsigned int length, int *data)
       struct ubicom32command_packet *packet;
       struct ubicom32command *command= NULL;
       unsigned char *cptr;
-      
+
       packet = packets;
       ubicom32command_packet_init(packet);
-      
+
       doubleBuffer = 1;
       pending_packet = NULL;
-      
+
       /* send down the READ_DATA_MEMORY command */
       count = ubicom32command_packet_append(packet, WRITE_CHECK|OPTION_IGNORE_RESPONSE, ISD_WRITE_MAIL_BOX, READ_DATA_MEMORY);
-      
+
       /* send down the start address of where to read from */
       count = ubicom32command_packet_append(packet, WRITE_CHECK|OPTION_IGNORE_RESPONSE, ISD_WRITE_MAIL_BOX, destAddr);
 
       /* Send a length of transfer */
       count = ubicom32command_packet_append(packet, WRITE_CHECK|OPTION_IGNORE_RESPONSE, ISD_WRITE_MAIL_BOX, (unsigned int)(length*4));
-      
+
       count = ubicom32command_packet_append(packet, READ_CHECK, ISD_READ_MAIL_BOX, 0);
       commandEchoIndex = count;	// The entry at this index is going to contain READ_DATA_MEMORY_DONE
 
@@ -1250,34 +1250,34 @@ readDataMemoryRaw(unsigned int destAddr, unsigned int length, int *data)
 	  return ret;
 	}
 
-      // Setup the pending packet 
+      // Setup the pending packet
       pending_packet = packet;
       pending_packet_length = ntohl (pending_packet->header.length);
       pending_packet_opcode = ntohl (pending_packet->header.opcode);
-      
+
       if(packet == packets)
 	packet = &packets[1];
       else
 	packet = packets;
-      
+
       while(length)
 	{
 	  unsigned int transferLength = 256;
-	  
+
 	  // initialize packet for reading mailbox
 	  ubicom32command_packet_init_opcode(packet, ISPISD_OPCODE_UBICOM32COMMAND_READ_MAILBOX);
-	  
+
 	  if(transferLength > length)
 	    transferLength = length;
-	  
+
 	  // load length into operand field
 	  packet->header.operand = transferLength;
 	  packet->header.length = 16;
-	  
+
 	  // Ship the packet for processing
 	  ret = ubicom32command_packet_send(packet);
 	  if(ret)
-	    {	    
+	    {
 	      doubleBuffer = 0;
 	      pending_packet = NULL;
 	      return ret;
@@ -1290,9 +1290,9 @@ readDataMemoryRaw(unsigned int destAddr, unsigned int length, int *data)
 		{
 		  // Test the reply for READ_DATA_MEMORY_DONE
 		  command = &pending_packet->commands[commandEchoIndex];
-		  reply = (command->operand0<<24)| (command->operand1<<16) | 
+		  reply = (command->operand0<<24) | (command->operand1<<16) |
 		    (command->operand2<<8) | command->operand3;
-		  
+
 		  if(reply != READ_DATA_MEMORY_DONE)
 		    {
 		      printf("Reply 0x%x does not match READ_DATA_MEMORY_DONE\n", reply);
@@ -1303,51 +1303,51 @@ readDataMemoryRaw(unsigned int destAddr, unsigned int length, int *data)
 		  else
 		    commandEchoIndex = 0;
 		}
-	      
+
 	      // Move the reply data into destination buffer
 	      cptr = (unsigned char *)&pending_packet->commands[pending_transferStartIndex];
 
 #if 0
 	      for(i=0; i< pending_transferLength; i++, cptr +=4)
 		{
-		  reply = (cptr[0]<<24)| (cptr[1]<<16) | 
+		  reply = (cptr[0]<<24) | (cptr[1]<<16) |
 		    (cptr[2]<<8) | cptr[3];
-		  
+
 		  *data++ = (int)reply;
 		}
 #endif
 	      memcpy(data, cptr, pending_transferLength*4);
 	      data += pending_transferLength;
 	    }
-	  
-	  // Setup the pending packet 
+
+	  // Setup the pending packet
 	  pending_packet = packet;
 	  pending_packet_length = (ntohl (pending_packet->header.length) + 4*transferLength);
 	  pending_packet_opcode = ntohl (pending_packet->header.opcode);
 	  pending_transferLength = transferLength;
-	  
+
 	  if(packet == packets)
 	    packet = &packets[1];
 	  else
 	    packet = packets;
-	  
+
 	  // readjust length etc.
 	  // ubicom32command_packet_init_opcode(packet, ISPISD_OPCODE_UBICOM32COMMAND_READ_MAILBOX);
 	  length = length - transferLength;
 	}
-      
+
       if(pending_packet)
 	{
 	  retrieve_pending_packet();
-	  
+
 	  // Process the return data
 	  if(commandEchoIndex)
 	    {
 	      // Test the reply for READ_DATA_MEMORY_DONE
 	      command = &pending_packet->commands[commandEchoIndex];
-	      reply = (command->operand0<<24)| (command->operand1<<16) | 
+	      reply = (command->operand0<<24) | (command->operand1<<16) |
 		(command->operand2<<8) | command->operand3;
-	      
+
 	      if(reply != READ_DATA_MEMORY_DONE)
 		{
 		  printf("Reply 0x%x does not match READ_DATA_MEMORY_DONE\n", reply);
@@ -1358,16 +1358,16 @@ readDataMemoryRaw(unsigned int destAddr, unsigned int length, int *data)
 	      else
 		commandEchoIndex = 0;
 	    }
-      
+
 	  // Move the reply data into destination buffer
 	  cptr = (unsigned char *)&pending_packet->commands[pending_transferStartIndex];
 
 #if 0
 	  for(i=0; i< pending_transferLength; i++, cptr +=4)
 	    {
-	      reply = (cptr[0]<<24)| (cptr[1]<<16) | 
+	      reply = (cptr[0]<<24) | (cptr[1]<<16) |
 		(cptr[2]<<8) | cptr[3];
-	      
+
 	      *data++ = (int)reply;
 	    }
 #endif
@@ -1378,7 +1378,7 @@ readDataMemoryRaw(unsigned int destAddr, unsigned int length, int *data)
 	      data += pending_transferLength;
 	    }
 	}
-      
+
       pending_packet = NULL;
       doubleBuffer = 0;
       return 0;
@@ -1394,7 +1394,7 @@ readDataMemoryRaw(unsigned int destAddr, unsigned int length, int *data)
 
       /* send down the READ_DATA_MEMORY command */
       count = ubicom32command_packet_append(&packet, WRITE_CHECK, ISD_WRITE_MAIL_BOX, READ_DATA_MEMORY);
-      
+
       /* send down the start address of where to read from */
       count = ubicom32command_packet_append(&packet, WRITE_CHECK, ISD_WRITE_MAIL_BOX, destAddr);
 
@@ -1404,7 +1404,7 @@ readDataMemoryRaw(unsigned int destAddr, unsigned int length, int *data)
       // The entry at this index is going to contain READ_DATA_MEMORY_DONE
       count = ubicom32command_packet_append(&packet, READ_CHECK, ISD_READ_MAIL_BOX, 0);
 
-      commandEchoIndex = count;	
+      commandEchoIndex = count;
 
       while(length)
 	{
@@ -1417,9 +1417,9 @@ readDataMemoryRaw(unsigned int destAddr, unsigned int length, int *data)
 	    transferLength = length;
 
 	  // Index of the first transfer entry
-	  transferStartIndex = ubicom32command_packet_get_next(&packet); 
+	  transferStartIndex = ubicom32command_packet_get_next(&packet);
 	  command = &packet.commands[transferStartIndex];
-      
+
 	  for(i=0; i< transferLength; i++)
 	    count = ubicom32command_packet_append(&packet, READ_CHECK, ISD_READ_MAIL_BOX, 0);
 
@@ -1433,7 +1433,7 @@ readDataMemoryRaw(unsigned int destAddr, unsigned int length, int *data)
 	    {
 	      // Test the reply for READ_REGISTERS_DONE
 	      command = &packet.commands[commandEchoIndex];
-	      reply = (command->operand0<<24)| (command->operand1<<16) | 
+	      reply = (command->operand0<<24) | (command->operand1<<16) |
 		(command->operand2<<8) | command->operand3;
 
 	      if(reply != READ_DATA_MEMORY_DONE)
@@ -1449,9 +1449,9 @@ readDataMemoryRaw(unsigned int destAddr, unsigned int length, int *data)
 	  command = &packet.commands[transferStartIndex];
 	  for(i=0; i< transferLength; i++, command++)
 	    {
-	      reply = (command->operand0<<24)| (command->operand1<<16) | 
+	      reply = (command->operand0<<24) | (command->operand1<<16) |
 		(command->operand2<<8) | command->operand3;
-    
+
 	      *data++ = (int)reply;
 	    }
 
@@ -1469,7 +1469,7 @@ writeDataMemory(unsigned int destAddr, unsigned int length, int *data)
 {
   int ret, count, commandEchoIndex;
   unsigned int i;
-  struct ubicom32command *command;  
+  struct ubicom32command *command;
   struct ubicom32command_packet packet;
   unsigned int reply;
   ubicom32command_packet_init(&packet);
@@ -1524,7 +1524,7 @@ writeDataMemory(unsigned int destAddr, unsigned int length, int *data)
   // Test the reply
   command = &packet.commands[commandEchoIndex];
 
-  reply = (command->operand0<<24)| (command->operand1<<16) | 
+  reply = (command->operand0<<24) | (command->operand1<<16) |
     (command->operand2<<8) | command->operand3;
 
   if(reply != WRITE_DATA_MEMORY_DONE)
@@ -1551,22 +1551,22 @@ readPgmMemory(unsigned int destAddr, unsigned int length, int *data)
       struct ubicom32command_packet *packet;
       struct ubicom32command *command= NULL;
       unsigned char *cptr;
-      
+
       packet = packets;
       ubicom32command_packet_init(packet);
-      
+
       doubleBuffer = 1;
       pending_packet = NULL;
-      
+
       /* send down the READ_DATA_MEMORY command */
       count = ubicom32command_packet_append(packet, WRITE_CHECK|OPTION_IGNORE_RESPONSE, ISD_WRITE_MAIL_BOX, READ_PGM_MEMORY);
-      
+
       /* send down the start address of where to read from */
       count = ubicom32command_packet_append(packet, WRITE_CHECK|OPTION_IGNORE_RESPONSE, ISD_WRITE_MAIL_BOX, destAddr);
 
       /* Send a length of transfer */
       count = ubicom32command_packet_append(packet, WRITE_CHECK|OPTION_IGNORE_RESPONSE, ISD_WRITE_MAIL_BOX, (unsigned int)(length));
-      
+
       count = ubicom32command_packet_append(packet, READ_CHECK, ISD_READ_MAIL_BOX, 0);
       commandEchoIndex = count;	// The entry at this index is going to contain READ_PGM_MEMORY_DONE
 
@@ -1579,30 +1579,30 @@ readPgmMemory(unsigned int destAddr, unsigned int length, int *data)
 	  return ret;
 	}
 
-      // Setup the pending packet 
+      // Setup the pending packet
       pending_packet = packet;
       pending_packet_length = ntohl (pending_packet->header.length);
       pending_packet_opcode = ntohl (pending_packet->header.opcode);
-      
+
       if(packet == packets)
 	packet = &packets[1];
       else
 	packet = packets;
-      
+
       while(length)
 	{
 	  unsigned int transferLength = 256;
-	  
+
 	  // initialize packet for reading mailbox
 	  ubicom32command_packet_init_opcode(packet, ISPISD_OPCODE_UBICOM32COMMAND_READ_MAILBOX);
-	  
+
 	  if(transferLength > length)
 	    transferLength = length;
-	  
+
 	  // load length into operand field
 	  packet->header.operand = transferLength;
 	  packet->header.length = 16;
-	  
+
 	  // Ship the packet for processing
 	  ret = ubicom32command_packet_send(packet);
 	  if(ret)
@@ -1619,9 +1619,9 @@ readPgmMemory(unsigned int destAddr, unsigned int length, int *data)
 		{
 		  // Test the reply for READ_PGM_MEMORY_DONE
 		  command = &pending_packet->commands[commandEchoIndex];
-		  reply = (command->operand0<<24)| (command->operand1<<16) | 
+		  reply = (command->operand0<<24) | (command->operand1<<16) |
 		    (command->operand2<<8) | command->operand3;
-		  
+
 		  if(reply != READ_PGM_MEMORY_DONE)
 		    {
 		      printf("Reply 0x%x does not match READ_PGM_MEMORY_DONE\n", reply);
@@ -1632,46 +1632,46 @@ readPgmMemory(unsigned int destAddr, unsigned int length, int *data)
 		  else
 		    commandEchoIndex = 0;
 		}
-	      
+
 	      // Move the reply data into destination buffer
 	      cptr = (unsigned char *)&pending_packet->commands[pending_transferStartIndex];
 	      for(i=0; i< pending_transferLength; i++, cptr +=4)
 		{
-		  reply = (cptr[0]<<24)| (cptr[1]<<16) | 
+		  reply = (cptr[0]<<24) | (cptr[1]<<16) |
 		    (cptr[2]<<8) | cptr[3];
-		  
+
 		  *data++ = (int)reply;
 		}
 	    }
-	  
-	  // Setup the pending packet 
+
+	  // Setup the pending packet
 	  pending_packet = packet;
 	  pending_packet_length = (ntohl (pending_packet->header.length) + 4*transferLength);
 	  pending_packet_opcode = ntohl (pending_packet->header.opcode);
 	  pending_transferLength = transferLength;
-	  
+
 	  if(packet == packets)
 	    packet = &packets[1];
 	  else
 	    packet = packets;
-	  
+
 	  // readjust length etc.
 	  // ubicom32command_packet_init_opcode(packet, ISPISD_OPCODE_UBICOM32COMMAND_READ_MAILBOX);
 	  length = length - transferLength;
 	}
-      
+
       if(pending_packet)
 	{
 	  retrieve_pending_packet();
-	  
+
 	  // Process the return data
 	  if(commandEchoIndex)
 	    {
 	      // Test the reply for READ_PGM_MEMORY_DONE
 	      command = &pending_packet->commands[commandEchoIndex];
-	      reply = (command->operand0<<24)| (command->operand1<<16) | 
+	      reply = (command->operand0<<24) | (command->operand1<<16) |
 		(command->operand2<<8) | command->operand3;
-	      
+
 	      if(reply != READ_PGM_MEMORY_DONE)
 		{
 		  printf("Reply 0x%x does not match READ_PGM_MEMORY_DONE\n", reply);
@@ -1682,18 +1682,18 @@ readPgmMemory(unsigned int destAddr, unsigned int length, int *data)
 	      else
 		commandEchoIndex = 0;
 	    }
-      
+
 	  // Move the reply data into destination buffer
 	  cptr = (unsigned char *)&pending_packet->commands[pending_transferStartIndex];
 	  for(i=0; i< pending_transferLength; i++, cptr +=4)
 	    {
-	      reply = (cptr[0]<<24)| (cptr[1]<<16) | 
+	      reply = (cptr[0]<<24) | (cptr[1]<<16) |
 		(cptr[2]<<8) | cptr[3];
-	      
+
 	      *data++ = (int)reply;
 	    }
 	}
-      
+
       pending_packet = NULL;
       doubleBuffer = 0;
       return 0;
@@ -1701,22 +1701,22 @@ readPgmMemory(unsigned int destAddr, unsigned int length, int *data)
   else
     {
       int ret, count, commandEchoIndex;
-      
+
       struct ubicom32command_packet packet;
       ubicom32command_packet_init(&packet);
-      
+
       /* send down the READ_DATA_MEMORY command */
       count = ubicom32command_packet_append(&packet, WRITE_CHECK, ISD_WRITE_MAIL_BOX, READ_PGM_MEMORY);
-      
+
       /* send down the start address of where to read from */
       count = ubicom32command_packet_append(&packet, WRITE_CHECK, ISD_WRITE_MAIL_BOX, destAddr);
-      
+
       /* Send a length of transfer */
       count = ubicom32command_packet_append(&packet, WRITE_CHECK, ISD_WRITE_MAIL_BOX, (unsigned int)(length));
-      
+
       count = ubicom32command_packet_append(&packet, READ_CHECK|OPTION_EXTENDED_TIMEOUT, ISD_READ_MAIL_BOX, 0);
       commandEchoIndex = count;	// The entry at this index is going to contain READ_PGM_MEMORY_DONE
-      
+
       while(length)
 	{
 	  unsigned int transferLength = ubicom32command_packet_get_free(&packet);
@@ -1724,30 +1724,30 @@ readPgmMemory(unsigned int destAddr, unsigned int length, int *data)
 	  struct ubicom32command *command;
 	  unsigned int reply;
 	  int transferStartIndex;
-	  
+
 	  if(transferLength > length)
 	    transferLength = length;
-	  
+
 	  // Index of the first transfer entry
-	  transferStartIndex = ubicom32command_packet_get_next(&packet); 
+	  transferStartIndex = ubicom32command_packet_get_next(&packet);
 	  command = &packet.commands[transferStartIndex];
-	  
+
 	  for(i=0; i< transferLength; i++)
 	    count = ubicom32command_packet_append(&packet, READ_CHECK, ISD_READ_MAIL_BOX, 0);
-	  
+
 	  // Ship the packet for processing
 	  ret = ubicom32command_packet_send(&packet);
 	  if(ret)
 	    return ret;
-	  
+
 	  // Process the return data
 	  if(commandEchoIndex)
 	    {
 	      // Test the reply for READ_PGM_MEMORY_DONE
 	      command = &packet.commands[commandEchoIndex];
-	      reply = (command->operand0<<24)| (command->operand1<<16) | 
+	      reply = (command->operand0<<24) | (command->operand1<<16) |
 		(command->operand2<<8) | command->operand3;
-	      
+
 	      if(reply != READ_PGM_MEMORY_DONE)
 		{
 		  printf("Reply 0x%x does not match READ_PGM_MEMORY_DONE\n", reply);
@@ -1756,22 +1756,22 @@ readPgmMemory(unsigned int destAddr, unsigned int length, int *data)
 	      else
 		commandEchoIndex = 0;
 	    }
-	  
+
 	  // Move the reply data into destination buffer
 	  command = &packet.commands[transferStartIndex];
 	  for(i=0; i< transferLength; i++, command++)
 	    {
-	      reply = (command->operand0<<24)| (command->operand1<<16) | 
+	      reply = (command->operand0<<24) | (command->operand1<<16) |
 		(command->operand2<<8) | command->operand3;
-	      
+
 	      *data++ = (int)reply;
 	    }
-	  
+
 	  // readjust length etc.
 	  ubicom32command_packet_init(&packet);
 	  length = length - transferLength;
 	}
-      
+
       return 0;
     }
 }
@@ -1790,22 +1790,22 @@ readPgmMemoryRaw(unsigned int destAddr, unsigned int length, int *data)
       struct ubicom32command_packet *packet;
       struct ubicom32command *command= NULL;
       unsigned char *cptr;
-      
+
       packet = packets;
       ubicom32command_packet_init(packet);
-      
+
       doubleBuffer = 1;
       pending_packet = NULL;
-      
+
       /* send down the READ_DATA_MEMORY command */
       count = ubicom32command_packet_append(packet, WRITE_CHECK|OPTION_IGNORE_RESPONSE, ISD_WRITE_MAIL_BOX, READ_PGM_MEMORY);
-      
+
       /* send down the start address of where to read from */
       count = ubicom32command_packet_append(packet, WRITE_CHECK|OPTION_IGNORE_RESPONSE, ISD_WRITE_MAIL_BOX, destAddr);
 
       /* Send a length of transfer */
       count = ubicom32command_packet_append(packet, WRITE_CHECK|OPTION_IGNORE_RESPONSE, ISD_WRITE_MAIL_BOX, (unsigned int)(length));
-      
+
       count = ubicom32command_packet_append(packet, READ_CHECK, ISD_READ_MAIL_BOX, 0);
       commandEchoIndex = count;	// The entry at this index is going to contain READ_PGM_MEMORY_DONE
 
@@ -1818,20 +1818,20 @@ readPgmMemoryRaw(unsigned int destAddr, unsigned int length, int *data)
 	  return ret;
 	}
 
-      // Setup the pending packet 
+      // Setup the pending packet
       pending_packet = packet;
       pending_packet_length = ntohl (pending_packet->header.length);
       pending_packet_opcode = ntohl (pending_packet->header.opcode);
-      
+
       if(packet == packets)
 	packet = &packets[1];
       else
 	packet = packets;
-      
+
       while(length)
 	{
 	  unsigned int transferLength = 256;
-	  
+
 	  // initialize packet for reading mailbox
 	  if (debugging_processor == 3023 && dongleIsUbipod &&
 	      ((0x20000000 <= destAddr) && (destAddr < 0x20400000)) )
@@ -1842,14 +1842,14 @@ readPgmMemoryRaw(unsigned int destAddr, unsigned int length, int *data)
 	  else
 	    ubicom32command_packet_init_opcode(packet, ISPISD_OPCODE_UBICOM32COMMAND_READ_MAILBOX);
 
-	  
+
 	  if(transferLength > length)
 	    transferLength = length;
-	  
+
 	  // load length into operand field
 	  packet->header.operand = transferLength;
 	  packet->header.length = 16;
-	  
+
 	  // Ship the packet for processing
 	  ret = ubicom32command_packet_send(packet);
 	  if(ret)
@@ -1866,9 +1866,9 @@ readPgmMemoryRaw(unsigned int destAddr, unsigned int length, int *data)
 		{
 		  // Test the reply for READ_PGM_MEMORY_DONE
 		  command = &pending_packet->commands[commandEchoIndex];
-		  reply = (command->operand0<<24)| (command->operand1<<16) | 
+		  reply = (command->operand0<<24) | (command->operand1<<16) |
 		    (command->operand2<<8) | command->operand3;
-		  
+
 		  if(reply != READ_PGM_MEMORY_DONE)
 		    {
 		      printf("Reply 0x%x does not match READ_PGM_MEMORY_DONE\n", reply);
@@ -1880,16 +1880,16 @@ readPgmMemoryRaw(unsigned int destAddr, unsigned int length, int *data)
 		  else
 		    commandEchoIndex = 0;
 		}
-	      
+
 	      // Move the reply data into destination buffer
 	      cptr = (unsigned char *)&pending_packet->commands[pending_transferStartIndex];
 
 #if 0
 	      for(i=0; i< pending_transferLength; i++, cptr +=4)
 		{
-		  reply = (cptr[0]<<24)| (cptr[1]<<16) | 
+		  reply = (cptr[0]<<24) | (cptr[1]<<16) |
 		    (cptr[2]<<8) | cptr[3];
-		  
+
 		  *data++ = (int)reply;
 		}
 #endif
@@ -1899,35 +1899,35 @@ readPgmMemoryRaw(unsigned int destAddr, unsigned int length, int *data)
 		  data += pending_transferLength;
 		}
 	    }
-	  
-	  // Setup the pending packet 
+
+	  // Setup the pending packet
 	  pending_packet = packet;
 	  pending_packet_length = (ntohl (pending_packet->header.length) + 4*transferLength);
 	  pending_packet_opcode = ntohl (pending_packet->header.opcode);
 	  pending_transferLength = transferLength;
-	  
+
 	  if(packet == packets)
 	    packet = &packets[1];
 	  else
 	    packet = packets;
-	  
+
 	  // readjust length etc.
 	  // ubicom32command_packet_init_opcode(packet, ISPISD_OPCODE_UBICOM32COMMAND_READ_MAILBOX);
 	  length = length - transferLength;
 	}
-      
+
       if(pending_packet)
 	{
 	  retrieve_pending_packet();
-	  
+
 	  // Process the return data
 	  if(commandEchoIndex)
 	    {
 	      // Test the reply for READ_PGM_MEMORY_DONE
 	      command = &pending_packet->commands[commandEchoIndex];
-	      reply = (command->operand0<<24)| (command->operand1<<16) | 
+	      reply = (command->operand0<<24) | (command->operand1<<16) |
 		(command->operand2<<8) | command->operand3;
-	      
+
 	      if(reply != READ_PGM_MEMORY_DONE)
 		{
 		  printf("Reply 0x%x does not match READ_PGM_MEMORY_DONE\n", reply);
@@ -1938,16 +1938,16 @@ readPgmMemoryRaw(unsigned int destAddr, unsigned int length, int *data)
 	      else
 		commandEchoIndex = 0;
 	    }
-      
+
 	  // Move the reply data into destination buffer
 	  cptr = (unsigned char *)&pending_packet->commands[pending_transferStartIndex];
 
 #if 0
 	  for(i=0; i< pending_transferLength; i++, cptr +=4)
 	    {
-	      reply = (cptr[0]<<24)| (cptr[1]<<16) | 
+	      reply = (cptr[0]<<24) | (cptr[1]<<16) |
 		(cptr[2]<<8) | cptr[3];
-	      
+
 	      *data++ = (int)reply;
 	    }
 #endif
@@ -1955,7 +1955,7 @@ readPgmMemoryRaw(unsigned int destAddr, unsigned int length, int *data)
 	  data += pending_transferLength;
 
 	}
-      
+
       pending_packet = NULL;
       doubleBuffer = 0;
       return 0;
@@ -1963,22 +1963,22 @@ readPgmMemoryRaw(unsigned int destAddr, unsigned int length, int *data)
   else
     {
       int ret, count, commandEchoIndex;
-      
+
       struct ubicom32command_packet packet;
       ubicom32command_packet_init(&packet);
-      
+
       /* send down the READ_DATA_MEMORY command */
       count = ubicom32command_packet_append(&packet, WRITE_CHECK, ISD_WRITE_MAIL_BOX, READ_PGM_MEMORY);
-      
+
       /* send down the start address of where to read from */
       count = ubicom32command_packet_append(&packet, WRITE_CHECK, ISD_WRITE_MAIL_BOX, destAddr);
-      
+
       /* Send a length of transfer */
       count = ubicom32command_packet_append(&packet, WRITE_CHECK, ISD_WRITE_MAIL_BOX, (unsigned int)(length));
-      
+
       count = ubicom32command_packet_append(&packet, READ_CHECK|OPTION_EXTENDED_TIMEOUT, ISD_READ_MAIL_BOX, 0);
       commandEchoIndex = count;	// The entry at this index is going to contain READ_PGM_MEMORY_DONE
-      
+
       while(length)
 	{
 	  unsigned int transferLength = ubicom32command_packet_get_free(&packet);
@@ -1986,30 +1986,30 @@ readPgmMemoryRaw(unsigned int destAddr, unsigned int length, int *data)
 	  struct ubicom32command *command;
 	  unsigned int reply;
 	  int transferStartIndex;
-	  
+
 	  if(transferLength > length)
 	    transferLength = length;
-	  
+
 	  // Index of the first transfer entry
-	  transferStartIndex = ubicom32command_packet_get_next(&packet); 
+	  transferStartIndex = ubicom32command_packet_get_next(&packet);
 	  command = &packet.commands[transferStartIndex];
-	  
+
 	  for(i=0; i< transferLength; i++)
 	    count = ubicom32command_packet_append(&packet, READ_CHECK, ISD_READ_MAIL_BOX, 0);
-	  
+
 	  // Ship the packet for processing
 	  ret = ubicom32command_packet_send(&packet);
 	  if(ret)
 	    return ret;
-	  
+
 	  // Process the return data
 	  if(commandEchoIndex)
 	    {
 	      // Test the reply for READ_PGM_MEMORY_DONE
 	      command = &packet.commands[commandEchoIndex];
-	      reply = (command->operand0<<24)| (command->operand1<<16) | 
+	      reply = (command->operand0<<24) | (command->operand1<<16) |
 		(command->operand2<<8) | command->operand3;
-	      
+
 	      if(reply != READ_PGM_MEMORY_DONE)
 		{
 		  printf("Reply 0x%x does not match READ_PGM_MEMORY_DONE\n", reply);
@@ -2018,22 +2018,22 @@ readPgmMemoryRaw(unsigned int destAddr, unsigned int length, int *data)
 	      else
 		commandEchoIndex = 0;
 	    }
-	  
+
 	  // Move the reply data into destination buffer
 	  command = &packet.commands[transferStartIndex];
 	  for(i=0; i< transferLength; i++, command++)
 	    {
-	      reply = (command->operand0<<24)| (command->operand1<<16) | 
+	      reply = (command->operand0<<24) | (command->operand1<<16) |
 		(command->operand2<<8) | command->operand3;
-	      
+
 	      *data++ = (int)reply;
 	    }
-	  
+
 	  // readjust length etc.
 	  ubicom32command_packet_init(&packet);
 	  length = length - transferLength;
 	}
-      
+
       return 0;
     }
 }
@@ -2046,33 +2046,33 @@ crcPgmMemory(unsigned int destAddr, unsigned int length, int *data)
   unsigned int reply;
   unsigned int crc, actual_crc;
   unsigned char *ptr;
-      
+
   struct ubicom32command_packet packet;
   ubicom32command_packet_init(&packet);
-      
+
   /* send down the READ_DATA_MEMORY command */
   count = ubicom32command_packet_append(&packet, WRITE_CHECK, ISD_WRITE_MAIL_BOX, CRC_PGM_MEMORY);
-      
+
   /* send down the start address of where to read from */
   count = ubicom32command_packet_append(&packet, WRITE_CHECK, ISD_WRITE_MAIL_BOX, destAddr);
-      
+
   /* Send a length of transfer */
   count = ubicom32command_packet_append(&packet, WRITE_CHECK, ISD_WRITE_MAIL_BOX, (unsigned int)(length));
-      
+
   count = ubicom32command_packet_append(&packet, READ_CHECK|OPTION_EXTENDED_TIMEOUT, ISD_READ_MAIL_BOX, 0);
   commandEchoIndex = count;	// The entry at this index is going to contain CRC_PGM_MEMORY_DONE
-      
+
   count = ubicom32command_packet_append(&packet, READ_CHECK, ISD_READ_MAIL_BOX, 0);
   crcResultIndex = count;
-	  
+
   // Ship the packet for processing
   ret = ubicom32command_packet_send(&packet);
   if(ret)
     return ret;
-	  
+
   // Test the reply for CRC_PGM_MEMORY_DONE
   command = &packet.commands[commandEchoIndex];
-  reply = (command->operand0<<24)| (command->operand1<<16) | 
+  reply = (command->operand0<<24) | (command->operand1<<16) |
 	(command->operand2<<8) | command->operand3;
 
   if(reply != CRC_PGM_MEMORY_DONE)
@@ -2083,7 +2083,7 @@ crcPgmMemory(unsigned int destAddr, unsigned int length, int *data)
 
   // Move the reply data into destination buffer
   command = &packet.commands[crcResultIndex];
-  actual_crc = (command->operand0<<24)| (command->operand1<<16) | 
+  actual_crc = (command->operand0<<24) | (command->operand1<<16) |
 	(command->operand2<<8) | command->operand3;
 
   // Calculate good crc
@@ -2130,12 +2130,12 @@ writePgmMemory(unsigned int destAddr, unsigned int length, int *data)
       packet = packets;
       doubleBuffer = 1;
       pending_packet = NULL;
-      
+
       ubicom32command_packet_init_opcode(packet, ISPISD_OPCODE_UBICOM32COMMAND);
 
       /* send down the WRITE_PGM_MEMORY command */
       count = ubicom32command_packet_append(packet, WRITE_CHECK|OPTION_IGNORE_RESPONSE, ISD_WRITE_MAIL_BOX, WRITE_PGM_MEMORY);
-      
+
       /* send down the start address  */
       count = ubicom32command_packet_append(packet, WRITE_CHECK|OPTION_IGNORE_RESPONSE, ISD_WRITE_MAIL_BOX, destAddr);
 
@@ -2144,39 +2144,39 @@ writePgmMemory(unsigned int destAddr, unsigned int length, int *data)
 
       /* ship the first part of the command down */
       ret = ubicom32command_packet_send(packet);
-      if(ret) 
+      if(ret)
 	{
 	  doubleBuffer = 0;
 	  pending_packet = NULL;
 	  return ret;
 	}
 
-      // Setup the pending packet 
+      // Setup the pending packet
       pending_packet = packet;
       pending_packet_length = ntohl (pending_packet->header.length);
       pending_packet_opcode = ntohl (pending_packet->header.opcode);
-      
+
       if(packet == packets)
 	packet = &packets[1];
       else
 	packet = packets;
-      
+
 
       while(length)
 	{
 	  unsigned int transferLength = 256;
 	  unsigned int *dest;
-	  
+
 	  // initialize packet for writing mailbox
 	  ubicom32command_packet_init_opcode(packet, ISPISD_OPCODE_UBICOM32COMMAND_WRITE_MAILBOX);
-	  
+
 	  if(transferLength > length)
 	    transferLength = length;
 
 	  // load length into operand field
 	  packet->header.operand = transferLength;
 	  packet->header.length = 16 + transferLength * 4;
-	  
+
 	  // adjust length
 	  length -= transferLength;
 
@@ -2187,14 +2187,14 @@ writePgmMemory(unsigned int destAddr, unsigned int length, int *data)
 	      unsigned char *s, *d;
 	      d = (unsigned char *)dest;
 	      s = (unsigned char *)data;
-	      
+
 	      d[3] = s[0];
 	      d[2] = s[1];
 	      d[1] = s[2];
 	      d[0] = s[3];
 	    }
 	  //memcpy(dest, (void *) data, transferLength * 4);
-	  
+
 	  // Ship the packet for processing
 	  ret = ubicom32command_packet_send(packet);
 	  if(ret)
@@ -2204,23 +2204,23 @@ writePgmMemory(unsigned int destAddr, unsigned int length, int *data)
 	      return ret;
 	    }
 
-	  // Setup the pending packet 
+	  // Setup the pending packet
 	  pending_packet = packet;
 	  pending_packet_length = 16;
 	  pending_packet_opcode = ntohl (pending_packet->header.opcode);
-	  
+
 	  if(packet == packets)
 	    packet = &packets[1];
 	  else
 	    packet = packets;
 	}
-      
+
       // There is data to be read. Go get it
       ubicom32command_packet_init(packet);
-      
+
       // Go read the data from the mailbox
       count = ubicom32command_packet_append(packet, READ_CHECK|OPTION_EXTENDED_TIMEOUT, ISD_READ_MAIL_BOX, 0);
-      
+
       /* Ship the packet down for execution */
       ret = ubicom32command_packet_send(packet);
       if(ret)
@@ -2230,21 +2230,21 @@ writePgmMemory(unsigned int destAddr, unsigned int length, int *data)
 	  return ret;
 	}
 
-      // Setup the pending packet 
+      // Setup the pending packet
       pending_packet = packet;
       pending_packet_length = ntohl (pending_packet->header.length);
       pending_packet_opcode = ntohl (pending_packet->header.opcode);
-      
+
 
       // We are expecting and echo of WRITE_PGM_MEMORY_DONE
       retrieve_pending_packet();
-      
+
       // Test the reply
       command = &pending_packet->commands[0];
-      
-      reply = (command->operand0<<24)| (command->operand1<<16) | 
+
+      reply = (command->operand0<<24) | (command->operand1<<16) |
 	(command->operand2<<8) | command->operand3;
-      
+
       if(reply != WRITE_PGM_MEMORY_DONE)
 	{
 	  printf("Reply 0x%x does not match WRITE_PGM_MEMORY_DONE\n", reply);
@@ -2252,7 +2252,7 @@ writePgmMemory(unsigned int destAddr, unsigned int length, int *data)
 	  pending_packet = NULL;
 	  return -1;
 	}
-      
+
       pending_packet = NULL;
       doubleBuffer = 0;
       return 0;
@@ -2265,30 +2265,30 @@ writePgmMemory(unsigned int destAddr, unsigned int length, int *data)
       unsigned int reply;
       struct ubicom32command_packet packet;
       ubicom32command_packet_init(&packet);
-      
+
       /* send down the WRITE_PGM_MEMORY command */
       count = ubicom32command_packet_append(&packet, WRITE_CHECK|OPTION_IGNORE_RESPONSE, ISD_WRITE_MAIL_BOX, WRITE_PGM_MEMORY);
-      
+
       /* send down the start address  */
       count = ubicom32command_packet_append(&packet, WRITE_CHECK|OPTION_IGNORE_RESPONSE, ISD_WRITE_MAIL_BOX, destAddr);
-      
+
       /* Send a length of transfer */
       count = ubicom32command_packet_append(&packet, WRITE_CHECK|OPTION_IGNORE_RESPONSE, ISD_WRITE_MAIL_BOX, (unsigned int)(length));
-      
+
       while(length)
 	{
 	  unsigned int transferLength = ubicom32command_packet_get_free(&packet);
-	  
+
 	  if(transferLength > length)
 	    transferLength = length;
-	  
+
 	  length -= transferLength;
-	  
+
 	  for(i=0; i< transferLength; i++)
 	    {
 	      count = ubicom32command_packet_append(&packet, WRITE_CHECK|OPTION_IGNORE_RESPONSE, ISD_WRITE_MAIL_BOX, (unsigned int)(*data++));
 	    }
-	  
+
 	  if(length || (ubicom32command_packet_get_free(&packet) == 0))
 	    {
 	      // Ship the packet for processing
@@ -2298,26 +2298,26 @@ writePgmMemory(unsigned int destAddr, unsigned int length, int *data)
 	    }
 	  else
 	    break;
-	  
+
 	  // readjust the packet
 	  ubicom32command_packet_init(&packet);
 	}
-      
+
       // We are expecting and echo of WRITE_PGM_MEMORY_DONE
       count = ubicom32command_packet_append(&packet, READ_CHECK|OPTION_EXTENDED_TIMEOUT, ISD_READ_MAIL_BOX, 0);
       commandEchoIndex = count;
-      
+
       // Ship the packet for processing
       ret = ubicom32command_packet_send(&packet);
       if(ret)
 	return ret;
-      
+
       // Test the reply
       command = &packet.commands[commandEchoIndex];
-      
-      reply = (command->operand0<<24)| (command->operand1<<16) | 
+
+      reply = (command->operand0<<24) | (command->operand1<<16) |
 	(command->operand2<<8) | command->operand3;
-      
+
       if(reply != WRITE_PGM_MEMORY_DONE)
 	{
 	  printf("Reply 0x%x does not match WRITE_PGM_MEMORY_DONE\n", reply);
@@ -2343,7 +2343,7 @@ jumpToPc(unsigned int address)
 
   /* send down the address */
   count = ubicom32command_packet_append(&packet, WRITE_CHECK, ISD_WRITE_MAIL_BOX, address);
-  
+
   /* wait for JUMP_TO_PC_DONE */
   count = ubicom32command_packet_append(&packet, READ_CHECK, ISD_READ_MAIL_BOX, 0);
 
@@ -2354,7 +2354,7 @@ jumpToPc(unsigned int address)
 
   command = &packet.commands[2];
 
-  reply = (command->operand0<<24)| (command->operand1<<16) | 
+  reply = (command->operand0<<24) | (command->operand1<<16) |
     (command->operand2<<8) | command->operand3;
 
   if(reply != JUMP_TO_PC_DONE)
@@ -2362,7 +2362,7 @@ jumpToPc(unsigned int address)
       printf("Reply 0x%x does not match JUMP_TO_PC_DONE\n", reply);
       return -1;
     }
-  
+
   return 0;
 }
 
@@ -2382,7 +2382,7 @@ singleStep(unsigned int threadNo)
 
   /* send down thread # */
   count = ubicom32command_packet_append(&packet, WRITE_CHECK, ISD_WRITE_MAIL_BOX, threadNo);
-  
+
   /* wait for SINGLE_STEP_DONE */
   count = ubicom32command_packet_append(&packet, READ_CHECK, ISD_READ_MAIL_BOX, 0);
 
@@ -2393,7 +2393,7 @@ singleStep(unsigned int threadNo)
 
   command = &packet.commands[2];
 
-  reply = (command->operand0<<24)| (command->operand1<<16) | 
+  reply = (command->operand0<<24) | (command->operand1<<16) |
     (command->operand2<<8) | command->operand3;
 
   if(reply != SINGLE_STEP_DONE)
@@ -2401,7 +2401,7 @@ singleStep(unsigned int threadNo)
       printf("Reply 0x%x does not match SINGLE_STEP_DONE\n", reply);
       return -1;
     }
-  
+
   return 0;
 }
 
@@ -2455,8 +2455,8 @@ stopProcessor(void)
 	  currentThread = 0;
 	  return 0;
   }
-	
-  
+
+
   ubicom32command_packet_init(&packet);
 
   /* wait for READ_STATUS_DONE */
@@ -2473,7 +2473,7 @@ stopProcessor(void)
 
   command = &packet.commands[0];
 
-  reply = (command->operand0<<24)| (command->operand1<<16) | 
+  reply = (command->operand0<<24) | (command->operand1<<16) |
     (command->operand2<<8) | command->operand3;
 
   if(reply != READ_STATUS_DONE)
@@ -2483,7 +2483,7 @@ stopProcessor(void)
     }
 
   command++;
-  reply = (command->operand0<<24)| (command->operand1<<16) | 
+  reply = (command->operand0<<24) | (command->operand1<<16) |
     (command->operand2<<8) | command->operand3;
 
   status = (int) reply;
@@ -2555,9 +2555,9 @@ restartProcessor(void)
 
   command = &packet.commands[1];
 
-  reply = (command->operand0<<24)| (command->operand1<<16) | 
+  reply = (command->operand0<<24) | (command->operand1<<16) |
     (command->operand2<<8) | command->operand3;
-  
+
   if(reply != START_DONE)
     {
       printf("Reply 0x%x does not match START_DONE\n", reply);
@@ -2581,7 +2581,7 @@ attachDetachDebugger(unsigned attach, unsigned int cpuType)
     sendExpect = ATTACH_DEBUGGER;
   else
     sendExpect = DETACH_DEBUGGER;
-    
+
   ubicom32command_packet_init(&packet);
 
   // send down the attach/dettach command
@@ -2600,7 +2600,7 @@ attachDetachDebugger(unsigned attach, unsigned int cpuType)
 
   command = &packet.commands[2];
 
-  reply = (command->operand0<<24)| (command->operand1<<16) | 
+  reply = (command->operand0<<24) | (command->operand1<<16) |
     (command->operand2<<8) | command->operand3;
 
   if(reply != (unsigned int)sendExpect)
@@ -2651,16 +2651,16 @@ whoareyou(unsigned int *reply)
   if(ret)
     {
       /*
-       * our attempt to query the debug kernel has failed 
+       * our attempt to query the debug kernel has failed
        */
       exit(1);
     }
 
   command = &packet.commands[1];
-      
-  *reply = (command->operand0<<24)| (command->operand1<<16) | 
+
+  *reply = (command->operand0<<24) | (command->operand1<<16) |
     (command->operand2<<8) | command->operand3;
-  
+
   if(*reply != WHO_ARE_YOU_DONE)
     {
       /* Incorrect reply */
@@ -2669,9 +2669,9 @@ whoareyou(unsigned int *reply)
     }
 
   command++;
-  *reply = (command->operand0<<24)| (command->operand1<<16) | 
+  *reply = (command->operand0<<24) | (command->operand1<<16) |
     (command->operand2<<8) | command->operand3;
-  
+
   printf("The reply is 0x%x\n", *reply);
 
   return 0;
@@ -2691,7 +2691,7 @@ getVersion(void)
   /* send down the GET_VERSION command */
   count = ubicom32command_packet_append(&packet, WRITE_CHECK, ISD_WRITE_MAIL_BOX, GET_VERSION);
 
-  // We are expecting and echo of  GET_VERSION_DONE 
+  // We are expecting and echo of  GET_VERSION_DONE
   count = ubicom32command_packet_append(&packet, READ_CHECK, ISD_READ_MAIL_BOX, 0);
   commandEchoIndex = count;
 
@@ -2707,20 +2707,20 @@ getVersion(void)
   // Test the reply
   command = &packet.commands[commandEchoIndex];
 
-  reply = (command->operand0<<24)| (command->operand1<<16) | 
+  reply = (command->operand0<<24) | (command->operand1<<16) |
     (command->operand2<<8) | command->operand3;
 
   if(reply != GET_VERSION_DONE)
     {
-#ifdef DEBUG  
+#ifdef DEBUG
       printf("Reply 0x%x does not match GET_VERSION_DONE\n", reply);
 #endif
       return 0;
     }
   command++;
-  reply = (command->operand0<<24)| (command->operand1<<16) | 
+  reply = (command->operand0<<24) | (command->operand1<<16) |
     (command->operand2<<8) | command->operand3;
-  
+
   dkmajor = (reply>>24)&0xff;
   dkminro = (reply>>16)&0xff;
   dkstate = (reply>>8)&0xff;
@@ -2728,9 +2728,9 @@ getVersion(void)
   dkunique = reply&0xff;
 
   command++;
-  reply = (command->operand0<<24)| (command->operand1<<16) | 
+  reply = (command->operand0<<24) | (command->operand1<<16) |
     (command->operand2<<8) | command->operand3;
-  
+
   dkunique = reply;
 
   return 0;
@@ -2823,7 +2823,7 @@ initBackendToBootKernel(unsigned int cpuType)
       if(ret)
 	{
 	  /*
-	   * our attempt to talk to the debug kernel has failed. Issue a ISD reset and try again 
+	   * our attempt to talk to the debug kernel has failed. Issue a ISD reset and try again
 	   * after 300 ms.
 	   */
 	  if(connectStatus==OPEN||
@@ -2851,8 +2851,8 @@ initBackendToBootKernel(unsigned int cpuType)
 	}
 
       command = &packet.commands[1];
-      
-      reply = (command->operand0<<24)| (command->operand1<<16) | 
+
+      reply = (command->operand0<<24) | (command->operand1<<16) |
 	(command->operand2<<8) | command->operand3;
 
       if(reply != WHO_ARE_YOU_DONE)
@@ -2864,7 +2864,7 @@ initBackendToBootKernel(unsigned int cpuType)
 	}
 
       command++;
-      reply = (command->operand0<<24)| (command->operand1<<16) | 
+      reply = (command->operand0<<24) | (command->operand1<<16) |
 	(command->operand2<<8) | command->operand3;
 
       printf("The reply is 0x%x\n", reply);
@@ -2965,7 +2965,7 @@ initBackend(unsigned int cpuType)
 	  }
 	else
 	  break;
-	
+
       }
 
       if(ret)
@@ -2998,7 +2998,7 @@ initBackend(unsigned int cpuType)
       if(ret)
 	{
 	  /*
-	   * our attempt to talk to the debug kernel has failed. Issue a ISD reset and try again 
+	   * our attempt to talk to the debug kernel has failed. Issue a ISD reset and try again
 	   * after 300 ms.
 	   */
 	  if(connectStatus==OPEN||
@@ -3012,7 +3012,7 @@ initBackend(unsigned int cpuType)
 		{
 		  ret = initBackendToBootKernel(1);
 		}
-	      else 
+	      else
 		{
 		  if(connectStatus == OPEN)
 		    {
@@ -3047,8 +3047,8 @@ initBackend(unsigned int cpuType)
 	}
 
       command = &packet.commands[1];
-      
-      reply = (command->operand0<<24)| (command->operand1<<16) | 
+
+      reply = (command->operand0<<24) | (command->operand1<<16) |
 	(command->operand2<<8) | command->operand3;
 
       if(reply != WHO_ARE_YOU_DONE)
@@ -3060,7 +3060,7 @@ initBackend(unsigned int cpuType)
 	}
 
       command++;
-      reply = (command->operand0<<24)| (command->operand1<<16) | 
+      reply = (command->operand0<<24) | (command->operand1<<16) |
 	(command->operand2<<8) | command->operand3;
 
       printf("The reply is 0x%x\n", reply);
@@ -3071,7 +3071,7 @@ initBackend(unsigned int cpuType)
       else if(reply == 0xabb)
 	{
 	  printf("Application Debug Kernel Version %d.%d.%c%d.%d\n", dkmajor, dkminro, dkstate, dkincrement, dkunique);
-	  
+
 	  /* if the kernel version is greater than or equal to  2.0.D1.6 then we can find the single step buffer address from the 3k */
 	  if ((dkmajor >2 ) || ((dkmajor ==2) && (dkunique >= 6))) {
 	    (void) getSingleStepBufferAddress();
@@ -3113,7 +3113,7 @@ initBackend(unsigned int cpuType)
       if(ret)
 	{
 	  /*
-	   * our attempt to talk to the debug kernel has failed. Issue a ISD reset and try again 
+	   * our attempt to talk to the debug kernel has failed. Issue a ISD reset and try again
 	   * after 300 ms.
 	   */
 	  connectStatus = OPEN;
@@ -3121,7 +3121,7 @@ initBackend(unsigned int cpuType)
 	  usleep(700000);
 	  continue;
 	}
-      
+
       /* good restart. Sleep for about 0.5 s and Issue the WHO_ARE_YOU_SEQUENCE again */
       usleep(500000);
 
@@ -3147,7 +3147,7 @@ initBackend(unsigned int cpuType)
 #if DEBUG
 	      printf("No Debugger yet.\n");
 #endif
-	      
+
 	      usleep(1000);
 	      ret = hw_monitor(0, 1, 0, 0x80000000, 0x80000000, numEntries, resBuf, NULL);
       }
@@ -3186,13 +3186,13 @@ printTPacketMP(unsigned char *buffer, unsigned int threadNo)
   unsigned char chksum=0;
 
   // print out d0
-  sprintf((char *)buffer,"$T05%x:%08x;", 
+  sprintf((char *)buffer,"$T05%x:%08x;",
 	  0, (int) mainRegisters.tRegs[threadNo].dr[0]);
 
   buffer +=strlen((char *)buffer);
 
   // print out a5, a6, a7
-  sprintf((char *)buffer,"%x:%08x;%x:%08x;%x:%08x;", 
+  sprintf((char *)buffer,"%x:%08x;%x:%08x;%x:%08x;",
 	  21, (int) mainRegisters.tRegs[threadNo].ar[5],
 	  22, (int) mainRegisters.tRegs[threadNo].ar[6],
 	  23, (int) mainRegisters.tRegs[threadNo].ar[7]);
@@ -3200,7 +3200,7 @@ printTPacketMP(unsigned char *buffer, unsigned int threadNo)
   buffer +=strlen((char *)buffer);
 
   // print out rosr pc
-  sprintf((char *)buffer,"%x:%08x;%x:%08x;%x:%08x;%x:%08x;%x:%08x;", 
+  sprintf((char *)buffer,"%x:%08x;%x:%08x;%x:%08x;%x:%08x;%x:%08x;",
 	  30, (int) mainRegisters.tRegs[threadNo].rosr,
 	  34, (int) mainRegisters.tRegs[threadNo].threadPc,
 	  45, (int) mainRegisters.globals.mt_active,
@@ -3214,7 +3214,7 @@ printTPacketMP(unsigned char *buffer, unsigned int threadNo)
   buffer += strlen((char *)buffer);
 
   /* compute the check sum */
-  
+
   while(saveptr < buffer)
     chksum += *saveptr++;
 
@@ -3279,9 +3279,9 @@ createGpacketMP(unsigned char *buffer)
   // print out d0-d15
   for(i=0; i<16; i++)
     {
-      sprintf((char *)buffer,"%08x", 
+      sprintf((char *)buffer,"%08x",
 	      (int) mainRegisters.tRegs[currentThread].dr[i]);
-      
+
       buffer +=strlen((char *)buffer);
     }
 
@@ -3295,7 +3295,7 @@ createGpacketMP(unsigned char *buffer)
     }
 
   // print out rosr pc
-  sprintf((char *)buffer,"%08x%08x%08x%08x%08x%08x%08x%08x%08x%08x%08x", 
+  sprintf((char *)buffer,"%08x%08x%08x%08x%08x%08x%08x%08x%08x%08x%08x",
 	  (int) mainRegisters.tRegs[currentThread].mac_hi,
 	  (int) mainRegisters.tRegs[currentThread].mac_lo,
 	  (int) mainRegisters.tRegs[currentThread].mac_rc16,
@@ -3309,7 +3309,7 @@ createGpacketMP(unsigned char *buffer)
 	  (int) mainRegisters.tRegs[currentThread].threadPc);
 
   buffer += strlen((char *) buffer);
-  
+
   sprintf((char *) buffer,"%08x%08x%08x%08x%08x%08x%08x%08x%08x%08x",
 	  (int) mainRegisters.globals.chip_id,
 	  (int) mainRegisters.globals.int_stat0,
@@ -3321,7 +3321,7 @@ createGpacketMP(unsigned char *buffer)
 	  (int) mainRegisters.globals.global_ctrl,
 	  (int) mainRegisters.globals.mt_active_set,
 	  (int) mainRegisters.globals.mt_active_clr);
-  
+
   buffer += strlen((char *) buffer);
 
   sprintf((char *) buffer,"%08x%08x%08x%08x%08x%08x%08x%08x%08x%08x",
@@ -3353,7 +3353,7 @@ createGpacketMP(unsigned char *buffer)
   buffer += strlen((char *) buffer);
 
   /* compute the check sum */
-  
+
   while(saveptr < buffer)
     chksum += *saveptr++;
 
@@ -3369,7 +3369,7 @@ createGpacketMP(unsigned char *buffer)
   mt_en = (int) mainRegisters.globals.mt_en;
   mt_pri = (int) mainRegisters.globals.mt_hpri;
   mt_sched = (int) mainRegisters.globals.mt_hrt;
-	    
+
   return ret;
 }
 
@@ -3415,7 +3415,7 @@ waitForBP(bpReason_t *reason)
 
   command = &packet.commands[0];
 
-  reply = (command->operand0<<24)| (command->operand1<<16) | 
+  reply = (command->operand0<<24) | (command->operand1<<16) |
     (command->operand2<<8) | command->operand3;
 
   if(reply == BREAKPOINT_HIT)
@@ -3423,13 +3423,13 @@ waitForBP(bpReason_t *reason)
       // got the break point, retrieve the thread No from the mailbox
       ubicom32command_packet_init(&packet);
       count = ubicom32command_packet_append(&packet, READ_CHECK, ISD_READ_MAIL_BOX, 0);
-      
+
       /* Ship the packet down for execution */
       ret = ubicom32command_packet_send(&packet);
       if(ret)
 	return ret;
 
-      reply = (command->operand0<<24)| (command->operand1<<16) | 
+      reply = (command->operand0<<24) | (command->operand1<<16) |
 	(command->operand2<<8) | command->operand3;
 
       return (int)(reply+1);
@@ -3441,21 +3441,21 @@ waitForBP(bpReason_t *reason)
       ubicom32command_packet_init(&packet);
       count = ubicom32command_packet_append(&packet, READ_CHECK, ISD_READ_MAIL_BOX, 0);
       count = ubicom32command_packet_append(&packet, READ_CHECK, ISD_READ_MAIL_BOX, 0);
-      
+
       /* Ship the packet down for execution */
       ret = ubicom32command_packet_send(&packet);
       if(ret)
 	return ret;
 
-      reply = (command->operand0<<24)| (command->operand1<<16) | 
+      reply = (command->operand0<<24) | (command->operand1<<16) |
 	(command->operand2<<8) | command->operand3;
 
       reason->reason = DCAPT_ERROR;
       reason->addr = reply;
-	
+
       command++;
 
-      reply = (command->operand0<<24)| (command->operand1<<16) | 
+      reply = (command->operand0<<24) | (command->operand1<<16) |
 	(command->operand2<<8) | command->operand3;
 
       reason->status = reply;
@@ -3469,13 +3469,13 @@ waitForBP(bpReason_t *reason)
       // got a parity error, retrieve the error address from the mailbox
       ubicom32command_packet_init(&packet);
       count = ubicom32command_packet_append(&packet, READ_CHECK, ISD_READ_MAIL_BOX, 0);
-      
+
       /* Ship the packet down for execution */
       ret = ubicom32command_packet_send(&packet);
       if(ret)
 	return ret;
 
-      reply = (command->operand0<<24)| (command->operand1<<16) | 
+      reply = (command->operand0<<24) | (command->operand1<<16) |
 	(command->operand2<<8) | command->operand3;
 
       reason->reason = PARITY_ERROR;
@@ -3511,15 +3511,15 @@ getDebuggerThreadNo(void)
 
   ubicom32command_packet_init(&packet);
 
-  // Issue the command to get debugger thread # 
+  // Issue the command to get debugger thread #
   count = ubicom32command_packet_append(&packet, WRITE_CHECK, ISD_WRITE_MAIL_BOX, (unsigned int)DEBUGGER_THREAD_NO);
-  
+
   // the command is echoed back. Go get it
   count = ubicom32command_packet_append(&packet, READ_CHECK, ISD_READ_MAIL_BOX, 0);
-  
+
   // get the thread #
   count = ubicom32command_packet_append(&packet, READ_CHECK, ISD_READ_MAIL_BOX, 0);
-  
+
   /* Ship the packet down for execution */
   ret = ubicom32command_packet_send(&packet);
   if(ret)
@@ -3527,15 +3527,15 @@ getDebuggerThreadNo(void)
 
   command = &packet.commands[1];
 
-  reply = (command->operand0<<24)| (command->operand1<<16) | 
+  reply = (command->operand0<<24) | (command->operand1<<16) |
     (command->operand2<<8) | command->operand3;
 
   if(reply != DEBUGGER_THREAD_NO_DONE)
     exit(1);
-  
+
   command++;
 
-  debuggerThreadNo = (command->operand0<<24)| (command->operand1<<16) | 
+  debuggerThreadNo = (command->operand0<<24) | (command->operand1<<16) |
     (command->operand2<<8) | command->operand3;
 
   return 0;
@@ -3553,13 +3553,13 @@ setDebuggerDontDebugMask(unsigned int mask)
 
   // Issue the command to Set the dont debug mask
   count = ubicom32command_packet_append(&packet, WRITE_CHECK, ISD_WRITE_MAIL_BOX, (unsigned int)DEBUGGER_DONT_DEBUG_MASK);
-  
+
   // Write out the mask
   count = ubicom32command_packet_append(&packet, WRITE_CHECK, ISD_WRITE_MAIL_BOX, (unsigned int)mask);
 
   // the command is echoed back. Go get it
   count = ubicom32command_packet_append(&packet, READ_CHECK, ISD_READ_MAIL_BOX, 0);
-  
+
   /* Ship the packet down for execution */
   ret = ubicom32command_packet_send(&packet);
   if(ret)
@@ -3567,7 +3567,7 @@ setDebuggerDontDebugMask(unsigned int mask)
 
   command = &packet.commands[2];
 
-  reply = (command->operand0<<24)| (command->operand1<<16) | 
+  reply = (command->operand0<<24) | (command->operand1<<16) |
     (command->operand2<<8) | command->operand3;
 
   if(reply != (unsigned int)DEBUGGER_DONT_DEBUG_MASK_DONE)
@@ -3591,10 +3591,10 @@ getDebuggerStaticBpAddrs(int *data, unsigned int numEntries)
 
   // Issue the command to retrieve the Thread Pcs
   count = ubicom32command_packet_append(&packet, WRITE_CHECK, ISD_WRITE_MAIL_BOX, (unsigned int)GET_STATIC_BP_ADDRS);
-  
+
   /* the command is echoed back. Go get it */
   count = ubicom32command_packet_append(&packet, READ_CHECK, ISD_READ_MAIL_BOX, 0);
-  
+
   // now receive the data from target
   for(i=0; i< numEntries; i++)
     count = ubicom32command_packet_append(&packet, READ_CHECK, ISD_READ_MAIL_BOX, 0);
@@ -3606,7 +3606,7 @@ getDebuggerStaticBpAddrs(int *data, unsigned int numEntries)
 
   command = &packet.commands[1];
 
-  reply = (command->operand0<<24)| (command->operand1<<16) | 
+  reply = (command->operand0<<24) | (command->operand1<<16) |
     (command->operand2<<8) | command->operand3;
 
   if(reply != (unsigned int)GET_STATIC_BP_ADDRS)
@@ -3618,7 +3618,7 @@ getDebuggerStaticBpAddrs(int *data, unsigned int numEntries)
   // now receive the data from target
   for(i=0; i< numEntries; i++, command++)
     {
-      reply = (command->operand0<<24)| (command->operand1<<16) | 
+      reply = (command->operand0<<24) | (command->operand1<<16) |
 	(command->operand2<<8) | command->operand3;
       *data++ = (int)reply;
     }
@@ -3638,10 +3638,10 @@ getDebuggerThreadPcs(int *data, unsigned int numEntries)
 
   // Issue the command to retrieve the Thread Pcs
   count = ubicom32command_packet_append(&packet, WRITE_CHECK, ISD_WRITE_MAIL_BOX, (unsigned int)GET_THREAD_PCS);
-  
+
   /* the command is echoed back. Go get it */
   count = ubicom32command_packet_append(&packet, READ_CHECK, ISD_READ_MAIL_BOX, 0);
-  
+
   // now receive the data from target
   for(i=0; i< numEntries; i++)
     count = ubicom32command_packet_append(&packet, READ_CHECK, ISD_READ_MAIL_BOX, 0);
@@ -3653,7 +3653,7 @@ getDebuggerThreadPcs(int *data, unsigned int numEntries)
 
   command = &packet.commands[1];
 
-  reply = (command->operand0<<24)| (command->operand1<<16) | 
+  reply = (command->operand0<<24) | (command->operand1<<16) |
     (command->operand2<<8) | command->operand3;
 
   if(reply != (unsigned int)GET_THREAD_PCS_DONE)
@@ -3665,7 +3665,7 @@ getDebuggerThreadPcs(int *data, unsigned int numEntries)
   // now receive the data from target
   for(i=0; i< numEntries; i++, command++)
     {
-      reply = (command->operand0<<24)| (command->operand1<<16) | 
+      reply = (command->operand0<<24) | (command->operand1<<16) |
 	(command->operand2<<8) | command->operand3;
       *data++ = (int)reply;
     }
@@ -3680,7 +3680,7 @@ threadStatus(unsigned int threadNo)
 
   threadNo--;
   mask = 1<< threadNo;
-  
+
   if(mt_dbg_active&mask)
     {
       return UNCONTROLLED;
@@ -3721,20 +3721,20 @@ ubicom32isp_connect(char *remote)
   errorExpected = 1;
   ret = ubicom32command_packet_send(&packet);
   errorExpected = 0;
-  
+
   if(ret == 0)
     {
       ubipodControlconsole = 1;
     }
-  else 
+  else
     {
       ubipodControlconsole = 0;
       dongle_close();
-      
+
       if(dongle_open(remote) == -1)
 	return -1;
     }
-  
+
   /* Test and see if we are hooked up to a Ubipod dongle. */
   ubicom32command_packet_init_opcode(&packet, ISPISD_OPCODE_UBICOM32COMMAND_DONGLE_CHECK_UBIPOD);
   errorExpected = 1;
@@ -3757,7 +3757,7 @@ ubicom32isp_connect(char *remote)
 	{
 	  ubipodControl2wire = 1;
 	}
-      else 
+      else
 	{
 	  ubipodControl2wire = 0;
 	  dongle_close();
@@ -3776,7 +3776,7 @@ ubicom32isp_connect(char *remote)
       if(dongle_open(remote) == -1)
 	return -1;
     }
-      
+
   ubicom32command_packet_init_opcode(&packet, ISPISD_OPCODE_UBICOM32COMMAND_DONGLE_CHECK_MARS);
   errorExpected = 1;
   ret = ubicom32command_packet_send(&packet);
@@ -3796,7 +3796,7 @@ ubicom32isp_connect(char *remote)
       if(dongle_open(remote) == -1)
 	return -1;
     }
-      
+
   ubicom32command_packet_init_opcode(&packet, ISPISD_OPCODE_UBICOM32COMMAND_DONGLE_CHECK);
   errorExpected = 1;
   ret = ubicom32command_packet_send(&packet);
@@ -3812,7 +3812,7 @@ ubicom32isp_connect(char *remote)
       if(dongle_open(remote) == -1)
 	return -1;
     }
-      
+
   return 0;
 }
 
@@ -3830,8 +3830,8 @@ ubicom32isp_close(void)
   return (dongle_close());
 }
 
-/* 
- * This routine will contact the debug kernel and also figure out which thread is the debug thread 
+/*
+ * This routine will contact the debug kernel and also figure out which thread is the debug thread
  * By the time this is called the serial connection is alive.
  */
 int
@@ -3859,7 +3859,7 @@ int
 ubicom32isp_detach(void)
 {
   cleanupBackend(1);
-  
+
   return(restartProcessor());
 }
 
@@ -3877,9 +3877,9 @@ ubicom32isp_reset(void)
 
   /* reinitialize the backend */
   initBackend(1);
-				
+
   ret = debugReset();
-				
+
   /* sleep for .7 s before you attempt a connection */
   usleep(700000);
 
@@ -3891,7 +3891,7 @@ ubicom32isp_reset(void)
   debugOpen();
   ret = hw_monitor(0, 1, 0, 0x80000000, 0x80000000, numEntries, resBuf, NULL);
   while (ret != -6) {
-#ifdef DEBUG  
+#ifdef DEBUG
 	  printf("Live threads\n");
 #endif
 	  usleep(1000);
@@ -3901,7 +3901,7 @@ ubicom32isp_reset(void)
 
   /* reinitialize the backend */
   initBackend(1);
-				
+
   // grab the debggerThreadNo
   (void) getDebuggerThreadNo();
   dontDebugMask=(1<<debuggerThreadNo);
@@ -3915,7 +3915,7 @@ int
 eraseVerifyFlash(unsigned int startAddr, unsigned int verifyLength, EraseProgressCallback proc, void *param)
 {
   int ret, count;
-  
+
   struct ubicom32command_packet packet;
   struct ubicom32command *command;
   unsigned int reply;
@@ -3923,7 +3923,7 @@ eraseVerifyFlash(unsigned int startAddr, unsigned int verifyLength, EraseProgres
   int blockLength;
   int totalLength = verifyLength;
   int lengthSoFar = 0;
-  
+
   if(proc)
     {
       /* Call the erase progress process and get it initialized */
@@ -3933,9 +3933,9 @@ eraseVerifyFlash(unsigned int startAddr, unsigned int verifyLength, EraseProgres
   while (verifyLength)
     {
       if (verifyLength > UBICOM32_ERASE_BLOCK)
-        blockLength = UBICOM32_ERASE_BLOCK;
+	blockLength = UBICOM32_ERASE_BLOCK;
       else
-        blockLength = verifyLength;
+	blockLength = verifyLength;
 
       ubicom32command_packet_init(&packet);
       /* send down the ERASE_FLASH command */
@@ -3950,9 +3950,9 @@ eraseVerifyFlash(unsigned int startAddr, unsigned int verifyLength, EraseProgres
       // Ship the packet for processing
       ret = ubicom32command_packet_send(&packet);
       if(ret)
-        return ret;
+	return ret;
 
-      while(1) 
+      while(1)
 	{
 	  unsigned int data;
 	  ret = readStatus(&data);
@@ -3962,7 +3962,7 @@ eraseVerifyFlash(unsigned int startAddr, unsigned int verifyLength, EraseProgres
 	      ret = ubicom32isp_reset();
 	      return 1;
 	    }
-	  
+
 	  if(data & M_BOX_OUT_Q_EMPTY)
 	    {
 	      // Mailbox queue is empty. Return 0 as there is nothing to read
@@ -3986,34 +3986,34 @@ eraseVerifyFlash(unsigned int startAddr, unsigned int verifyLength, EraseProgres
       // Ship the packet for processing
       ret = ubicom32command_packet_send(&packet);
       if(ret)
-        return ret;
+	return ret;
 
       // Test the reply
       command = &packet.commands[commandEchoIndex];
 
-      reply = (command->operand0<<24)| (command->operand1<<16) | 
-        (command->operand2<<8) | command->operand3;
+      reply = (command->operand0<<24) | (command->operand1<<16) |
+	(command->operand2<<8) | command->operand3;
 
       if(reply != ERASE_FLASH_DONE)
-        {
-          printf("Reply 0x%x does not match ERASE_FLASH_DONE\n", reply);
-            return -1;
-        }
+	{
+	  printf("Reply 0x%x does not match ERASE_FLASH_DONE\n", reply);
+	    return -1;
+	}
 
       command++;
-      reply = (command->operand0<<24)| (command->operand1<<16) | 
-        (command->operand2<<8) | command->operand3;
-  
+      reply = (command->operand0<<24) | (command->operand1<<16) |
+	(command->operand2<<8) | command->operand3;
+
       if(reply != 0)
-        {
-          printf("Flash Erase failed at address 0x%x\n", reply);
-          return -1;
-        }
+	{
+	  printf("Flash Erase failed at address 0x%x\n", reply);
+	  return -1;
+	}
 
       startAddr += blockLength;
       verifyLength -= blockLength;
       lengthSoFar += blockLength;
-      
+
       if(proc)
 	{
 	  /* Call the erase progress process to show progress. */
@@ -4029,7 +4029,7 @@ int
 getFlashDetails(void)
 {
   int ret, count;
-  
+
   struct ubicom32command_packet packet;
   struct ubicom32command *command;
   unsigned int reply;
@@ -4039,7 +4039,7 @@ getFlashDetails(void)
   /* send down the GET_FLASH_DETAILS command */
   count = ubicom32command_packet_append(&packet, WRITE_CHECK, ISD_WRITE_MAIL_BOX, GET_FLASH_DETAILS);
 
-  // We are expecting and echo of  GET_FLASH_DETAILS_DONE 
+  // We are expecting and echo of  GET_FLASH_DETAILS_DONE
   count = ubicom32command_packet_append(&packet, READ_CHECK, ISD_READ_MAIL_BOX, 0);
   commandEchoIndex = count;
 
@@ -4057,9 +4057,9 @@ getFlashDetails(void)
   // Test the reply
   command = &packet.commands[commandEchoIndex];
 
-  reply = (command->operand0<<24)| (command->operand1<<16) | 
+  reply = (command->operand0<<24) | (command->operand1<<16) |
     (command->operand2<<8) | command->operand3;
-  
+
   if(reply != GET_FLASH_DETAILS_DONE)
     {
       printf("Reply 0x%x does not match GET_FLASH_DETAILS_DONE\n", reply);
@@ -4067,27 +4067,27 @@ getFlashDetails(void)
     }
 
   command++;
-  reply = (command->operand0<<24)| (command->operand1<<16) | 
+  reply = (command->operand0<<24) | (command->operand1<<16) |
     (command->operand2<<8) | command->operand3;
-  
+
   flashMID = reply;
 
   command++;
-  reply = (command->operand0<<24)| (command->operand1<<16) | 
+  reply = (command->operand0<<24) | (command->operand1<<16) |
     (command->operand2<<8) | command->operand3;
-  
+
   flashType = reply;
 
   command++;
-  reply = (command->operand0<<24)| (command->operand1<<16) | 
+  reply = (command->operand0<<24) | (command->operand1<<16) |
     (command->operand2<<8) | command->operand3;
-  
+
   flashSectorSize = reply;
 
   command++;
-  reply = (command->operand0<<24)| (command->operand1<<16) | 
+  reply = (command->operand0<<24) | (command->operand1<<16) |
     (command->operand2<<8) | command->operand3;
-  
+
   flashSize = reply;
 
 #ifdef DEBUG
@@ -4112,13 +4112,13 @@ enum hw_monitor_command {
 
 int
 hw_monitor(unsigned int addr, unsigned int needEvent,
-	   unsigned int triggerEvent, unsigned int eventPattern, 
+	   unsigned int triggerEvent, unsigned int eventPattern,
 	   unsigned int eventMask,
 	   unsigned int runCounter, unsigned int *resBuf, char *args)
 {
   int ret, count;
   unsigned int stat, numTimes;
-  
+
   struct ubicom32command_packet packet;
   struct ubicom32command *command;
 
@@ -4187,10 +4187,10 @@ hw_monitor(unsigned int addr, unsigned int needEvent,
 	return ret;
 
       command = &packet.commands[0];
-  
+
       // extract status
-      stat = (command->operand0<<24)| (command->operand1<<16) | (command->operand2<<8) | command->operand3;
-      
+      stat = (command->operand0<<24) | (command->operand1<<16) | (command->operand2<<8) | command->operand3;
+
       if(stat &1)
 	break;
 
@@ -4213,23 +4213,23 @@ hw_monitor(unsigned int addr, unsigned int needEvent,
 
   for(numTimes=0; numTimes< runCounter; numTimes++)
     {
-      // send down ISD_WR_MBRE command 
+      // send down ISD_WR_MBRE command
       count = ubicom32command_packet_append(&packet, 0, ISD_WR_MBRE, 0);
     }
 
   ret = ubicom32command_packet_send(&packet);
   if(ret)
     return ret;
-  
+
   command = &packet.commands[runCounter-1];
-      
+
   for(numTimes=0; numTimes< runCounter; numTimes++, command--)
     {
-      stat = (command->operand0<<24)| (command->operand1<<16) | (command->operand2<<8) | command->operand3;
+      stat = (command->operand0<<24) | (command->operand1<<16) | (command->operand2<<8) | command->operand3;
 
       *resBuf++ = stat;
     }
-  
+
   return 0;
 }
 
@@ -4244,13 +4244,13 @@ protectBootSector(void)
   ret = initBackendToBootKernel(1);
   ubicom32command_packet_init(&packet);
 
-  // Issue the command to get debugger thread # 
+  // Issue the command to get debugger thread #
   count = ubicom32command_packet_append(&packet, WRITE_CHECK, ISD_WRITE_MAIL_BOX, (unsigned int)PROTECT_SECTOR);
-  
+
   // the command is echoed back. Go get it
   count = ubicom32command_packet_append(&packet, READ_CHECK|OPTION_EXTENDED_TIMEOUT, ISD_READ_MAIL_BOX, 0);
   count = ubicom32command_packet_append(&packet, READ_CHECK, ISD_READ_MAIL_BOX, 0);
-  
+
   /* Ship the packet down for execution */
   ret = ubicom32command_packet_send(&packet);
   if(ret)
@@ -4258,15 +4258,15 @@ protectBootSector(void)
 
   command = &packet.commands[1];
 
-  reply = (command->operand0<<24)| (command->operand1<<16) | 
+  reply = (command->operand0<<24) | (command->operand1<<16) |
     (command->operand2<<8) | command->operand3;
 
   if(reply != PROTECT_SECTOR_DONE)
     exit(1);
-  
+
   command++;
 
-  reply = (command->operand0<<24)| (command->operand1<<16) | 
+  reply = (command->operand0<<24) | (command->operand1<<16) |
     (command->operand2<<8) | command->operand3;
 
   if(reply)
@@ -4288,13 +4288,13 @@ unprotectBootSector(void)
   //ret = initBackendToBootKernel(1);
   ubicom32command_packet_init(&packet);
 
-  // Issue the command to get debugger thread # 
+  // Issue the command to get debugger thread #
   count = ubicom32command_packet_append(&packet, WRITE_CHECK, ISD_WRITE_MAIL_BOX, (unsigned int)UNPROTECT_SECTOR);
-  
+
   // the command is echoed back. Go get it
   count = ubicom32command_packet_append(&packet, READ_CHECK|OPTION_EXTENDED_TIMEOUT, ISD_READ_MAIL_BOX, 0);
   count = ubicom32command_packet_append(&packet, READ_CHECK, ISD_READ_MAIL_BOX, 0);
-  
+
   /* Ship the packet down for execution */
   ret = ubicom32command_packet_send(&packet);
   if(ret)
@@ -4302,15 +4302,15 @@ unprotectBootSector(void)
 
   command = &packet.commands[1];
 
-  reply = (command->operand0<<24)| (command->operand1<<16) | 
+  reply = (command->operand0<<24) | (command->operand1<<16) |
     (command->operand2<<8) | command->operand3;
 
   if(reply != UNPROTECT_SECTOR_DONE)
     exit(1);
-  
+
   command++;
 
-  reply = (command->operand0<<24)| (command->operand1<<16) | 
+  reply = (command->operand0<<24) | (command->operand1<<16) |
     (command->operand2<<8) | command->operand3;
 
   if(reply)
@@ -4347,13 +4347,13 @@ ubicom32_write_bytes (unsigned int address, char *buffer, unsigned int length)
       length -= leadBytes;
       address = truncAddress + 4;
     }
-  
+
   leadAddr = truncAddress;
-		
+
   endAddr = address + length;
   endBytes = endAddr & 0x3;
   endAddr &= ~0x3;
-		
+
   midBytes = length - endBytes;
   midAddr = address;
 
@@ -4361,7 +4361,7 @@ ubicom32_write_bytes (unsigned int address, char *buffer, unsigned int length)
 
   if(leadBytes)
     toWriteWords++;
-  
+
   if(endBytes)
     toWriteWords++;
 
@@ -4369,11 +4369,11 @@ ubicom32_write_bytes (unsigned int address, char *buffer, unsigned int length)
   sendBuffer = (unsigned char *)malloc(toWriteWords*4);
   freeBuffer = sendBuffer;
   cptr = sendBuffer;
-  
+
   if(leadBytes)
     {
       // Misaligned start. Deal with it by first backing up the address to nearest
-      // Go read 4 bytes from the backed up address 
+      // Go read 4 bytes from the backed up address
       switch (leadAddr >> 28)
 	{
 	  case 0x0:
@@ -4392,16 +4392,16 @@ ubicom32_write_bytes (unsigned int address, char *buffer, unsigned int length)
 	    sprintf(printbuffer, "unknown address: 0x%08x\n", leadAddr);
 	    dongle_error(printbuffer);
 	}
-		    
+
       for(i=0; i<leadBytes; i++)
 	{
 	  cptr[leadIndex--] = (unsigned char) *buffer++;
 	}
-      
+
       // Bump up cptr by 4
       cptr += 4;
     }
-		    
+
   // Deal with the midsection if any
   if(midBytes)
     {
@@ -4415,11 +4415,11 @@ ubicom32_write_bytes (unsigned int address, char *buffer, unsigned int length)
 	  cptr+= 4;
 	}
     }
-  
+
   if(endBytes)
     {
       // trailing cruft to deal with
-      // Go read 4 bytes from the backed up end address 
+      // Go read 4 bytes from the backed up end address
       switch (endAddr >> 28)
 	{
 	  case 0x0:
@@ -4438,7 +4438,7 @@ ubicom32_write_bytes (unsigned int address, char *buffer, unsigned int length)
 	    sprintf(printbuffer, "unknown address: 0x%08x\n", endAddr);
 	    dongle_error(printbuffer);
 	}
-      
+
       for(i=0; i< endBytes; i++)
 	{
 	  cptr[3-i] = (unsigned char) *buffer++;
@@ -4487,13 +4487,13 @@ common_read_bytes_raw (unsigned int address, char *buffer, unsigned int length)
     }
   else
     leadBytes =0;
-  
+
   leadAddr = truncAddress;
-		
+
   endAddr = address + length;
   endBytes = endAddr & 0x3;
   endAddr &= ~0x3;
-		
+
   midBytes = length - endBytes;
   midAddr = address;
 
@@ -4501,7 +4501,7 @@ common_read_bytes_raw (unsigned int address, char *buffer, unsigned int length)
 
   if(leadBytes)
     toReadWords++;
-  
+
   if(endBytes)
     toReadWords++;
 
@@ -4571,13 +4571,13 @@ common_verify_bytes (unsigned int address, char *buffer, unsigned int length)
       length -= leadBytes;
       address = truncAddress + 4;
     }
-  
+
   leadAddr = truncAddress;
-		
+
   endAddr = address + length;
   endBytes = endAddr & 0x3;
   endAddr &= ~0x3;
-		
+
   midBytes = length - endBytes;
   midAddr = address;
 
@@ -4587,7 +4587,7 @@ common_verify_bytes (unsigned int address, char *buffer, unsigned int length)
   if(leadBytes)
     {
       // Misaligned start. Deal with it by first backing up the address to nearest
-      // Go read 4 bytes from the backed up address 
+      // Go read 4 bytes from the backed up address
       ret = readPgmMemory(leadAddr, 1, (int *)cptr);
       for(i=0; i<leadBytes; i++)
 	{
@@ -4595,19 +4595,19 @@ common_verify_bytes (unsigned int address, char *buffer, unsigned int length)
 	    return -1;
 	}
     }
-		    
+
   // Deal with the midsection if any
   if(midBytes)
     {
       if (crcPgmMemory(midAddr, toVerifyWords, (int *)buffer) != 0)
-        return -1;
+	return -1;
       buffer += midBytes;
     }
-  
+
   if(endBytes)
     {
       // trailing cruft to deal with
-      // Go read 4 bytes from the backed up end address 
+      // Go read 4 bytes from the backed up end address
       ret = readPgmMemory(endAddr, 1, (int *)cptr);
       for(i=0; i< endBytes; i++)
 	{
@@ -4682,4 +4682,3 @@ turnOnconsole(void)
   ret = ubicom32command_packet_send(&packet);
   return ret;
 }
-

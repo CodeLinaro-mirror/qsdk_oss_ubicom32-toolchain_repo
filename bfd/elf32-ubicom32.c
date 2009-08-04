@@ -79,6 +79,16 @@ static bfd_reloc_status_type ubicom32_elf_relocate_lo7_4_d
   PARAMS ((bfd *,  Elf_Internal_Rela *,   bfd_byte *, bfd_vma));
 static bfd_reloc_status_type ubicom32_elf_relocate_pcrel24
   PARAMS ((bfd *, asection *, Elf_Internal_Rela *, bfd_byte *, bfd_vma));
+static bfd_reloc_status_type ubicom32_elf_relocate_gotoffset_lo
+  PARAMS ((bfd *, asection *, Elf_Internal_Rela *, bfd_byte *, bfd_vma));
+static bfd_reloc_status_type ubicom32_elf_relocate_funcdesc_gotoffset_lo
+  PARAMS ((bfd *, asection *, Elf_Internal_Rela *, bfd_byte *, bfd_vma));
+
+#if 0
+static bfd_reloc_status_type ubicom32_elf_relocate_funcdesc
+  PARAMS ((bfd *, asection *, Elf_Internal_Rela *, bfd_byte *, bfd_vma));
+#endif
+
 static bfd_reloc_status_type ubicom32_elf_relocate_lo_calli
   PARAMS ((bfd *,  Elf_Internal_Rela *,   bfd_byte *, bfd_vma, int));
 
@@ -419,7 +429,7 @@ ubicom32_elf_relocate_hi24 (input_bfd, relhi, contents, value)
       value &= 0x7fffffff; /* zero off top bit of virtual address */
       value >>= 7;
       insn = (insn & ~0x071FFFFF);
-      
+
       insn |= (value & 0x1FFFFF);
       insn |= (value & 0xe00000) << 3;
     }
@@ -428,7 +438,7 @@ ubicom32_elf_relocate_hi24 (input_bfd, relhi, contents, value)
       /* Cpu versions 5+. The address value is 25 bits in width. */
       value >>= 7;
       insn = (insn & ~0x0f1FFFFF);
-      
+
       insn |= (value & 0x1FFFFF);
       insn |= (value & 0x1e00000) << 3;
     }
@@ -634,7 +644,7 @@ ubicom32_elf_relocate_pcrel24 (input_bfd, input_section, rello, contents, value)
 static bfd_reloc_status_type
 ubicom32_elf_relocate_gotoffset_lo (input_bfd, input_section, rello, contents, value)
      bfd *input_bfd;
-     asection *input_section;
+     asection *input_section ATTRIBUTE_UNUSED;
      Elf_Internal_Rela *rello;
      bfd_byte *contents;
      bfd_vma value;
@@ -651,12 +661,14 @@ ubicom32_elf_relocate_gotoffset_lo (input_bfd, input_section, rello, contents, v
 
   /* output it. */
   bfd_put_32 (input_bfd, insn, contents + rello->r_offset);
+
+  return bfd_reloc_ok;
 }
 
 static bfd_reloc_status_type
 ubicom32_elf_relocate_funcdesc_gotoffset_lo (input_bfd, input_section, rello, contents, value)
      bfd *input_bfd;
-     asection *input_section;
+     asection *input_section ATTRIBUTE_UNUSED;
      Elf_Internal_Rela *rello;
      bfd_byte *contents;
      bfd_vma value;
@@ -673,12 +685,14 @@ ubicom32_elf_relocate_funcdesc_gotoffset_lo (input_bfd, input_section, rello, co
 
   /* output it. */
   bfd_put_32 (input_bfd, insn, contents + rello->r_offset);
-}
 
+  return bfd_reloc_ok;
+}
+#if 0
 static bfd_reloc_status_type
 ubicom32_elf_relocate_funcdesc (input_bfd, input_section, rello, contents, value)
      bfd *input_bfd;
-     asection *input_section;
+     asection *input_section ATTRIBUTE_UNUSED;
      Elf_Internal_Rela *rello;
      bfd_byte *contents;
      bfd_vma value;
@@ -695,8 +709,10 @@ ubicom32_elf_relocate_funcdesc (input_bfd, input_section, rello, contents, value
 
   /* output it. */
   bfd_put_32 (input_bfd, insn, contents + rello->r_offset);
-}
 
+  return bfd_reloc_ok;
+}
+#endif
 bfd_reloc_status_type
 ubicom32_elf_relocate_lo_calli (input_bfd, relhi, contents, value, bits)
      bfd *input_bfd;
@@ -1828,7 +1844,7 @@ ubicom32_elf_merge_private_bfd_data (ibfd, obfd)
 	    {
 	      (*_bfd_error_handler)("Input file %s for cpu version %s", input_filename, input_cpu_version);
 	    }
-	  
+
 	  (*_bfd_error_handler) ("Link ABORTED.");
 	  _exit(EXIT_FAILURE);
 	}
@@ -2319,21 +2335,21 @@ static bfd_vma plt_code[] = {
 #endif
 
 static bfd_vma plt_trampoline[] = {
-  0xc9280000,   // 	movei mac_hi,#0
-  0x00002400,   // 	ret (a0)
+  0xc9280000,   //	movei mac_hi,#0
+  0x00002400,   //	ret (a0)
 };
 
 static bfd_vma plt_code_seq1[] = {
-  0xc90fffe8, 	//movei d15,#-24
-  0x0123e30f, 	//lea.4 a3,(a0,d15)
-  0x01206461, 	//move.4 a0,4(a3)
-  0x00002460, 	//ret (a3)
+  0xc90fffe8,	//movei d15,#-24
+  0x0123e30f,	//lea.4 a3,(a0,d15)
+  0x01206461,	//move.4 a0,4(a3)
+  0x00002460,	//ret (a3)
 };
 
 static bfd_vma plt_code_seq2[] = {
-  0x0123f71f,   // 	pdec a3,4(a0)
-  0x01206461,   // 	move.4 a0,4(a3)
-  0x00002460,   // 	ret (a3)
+  0x0123f71f,   //	pdec a3,4(a0)
+  0x01206461,   //	move.4 a0,4(a3)
+  0x00002460,   //	ret (a3)
 };
 
 #define NUM_PLT_CODE_WORDS (sizeof (plt_code) / sizeof (bfd_vma))
@@ -3023,9 +3039,11 @@ ubicom32fdpic_emit_got_relocs_plt_entries (struct ubicom32fdpic_relocs_info *ent
   /* Generate code for the PLT entry.  */
   if (entry->plt_entry != (bfd_vma) -1)
     {
-      static output_trampoline_code = 1;
+#if 0
+      static int output_trampoline_code = 1;
+#endif
       bfd_byte *plt_output_code = ubicom32fdpic_plt_section (info)->contents;
-      int i;
+      unsigned int i;
       bfd_vma *plt_code;
 
       DPRINTF(" emit fd entry %x:%p plt=%2x code=%p\n", entry->fd_entry, entry, entry->plt_entry, plt_output_code);
@@ -3827,7 +3845,7 @@ ubicom32fdpic_elf_size_dynamic_sections (bfd *output_bfd,
 	}
     }
 
-  
+
   htab_traverse (ubicom32fdpic_relocs_info (info), ubicom32fdpic_assign_plt_entries,
 		 &gpinfo);
 
@@ -4306,7 +4324,7 @@ ubicom32fdpic_elf_relocate_section (bfd * output_bfd,
       const char * name = NULL;
       int r_type;
       asection *osec;
-      struct ubicom32fdpic_relocs_info *picrel;
+      struct ubicom32fdpic_relocs_info *picrel = NULL;
       bfd_vma orig_addend = rel->r_addend;
 
       r_type = ELF32_R_TYPE (rel->r_info);
@@ -4437,8 +4455,8 @@ ubicom32fdpic_elf_relocate_section (bfd * output_bfd,
 	  //printf("h = 0x%x %d\n", h, UBICOM32FDPIC_SYM_LOCAL (info, h));
 	  if (h && ! UBICOM32FDPIC_SYM_LOCAL (info, h))
 	    {
-	      printf("h = 0x%x %d\n", h, UBICOM32FDPIC_SYM_LOCAL (info, h));
-	      printf("Seeing this stuff. r_type %d r_symndx %d %s %s\n", r_type, r_symndx, input_bfd->filename, input_section->name);
+	      printf("h = 0x%x %d\n", (unsigned int)h, UBICOM32FDPIC_SYM_LOCAL (info, h));
+	      printf("Seeing this stuff. r_type %d r_symndx %ld %s %s\n", r_type, r_symndx, input_bfd->filename, input_section->name);
 	      info->callbacks->warning
 		(info, _("relocation references symbol not defined in the module"),
 		 name, input_bfd, input_section, rel->r_offset);

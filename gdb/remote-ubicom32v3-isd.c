@@ -38,6 +38,7 @@
 #include "regcache.h"
 #include "value.h"
 #include "gdb_assert.h"
+#include "readline/readline.h"
 
 #include <ctype.h>
 #include <sys/time.h>
@@ -87,7 +88,7 @@ struct target_ops ubicom32v3_ops;
 struct target_ops ubicom32v3_core_ops;
 
 #define UBICOM32V3_FLASH_ADDR 0x60000000
-#define UBICOM32V3_FLASH_END 	0x6ffffffc
+#define UBICOM32V3_FLASH_END	0x6ffffffc
 #define UBICOM32V3_LOAD_BLOCK_SIZE 2048
 
 #define UBICOM32V3_DDR_ADDR 0x40000000
@@ -169,10 +170,10 @@ swizzle_for_write_register (int regnum, const void *val)
     {
       ptr[i] = value[i];
     }
-  
+
   free(value);
-}  
-  
+}
+
 
 static void
 swizzled_supply_register (struct regcache *regcache, int regnum, const void *val)
@@ -188,14 +189,14 @@ swizzled_supply_register (struct regcache *regcache, int regnum, const void *val
 
   regcache_raw_supply(regcache, regnum, (const void *)value);
   free(value);
-}  
+}
 
 static void
 ubicom32v3_set_thread (int th)
 {
   if(th > 0)
     {
-      if(remote_ubicom32v3_state == UBICOM32V3_CORE_STOPPED) 
+      if(remote_ubicom32v3_state == UBICOM32V3_CORE_STOPPED)
 	{
 	  /*
 	   * Looks like the core is being analyzed. Fake it out.
@@ -252,9 +253,9 @@ ubicom32v3_open (char *args, int from_tty)
   if (remote_debug)
     {
       if (args)
-        printf_filtered ("ubicom32v3_open (%s)\n", args);
+	printf_filtered ("ubicom32v3_open (%s)\n", args);
       else
-        printf_filtered ("ubicom32v3_open ()\n");
+	printf_filtered ("ubicom32v3_open ()\n");
     }
 
   target_preopen (from_tty);
@@ -358,10 +359,10 @@ ubicom32v3_open (char *args, int from_tty)
 
       break;
     default:
-      error("No support for Processor with chip ID 0x%x in this version of the debugger.", chipID); 
+      error("No support for Processor with chip ID 0x%x in this version of the debugger.", chipID);
     }
 
-  if (current_gdbarch == NULL) 
+  if (current_gdbarch == NULL)
     {
       char *ptr = NULL;
       gdbarch_info_init (&info);
@@ -378,7 +379,7 @@ ubicom32v3_open (char *args, int from_tty)
 	  break;
 	}
       info.bfd_arch_info = bfd_scan_arch (ptr);
-	  
+
       if (info.bfd_arch_info == NULL)
 	internal_error (__FILE__, __LINE__,
 			"set_architecture: bfd_scan_arch failed");
@@ -398,7 +399,7 @@ ubicom32v3_open (char *args, int from_tty)
 	      /* Architecture mismatch. We need to go find the "ubicom32dsp" arch. */
 	      gdbarch_info_init (&info);
 	      info.bfd_arch_info = bfd_scan_arch ("ubicom32dsp");
-	      
+
 	      if (info.bfd_arch_info == NULL)
 		internal_error (__FILE__, __LINE__,
 				"set_architecture: bfd_scan_arch failed");
@@ -412,7 +413,7 @@ ubicom32v3_open (char *args, int from_tty)
 	      /* Architecture mismatch. We need to go find the "ubicom32ver4" arch. */
 	      gdbarch_info_init (&info);
 	      info.bfd_arch_info = bfd_scan_arch ("ubicom32ver4");
-	      
+
 	      if (info.bfd_arch_info == NULL)
 		internal_error (__FILE__, __LINE__,
 				"set_architecture: bfd_scan_arch failed");
@@ -519,7 +520,7 @@ ubicom32v3_fetch_register (struct regcache *regcache, int regno)
 {
   int i, ret;
   int thread_num = PIDGET (inferior_ptid);
-  
+
   ubicom32v3_set_thread (thread_num);
 
   /* grab registers */
@@ -547,7 +548,7 @@ struct ubicom32v3_cache_dump_header {
   unsigned int dcache_tag_entries;
   unsigned int dcache_data_bytes;
   unsigned int icache_tag_entries;
-  unsigned int icache_data_bytes; 
+  unsigned int icache_data_bytes;
 };
 
 #ifdef DO_CORE_DUMPS
@@ -575,13 +576,13 @@ ubicom32v3_core_open (char *args, int from_tty)
   if (remote_debug)
     {
       if (args)
-        printf_filtered ("ubicom32v3_core_open (%s)\n", args);
+	printf_filtered ("ubicom32v3_core_open (%s)\n", args);
       else
-        printf_filtered ("ubicom32v3_core_open ()\n");
+	printf_filtered ("ubicom32v3_core_open ()\n");
     }
 
   target_preopen (from_tty);
-  
+
   remote_ubicom32v3_state = UBICOM32V3_DETACHED;
 
   /* Open and read in the core file. */
@@ -609,7 +610,7 @@ ubicom32v3_core_open (char *args, int from_tty)
     {
       current_cpu++;
     }
-  
+
   if (current_cpu->registers == NULL)
     {
       printf_unfiltered("%s is a core file for an unknown cpu.\n", args);
@@ -621,7 +622,7 @@ ubicom32v3_core_open (char *args, int from_tty)
 
   /* read in the debuggerThreadNo */
   (void) fread(&ubicom32v3currentThread, 1, 4, fp);
-  
+
   ubicom32v3_current_thread = ubicom32v3currentThread+1;
 
   /* go retrieve the flash contents from the bfd file */
@@ -641,7 +642,7 @@ ubicom32v3_core_open (char *args, int from_tty)
   /* read in size of the register area */
   (void) fread(&registerSize, 1, 4, fp);
 
-  if (registerSize != current_cpu->reg_area_size && coreHeader.magic == 0x123455aa) 
+  if (registerSize != current_cpu->reg_area_size && coreHeader.magic == 0x123455aa)
     {
       /* We are reading an older core. We will read it in piece by piece. */
       fread(&ubicom32v3Registers.tRegs[0], 10, sizeof(ubicom32v3PerThreadRegs_t), fp);
@@ -654,7 +655,7 @@ ubicom32v3_core_open (char *args, int from_tty)
       /* read in register data from the core */
       (void) fread(current_cpu->registers, 1, current_cpu->reg_area_size, fp);
     }
-  
+
   /* malloc space for hrts and read in the data */
   ubicom32v3_core.hrts = malloc(512);
   if(ubicom32v3_core.hrts == NULL)
@@ -669,7 +670,7 @@ ubicom32v3_core_open (char *args, int from_tty)
 
   /*read ocm memory size */
   (void) fread(&ubicom32v3_core.ocm_size, 1, 4, fp);
-    
+
   /* malloc space for it */
   ubicom32v3_core.ocm_mem = malloc(ubicom32v3_core.ocm_size);
   if(ubicom32v3_core.ocm_mem == NULL)
@@ -681,10 +682,10 @@ ubicom32v3_core_open (char *args, int from_tty)
 
   /*read ocm memory */
   (void) fread(ubicom32v3_core.ocm_mem, 1, ubicom32v3_core.ocm_size, fp);
-  
+
   /*read ddr memory size */
   (void) fread(&ubicom32v3_core.ddr_size, 1, 4, fp);
-    
+
   /* malloc space for it */
   ubicom32v3_core.ddr_mem = malloc(ubicom32v3_core.ddr_size);
   if(ubicom32v3_core.ddr_mem == NULL)
@@ -696,10 +697,10 @@ ubicom32v3_core_open (char *args, int from_tty)
 
   /*read ddr memory */
   (void) fread(ubicom32v3_core.ddr_mem, 1, ubicom32v3_core.ddr_size, fp);
-  
+
   /*read flash memory size */
   (void) fread(&ubicom32v3_core.flash_size, 1, 4, fp);
-    
+
   /* malloc space for it */
   ubicom32v3_core.flash_mem = malloc(ubicom32v3_core.flash_size);
   if(ubicom32v3_core.flash_mem == NULL)
@@ -711,7 +712,7 @@ ubicom32v3_core_open (char *args, int from_tty)
 
   /*read flash memory */
   (void) fread(ubicom32v3_core.flash_mem, 1, ubicom32v3_core.flash_size, fp);
-  
+
   fclose(fp);
 
   /* Set the Proper GDB arch */
@@ -729,7 +730,7 @@ ubicom32v3_core_open (char *args, int from_tty)
     case 0x20000:
     case 0x20001:
     case 0x20002:
-      ptr = "ubicom32dsp"; 
+      ptr = "ubicom32dsp";
       current_cpu->supply_register_fn = ubicom32v3_supply_registers;
       current_cpu->supply_tpacket_regs_fn = ubicom32v3_tpacket_supply_registers;
       break;
@@ -741,7 +742,7 @@ ubicom32v3_core_open (char *args, int from_tty)
       break;
     }
   info.bfd_arch_info = bfd_scan_arch (ptr);
-	  
+
   if (info.bfd_arch_info == NULL)
     internal_error (__FILE__, __LINE__,
 		    "set_architecture: bfd_scan_arch failed");
@@ -791,10 +792,10 @@ ubicom32v3_attach (char *args, int from_tty)
 
   remote_ubicom32v3_state = UBICOM32V3_STOPPED;
 
-  if (current_gdbarch == NULL) 
+  if (current_gdbarch == NULL)
     {
       info.bfd_arch_info = bfd_scan_arch ("ubicom32dsp");
-	  
+
       if (info.bfd_arch_info == NULL)
 	internal_error (__FILE__, __LINE__,
 			"set_architecture: bfd_scan_arch failed");
@@ -815,7 +816,7 @@ ubicom32v3_attach (char *args, int from_tty)
 	      /* Architecture mismatch. We need to go find the "ubicom32dsp" arch. */
 	      gdbarch_info_init (&info);
 	      info.bfd_arch_info = bfd_scan_arch ("ubicom32dsp");
-	      
+
 	      if (info.bfd_arch_info == NULL)
 		internal_error (__FILE__, __LINE__,
 				"set_architecture: bfd_scan_arch failed");
@@ -828,7 +829,7 @@ ubicom32v3_attach (char *args, int from_tty)
   ubicom32v3_read_dcache_status();
 }
 
-#ifdef DO_CORE_DUMPS  
+#ifdef DO_CORE_DUMPS
 /* ubicom32v3_core_detach.
    Detach from core.  */
 static void
@@ -1010,7 +1011,7 @@ ubicom32v3_wait (ptid_t ptid, struct target_waitstatus *status)
 
   status->kind = TARGET_WAITKIND_EXITED;
   status->value.integer = 0;
-  
+
   if(remote_ubicom32v3_state == UBICOM32V3_STEPPING_PROBLEMS)
     {
       /* single stepping was attempted on a suspended thread */
@@ -1040,7 +1041,7 @@ ubicom32v3_wait (ptid_t ptid, struct target_waitstatus *status)
 	   * control c turnOffconsole in ubicom32v3_wait()
 	   */
 	  int ret2 = turnOffconsole();
-	  
+
 	  ret = ubicom32v3stopProcessor();
 	  if(ret)
 	    {
@@ -1060,7 +1061,7 @@ ubicom32v3_wait (ptid_t ptid, struct target_waitstatus *status)
 	       * waitForBPnoTrap turnOffconsole in ubicom32v3_wait()
 	       */
 	      int ret2 = turnOffconsole();
-	      
+
 	      /* call waitForBPNoTrap and see if we get anything */
 	      ret = ubicom32v3waitForBPNoTrap(&reason);
 	    }
@@ -1088,7 +1089,7 @@ ubicom32v3_wait (ptid_t ptid, struct target_waitstatus *status)
 	       * not any BP hit turnOnconsole in ubicom32v3_wait()
 	       */
 	      int ret2 = turnOnconsole();
-	      
+
 
 	      /* wait for 10 ms before trying again */
 	      usleep(10000);
@@ -1107,10 +1108,10 @@ ubicom32v3_wait (ptid_t ptid, struct target_waitstatus *status)
       signal (SIGINT, prev_sigint);
       return null_ptid;
     }
-  
+
   /* Supply the tpacket registers. */
   current_cpu->supply_tpacket_regs_fn(current_cpu, ubicom32v3_current_thread-1);
-  
+
   /* XXXXXXXXXxx Rewrite */
   switch(reason.reason)
     {
@@ -1165,16 +1166,16 @@ ubicom32v3_wait (ptid_t ptid, struct target_waitstatus *status)
       }
     case HALT:
       {
- 	if (reason.status & (1 << 2)) {
+	if (reason.status & (1 << 2)) {
 	  printf_unfiltered("HALT cause: Watchdog timer reset.\n");
 	}
- 	if (reason.status & (1 << 4)) {
+	if (reason.status & (1 << 4)) {
 	  printf_unfiltered("HALT cause: Software reset.\n");
 	}
- 	if (reason.status & (1 << 5)) {
+	if (reason.status & (1 << 5)) {
 	  printf_unfiltered("HALT cause: Instruction port async error.\n");
 	}
- 	if (reason.status & (1 << 6)) {
+	if (reason.status & (1 << 6)) {
 	  printf_unfiltered("HALT cause: Data port asnyc error.\n");
 	}
 	if (reason.status & (1 << 7)) {
@@ -1219,7 +1220,7 @@ ubicom32v3_wait (ptid_t ptid, struct target_waitstatus *status)
 
 	break;
       }
-      
+
     default:
       status->kind = TARGET_WAITKIND_STOPPED;
       status->value.sig = TARGET_SIGNAL_TRAP;
@@ -1251,7 +1252,7 @@ ubicom32v3_resume (ptid_t ptid, int step, enum target_signal siggnal)
     printf_filtered ("ubicom32v3_resume\n");
 
   pc = read_pc();
- 
+
   dcache_status = 0;
 
  //inferior_ptid = ptid;
@@ -1260,7 +1261,7 @@ ubicom32v3_resume (ptid_t ptid, int step, enum target_signal siggnal)
     {
       int ret;
       thread_num = PIDGET (inferior_ptid);
-      
+
       ubicom32v3_set_thread(thread_num);
 
       /* we are single stepping the main processor */
@@ -1293,7 +1294,7 @@ ubicom32v3_resume (ptid_t ptid, int step, enum target_signal siggnal)
        * after resume command to run or continue call turnOnconsole in ubicom32v3_resume()
        */
       ret = turnOnconsole();
-      
+
       remote_ubicom32v3_state = UBICOM32V3_RUNNING;
     }
 }
@@ -1322,13 +1323,13 @@ ubicom32v3_write_bytes (CORE_ADDR address, char *buffer, int length)
       length -= leadBytes;
       address = truncAddress + 4;
     }
-  
+
   leadAddr = truncAddress;
-		
+
   endAddr = address + length;
   endBytes = endAddr & 0x3;
   endAddr &= ~0x3;
-		
+
   midBytes = length - endBytes;
   midAddr = address;
 
@@ -1336,7 +1337,7 @@ ubicom32v3_write_bytes (CORE_ADDR address, char *buffer, int length)
 
   if(leadBytes)
     toWriteWords++;
-  
+
   if(endBytes)
     toWriteWords++;
 
@@ -1344,22 +1345,22 @@ ubicom32v3_write_bytes (CORE_ADDR address, char *buffer, int length)
   sendBuffer = (unsigned char *)malloc(toWriteWords*4);
   freeBuffer = sendBuffer;
   cptr = sendBuffer;
-  
+
   if(leadBytes)
     {
       // Misaligned start. Deal with it by first backing up the address to nearest
-      // Go read 4 bytes from the backed up address 
+      // Go read 4 bytes from the backed up address
       ret = ubicom32v3readMemory(leadAddr, 1, (int *)cptr);
 
       for(i=0; i<leadBytes; i++)
 	{
 	  cptr[leadIndex--] = (unsigned char) *buffer++;
 	}
-      
+
       // Bump up cptr by 4
       cptr += 4;
     }
-		    
+
   // Deal with the midsection if any
   if(midBytes)
     {
@@ -1373,11 +1374,11 @@ ubicom32v3_write_bytes (CORE_ADDR address, char *buffer, int length)
 	  cptr+= 4;
 	}
     }
-  
+
   if(endBytes)
     {
       // trailing cruft to deal with
-      // Go read 4 bytes from the backed up end address 
+      // Go read 4 bytes from the backed up end address
       ret = ubicom32v3readMemory(endAddr, 1, (int *)cptr);
 
       for(i=0; i< endBytes; i++)
@@ -1419,13 +1420,13 @@ ubicom32v3_read_bytes (CORE_ADDR address, char *buffer, int length)
     }
   else
     leadBytes =0;
-  
+
   leadAddr = truncAddress;
-		
+
   endAddr = address + length;
   endBytes = endAddr & 0x3;
   endAddr &= ~0x3;
-		
+
   midBytes = length - endBytes;
   midAddr = address;
 
@@ -1433,7 +1434,7 @@ ubicom32v3_read_bytes (CORE_ADDR address, char *buffer, int length)
 
   if(leadBytes)
     toReadWords++;
-  
+
   if(endBytes)
     toReadWords++;
 
@@ -1525,13 +1526,13 @@ ubicom32v3_slow_verify_bytes (CORE_ADDR address, char *buffer, int length)
       length -= leadBytes;
       address = truncAddress + 4;
     }
-  
+
   leadAddr = truncAddress;
-		
+
   endAddr = address + length;
   endBytes = endAddr & 0x3;
   endAddr &= ~0x3;
-		
+
   midBytes = length - endBytes;
   midAddr = address;
 
@@ -1541,7 +1542,7 @@ ubicom32v3_slow_verify_bytes (CORE_ADDR address, char *buffer, int length)
   if(leadBytes)
     {
       // Misaligned start. Deal with it by first backing up the address to nearest
-      // Go read 4 bytes from the backed up address 
+      // Go read 4 bytes from the backed up address
       switch (leadAddr >> 28)
 	{
 	  case 0x2:
@@ -1551,14 +1552,14 @@ ubicom32v3_slow_verify_bytes (CORE_ADDR address, char *buffer, int length)
 	  default:
 	    printf_unfiltered("unknown address: 0x%08x\n", leadAddr);
 	}
-		    
+
       for(i=0; i<leadBytes; i++)
 	{
 	  if (cptr[leadIndex--] != (unsigned char) *buffer++)
 	    return -1;
 	}
     }
-		    
+
   // Deal with the midsection if any
   if(midBytes)
     {
@@ -1587,11 +1588,11 @@ ubicom32v3_slow_verify_bytes (CORE_ADDR address, char *buffer, int length)
 	  buffer += toVerifyWords*4;
 	}
     }
-  
+
   if(endBytes)
     {
       // trailing cruft to deal with
-      // Go read 4 bytes from the backed up end address 
+      // Go read 4 bytes from the backed up end address
       ret = readPgmMemory(endAddr, 1, (int *)cptr);
       for(i=0; i< endBytes; i++)
 	{
@@ -1633,7 +1634,7 @@ ubicom32v3_xfer_memory (CORE_ADDR mem_addr, gdb_byte *buffer, int mem_len,
   // Check if we got a valid address
   if(targ_addr >= ubicom32v3bounds[ubicom32v3numBoundsEntries-1].upper)
     {
-      // address is too high 
+      // address is too high
       return 0;
     }
 
@@ -1712,7 +1713,7 @@ ubicom32v3_core_xfer_memory (CORE_ADDR mem_addr, gdb_byte *buffer, int mem_len,
   // Check if we got a valid address
   if(targ_addr >= ubicom32v3bounds[ubicom32v3numBoundsEntries-1].upper)
     {
-      // address is too high 
+      // address is too high
       return 0;
     }
 
@@ -1740,7 +1741,7 @@ ubicom32v3_core_xfer_memory (CORE_ADDR mem_addr, gdb_byte *buffer, int mem_len,
   index = targ_addr - ubicom32v3bounds[res].lower;
   switch_res = res;
   res = targ_len;
-  
+
   switch(switch_res)
     {
     case 0:
@@ -1768,7 +1769,7 @@ ubicom32v3_core_xfer_memory (CORE_ADDR mem_addr, gdb_byte *buffer, int mem_len,
     case 3:
       {
 	/* OCM + DDR Memory */
-	if(targ_addr < 0x40000000 ) 
+	if(targ_addr < 0x40000000 )
 	  {
 	    src = ubicom32v3_core.ocm_mem;
 	  }
@@ -1817,7 +1818,7 @@ ubicom32v3_special_mon (char *args, int from_tty)
   printf_unfiltered("object_addr =0x%x event_addr =0x%x event_pattern = 0x%x event_pattern = 0x%x\n",
 		    object_address, event_address, event_pattern, event_mask);
 
-  if(scanf_ret != 4) 
+  if(scanf_ret != 4)
     {
       printf("Usage: specialmon 0xobject_address 0xevent_address 0xevent_pattern 0xevent_mask\n");
       return;
@@ -1826,7 +1827,7 @@ ubicom32v3_special_mon (char *args, int from_tty)
   /* set up the hardware monitor and get it cranking */
   ret = ubicom32v3hw_monitor_setup(object_address, 1, event_address, event_pattern, event_mask, 32);
 
-  if(ret == -4) 
+  if(ret == -4)
     {
       error("No existing connection.\n Issue command: ubicom32v3hwmon hostname:PORT#\n");
     }
@@ -1843,7 +1844,7 @@ ubicom32v3_special_mon (char *args, int from_tty)
 	  signal (SIGINT, prev_sigint);
 	  return;
 	}
-      
+
       ret = ubicom32v3isp_hw_monitor_status(&status, resBuf, 32);
       if(ret) {
 	error("Monitor status command bombed\n");
@@ -1868,7 +1869,7 @@ ubicom32v3_cache_flush (char *args, int from_tty)
 
   scanf_ret = 0;
 
-  if(args) 
+  if(args)
     {
       scanf_ret = sscanf(args, "0x%x", &address);
     }
@@ -1966,7 +1967,7 @@ ubicom32v3_ddr_test (char *args, int from_tty)
   (void) gettimeofday(&begin, NULL);
 
   /* write 10 Megs */
-  for(i=0; i< 10; i++) 
+  for(i=0; i< 10; i++)
     {
       int ret = ubicom32v3UltrafastWriteMemory(0x40000000, 0x100000/4, (int *)sptr);
       if (ret) {
@@ -1979,7 +1980,7 @@ ubicom32v3_ddr_test (char *args, int from_tty)
   /* calculate elapsed time */
   time = ((double)end.tv_sec + (double)end.tv_usec/1000000.0) - ((double)begin.tv_sec + (double)begin.tv_usec/1000000.0);
 
-  printf_unfiltered ("Elapsed time in sec for 10M DDr write = %.2lf\n", time); 
+  printf_unfiltered ("Elapsed time in sec for 10M DDr write = %.2lf\n", time);
 
   for(i = 0; i< 0x100000/4; i++)
     {
@@ -2030,9 +2031,9 @@ ubicom32v3_pll_test (char *args, int from_tty)
 /* ubicom32v3_show_load_progress_default.  */
 static void
 ubicom32v3_show_load_progress_default (const char *section,
-			    unsigned int section_sent, 
-			    unsigned int section_size, 
-			    unsigned int total_sent, 
+			    unsigned int section_sent,
+			    unsigned int section_size,
+			    unsigned int total_sent,
 			    unsigned int total_size)
 {
   static int progress;
@@ -2048,7 +2049,7 @@ ubicom32v3_show_load_progress_default (const char *section,
       gdb_flush (gdb_stdout);
       progress ++;
     }
-  
+
   if (total_sent == total_size)
     {
       putchar_unfiltered ('\n');
@@ -2056,7 +2057,7 @@ ubicom32v3_show_load_progress_default (const char *section,
     }
 }
 
-/* 
+/*
  * ubicom32v3_cache_dump()
  *   This routine will dump the cache and store it in a file called Ubicom.cache.
  *    XXXX We will need a way to to be able to find out which version of the chip we
@@ -2088,7 +2089,7 @@ ubicom32v3_cache_dump()
 	cache_header.dcache_data_bytes  = 256*32;
 	cache_header.icache_tag_entries = 512;
 	cache_header.icache_data_bytes  = 512*32;
-	
+
 	/* Allocate the buffer through which we will stage the data. */
 	buffer = malloc(512*32);
 	if (buffer == NULL)
@@ -2106,7 +2107,7 @@ ubicom32v3_cache_dump()
 	cache_header.dcache_data_bytes  = 512*32;
 	cache_header.icache_tag_entries = 512;
 	cache_header.icache_data_bytes  = 512*32;
-	
+
 	/* Allocate the buffer through which we will stage the data. */
 	buffer = malloc(512*32);
 	if (buffer == NULL)
@@ -2135,7 +2136,7 @@ ubicom32v3_cache_dump()
 
     /* Write the header out to the file. */
     fwrite(&cache_header, 1, sizeof(cache_header), fp);
-    
+
     /* Dump dcache tags. */
     ret = ubicom32v3readcachetags(0, cache_header.dcache_tag_entries, 0, buffer);
     if (ret)
@@ -2149,7 +2150,7 @@ ubicom32v3_cache_dump()
 
     /* write out the TAG data to file. */
     fwrite(buffer, 1, cache_header.dcache_tag_entries*4, fp);
-    
+
     /* Dump dcache data. */
     ret = ubicom32v3readcachedata(0, cache_header.dcache_data_bytes, 0, buffer);
     if (ret)
@@ -2191,7 +2192,7 @@ ubicom32v3_cache_dump()
 
     /* write out the data to file. */
     fwrite(buffer, 1, cache_header.icache_data_bytes, fp);
-    
+
     /* Close the file. */
     fclose(fp);
     free(buffer);
@@ -2245,7 +2246,7 @@ ubicom32v3_core_dump (char *args, int from_tty)
       ubicom32v3_set_thread(i+1);
       (void) current_cpu->fetch_registers_fn(current_cpu, i);
     }
-  
+
   ubicom32v3_set_thread(save_ubicom32v3_current_thread);
 
   /* malloc a 1 Meg buffer to move the data through */
@@ -2290,13 +2291,13 @@ ubicom32v3_core_dump (char *args, int from_tty)
   coreHeader.ocmOffset = ftell(fp);
 
   begin = UBICOM32V3_OCM_ADDR;
-  end = UBICOM32V3_DDR_ADDR; 
+  end = UBICOM32V3_DDR_ADDR;
 
   /* write out the data memory size */
   mem_size = end - begin;
   (void) fwrite(&mem_size, 1, 4, fp);
 
-  printf_unfiltered("Dumping %dk OCM 0x%lx-0x%lx\n", mem_size / 1024, (int) begin, (int) end);
+  printf_unfiltered("Dumping %dk OCM 0x%x-0x%x\n", mem_size / 1024, (int) begin, (int) end);
   /* now read and write out the ocm memory */
   while(mem_size)
     {
@@ -2307,7 +2308,7 @@ ubicom32v3_core_dump (char *args, int from_tty)
 
       /* read in the data */
       ret = ubicom32v3UltraFastReadMemoryRaw(begin, length / 4, (int *)buffer);
-      
+
       /* write out the data. */
       (void) fwrite(buffer, 1, length, fp);
 
@@ -2322,12 +2323,12 @@ ubicom32v3_core_dump (char *args, int from_tty)
   begin_sdram = ubicom32v3_lookup_symbol("__sdram_coredump_begin");
   end_sdram = ubicom32v3_lookup_symbol("__sdram_coredump_limit");
   if (!begin_sdram || !end_sdram) {
-	  
+
 	  begin_sdram = ubicom32v3_lookup_symbol("__sdram_begin");
 	  end_sdram = ubicom32v3_lookup_symbol("__sdram_limit");
 	  if(begin_sdram == 0)
 		  printf("begin_sdram not found\n");
-	  
+
 	  if(end_sdram == 0)
 		  printf("end_sdram not found\n");
   }
@@ -2338,7 +2339,7 @@ ubicom32v3_core_dump (char *args, int from_tty)
   (void) fwrite(&mem_size, 1, 4, fp);
 
 
-  printf("Dumping %dk DDR 0x%lx-0x%lx. This takes time.\n", mem_size / 1024, (int)begin_sdram, (int)end_sdram);
+  printf("Dumping %dk DDR 0x%x-0x%x. This takes time.\n", mem_size / 1024, (int)begin_sdram, (int)end_sdram);
   /* now read and write out the DDR memory */
   progress = 0;
   ubicom32v3_show_load_progress_default(NULL, 0, 0, progress, total_size);
@@ -2352,7 +2353,7 @@ ubicom32v3_core_dump (char *args, int from_tty)
 
       /* read in the data */
       ret = ubicom32v3UltraFastReadMemoryRaw(begin, length/4, (int *)buffer);
-      
+
       /* write out the data. */
       (void) fwrite(buffer, 1, length, fp);
 
@@ -2367,7 +2368,7 @@ ubicom32v3_core_dump (char *args, int from_tty)
   end = ubicom32v3_lookup_symbol("__filemedia_end_addr");
   total_size = mem_size = end - begin;
 
-  printf_unfiltered("Dumping %dk FLASH 0x%lx-0x%lx\n", mem_size / 1024, (int)begin,(int)end);
+  printf_unfiltered("Dumping %dk FLASH 0x%x-0x%x\n", mem_size / 1024, (int)begin,(int)end);
   progress = 0;
   ubicom32v3_show_load_progress_default(NULL, 0, 0, progress, total_size);
   /* load flash offset into coreHeader */
@@ -2386,7 +2387,7 @@ ubicom32v3_core_dump (char *args, int from_tty)
 
       /* read in the data */
       ret = ubicom32v3UltraFastReadMemoryRaw(begin, length/4, (int *)buffer);
-      
+
       /* write out the data. */
       (void) fwrite(buffer, 1, length, fp);
 
@@ -2434,7 +2435,7 @@ ubicom32v3_reset (char *args, int from_tty)
   for (i=0; i< 500; i++)
     {
       ret = ubicom32v3waitForBP(&reason);
-  
+
       if(ret< 0)
 	{
 	  printf_unfiltered ("error: unable to read status\n");
@@ -2505,7 +2506,9 @@ ubicom32v3_erase_flash (char *args, int from_tty)
   char **argv;
   struct cleanup *my_cleanups = make_cleanup (null_cleanup, NULL);
   char *file, *data;
-  CORE_ADDR start_addr, end_addr, length;
+  CORE_ADDR start_addr = 0;
+  CORE_ADDR end_addr = 0;
+  CORE_ADDR length = 0;
   int total_length = 0;
   int progress = 0;
   int has_downloader = 0;
@@ -2575,7 +2578,7 @@ ubicom32v3_erase_flash (char *args, int from_tty)
       error ("Error: File is not an object file\n");
     }
 
-  /* 
+  /*
    * Scan through the sections looking for the .downloader section. We better find it
    * because without it we are not going to be able to download any code to the board.
    */
@@ -2585,7 +2588,7 @@ ubicom32v3_erase_flash (char *args, int from_tty)
 	{
 	  continue;
 	}
-	  
+
       has_downloader = 1;
       break;
     }
@@ -2661,8 +2664,13 @@ ubicom32v3_add_module_file (char *args, int from_tty)
   char *arg;
   char **argv;
   struct cleanup *my_cleanups = make_cleanup (null_cleanup, NULL);
-  char *filename;
-  CORE_ADDR text_addr, ocm_text_addr, dyn_text_addr, dyn_ocm_text_addr, data_addr, dyn_data_addr;
+  char *filename = NULL;
+  CORE_ADDR text_addr = 0;
+  CORE_ADDR ocm_text_addr = 0;
+  CORE_ADDR dyn_text_addr;
+  CORE_ADDR dyn_ocm_text_addr;
+  CORE_ADDR data_addr;
+  CORE_ADDR dyn_data_addr;
   int num_text, num_ocm_text, num_data, section_index;
   int do_ocm_text = 0;
   int argcnt = 0;
@@ -2700,7 +2708,7 @@ ubicom32v3_add_module_file (char *args, int from_tty)
 	  }
 	else if (argcnt == 2)
 	  {
-	    
+
 	    if (strncmp(arg, "(nil)", strlen("(nil)")) == 0)
 	      continue;
 
@@ -2716,9 +2724,9 @@ ubicom32v3_add_module_file (char *args, int from_tty)
     }
 
   if(do_ocm_text)
-    printf_filtered("add-module-file \"%s\" text_address= 0x%x ocm_text_address= 0x%x\n", filename, text_addr, ocm_text_addr);
+    printf_filtered("add-module-file \"%s\" text_address= 0x%lx ocm_text_address= 0x%lx\n", filename, (long)text_addr, (long)ocm_text_addr);
   else
-    printf_filtered("add-module-file %s text_address= 0x%x\n", filename, text_addr);
+    printf_filtered("add-module-file %s text_address= 0x%lx\n", filename, (long)text_addr);
 
   /* Open the file. */
   //loadfile_bfd = bfd_openr (filename, gnutarget);
@@ -2878,7 +2886,7 @@ ubicom32v3_ocm_load_run (char *arg, int from_tty)
 
       length = bfd_get_section_size (s);
       addr = s->lma;
-      if ((addr + length) > endaddr) 
+      if ((addr + length) > endaddr)
 	endaddr = addr + length;
     }
 
@@ -2900,8 +2908,8 @@ ubicom32v3_ocm_load_run (char *arg, int from_tty)
       length = bfd_get_section_size (s);
 
       if (remote_debug)
-	printf_filtered("%s: 0 / %ld\n", s->name, length);
-      
+	printf_filtered("%s: 0 / %d\n", s->name, length);
+
       size = UBICOM32V3_LOAD_BLOCK_SIZE;
 
       offs = 0;
@@ -2914,14 +2922,14 @@ ubicom32v3_ocm_load_run (char *arg, int from_tty)
 
 	  /* read in the data size bytes at a time from the section */
 	  bfd_get_section_contents (loadfile_bfd, s, data, offs, size);
-	  
+
 	  addr = s->lma + offs;
 
 	  retlen = ubicom32v3_write_bytes(addr, (char *)data, size);
 
 	  /* read the data and verify */
 	  readtransfer = size;
-	  if (size %4) 
+	  if (size %4)
 	    {
 	      /* round up size to a 4 byte boundary */
 	      size += 3;
@@ -2937,17 +2945,17 @@ ubicom32v3_ocm_load_run (char *arg, int from_tty)
 	      int currentaddress = addr;
 	      for(i = 0; i< readtransfer; i++, currentaddress++) {
 		if(badblock[i] != cmpblock[i]){
-		  printf("addr = 0x%08lx expect 0x%02hhx got 0x%02hhx\n", currentaddress, (unsigned)cmpblock[i], (unsigned)badblock[i]);
+		  printf("addr = 0x%08x expect 0x%02hhx got 0x%02hhx\n", currentaddress, (unsigned)cmpblock[i], (unsigned)badblock[i]);
 		  break;
 		}
 	      }
 	    }
-	  
+
 	  offs += readtransfer;
 	  length -= readtransfer;
 
 	  if (remote_debug)
-	    printf_filtered("%s: 0 / %ld\n", s->name, length);
+	    printf_filtered("%s: 0 / %d\n", s->name, length);
 	}
     }
 
@@ -2961,7 +2969,7 @@ ubicom32v3_ocm_load_run (char *arg, int from_tty)
   /* Code is downloaded and verified. */
   /* guarantee that thread0 will be alive when we give it control. */
   ret = ubicom32v3isp_make_thread0_alive();
-  
+
   /* now transfer control to the .downloader section */
   addr = 0x3ffc0000;
 
@@ -3026,8 +3034,8 @@ ubicom32v3_verify (char *arg, int from_tty)
       length = bfd_get_section_size (s);
 
       if (remote_debug)
-	printf_filtered("%s: 0 / %ld\n", s->name, length);
-      
+	printf_filtered("%s: 0 / %d\n", s->name, length);
+
       size = UBICOM32V3_LOAD_BLOCK_SIZE;
 
       offs = 0;
@@ -3039,13 +3047,13 @@ ubicom32v3_verify (char *arg, int from_tty)
 
 	  /* read in the data size bytes at a time from the section */
 	  bfd_get_section_contents (loadfile_bfd, s, data, offs, size);
-	  
+
 	  addr = s->lma + offs;
 
 	  /* read the data and verify */
 	  //readtransfer= ubicom32v3_read_bytes(addr, verifybuf, size);
 	  readtransfer = size;
-	  if (size %4) 
+	  if (size %4)
 	    {
 	      /* round up size to a 4 byte boundary */
 	      size += 3;
@@ -3061,17 +3069,17 @@ ubicom32v3_verify (char *arg, int from_tty)
 	      int currentaddress = addr;
 	      for(i = 0; i< readtransfer; i++, currentaddress++) {
 		if(badblock[i] != cmpblock[i]){
-		  printf("addr = 0x%08lx expect 0x%02hhx got 0x%02hhx\n", currentaddress, (unsigned)cmpblock[i], (unsigned)badblock[i]);
+		  printf("addr = 0x%08x expect 0x%02hhx got 0x%02hhx\n", currentaddress, (unsigned)cmpblock[i], (unsigned)badblock[i]);
 		  break;
 		}
 	      }
 	    }
-	  
+
 	  offs += readtransfer;
 	  length -= readtransfer;
 
 	  if (remote_debug)
-	    printf_filtered("%s: 0 / %ld\n", s->name, length);
+	    printf_filtered("%s: 0 / %d\n", s->name, length);
 	}
     }
 
@@ -3110,7 +3118,7 @@ ubicom32v3_load (char *file, int from_tty)
       error ("Error: File is not an object file\n");
     }
 
-  /* 
+  /*
    * Scan through the sections looking for the .downloader section. We better find it
    * because without it we are not going to be able to download any code to the board.
    */
@@ -3121,12 +3129,12 @@ ubicom32v3_load (char *file, int from_tty)
       int sec;
       unsigned int section_last_address;
       size_t len;
-	  
+
       if(strcmp(s->name, ".downloader"))
 	{
 	  continue;
 	}
-	  
+
       has_downloader = 1;
       break;
     }
@@ -3187,7 +3195,7 @@ ubicom32v3_load (char *file, int from_tty)
     }
 
   /* xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx */
-  
+
   for (s = loadfile_bfd->sections; s; s = s->next)
     {
       unsigned char buf[4];
@@ -3203,13 +3211,13 @@ ubicom32v3_load (char *file, int from_tty)
       total_length += length;
       section_last_address = length + s->lma;
       section_last_address +=3;
-      
+
       /* round up the last address */
       section_last_address &= ~0x3;
 
       if(section_last_address > last_address)
 	last_address = section_last_address;
-      
+
       if(s->lma < first_address)
 	first_address = s->lma;
     }
@@ -3224,7 +3232,7 @@ ubicom32v3_load (char *file, int from_tty)
   /* tell spt that we are going to start code download. spt will issue the chip erase.
      This will block till the chip erase returns. */
   data[0] = 0;
-  sprintf(data,"Begin Erase.\n 0x%lx length 0x%lx", first_address, last_address);
+  sprintf(data,"Begin Erase.\n 0x%x length 0x%x", first_address, last_address);
   printf("%s\n", data);
 
   ret = eraseVerifyFlash(first_address, last_address, ubicom32_erase_progress_callback, NULL);
@@ -3241,9 +3249,9 @@ ubicom32v3_load (char *file, int from_tty)
       length = bfd_get_section_size (s);
 
       if (remote_debug)
-	printf_filtered("%s: 0 / %ld\n", s->name, length);
+	printf_filtered("%s: 0 / %d\n", s->name, length);
       ubicom32v3_show_load_progress_default (NULL, 0, length, progress, total_length);
-      
+
       size = UBICOM32V3_LOAD_BLOCK_SIZE;
 
       offs = 0;
@@ -3254,16 +3262,16 @@ ubicom32v3_load (char *file, int from_tty)
 
 	  addr = s->lma + offs;
 
-	  /* 
+	  /*
 	   * If the lead address is not aligned to a flash write line boundary then
-	   * Send enough so that all subsequent transfers will be aligned to 
+	   * Send enough so that all subsequent transfers will be aligned to
 	   * flash write line boundary.
 	   */
-	  if(addr & 0xff) 
+	  if(addr & 0xff)
 	    {
 	      /* the start is misaligned */
 	      int endaddr = addr + size;
-		
+
 	      if((endaddr & 0xff) > addr)
 		{
 		  endaddr &= 0xff;
@@ -3273,7 +3281,7 @@ ubicom32v3_load (char *file, int from_tty)
 
 	  /* read in the data size bytes at a time from the section */
 	  bfd_get_section_contents (loadfile_bfd, s, data, offs, size);
-	  
+
 	  ubicom32v3_write_flash_bytes(addr, data, size);
 
 	  offs += size;
@@ -3281,7 +3289,7 @@ ubicom32v3_load (char *file, int from_tty)
 	  progress += size;
 
 	  if (remote_debug)
-	    printf_filtered("%s: 0 / %ld\n", s->name, length);
+	    printf_filtered("%s: 0 / %d\n", s->name, length);
 	  ubicom32v3_show_load_progress_default (NULL, 0, length, progress, total_length);
 
 	}
@@ -3296,8 +3304,8 @@ ubicom32v3_load (char *file, int from_tty)
       length = bfd_get_section_size (s);
 
       if (remote_debug)
-	printf_filtered("%s: 0 / %ld\n", s->name, length);
-      
+	printf_filtered("%s: 0 / %d\n", s->name, length);
+
       size = UBICOM32V3_LOAD_BLOCK_SIZE;
 
       offs = 0;
@@ -3308,11 +3316,11 @@ ubicom32v3_load (char *file, int from_tty)
 
 	  /* read in the data size bytes at a time from the section */
 	  bfd_get_section_contents (loadfile_bfd, s, data, offs, size);
-	  
+
 	  addr = s->lma + offs;
 
 	  if (common_verify_bytes(addr, data, size) < 0)
-            printf_unfiltered("verify error in section %s (0x%08lx - 0x%08lx)\n", s->name, addr, addr + size);
+	    printf_unfiltered("verify error in section %s (0x%08x - 0x%08x)\n", s->name, addr, addr + size);
 
 
 	  offs += size;
@@ -3320,7 +3328,7 @@ ubicom32v3_load (char *file, int from_tty)
 	  progress += size;
 
 	  if (remote_debug)
-	    printf_filtered("%s: 0 / %ld\n", s->name, length);
+	    printf_filtered("%s: 0 / %d\n", s->name, length);
 	}
     }
 
@@ -3376,7 +3384,7 @@ ubicom32v3_insert_breakpoint (struct bp_target_info *bp_tgt)
   cptr[3] =  (0xff);
 
   /* make sure the address is in the PRAM space. XXXXXX May change in the future */
-  if(addr >= ubicom32v3bounds[ubicom32v3numBoundsEntries-2].lower &&  
+  if(addr >= ubicom32v3bounds[ubicom32v3numBoundsEntries-2].lower &&
      ubicom32v3bounds[ubicom32v3numBoundsEntries-2].upper > addr)
     {
       /* valid breakpointable address */
@@ -3415,7 +3423,7 @@ ubicom32v3_remove_breakpoint (struct bp_target_info *bp_tgt)
   cptr[3] = 0xff;
 
   /* make sure the address is a breakpointable address */
-  if(addr >= ubicom32v3bounds[ubicom32v3numBoundsEntries-2].lower &&  
+  if(addr >= ubicom32v3bounds[ubicom32v3numBoundsEntries-2].lower &&
      ubicom32v3bounds[ubicom32v3numBoundsEntries-2].upper > addr)
     {
 
@@ -3431,7 +3439,7 @@ ubicom32v3_remove_breakpoint (struct bp_target_info *bp_tgt)
       for(ret =0; ret< bp_tgt->placed_size-1; ret++)
 	if(cptr[ret] != prev_contents[ret])
 	  return 0;
-  
+
       /* write in the old contents */
       ret = ubicom32v3_write_bytes (addr, (char *) bp_tgt->shadow_contents, bp_tgt->placed_size);
 
@@ -3448,12 +3456,12 @@ ubicom32v3_remove_breakpoint (struct bp_target_info *bp_tgt)
     return EINVAL;
 }
 
-/* 
+/*
  * Collect a descriptive string about the given thread.
  * The target may say anything it wants to about the thread
  * (typically info about its blocked / runnable state, name, etc.).
  * This string will appear in the info threads display.
- * 
+ *
  * Optional: targets are not required to implement this function.
  */
 
@@ -3464,7 +3472,7 @@ ubicom32v3_threads_extra_info (struct thread_info *tp)
   extern char * ubicom32v3_remote_threads_extra_info (struct thread_info *tp);
   extern void gdbarch_info_init (struct gdbarch_info *info);
   thread_num = PIDGET(tp->ptid);
-      
+
   ubicom32v3_set_thread(thread_num);
 
   return (ubicom32v3_remote_threads_extra_info(tp));
