@@ -24,8 +24,10 @@ LIBIBERTY = -L../../../libiberty -liberty
 component = ../../component
 #include $(srcdir)/../../config/Makefile.complibs
 
-noinst_LTLIBRARIES = libsidcpu.la
-pkglib_LTLIBRARIES = libsid.la $(INTLLIBS_INSTALL)
+# libsidcpu.la MUST be installed, otherwise the -rpath argument will not be passed to libtool which generates a broken libsidcpu.la
+#noinst_LTLIBRARIES = libsidcpu.la
+#pkglib_LTLIBRARIES = libsid.la $(INTLLIBS_INSTALL)
+pkglib_LTLIBRARIES = libsidcpu.la libsid.la $(INTLLIBS_INSTALL)
 
 libsidcpu_la_SOURCES = simwcpu.cxx cfgroot_interface.cxx
 libsidcpu_la_LDFLAGS = -module -no-undefined
