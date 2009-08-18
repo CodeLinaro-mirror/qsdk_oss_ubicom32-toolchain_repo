@@ -1,4 +1,4 @@
-// ip3kcpu.cxx - ip3k main processor sid encapsulation.  -*- C++ -*-
+// ubicom32cpu.cxx - ubicom32 main processor sid encapsulation.  -*- C++ -*-
 
 // Copyright (C) 2001, 2002 Red Hat.
 // This file is part of SID and is licensed under the GPL.
@@ -6,7 +6,7 @@
 
 #include "config.h"
 
-#include <ip3ksid.h>
+#include <ubicom32sid.h>
 #include <sidcpuutil.h>
 #include <stdlib.h>
 
@@ -18,7 +18,7 @@ using namespace sidutil;
 
 // ----------------------------------------------------------------------------
 
-ip3kcpu::ip3kcpu (const string& conf_file_name) :
+ubicom32cpu::ubicom32cpu (const string& conf_file_name) :
   simwcpu (conf_file_name)
 {
   // set the insn step count for the cpu to be 1
@@ -33,7 +33,7 @@ ip3kcpu::ip3kcpu (const string& conf_file_name) :
 }
 
 sid::bus::status 
-ip3kcpu::read_data_memory (sid::host_int_4 addr,
+ubicom32cpu::read_data_memory (sid::host_int_4 addr,
 			   unsigned int length,
 			   sid::host_int_1 *buf)
 {
@@ -51,7 +51,7 @@ ip3kcpu::read_data_memory (sid::host_int_4 addr,
 }
 
 sid::bus::status 
-ip3kcpu::write_data_memory (sid::host_int_4 addr,
+ubicom32cpu::write_data_memory (sid::host_int_4 addr,
 		  	    unsigned int length,
 			    sid::host_int_1 *buf)
 {
@@ -68,7 +68,7 @@ ip3kcpu::write_data_memory (sid::host_int_4 addr,
 }
 
 sid::bus::status 
-ip3kcpu::read_insn_memory (sid::host_int_4 addr,
+ubicom32cpu::read_insn_memory (sid::host_int_4 addr,
 			   unsigned int length,
 			   sid::host_int_1 *buf)
 {
@@ -86,7 +86,7 @@ ip3kcpu::read_insn_memory (sid::host_int_4 addr,
 }
 
 sid::bus::status 
-ip3kcpu::write_insn_memory (sid::host_int_4 addr,
+ubicom32cpu::write_insn_memory (sid::host_int_4 addr,
 		  	    unsigned int length,
 			    sid::host_int_1 *buf)
 {
@@ -103,7 +103,7 @@ ip3kcpu::write_insn_memory (sid::host_int_4 addr,
 }
 
 sid::component::status 
-ip3kcpu::read_register (ip3kcpu::regno_t regno,
+ubicom32cpu::read_register (ubicom32cpu::regno_t regno,
 			sid::host_int_4& value)
 {
   check_load ();
@@ -121,13 +121,13 @@ ip3kcpu::read_register (ip3kcpu::regno_t regno,
 }
 
 sid::component::status 
-ip3kcpu::read_register (int context,
-			ip3kcpu::regno_t regno,
+ubicom32cpu::read_register (int context,
+			ubicom32cpu::regno_t regno,
 			sid::host_int_4& value)
 {
   check_load ();
   string regname = string("c") + sidutil::make_numeric_attribute (context) + 
-    string(":") + ip3kcpu::get_regname (regno);
+    string(":") + ubicom32cpu::get_regname (regno);
   string reg_value = cpu->attribute_value (regname);
   if (reg_value.size() > 0)
     {
@@ -140,7 +140,7 @@ ip3kcpu::read_register (int context,
 }
 
 sid::component::status 
-ip3kcpu::write_register (ip3kcpu::regno_t regno,
+ubicom32cpu::write_register (ubicom32cpu::regno_t regno,
 			 sid::host_int_4 value)
 {
   check_load ();
@@ -153,20 +153,20 @@ ip3kcpu::write_register (ip3kcpu::regno_t regno,
 }
 
 sid::component::status 
-ip3kcpu::write_register (int context,
-			 ip3kcpu::regno_t regno,
+ubicom32cpu::write_register (int context,
+			 ubicom32cpu::regno_t regno,
 			 sid::host_int_4 value)
 {
   check_load ();
   string regname = string("c") + sidutil::make_numeric_attribute (context) + 
-    string(":") + ip3kcpu::get_regname (regno);
+    string(":") + ubicom32cpu::get_regname (regno);
   if (cpu->set_attribute_value (regname, sidutil::make_numeric_attribute (value)) 
                                 == sid::component::not_found)
     return this->write_register (regno, value);
 }
 
 sid::component::status
-ip3kcpu::interrupt (unsigned irq_num)
+ubicom32cpu::interrupt (unsigned irq_num)
 {
   if (irq_num < 0 || irq_num > 31)
     return component::not_found;
@@ -183,7 +183,7 @@ ip3kcpu::interrupt (unsigned irq_num)
 }
 
 void
-ip3kcpu::checkpoint_all_state (std::ostream& file)
+ubicom32cpu::checkpoint_all_state (std::ostream& file)
 {
   map<string,string> snapshot = simwcpu::save_state_map ();
 
@@ -195,7 +195,7 @@ ip3kcpu::checkpoint_all_state (std::ostream& file)
 
 
 sid::component::status
-ip3kcpu::restore_all_state (std::istream& file)
+ubicom32cpu::restore_all_state (std::istream& file)
 {
   map<string,string> snapshot;
 
@@ -212,126 +212,126 @@ ip3kcpu::restore_all_state (std::istream& file)
 }
 
 string
-ip3kcpu::get_regname (ip3kcpu::regno_t regno)
+ubicom32cpu::get_regname (ubicom32cpu::regno_t regno)
 {
   switch (regno)
     {
-    case ip3kcpu::d0:
+    case ubicom32cpu::d0:
       return "d0";
-    case ip3kcpu::d1:
+    case ubicom32cpu::d1:
       return "d1";
-    case ip3kcpu::d2:
+    case ubicom32cpu::d2:
       return "d2";
-    case ip3kcpu::d3:
+    case ubicom32cpu::d3:
       return "d3";
-    case ip3kcpu::d4:
+    case ubicom32cpu::d4:
       return "d4";
-    case ip3kcpu::d5:
+    case ubicom32cpu::d5:
       return "d5";
-    case ip3kcpu::d6:
+    case ubicom32cpu::d6:
       return "d6";
-    case ip3kcpu::d7:
+    case ubicom32cpu::d7:
       return "d7";
-    case ip3kcpu::d8:
+    case ubicom32cpu::d8:
       return "d8";
-    case ip3kcpu::d9:
+    case ubicom32cpu::d9:
       return "d9";
-    case ip3kcpu::d10:
+    case ubicom32cpu::d10:
       return "d10";
-    case ip3kcpu::d11:
+    case ubicom32cpu::d11:
       return "d11";
-    case ip3kcpu::d12:
+    case ubicom32cpu::d12:
       return "d12";
-    case ip3kcpu::d13:
+    case ubicom32cpu::d13:
       return "d13";
-    case ip3kcpu::d14:
+    case ubicom32cpu::d14:
       return "d14";
-    case ip3kcpu::d15:
+    case ubicom32cpu::d15:
       return "d15";
 
 #if 0
-    case ip3kcpu::d16:
+    case ubicom32cpu::d16:
       return "d16";
-    case ip3kcpu::d17:
+    case ubicom32cpu::d17:
       return "d17";
-    case ip3kcpu::d18:
+    case ubicom32cpu::d18:
       return "d18";
-    case ip3kcpu::d19:
+    case ubicom32cpu::d19:
       return "d19";
-    case ip3kcpu::d20:
+    case ubicom32cpu::d20:
       return "d20";
-    case ip3kcpu::d21:
+    case ubicom32cpu::d21:
       return "d21";
-    case ip3kcpu::d22:
+    case ubicom32cpu::d22:
       return "d22";
-    case ip3kcpu::d23:
+    case ubicom32cpu::d23:
       return "d23";
-    case ip3kcpu::d24:
+    case ubicom32cpu::d24:
       return "d24";
-    case ip3kcpu::d25:
+    case ubicom32cpu::d25:
       return "d25";
-    case ip3kcpu::d26:
+    case ubicom32cpu::d26:
       return "d26";
-    case ip3kcpu::d27:
+    case ubicom32cpu::d27:
       return "d27";
-    case ip3kcpu::d28:
+    case ubicom32cpu::d28:
       return "d28";
-    case ip3kcpu::d29:
+    case ubicom32cpu::d29:
       return "d29";
-    case ip3kcpu::d30:
+    case ubicom32cpu::d30:
       return "d30";
-    case ip3kcpu::d31:
+    case ubicom32cpu::d31:
       return "d31";
 #endif
-    case ip3kcpu::a0:
+    case ubicom32cpu::a0:
       return "a0";
-    case ip3kcpu::a1:
+    case ubicom32cpu::a1:
       return "a1";
-    case ip3kcpu::a2:
+    case ubicom32cpu::a2:
       return "a2";
-    case ip3kcpu::a3:
+    case ubicom32cpu::a3:
       return "a3";
-    case ip3kcpu::a4:
+    case ubicom32cpu::a4:
       return "a4";
-    case ip3kcpu::a5:
+    case ubicom32cpu::a5:
       return "a5";
-    case ip3kcpu::a6:
+    case ubicom32cpu::a6:
       return "a6";
-    case ip3kcpu::sp:
+    case ubicom32cpu::sp:
       return "a7";
-    case ip3kcpu::mac_hi:
+    case ubicom32cpu::mac_hi:
       return "mac_hi";
-    case ip3kcpu::mac_lo:
+    case ubicom32cpu::mac_lo:
       return "mac_lo";
-    case ip3kcpu::mac_rc16:
+    case ubicom32cpu::mac_rc16:
       return "mac_rc16";
-    case ip3kcpu::source3:
+    case ubicom32cpu::source3:
       return "source3";
-    case ip3kcpu::inst_cnt:
+    case ubicom32cpu::inst_cnt:
       return "inst_cnt";
-    case ip3kcpu::csr:
+    case ubicom32cpu::csr:
       return "csr";
-    case ip3kcpu::rosr:
+    case ubicom32cpu::rosr:
       return "rosr";
-    case ip3kcpu::iread_data:
+    case ubicom32cpu::iread_data:
       return "iread_data";
-    case ip3kcpu::int_mask0:
+    case ubicom32cpu::int_mask0:
       return "int_mask0";
-    case ip3kcpu::int_mask1:
+    case ubicom32cpu::int_mask1:
       return "int_mask1";
-    case ip3kcpu::pc:
+    case ubicom32cpu::pc:
       return "pc";
-    case ip3kcpu::scratchpad0:
+    case ubicom32cpu::scratchpad0:
       return "scratchpad0";
-    case ip3kcpu::scratchpad1:
+    case ubicom32cpu::scratchpad1:
       return "scratchpad1";
-    case ip3kcpu::scratchpad2:
+    case ubicom32cpu::scratchpad2:
       return "scratchpad2";
-    case ip3kcpu::scratchpad3:
+    case ubicom32cpu::scratchpad3:
       return "scratchpad3";
-    case ip3kcpu::acc1_hi:
+    case ubicom32cpu::acc1_hi:
       return "acc1_hi";
-    case ip3kcpu::acc1_lo:
+    case ubicom32cpu::acc1_lo:
       return "acc1_lo";
     default:
       break;

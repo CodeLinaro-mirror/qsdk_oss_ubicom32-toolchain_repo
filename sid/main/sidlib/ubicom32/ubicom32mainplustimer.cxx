@@ -1,4 +1,4 @@
-// ip3kmainplustimer.cxx - ip3k main plus timer sid encapsulation.  -*- C++ -*-
+// ubicom32mainplustimer.cxx - ubicom32 main plus timer sid encapsulation.  -*- C++ -*-
 
 // Copyright (C) 2001, 2002 Red Hat.
 // This file is part of SID and is licensed under the GPL.
@@ -6,7 +6,7 @@
 
 #include "config.h"
 
-#include <ip3ksid.h>
+#include <ubicom32sid.h>
 #include <sidcpuutil.h>
 #include <stdlib.h>
 #include <stdio.h>
@@ -18,7 +18,7 @@ using namespace sidutil;
 
 // ----------------------------------------------------------------------------
 
-ip3k_main_plus_timer::ip3k_main_plus_timer (const string& conf_file_name) :
+ubicom32_main_plus_timer::ubicom32_main_plus_timer (const string& conf_file_name) :
   simwcpu (conf_file_name)
 {
   // set the insn step count for the cpu to be 1
@@ -28,7 +28,7 @@ ip3k_main_plus_timer::ip3k_main_plus_timer (const string& conf_file_name) :
   assert (cpu_data_bus != 0);
   this->cpu_insn_bus = cpu->find_bus ("debugger-bus");
   assert (cpu_insn_bus != 0);
-  this->timer = lookup_component("ip3ktimer");
+  this->timer = lookup_component("ubicom32timer");
   assert(timer !=0);
   
   //Set the pins to be NULL;
@@ -42,7 +42,7 @@ ip3k_main_plus_timer::ip3k_main_plus_timer (const string& conf_file_name) :
 }
 
 sid::bus::status 
-ip3k_main_plus_timer::read_data_memory_main (sid::host_int_4 addr,
+ubicom32_main_plus_timer::read_data_memory_main (sid::host_int_4 addr,
 					     unsigned int length,
 					     sid::host_int_1 *buf)
 {
@@ -60,7 +60,7 @@ ip3k_main_plus_timer::read_data_memory_main (sid::host_int_4 addr,
 }
 
 sid::bus::status 
-ip3k_main_plus_timer::write_data_memory_main (sid::host_int_4 addr,
+ubicom32_main_plus_timer::write_data_memory_main (sid::host_int_4 addr,
 					      unsigned int length,
 					      sid::host_int_1 *buf)
 {
@@ -78,7 +78,7 @@ ip3k_main_plus_timer::write_data_memory_main (sid::host_int_4 addr,
 }
 
 sid::bus::status 
-ip3k_main_plus_timer::read_insn_memory_main (sid::host_int_4 addr,
+ubicom32_main_plus_timer::read_insn_memory_main (sid::host_int_4 addr,
 					     unsigned int length,
 					     sid::host_int_1 *buf)
 {
@@ -96,7 +96,7 @@ ip3k_main_plus_timer::read_insn_memory_main (sid::host_int_4 addr,
 }
 
 sid::bus::status 
-ip3k_main_plus_timer::write_insn_memory_main (sid::host_int_4 addr,
+ubicom32_main_plus_timer::write_insn_memory_main (sid::host_int_4 addr,
 					      unsigned int length,
 					      sid::host_int_1 *buf)
 {
@@ -115,7 +115,7 @@ ip3k_main_plus_timer::write_insn_memory_main (sid::host_int_4 addr,
 }
 
 sid::bus::status 
-ip3k_main_plus_timer::read_data_memory_main (sid::host_int_4 addr,
+ubicom32_main_plus_timer::read_data_memory_main (sid::host_int_4 addr,
 					     unsigned int length,
 					     sid::host_int_4 *buf)
 {
@@ -134,7 +134,7 @@ ip3k_main_plus_timer::read_data_memory_main (sid::host_int_4 addr,
 }
 
 sid::bus::status 
-ip3k_main_plus_timer::write_data_memory_main (sid::host_int_4 addr,
+ubicom32_main_plus_timer::write_data_memory_main (sid::host_int_4 addr,
 					      unsigned int length,
 					      sid::host_int_4 *buf)
 {
@@ -153,7 +153,7 @@ ip3k_main_plus_timer::write_data_memory_main (sid::host_int_4 addr,
 }
 
 sid::bus::status 
-ip3k_main_plus_timer::read_insn_memory_main (sid::host_int_4 addr,
+ubicom32_main_plus_timer::read_insn_memory_main (sid::host_int_4 addr,
 					     unsigned int length,
 					     sid::host_int_4 *buf)
 {
@@ -172,7 +172,7 @@ ip3k_main_plus_timer::read_insn_memory_main (sid::host_int_4 addr,
 }
 
 sid::bus::status 
-ip3k_main_plus_timer::write_insn_memory_main (sid::host_int_4 addr,
+ubicom32_main_plus_timer::write_insn_memory_main (sid::host_int_4 addr,
 					      unsigned int length,
 					      sid::host_int_4 *buf)
 {
@@ -192,7 +192,7 @@ ip3k_main_plus_timer::write_insn_memory_main (sid::host_int_4 addr,
 }
 
 sid::bus::status 
-ip3k_main_plus_timer::read_data_memory_main (sid::host_int_4 addr,
+ubicom32_main_plus_timer::read_data_memory_main (sid::host_int_4 addr,
 					     unsigned int length,
 					     sid::host_int_8 *buf)
 {
@@ -211,7 +211,7 @@ ip3k_main_plus_timer::read_data_memory_main (sid::host_int_4 addr,
 }
 
 sid::bus::status 
-ip3k_main_plus_timer::write_data_memory_main (sid::host_int_4 addr,
+ubicom32_main_plus_timer::write_data_memory_main (sid::host_int_4 addr,
 					      unsigned int length,
 					      sid::host_int_8 *buf)
 {
@@ -230,7 +230,7 @@ ip3k_main_plus_timer::write_data_memory_main (sid::host_int_4 addr,
 }
 
 sid::bus::status 
-ip3k_main_plus_timer::read_insn_memory_main (sid::host_int_4 addr,
+ubicom32_main_plus_timer::read_insn_memory_main (sid::host_int_4 addr,
 					     unsigned int length,
 					     sid::host_int_8 *buf)
 {
@@ -249,7 +249,7 @@ ip3k_main_plus_timer::read_insn_memory_main (sid::host_int_4 addr,
 }
 
 sid::bus::status 
-ip3k_main_plus_timer::write_insn_memory_main (sid::host_int_4 addr,
+ubicom32_main_plus_timer::write_insn_memory_main (sid::host_int_4 addr,
 					      unsigned int length,
 					      sid::host_int_8 *buf)
 {
@@ -269,7 +269,7 @@ ip3k_main_plus_timer::write_insn_memory_main (sid::host_int_4 addr,
 }
 
 sid::component::status 
-ip3k_main_plus_timer::read_register_main (ip3kcpu::regno_t regno,
+ubicom32_main_plus_timer::read_register_main (ubicom32cpu::regno_t regno,
 					  sid::host_int_4& value)
 {
   this->check_load ();
@@ -287,13 +287,13 @@ ip3k_main_plus_timer::read_register_main (ip3kcpu::regno_t regno,
 }
 
 sid::component::status 
-ip3k_main_plus_timer::read_register_main (int context,
-					  ip3kcpu::regno_t regno,
+ubicom32_main_plus_timer::read_register_main (int context,
+					  ubicom32cpu::regno_t regno,
 					  sid::host_int_4& value)
 {
   this->check_load ();
   string regname = string("c") + sidutil::make_numeric_attribute (context) + 
-    string(":") + ip3kcpu::get_regname (regno);
+    string(":") + ubicom32cpu::get_regname (regno);
   string reg_value = cpu->attribute_value (regname);
   if (reg_value.size() > 0)
     {
@@ -305,7 +305,7 @@ ip3k_main_plus_timer::read_register_main (int context,
 }
 
 sid::component::status 
-ip3k_main_plus_timer::write_register_main (ip3kcpu::regno_t regno,
+ubicom32_main_plus_timer::write_register_main (ubicom32cpu::regno_t regno,
 					   sid::host_int_4 value)
 {
   this->check_load ();
@@ -326,20 +326,20 @@ ip3k_main_plus_timer::write_register_main (ip3kcpu::regno_t regno,
 }
 
 sid::component::status 
-ip3k_main_plus_timer::write_register_main (int context,
-					   ip3kcpu::regno_t regno,
+ubicom32_main_plus_timer::write_register_main (int context,
+					   ubicom32cpu::regno_t regno,
 					   sid::host_int_4 value)
 {
   this->check_load ();
   string regname = string("c") + sidutil::make_numeric_attribute (context) + 
-    string(":") + ip3kcpu::get_regname (regno);
+    string(":") + ubicom32cpu::get_regname (regno);
   if (cpu->set_attribute_value (regname, sidutil::make_numeric_attribute (value)) 
                                 == sid::component::not_found)
     return this->write_register_main (regno, value);
 }
 
 sid::component::status
-ip3k_main_plus_timer::interrupt_main (unsigned irq_num)
+ubicom32_main_plus_timer::interrupt_main (unsigned irq_num)
 {
   if (irq_num < 0 || irq_num > 31)
     return component::not_found;
@@ -356,7 +356,7 @@ ip3k_main_plus_timer::interrupt_main (unsigned irq_num)
 }
 
 void
-ip3k_main_plus_timer::checkpoint_all_state (std::ostream& file)
+ubicom32_main_plus_timer::checkpoint_all_state (std::ostream& file)
 {
   map<string,string> snapshot = simwcpu::save_state_map ();
 
@@ -368,7 +368,7 @@ ip3k_main_plus_timer::checkpoint_all_state (std::ostream& file)
 
 
 sid::component::status
-ip3k_main_plus_timer::restore_all_state (std::istream& file)
+ubicom32_main_plus_timer::restore_all_state (std::istream& file)
 {
   map<string,string> snapshot;
 
@@ -409,7 +409,7 @@ char * timerRegNames[] = {
 };
 
 sid::component::status
-ip3k_main_plus_timer::read_all_timer_registers(host_int_4 *buf)
+ubicom32_main_plus_timer::read_all_timer_registers(host_int_4 *buf)
 {
   string sys_value;
   if(timer == NULL)
@@ -432,7 +432,7 @@ ip3k_main_plus_timer::read_all_timer_registers(host_int_4 *buf)
 }
 
 sid::component::status
-ip3k_main_plus_timer::write_all_timer_registers(host_int_4 *buf)
+ubicom32_main_plus_timer::write_all_timer_registers(host_int_4 *buf)
 {
   for(int i=0; ; i++)
     {
@@ -449,7 +449,7 @@ ip3k_main_plus_timer::write_all_timer_registers(host_int_4 *buf)
 }
 
 sid::component::status
-ip3k_main_plus_timer::tick_mpt_clock(void)
+ubicom32_main_plus_timer::tick_mpt_clock(void)
 {
   // Trying to kick the mpt clock. If it is the first time we have to hijack it
   if(this->mpt_pin == NULL)
@@ -478,7 +478,7 @@ ip3k_main_plus_timer::tick_mpt_clock(void)
 }
 
 sid::component::status
-ip3k_main_plus_timer::tick_sys_clock(void)
+ubicom32_main_plus_timer::tick_sys_clock(void)
 {
   // Trying to kick the sys clock. If it is the first time we have to hijack it
   if(this->sys_pin == NULL)
@@ -507,7 +507,7 @@ ip3k_main_plus_timer::tick_sys_clock(void)
 }
 
 int
-ip3k_main_plus_timer::schedule()
+ubicom32_main_plus_timer::schedule()
 {
   // kick the pin
   this->scheduler_pin->driven(1);
@@ -524,7 +524,7 @@ ip3k_main_plus_timer::schedule()
 }
 
 void
-ip3k_main_plus_timer::execute_main()
+ubicom32_main_plus_timer::execute_main()
 {
   // kick the pin
   this->execute_pin_main->driven(1);

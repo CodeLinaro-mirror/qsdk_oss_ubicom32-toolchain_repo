@@ -1,4 +1,4 @@
-// ip3ksid.h - Define the external interface of the ip3k SID encapsulation
+// ubicom32sid.h - Define the external interface of the ubicom32 SID encapsulation
 // classes.
 
 // Copyright (C) 2001, 2002 Red Hat.
@@ -11,11 +11,11 @@
 #include <sidlib.h>
 namespace sidlib
 {
-  class ip3kcpu: public simwcpu
+  class ubicom32cpu: public simwcpu
   {
   public:
     
-    // gdb register numbers for ip3k main 
+    // gdb register numbers for ubicom32 main 
     enum regno_t
     {
       d0                  = 0,
@@ -107,7 +107,7 @@ namespace sidlib
     };
     
     // constructor
-    ip3kcpu (const string& conf_file = "ip3k-chiphw-gloss.conf");
+    ubicom32cpu (const string& conf_file = "ubicom32-chiphw-gloss.conf");
     
     // load executable
     bool load (const string& object_file_name) 
@@ -203,12 +203,12 @@ namespace sidlib
 
   };
 
-  class ip3k_main_plus_timer: public simwcpu
+  class ubicom32_main_plus_timer: public simwcpu
   {
     public:
     
     // default constructor
-    ip3k_main_plus_timer (const string& conf_file = "ip3k-chiphw-gloss-loadf.conf");
+    ubicom32_main_plus_timer (const string& conf_file = "ubicom32-chiphw-gloss-loadf.conf");
     
     bool force_the_load (const string& loader_name)
       {
@@ -324,15 +324,15 @@ namespace sidlib
 					     sid::host_int_8 *buf);
 
     // register access routines for core
-    sid::component::status read_register_main (ip3kcpu::regno_t regno,
+    sid::component::status read_register_main (ubicom32cpu::regno_t regno,
 					       sid::host_int_4& value);
     sid::component::status read_register_main (int context,
-					       ip3kcpu::regno_t regno,
+					       ubicom32cpu::regno_t regno,
 					       sid::host_int_4& value);
-    sid::component::status write_register_main (ip3kcpu::regno_t regno,
+    sid::component::status write_register_main (ubicom32cpu::regno_t regno,
 					        sid::host_int_4 value);
     sid::component::status write_register_main (int context,
-						ip3kcpu::regno_t regno,
+						ubicom32cpu::regno_t regno,
 					        sid::host_int_4 value);
     
     // translate interrupt number into appropriate interrupt pin
