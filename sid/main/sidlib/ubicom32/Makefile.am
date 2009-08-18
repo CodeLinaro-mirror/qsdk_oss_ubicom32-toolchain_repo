@@ -3,17 +3,17 @@
 AUTOMAKE_OPTIONS = foreign
 ACLOCAL_AMFLAGS = -I $(srcdir)/../../../config
 
-noinst_LTLIBRARIES = libsidip3k.la
+noinst_LTLIBRARIES = libsidubicom32.la
 
 BFDINCLUDES =  -I../../../../bfd -I$(srcdir)/../../../../include
 INCLUDES = -I$(srcdir) -I$(srcdir)/.. -I$(srcdir)/../../../include -I../../../include $(BFDINCLUDES)
 CXXFLAGS = -g
 
-include_HEADERS = ip3ksid.h
+include_HEADERS = ubicom32sid.h
 
-libsidip3k_la_SOURCES = ip3kcpu.cxx ip3kmainplustimer.cxx ip3ksid.h
-libsidip3k_la_LDFLAGS =
+libsidubicom32_la_SOURCES = ubicom32cpu.cxx ubicom32mainplustimer.cxx ubicom32sid.h
+libsidubicom32_la_LDFLAGS =
 
-install-data-local: ip3ksidlib.txt
+install-data-local: ubicom32sidlib.txt
 	$(mkinstalldirs) $(pkgdatadir)
-	$(INSTALL_DATA) $(srcdir)/ip3ksidlib.txt $(DESTDIR)$(pkgdatadir)/ip3ksidlib.txt
+	$(INSTALL_DATA) $(srcdir)/ubicom32sidlib.txt $(DESTDIR)$(pkgdatadir)/ubicom32sidlib.txt

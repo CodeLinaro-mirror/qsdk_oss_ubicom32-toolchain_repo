@@ -23,8 +23,8 @@ cpu_subdirs=
 cpu_libs=
 cpu_incl=
 # start-sanitize-ip
-if test $sidtarget_ip3k -eq 1; then
-	cpu_subdirs="$cpu_subdirs ip3k"
+if test $sidtarget_ubicom32 -eq 1; then
+	cpu_subdirs="$cpu_subdirs ubicom32"
 fi
 # end-sanitize-ip
 
