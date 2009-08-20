@@ -281,7 +281,33 @@ libsidcpu_la_LIBADD = @cpu_libs@ $(INTLLIBS) $(LIBIBERTY)
 libsidcpu_la_DEPENDENCIES = @cpu_libs@
 libsid_la_SOURCES = sidlib.cxx
 libsid_la_DEPENDENCIES = $(COMP_LIBS) libsidcpu.la sidlib.cxx
-libsid_la_LIBADD = 
+libsid_la_LIBADD = $(top_builddir)/../../component/audio/libaudio.la \
+                   $(top_builddir)/../../component/cache/libcache.la \
+                   $(top_builddir)/../../component/cfgroot/libconfig.la \
+                   $(top_builddir)/../../component/cgen-cpu/libcgencpu.la \
+                   $(top_builddir)/../../component/consoles/libconsoles.la \
+                   $(top_builddir)/../../component/gdb/libgdb.la \
+                   $(top_builddir)/../../component/glue/libglue.la \
+                   $(top_builddir)/../../component/gloss/libgloss.la \
+                   $(top_builddir)/../../component/glue/libglue.la \
+                   $(top_builddir)/../../component/ide/libide.la \
+                   $(top_builddir)/../../component/interrupt/libinterrupt.la \
+                   $(top_builddir)/../../component/lcd/libhd44780u.la \
+                   $(top_builddir)/../../component/lcd/liblcd-char-display.la \
+                   $(top_builddir)/../../component/lcd/libt6963c.la \
+                   $(top_builddir)/../../component/loader/libloader.la \
+                   $(top_builddir)/../../component/mailbox/libmailbox.la \
+                   $(top_builddir)/../../component/mapper/libmapper.la \
+                   $(top_builddir)/../../component/memory/libmemory.la \
+                   $(top_builddir)/../../component/mmu/libmmu.la \
+                   $(top_builddir)/../../component/parport/libparport.la \
+                   $(top_builddir)/../../component/profiling/libprof.la \
+                   $(top_builddir)/../../component/rtc/librtc.la \
+                   $(top_builddir)/../../component/sched/libsched.la \
+                   $(top_builddir)/../../component/tcl/libtclapi.la \
+                   $(top_builddir)/../../component/timers/libtimers.la \
+                   $(top_builddir)/../../component/uart/libuart.la
+
 libsid_la_LDFLAGS = -export-dynamic -static -export-symbols-regex '[a-zA-Z0-9]*_library$$' $(DLPREOPEN_COMP_LIBS) -dlpreopen libsidcpu.la
 all: config.h
 	$(MAKE) $(AM_MAKEFLAGS) all-recursive
