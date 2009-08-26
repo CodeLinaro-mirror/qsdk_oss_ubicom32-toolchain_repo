@@ -800,7 +800,7 @@ connect-bus data-mapper hrttable2:[0x900,0x9ff] hrttable2 read-write-port
 	  &sidconf_new("hw-memory-ram/rom-basic", "flashmem") . "\n" .
           "set flashmem size 0x1000000\n" .
 	  &sidconf_new("hw-memory-ram/rom-basic", "onchipmem") . "\n" .
-          "set onchipmem size 0x30000\n" .
+          "set onchipmem size 0x40000\n" .
 	  &sidconf_new("hw-memory-ram/rom-basic", "offchipmem") . "\n" .
           "set offchipmem size 0x1000000\n" .
 	  &sidconf_new("hw-memory-ram/rom-basic", "hrttable1") . "\n" .
@@ -1545,9 +1545,18 @@ set ${processor}-loader file \"$opt_load{$processor}\" \n" .
 	      "connect-bus ${processor}-loader load-accessor-data ${processor}-mapper access-port # don't trace loading\n";
       }
 
-    $second_section .=
-	"connect-bus ${processor}-loader load-accessor-insn ${processor}-mapper access-port # don't trace loading
-connect-pin init-sequence output-1 -> ${processor}-loader load!
+    if ($processor eq "cpu")
+      {
+	  $second_section .=
+	      "connect-bus ${processor}-loader load-accessor-insn $load_mapper_insn\n";
+      }
+    else
+      {
+	  $second_section .=
+	      "connect-bus ${processor}-loader load-accessor-insn ${processor}-mapper access-port # don't trace loading\n";
+      }
+$second_section .=
+"connect-pin init-sequence output-1 -> ${processor}-loader load!
 connect-pin ${processor}-loader start-pc-set -> ${processor} start-pc-set!
 connect-pin ${processor}-loader endian-set -> ${processor} endian-set!
 connect-pin ${processor}-loader error -> main stop!

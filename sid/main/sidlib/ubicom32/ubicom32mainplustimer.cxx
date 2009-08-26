@@ -336,6 +336,8 @@ ubicom32_main_plus_timer::write_register_main (int context,
   if (cpu->set_attribute_value (regname, sidutil::make_numeric_attribute (value)) 
                                 == sid::component::not_found)
     return this->write_register_main (regno, value);
+
+  return component::ok;
 }
 
 sid::component::status
