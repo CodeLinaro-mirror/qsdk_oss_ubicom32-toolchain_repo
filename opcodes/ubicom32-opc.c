@@ -106,6 +106,62 @@ static const CGEN_IFMT ifmt_empty ATTRIBUTE_UNUSED = {
   0, 0, 0x0, { { 0 } }
 };
 
+static const CGEN_IFMT ifmt_fadds_acc_s1_direct ATTRIBUTE_UNUSED = {
+  32, 32, 0xfffc8700, { { F (F_OP1) }, { F (F_BIT26) }, { F (F_OPEXT) }, { F (F_FPUNUSED20) }, { F (F_FPD32) }, { F (F_FPS2_SEL) }, { F (F_FPS2_REG32) }, { F (F_S1_BIT10) }, { F (F_S1_TYPE) }, { F (F_S1_DIRECT) }, { 0 } }
+};
+
+static const CGEN_IFMT ifmt_fadds_acc_s1_immediate ATTRIBUTE_UNUSED = {
+  32, 32, 0xfffc8700, { { F (F_OP1) }, { F (F_BIT26) }, { F (F_OPEXT) }, { F (F_FPUNUSED20) }, { F (F_FPD32) }, { F (F_FPS2_SEL) }, { F (F_FPS2_REG32) }, { F (F_S1_BIT10) }, { F (F_S1_TYPE) }, { F (F_S1_IMM8) }, { 0 } }
+};
+
+static const CGEN_IFMT ifmt_fadds_acc_s1_indirect_with_index_4 ATTRIBUTE_UNUSED = {
+  32, 32, 0xfffc8700, { { F (F_OP1) }, { F (F_BIT26) }, { F (F_OPEXT) }, { F (F_FPUNUSED20) }, { F (F_FPD32) }, { F (F_FPS2_SEL) }, { F (F_FPS2_REG32) }, { F (F_S1_BIT10) }, { F (F_S1_TYPE) }, { F (F_S1_R) }, { F (F_S1_AN) }, { 0 } }
+};
+
+static const CGEN_IFMT ifmt_fadds_acc_s1_indirect_with_offset_4 ATTRIBUTE_UNUSED = {
+  32, 32, 0xfffc8400, { { F (F_OP1) }, { F (F_BIT26) }, { F (F_OPEXT) }, { F (F_FPUNUSED20) }, { F (F_FPD32) }, { F (F_FPS2_SEL) }, { F (F_FPS2_REG32) }, { F (F_S1_BIT10) }, { F (F_S1_IMM7_4) }, { F (F_S1_AN) }, { 0 } }
+};
+
+static const CGEN_IFMT ifmt_fadds_acc_s1_indirect_4 ATTRIBUTE_UNUSED = {
+  32, 32, 0xfffc871f, { { F (F_OP1) }, { F (F_BIT26) }, { F (F_OPEXT) }, { F (F_FPUNUSED20) }, { F (F_FPD32) }, { F (F_FPS2_SEL) }, { F (F_FPS2_REG32) }, { F (F_S1_BIT10) }, { F (F_S1_IMM7_4) }, { F (F_S1_AN) }, { 0 } }
+};
+
+static const CGEN_IFMT ifmt_fadds_acc_s1_indirect_with_post_increment_4 ATTRIBUTE_UNUSED = {
+  32, 32, 0xfffc8710, { { F (F_OP1) }, { F (F_BIT26) }, { F (F_OPEXT) }, { F (F_FPUNUSED20) }, { F (F_FPD32) }, { F (F_FPS2_SEL) }, { F (F_FPS2_REG32) }, { F (F_S1_BIT10) }, { F (F_S1_TYPE) }, { F (F_S1_M) }, { F (F_S1_I4_4) }, { F (F_S1_AN) }, { 0 } }
+};
+
+static const CGEN_IFMT ifmt_fadds_acc_s1_indirect_with_pre_increment_4 ATTRIBUTE_UNUSED = {
+  32, 32, 0xfffc8710, { { F (F_OP1) }, { F (F_BIT26) }, { F (F_OPEXT) }, { F (F_FPUNUSED20) }, { F (F_FPD32) }, { F (F_FPS2_SEL) }, { F (F_FPS2_REG32) }, { F (F_S1_BIT10) }, { F (F_S1_TYPE) }, { F (F_S1_M) }, { F (F_S1_I4_4) }, { F (F_S1_AN) }, { 0 } }
+};
+
+static const CGEN_IFMT ifmt_fadds_data_s1_direct ATTRIBUTE_UNUSED = {
+  32, 32, 0xfffc8700, { { F (F_OP1) }, { F (F_BIT26) }, { F (F_OPEXT) }, { F (F_FPUNUSED20) }, { F (F_FPD32) }, { F (F_FPS2_SEL) }, { F (F_FPS2_REG32) }, { F (F_S1_BIT10) }, { F (F_S1_TYPE) }, { F (F_S1_DIRECT) }, { 0 } }
+};
+
+static const CGEN_IFMT ifmt_fadds_data_s1_immediate ATTRIBUTE_UNUSED = {
+  32, 32, 0xfffc8700, { { F (F_OP1) }, { F (F_BIT26) }, { F (F_OPEXT) }, { F (F_FPUNUSED20) }, { F (F_FPD32) }, { F (F_FPS2_SEL) }, { F (F_FPS2_REG32) }, { F (F_S1_BIT10) }, { F (F_S1_TYPE) }, { F (F_S1_IMM8) }, { 0 } }
+};
+
+static const CGEN_IFMT ifmt_fadds_data_s1_indirect_with_index_4 ATTRIBUTE_UNUSED = {
+  32, 32, 0xfffc8700, { { F (F_OP1) }, { F (F_BIT26) }, { F (F_OPEXT) }, { F (F_FPUNUSED20) }, { F (F_FPD32) }, { F (F_FPS2_SEL) }, { F (F_FPS2_REG32) }, { F (F_S1_BIT10) }, { F (F_S1_TYPE) }, { F (F_S1_R) }, { F (F_S1_AN) }, { 0 } }
+};
+
+static const CGEN_IFMT ifmt_fadds_data_s1_indirect_with_offset_4 ATTRIBUTE_UNUSED = {
+  32, 32, 0xfffc8400, { { F (F_OP1) }, { F (F_BIT26) }, { F (F_OPEXT) }, { F (F_FPUNUSED20) }, { F (F_FPD32) }, { F (F_FPS2_SEL) }, { F (F_FPS2_REG32) }, { F (F_S1_BIT10) }, { F (F_S1_IMM7_4) }, { F (F_S1_AN) }, { 0 } }
+};
+
+static const CGEN_IFMT ifmt_fadds_data_s1_indirect_4 ATTRIBUTE_UNUSED = {
+  32, 32, 0xfffc871f, { { F (F_OP1) }, { F (F_BIT26) }, { F (F_OPEXT) }, { F (F_FPUNUSED20) }, { F (F_FPD32) }, { F (F_FPS2_SEL) }, { F (F_FPS2_REG32) }, { F (F_S1_BIT10) }, { F (F_S1_IMM7_4) }, { F (F_S1_AN) }, { 0 } }
+};
+
+static const CGEN_IFMT ifmt_fadds_data_s1_indirect_with_post_increment_4 ATTRIBUTE_UNUSED = {
+  32, 32, 0xfffc8710, { { F (F_OP1) }, { F (F_BIT26) }, { F (F_OPEXT) }, { F (F_FPUNUSED20) }, { F (F_FPD32) }, { F (F_FPS2_SEL) }, { F (F_FPS2_REG32) }, { F (F_S1_BIT10) }, { F (F_S1_TYPE) }, { F (F_S1_M) }, { F (F_S1_I4_4) }, { F (F_S1_AN) }, { 0 } }
+};
+
+static const CGEN_IFMT ifmt_fadds_data_s1_indirect_with_pre_increment_4 ATTRIBUTE_UNUSED = {
+  32, 32, 0xfffc8710, { { F (F_OP1) }, { F (F_BIT26) }, { F (F_OPEXT) }, { F (F_FPUNUSED20) }, { F (F_FPD32) }, { F (F_FPS2_SEL) }, { F (F_FPS2_REG32) }, { F (F_S1_BIT10) }, { F (F_S1_TYPE) }, { F (F_S1_M) }, { F (F_S1_I4_4) }, { F (F_S1_AN) }, { 0 } }
+};
+
 static const CGEN_IFMT ifmt_dsp_msub_2_s1_direct_dsp_src2_data_reg_addsub2 ATTRIBUTE_UNUSED = {
   32, 32, 0xffe68700, { { F (F_OP1) }, { F (F_OPEXT) }, { F (F_DSP_C) }, { F (F_DSP_T) }, { F (F_DSP_R) }, { F (F_DSP_DESTA) }, { F (F_S1_BIT10) }, { F (F_S1_TYPE) }, { F (F_S1_DIRECT) }, { F (F_DSP_S2_SEL) }, { F (F_DSP_B15) }, { F (F_BIT26) }, { F (F_DSP_S2) }, { 0 } }
 };
@@ -3242,6 +3298,22 @@ static const CGEN_IFMT ifmt_dsp_clracc ATTRIBUTE_UNUSED = {
   32, 32, 0xfffeffff, { { F (F_OP1) }, { F (F_BIT26) }, { F (F_OPEXT) }, { F (F_DSP_C) }, { F (F_DSP_T) }, { F (F_DSP_S2_SEL) }, { F (F_DSP_R) }, { F (F_DSP_DESTA) }, { F (F_BIT5) }, { F (F_S1) }, { 0 } }
 };
 
+static const CGEN_IFMT ifmt_faddd_data_data ATTRIBUTE_UNUSED = {
+  32, 32, 0xfffd8ff1, { { F (F_OP1) }, { F (F_BIT26) }, { F (F_OPEXT) }, { F (F_FPUNUSED20) }, { F (F_FPD64) }, { F (F_BIT16) }, { F (F_FPS2_SEL) }, { F (F_FPS2_REG64) }, { F (F_FPUNUSED11) }, { F (F_FPS1_SEL) }, { F (F_FPS1_REG64) }, { F (F_BIT0) }, { 0 } }
+};
+
+static const CGEN_IFMT ifmt_faddd_data_acc ATTRIBUTE_UNUSED = {
+  32, 32, 0xfffd8ff1, { { F (F_OP1) }, { F (F_BIT26) }, { F (F_OPEXT) }, { F (F_FPUNUSED20) }, { F (F_FPD64) }, { F (F_BIT16) }, { F (F_FPS2_SEL) }, { F (F_FPS2_REG64) }, { F (F_FPUNUSED11) }, { F (F_FPS1_SEL) }, { F (F_FPS1_REG64) }, { F (F_BIT0) }, { 0 } }
+};
+
+static const CGEN_IFMT ifmt_faddd_acc_data ATTRIBUTE_UNUSED = {
+  32, 32, 0xfffd8ff1, { { F (F_OP1) }, { F (F_BIT26) }, { F (F_OPEXT) }, { F (F_FPUNUSED20) }, { F (F_FPD64) }, { F (F_BIT16) }, { F (F_FPS2_SEL) }, { F (F_FPS2_REG64) }, { F (F_FPUNUSED11) }, { F (F_FPS1_SEL) }, { F (F_FPS1_REG64) }, { F (F_BIT0) }, { 0 } }
+};
+
+static const CGEN_IFMT ifmt_faddd_acc_acc ATTRIBUTE_UNUSED = {
+  32, 32, 0xfffd8ff1, { { F (F_OP1) }, { F (F_BIT26) }, { F (F_OPEXT) }, { F (F_FPUNUSED20) }, { F (F_FPD64) }, { F (F_BIT16) }, { F (F_FPS2_SEL) }, { F (F_FPS2_REG64) }, { F (F_FPUNUSED11) }, { F (F_FPS1_SEL) }, { F (F_FPS1_REG64) }, { F (F_BIT0) }, { 0 } }
+};
+
 static const CGEN_IFMT ifmt_unused_00_11 ATTRIBUTE_UNUSED = {
   32, 32, 0xf800f800, { { F (F_OP1) }, { F (F_D) }, { F (F_OP2) }, { F (F_S1) }, { 0 } }
 };
@@ -3281,6 +3353,90 @@ static const CGEN_OPCODE ubicom32_cgen_insn_opcode_table[MAX_INSNS] =
      A `num' value of zero is thus invalid.
      Also, the special `invalid' insn resides here.  */
   { { 0, 0, 0, 0 }, {{0}}, 0, {0}},
+/* fadds ${fpu-32-dest-reg},${s1-direct-addr},${fpu-32-S2-acc-reg} */
+  {
+    { 0, 0, 0, 0 },
+    { { MNEM, ' ', OP (FPU_32_DEST_REG), ',', OP (S1_DIRECT_ADDR), ',', OP (FPU_32_S2_ACC_REG), 0 } },
+    & ifmt_fadds_acc_s1_direct, { 0x18008100 }
+  },
+/* fadds ${fpu-32-dest-reg},#${s1-imm8},${fpu-32-S2-acc-reg} */
+  {
+    { 0, 0, 0, 0 },
+    { { MNEM, ' ', OP (FPU_32_DEST_REG), ',', '#', OP (S1_IMM8), ',', OP (FPU_32_S2_ACC_REG), 0 } },
+    & ifmt_fadds_acc_s1_immediate, { 0x18008000 }
+  },
+/* fadds ${fpu-32-dest-reg},(${s1-An},${s1-r}),${fpu-32-S2-acc-reg} */
+  {
+    { 0, 0, 0, 0 },
+    { { MNEM, ' ', OP (FPU_32_DEST_REG), ',', '(', OP (S1_AN), ',', OP (S1_R), ')', ',', OP (FPU_32_S2_ACC_REG), 0 } },
+    & ifmt_fadds_acc_s1_indirect_with_index_4, { 0x18008300 }
+  },
+/* fadds ${fpu-32-dest-reg},${s1-imm7-4}(${s1-An}),${fpu-32-S2-acc-reg} */
+  {
+    { 0, 0, 0, 0 },
+    { { MNEM, ' ', OP (FPU_32_DEST_REG), ',', OP (S1_IMM7_4), '(', OP (S1_AN), ')', ',', OP (FPU_32_S2_ACC_REG), 0 } },
+    & ifmt_fadds_acc_s1_indirect_with_offset_4, { 0x18008400 }
+  },
+/* fadds ${fpu-32-dest-reg},(${s1-An}),${fpu-32-S2-acc-reg} */
+  {
+    { 0, 0, 0, 0 },
+    { { MNEM, ' ', OP (FPU_32_DEST_REG), ',', '(', OP (S1_AN), ')', ',', OP (FPU_32_S2_ACC_REG), 0 } },
+    & ifmt_fadds_acc_s1_indirect_4, { 0x18008400 }
+  },
+/* fadds ${fpu-32-dest-reg},(${s1-An})${s1-i4-4}++,${fpu-32-S2-acc-reg} */
+  {
+    { 0, 0, 0, 0 },
+    { { MNEM, ' ', OP (FPU_32_DEST_REG), ',', '(', OP (S1_AN), ')', OP (S1_I4_4), '+', '+', ',', OP (FPU_32_S2_ACC_REG), 0 } },
+    & ifmt_fadds_acc_s1_indirect_with_post_increment_4, { 0x18008200 }
+  },
+/* fadds ${fpu-32-dest-reg},${s1-i4-4}(${s1-An})++,${fpu-32-S2-acc-reg} */
+  {
+    { 0, 0, 0, 0 },
+    { { MNEM, ' ', OP (FPU_32_DEST_REG), ',', OP (S1_I4_4), '(', OP (S1_AN), ')', '+', '+', ',', OP (FPU_32_S2_ACC_REG), 0 } },
+    & ifmt_fadds_acc_s1_indirect_with_pre_increment_4, { 0x18008210 }
+  },
+/* fadds ${fpu-32-dest-reg},${s1-direct-addr},${fpu-32-S2-data-reg} */
+  {
+    { 0, 0, 0, 0 },
+    { { MNEM, ' ', OP (FPU_32_DEST_REG), ',', OP (S1_DIRECT_ADDR), ',', OP (FPU_32_S2_DATA_REG), 0 } },
+    & ifmt_fadds_data_s1_direct, { 0x18000100 }
+  },
+/* fadds ${fpu-32-dest-reg},#${s1-imm8},${fpu-32-S2-data-reg} */
+  {
+    { 0, 0, 0, 0 },
+    { { MNEM, ' ', OP (FPU_32_DEST_REG), ',', '#', OP (S1_IMM8), ',', OP (FPU_32_S2_DATA_REG), 0 } },
+    & ifmt_fadds_data_s1_immediate, { 0x18000000 }
+  },
+/* fadds ${fpu-32-dest-reg},(${s1-An},${s1-r}),${fpu-32-S2-data-reg} */
+  {
+    { 0, 0, 0, 0 },
+    { { MNEM, ' ', OP (FPU_32_DEST_REG), ',', '(', OP (S1_AN), ',', OP (S1_R), ')', ',', OP (FPU_32_S2_DATA_REG), 0 } },
+    & ifmt_fadds_data_s1_indirect_with_index_4, { 0x18000300 }
+  },
+/* fadds ${fpu-32-dest-reg},${s1-imm7-4}(${s1-An}),${fpu-32-S2-data-reg} */
+  {
+    { 0, 0, 0, 0 },
+    { { MNEM, ' ', OP (FPU_32_DEST_REG), ',', OP (S1_IMM7_4), '(', OP (S1_AN), ')', ',', OP (FPU_32_S2_DATA_REG), 0 } },
+    & ifmt_fadds_data_s1_indirect_with_offset_4, { 0x18000400 }
+  },
+/* fadds ${fpu-32-dest-reg},(${s1-An}),${fpu-32-S2-data-reg} */
+  {
+    { 0, 0, 0, 0 },
+    { { MNEM, ' ', OP (FPU_32_DEST_REG), ',', '(', OP (S1_AN), ')', ',', OP (FPU_32_S2_DATA_REG), 0 } },
+    & ifmt_fadds_data_s1_indirect_4, { 0x18000400 }
+  },
+/* fadds ${fpu-32-dest-reg},(${s1-An})${s1-i4-4}++,${fpu-32-S2-data-reg} */
+  {
+    { 0, 0, 0, 0 },
+    { { MNEM, ' ', OP (FPU_32_DEST_REG), ',', '(', OP (S1_AN), ')', OP (S1_I4_4), '+', '+', ',', OP (FPU_32_S2_DATA_REG), 0 } },
+    & ifmt_fadds_data_s1_indirect_with_post_increment_4, { 0x18000200 }
+  },
+/* fadds ${fpu-32-dest-reg},${s1-i4-4}(${s1-An})++,${fpu-32-S2-data-reg} */
+  {
+    { 0, 0, 0, 0 },
+    { { MNEM, ' ', OP (FPU_32_DEST_REG), ',', OP (S1_I4_4), '(', OP (S1_AN), ')', '+', '+', ',', OP (FPU_32_S2_DATA_REG), 0 } },
+    & ifmt_fadds_data_s1_indirect_with_pre_increment_4, { 0x18000210 }
+  },
 /* msub.2${dsp-c}${dsp-t-addsub} ${dsp-destA},${s1-direct-addr},${dsp-S2-data-reg-addsub} */
   {
     { 0, 0, 0, 0 },
@@ -20951,6 +21107,30 @@ static const CGEN_OPCODE ubicom32_cgen_insn_opcode_table[MAX_INSNS] =
     { { MNEM, ' ', OP (DSP_DESTA), 0 } },
     & ifmt_dsp_clracc, { 0x36400100 }
   },
+/* faddd ${fpu-64-dest-reg},${fpu-64-S1-data-reg},${fpu-64-S2-data-reg} */
+  {
+    { 0, 0, 0, 0 },
+    { { MNEM, ' ', OP (FPU_64_DEST_REG), ',', OP (FPU_64_S1_DATA_REG), ',', OP (FPU_64_S2_DATA_REG), 0 } },
+    & ifmt_faddd_data_data, { 0x1a000000 }
+  },
+/* faddd ${fpu-64-dest-reg},${fpu-64-S1-data-reg},${fpu-64-S2-acc-reg} */
+  {
+    { 0, 0, 0, 0 },
+    { { MNEM, ' ', OP (FPU_64_DEST_REG), ',', OP (FPU_64_S1_DATA_REG), ',', OP (FPU_64_S2_ACC_REG), 0 } },
+    & ifmt_faddd_data_acc, { 0x1a008000 }
+  },
+/* faddd ${fpu-64-dest-reg},${fpu-64-S1-acc-reg},${fpu-64-S2-data-reg} */
+  {
+    { 0, 0, 0, 0 },
+    { { MNEM, ' ', OP (FPU_64_DEST_REG), ',', OP (FPU_64_S1_ACC_REG), ',', OP (FPU_64_S2_DATA_REG), 0 } },
+    & ifmt_faddd_acc_data, { 0x1a000010 }
+  },
+/* faddd ${fpu-64-dest-reg},${fpu-64-S1-acc-reg},${fpu-64-S2-acc-reg} */
+  {
+    { 0, 0, 0, 0 },
+    { { MNEM, ' ', OP (FPU_64_DEST_REG), ',', OP (FPU_64_S1_ACC_REG), ',', OP (FPU_64_S2_ACC_REG), 0 } },
+    & ifmt_faddd_acc_acc, { 0x1a008010 }
+  },
 /* __unused__00_11 */
   {
     { 0, 0, 0, 0 },
@@ -21022,12 +21202,6 @@ static const CGEN_OPCODE ubicom32_cgen_insn_opcode_table[MAX_INSNS] =
     { 0, 0, 0, 0 },
     { { MNEM, 0 } },
     & ifmt_unused_01, { 0x8000000 }
-  },
-/* __unused__03 */
-  {
-    { 0, 0, 0, 0 },
-    { { MNEM, 0 } },
-    & ifmt_unused_01, { 0x18000000 }
   },
 /* __unused__07 */
   {

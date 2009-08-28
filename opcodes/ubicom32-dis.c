@@ -303,6 +303,30 @@ ubicom32_cgen_print_operand (CGEN_CPU_DESC cd,
     case UBICOM32_OPERAND_DSP_T_ADDSUB :
       print_keyword (cd, info, & ubicom32_cgen_opval_h_DSP_T_addsub, fields->f_dsp_T, 0);
       break;
+    case UBICOM32_OPERAND_FPU_32_S2_ACC_REG :
+      print_keyword (cd, info, & ubicom32_cgen_opval_acc_lo_names, fields->f_FPS2_reg32, 0);
+      break;
+    case UBICOM32_OPERAND_FPU_32_S2_DATA_REG :
+      print_keyword (cd, info, & ubicom32_cgen_opval_data_names_even, fields->f_FPS2_reg32, 0);
+      break;
+    case UBICOM32_OPERAND_FPU_32_DEST_REG :
+      print_keyword (cd, info, & ubicom32_cgen_opval_acc_lo_names, fields->f_FPD32, 0);
+      break;
+    case UBICOM32_OPERAND_FPU_64_S1_ACC_REG :
+      print_keyword (cd, info, & ubicom32_cgen_opval_acc_names, fields->f_FPS1_reg64, 0);
+      break;
+    case UBICOM32_OPERAND_FPU_64_S1_DATA_REG :
+      print_keyword (cd, info, & ubicom32_cgen_opval_data_names_even, fields->f_FPS1_reg64, 0);
+      break;
+    case UBICOM32_OPERAND_FPU_64_S2_ACC_REG :
+      print_keyword (cd, info, & ubicom32_cgen_opval_acc_names, fields->f_FPS2_reg64, 0);
+      break;
+    case UBICOM32_OPERAND_FPU_64_S2_DATA_REG :
+      print_keyword (cd, info, & ubicom32_cgen_opval_data_names_even, fields->f_FPS2_reg64, 0);
+      break;
+    case UBICOM32_OPERAND_FPU_64_DEST_REG :
+      print_keyword (cd, info, & ubicom32_cgen_opval_acc_names, fields->f_FPD64, 0);
+      break;
     case UBICOM32_OPERAND_IMM16_1 :
       print_normal (cd, info, fields->f_imm16_1, 0|(1<<CGEN_OPERAND_SIGNED), pc, length);
       break;

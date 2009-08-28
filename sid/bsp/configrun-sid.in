@@ -795,8 +795,8 @@ connect-bus data-mapper hrttable2:[0x900,0x9ff] hrttable2 read-write-port
 #connect-bus data-mapper sramdata:[0x100000,0x10ffff] sramdata read-write-port
 #connect-bus data-mapper extdata:[0x500000,0xffffff] extdata read-write-port
 ";
-} elsif (($opt_cpu eq "ubicom32mars") || ($opt_cpu eq "ubicom32jupiter") || ($opt_cpu eq "ubicom32ares")) {
-    $third_section .= "# ubicom32mars/ares/jupiter memory\n" .
+} elsif (($opt_cpu eq "ubicom32mars") || ($opt_cpu eq "ubicom32ares")) {
+    $third_section .= "# ubicom32mars/ares memory\n" .
 	  &sidconf_new("hw-memory-ram/rom-basic", "flashmem") . "\n" .
           "set flashmem size 0x1000000\n" .
 	  &sidconf_new("hw-memory-ram/rom-basic", "onchipmem") . "\n" .
@@ -812,7 +812,7 @@ connect-bus data-mapper hrttable2:[0x900,0x9ff] hrttable2 read-write-port
 	  &sidconf_new("hw-memory-ram/rom-basic", "onchipperipheral") . "\n" .
 	      "set onchipperipheral size 0x1000\n" ;
 
-    $third_section .= "# ubicom32mars/ares/jupiter memory mapping .
+    $third_section .= "# ubicom32mars/ares memory mapping .
 connect-bus data-mapper flashmem:[0x60000000,0x60ffffff] flashmem read-write-port
 connect-bus data-mapper onchipmem:[0x3ffc0000,0x3fffffff] onchipmem read-write-port
 connect-bus data-mapper offchipmem:[0x40000000,0x47ffffff] offchipmem read-write-port
@@ -822,7 +822,35 @@ connect-bus data-mapper onchipperipheral:[0x01000000,0x01000fff] onchipperiphera
 connect-bus data-mapper hrttable1:[0x800,0x8ff] hrttable1 read-write-port
 connect-bus data-mapper hrttable2:[0x900,0x9ff] hrttable2 read-write-port
 ";
+} elsif (($opt_cpu eq "ubicom32jupiter")) {
+    $third_section .= "# ubicom32jupiter memory\n" .
+	  &sidconf_new("hw-memory-ram/rom-basic", "flashmem") . "\n" .
+          "set flashmem size 0x1000000\n" .
+	  &sidconf_new("hw-memory-ram/rom-basic", "onchipmem") . "\n" .
+          "set onchipmem size 0x40000\n" .
+	  &sidconf_new("hw-memory-ram/rom-basic", "offchipmem") . "\n" .
+          "set offchipmem size 0x1000000\n" .
+	  &sidconf_new("hw-memory-ram/rom-basic", "hrttable1") . "\n" .
+          "set hrttable1 size 0x100\n" .
+	  &sidconf_new("hw-memory-ram/rom-basic", "hrttable2") . "\n" .
+          "set hrttable2 size 0x100\n" .
+	  &sidconf_new("hw-memory-ram/rom-basic", "iospace") . "\n" .
+          "set iospace size 0x10000\n" .
+	  &sidconf_new("hw-memory-ram/rom-basic", "onchipperipheral") . "\n" .
+	      "set onchipperipheral size 0x1000\n" ;
+
+    $third_section .= "# ubicom32jupiter memory mapping .
+connect-bus data-mapper flashmem:[0xb0000000,0xb0ffffff] flashmem read-write-port
+connect-bus data-mapper onchipmem:[0xbffc0000,0xbfffffff] onchipmem read-write-port
+connect-bus data-mapper offchipmem:[0xc0000000,0xc7ffffff] offchipmem read-write-port
+connect-bus data-mapper iospace:[0xba000000,0xba00ffff] iospace read-write-port
+connect-bus data-mapper onchipperipheral:[0xb9000000,0xb9000fff] onchipperipheral read-write-port
+#connect-bus data-mapper ubicom32timer:[0xa00,0xaff] ubicom32timer Timer-bus
+connect-bus data-mapper hrttable1:[0xb8000800,0xb80008ff] hrttable1 read-write-port
+connect-bus data-mapper hrttable2:[0xb8000900,0xb80009ff] hrttable2 read-write-port
+";
 }
+
     if ($opt_board =~ /gloss/)
       {
 	configure_gloss("gloss-stdio");

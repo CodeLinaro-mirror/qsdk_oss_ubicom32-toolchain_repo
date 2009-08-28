@@ -197,6 +197,40 @@ CGEN_KEYWORD ubicom32_cgen_opval_acc_names =
   0, 0, 0, 0, ""
 };
 
+static CGEN_KEYWORD_ENTRY ubicom32_cgen_opval_acc_lo_names_entries[] =
+{
+  { "acc0_lo", 0, {0, {{{0, 0}}}}, 0, 0 },
+  { "acc0_hi", 1, {0, {{{0, 0}}}}, 0, 0 },
+  { "acc1_lo", 2, {0, {{{0, 0}}}}, 0, 0 },
+  { "acc1_hi", 3, {0, {{{0, 0}}}}, 0, 0 }
+};
+
+CGEN_KEYWORD ubicom32_cgen_opval_acc_lo_names =
+{
+  & ubicom32_cgen_opval_acc_lo_names_entries[0],
+  4,
+  0, 0, 0, 0, ""
+};
+
+static CGEN_KEYWORD_ENTRY ubicom32_cgen_opval_data_names_even_entries[] =
+{
+  { "d0", 0, {0, {{{0, 0}}}}, 0, 0 },
+  { "d2", 1, {0, {{{0, 0}}}}, 0, 0 },
+  { "d4", 2, {0, {{{0, 0}}}}, 0, 0 },
+  { "d6", 3, {0, {{{0, 0}}}}, 0, 0 },
+  { "d8", 4, {0, {{{0, 0}}}}, 0, 0 },
+  { "d10", 5, {0, {{{0, 0}}}}, 0, 0 },
+  { "d12", 6, {0, {{{0, 0}}}}, 0, 0 },
+  { "d14", 7, {0, {{{0, 0}}}}, 0, 0 }
+};
+
+CGEN_KEYWORD ubicom32_cgen_opval_data_names_even =
+{
+  & ubicom32_cgen_opval_data_names_even_entries[0],
+  8,
+  0, 0, 0, 0, ""
+};
+
 static CGEN_KEYWORD_ENTRY ubicom32_cgen_opval_spad_names_entries[] =
 {
   { "scratchpad0", 0, {0, {{{0, 0}}}}, 0, 0 },
@@ -284,16 +318,18 @@ CGEN_KEYWORD ubicom32_cgen_opval_h_DSP_C =
   0, 0, 0, 0, ""
 };
 
-static CGEN_KEYWORD_ENTRY ubicom32_cgen_opval_h_DSP_Dest_A_entries[] =
+static CGEN_KEYWORD_ENTRY ubicom32_cgen_opval_h_FPU_acc_lo_32_entries[] =
 {
-  { "acc0", 0, {0, {{{0, 0}}}}, 0, 0 },
-  { "acc1", 1, {0, {{{0, 0}}}}, 0, 0 }
+  { "acc0_lo", 0, {0, {{{0, 0}}}}, 0, 0 },
+  { "acc0_hi", 1, {0, {{{0, 0}}}}, 0, 0 },
+  { "acc1_lo", 2, {0, {{{0, 0}}}}, 0, 0 },
+  { "acc1_hi", 3, {0, {{{0, 0}}}}, 0, 0 }
 };
 
-CGEN_KEYWORD ubicom32_cgen_opval_h_DSP_Dest_A =
+CGEN_KEYWORD ubicom32_cgen_opval_h_FPU_acc_lo_32 =
 {
-  & ubicom32_cgen_opval_h_DSP_Dest_A_entries[0],
-  2,
+  & ubicom32_cgen_opval_h_FPU_acc_lo_32_entries[0],
+  4,
   0, 0, 0, 0, ""
 };
 
@@ -319,6 +355,19 @@ static CGEN_KEYWORD_ENTRY ubicom32_cgen_opval_h_DSP_T_addsub_entries[] =
 CGEN_KEYWORD ubicom32_cgen_opval_h_DSP_T_addsub =
 {
   & ubicom32_cgen_opval_h_DSP_T_addsub_entries[0],
+  2,
+  0, 0, 0, 0, ""
+};
+
+static CGEN_KEYWORD_ENTRY ubicom32_cgen_opval_h_DSP_Dest_A_entries[] =
+{
+  { "acc0", 0, {0, {{{0, 0}}}}, 0, 0 },
+  { "acc1", 1, {0, {{{0, 0}}}}, 0, 0 }
+};
+
+CGEN_KEYWORD ubicom32_cgen_opval_h_DSP_Dest_A =
+{
+  & ubicom32_cgen_opval_h_DSP_Dest_A_entries[0],
   2,
   0, 0, 0, 0, ""
 };
@@ -374,11 +423,16 @@ const CGEN_HW_ENTRY ubicom32_cgen_hw_table[] =
   { "h-C", HW_H_C, CGEN_ASM_KEYWORD, (PTR) & ubicom32_cgen_opval_h_C, { 0, { { { (1<<MACH_BASE), 0 } } } } },
   { "h-P", HW_H_P, CGEN_ASM_KEYWORD, (PTR) & ubicom32_cgen_opval_h_P, { 0, { { { (1<<MACH_BASE), 0 } } } } },
   { "h-DSP-C", HW_H_DSP_C, CGEN_ASM_KEYWORD, (PTR) & ubicom32_cgen_opval_h_DSP_C, { 0, { { { (1<<MACH_UBICOM32DSP)|(1<<MACH_UBICOM32_VER4), 0 } } } } },
-  { "h-DSP-Dest-A", HW_H_DSP_DEST_A, CGEN_ASM_KEYWORD, (PTR) & ubicom32_cgen_opval_h_DSP_Dest_A, { 0, { { { (1<<MACH_UBICOM32DSP)|(1<<MACH_UBICOM32_VER4), 0 } } } } },
+  { "h-FPU-acc-lo-32", HW_H_FPU_ACC_LO_32, CGEN_ASM_KEYWORD, (PTR) & ubicom32_cgen_opval_h_FPU_acc_lo_32, { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } } },
   { "h-DSP-T", HW_H_DSP_T, CGEN_ASM_KEYWORD, (PTR) & ubicom32_cgen_opval_h_DSP_T, { 0, { { { (1<<MACH_UBICOM32DSP)|(1<<MACH_UBICOM32_VER4), 0 } } } } },
   { "h-DSP-T-addsub", HW_H_DSP_T_ADDSUB, CGEN_ASM_KEYWORD, (PTR) & ubicom32_cgen_opval_h_DSP_T_addsub, { 0, { { { (1<<MACH_UBICOM32DSP)|(1<<MACH_UBICOM32_VER4), 0 } } } } },
+  { "h-DSP-Dest-A", HW_H_DSP_DEST_A, CGEN_ASM_KEYWORD, (PTR) & ubicom32_cgen_opval_h_DSP_Dest_A, { 0, { { { (1<<MACH_UBICOM32DSP)|(1<<MACH_UBICOM32_VER4), 0 } } } } },
   { "h-DSP-S2-Acc-reg-mul", HW_H_DSP_S2_ACC_REG_MUL, CGEN_ASM_KEYWORD, (PTR) & ubicom32_cgen_opval_acc_names, { 0|A(VIRTUAL), { { { (1<<MACH_UBICOM32DSP)|(1<<MACH_UBICOM32_VER4), 0 } } } } },
   { "h-DSP-S2-Acc-reg-addsub", HW_H_DSP_S2_ACC_REG_ADDSUB, CGEN_ASM_KEYWORD, (PTR) & ubicom32_cgen_opval_acc_names, { 0|A(VIRTUAL), { { { (1<<MACH_UBICOM32DSP)|(1<<MACH_UBICOM32_VER4), 0 } } } } },
+  { "h-FPU-acc-64", HW_H_FPU_ACC_64, CGEN_ASM_KEYWORD, (PTR) & ubicom32_cgen_opval_acc_names, { 0|A(VIRTUAL), { { { (1<<MACH_UBICOM32_VER5), 0 } } } } },
+  { "h-FPU-acc-32", HW_H_FPU_ACC_32, CGEN_ASM_KEYWORD, (PTR) & ubicom32_cgen_opval_acc_lo_names, { 0|A(VIRTUAL), { { { (1<<MACH_UBICOM32_VER5), 0 } } } } },
+  { "h-FPU-data-reg-32", HW_H_FPU_DATA_REG_32, CGEN_ASM_KEYWORD, (PTR) & ubicom32_cgen_opval_data_names_even, { 0|A(VIRTUAL), { { { (1<<MACH_UBICOM32_VER5), 0 } } } } },
+  { "h-FPU-data-reg-64", HW_H_FPU_DATA_REG_64, CGEN_ASM_KEYWORD, (PTR) & ubicom32_cgen_opval_data_names_even, { 0|A(VIRTUAL), { { { (1<<MACH_UBICOM32_VER5), 0 } } } } },
   { "h-sp", HW_H_SP, CGEN_ASM_KEYWORD, (PTR) & ubicom32_cgen_opval_spad_names, { 0|A(VIRTUAL), { { { (1<<MACH_BASE), 0 } } } } },
   { 0, 0, CGEN_ASM_NONE, 0, { 0, { { { (1<<MACH_BASE), 0 } } } } }
 };
@@ -468,6 +522,21 @@ const CGEN_IFLD ubicom32_cgen_ifld_table[] =
   { UBICOM32_F_DSP_J, "f-dsp-J", 0, 32, 26, 1, { 0, { { { (1<<MACH_UBICOM32DSP)|(1<<MACH_UBICOM32_VER4), 0 } } } }  },
   { UBICOM32_F_S2, "f-s2", 0, 32, 14, 4, { 0, { { { (1<<MACH_BASE), 0 } } } }  },
   { UBICOM32_F_B15, "f-b15", 0, 32, 15, 1, { 0, { { { (1<<MACH_BASE), 0 } } } }  },
+  { UBICOM32_F_BIT0, "f-bit0", 0, 32, 0, 1, { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }  },
+  { UBICOM32_F_BIT16, "f-bit16", 0, 32, 16, 1, { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }  },
+  { UBICOM32_F_FPUNUSED20, "f-FPunused20", 0, 32, 20, 3, { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }  },
+  { UBICOM32_F_FPUNUSED15, "f-FPunused15", 0, 32, 15, 5, { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }  },
+  { UBICOM32_F_FPUNUSED11, "f-FPunused11", 0, 32, 11, 7, { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }  },
+  { UBICOM32_F_FPD32, "f-FPD32", 0, 32, 17, 2, { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }  },
+  { UBICOM32_F_FPD64, "f-FPD64", 0, 32, 17, 1, { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }  },
+  { UBICOM32_F_FPS2_SEL, "f-FPS2-sel", 0, 32, 15, 1, { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }  },
+  { UBICOM32_F_FPS2_REG32, "f-FPS2-reg32", 0, 32, 14, 4, { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }  },
+  { UBICOM32_F_FPS232, "f-FPS232", 0, 32, 15, 5, { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }  },
+  { UBICOM32_F_FPS2_REG64, "f-FPS2-reg64", 0, 32, 14, 3, { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }  },
+  { UBICOM32_F_FPS264, "f-FPS264", 0, 32, 15, 4, { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }  },
+  { UBICOM32_F_FPS1_SEL, "f-FPS1-sel", 0, 32, 4, 1, { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }  },
+  { UBICOM32_F_FPS1_REG64, "f-FPS1-reg64", 0, 32, 3, 3, { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }  },
+  { UBICOM32_F_FPS164, "f-FPS164", 0, 32, 4, 4, { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }  },
   { 0, 0, 0, 0, 0, 0, { 0, { { { (1<<MACH_BASE), 0 } } } } }
 };
 
@@ -721,6 +790,40 @@ const CGEN_OPERAND ubicom32_cgen_operand_table[] =
   { "bit5-addsub", UBICOM32_OPERAND_BIT5_ADDSUB, HW_H_UINT, 15, 5,
     { 0, { (const PTR) &ubicom32_cgen_ifld_table[UBICOM32_F_BIT5] } }, 
     { 0, { { { (1<<MACH_UBICOM32DSP)|(1<<MACH_UBICOM32_VER4), 0 } } } }  },
+/* fpu-32-S2-data-reg: FPU S2 is a 32 bit data register */
+  { "fpu-32-S2-data-reg", UBICOM32_OPERAND_FPU_32_S2_DATA_REG, HW_H_FPU_DATA_REG_32, 14, 4,
+    { 0, { (const PTR) &ubicom32_cgen_ifld_table[UBICOM32_F_FPS2_REG32] } }, 
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }  },
+/* fpu-32-S2-acc-reg: FPU S2 is a 32 bit accumulator register */
+  { "fpu-32-S2-acc-reg", UBICOM32_OPERAND_FPU_32_S2_ACC_REG, HW_H_FPU_ACC_32, 14, 4,
+    { 0, { (const PTR) &ubicom32_cgen_ifld_table[UBICOM32_F_FPS2_REG32] } }, 
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }  },
+/* fpu-64-S2-data-reg: FPU S2 is a 64 bit data register */
+  { "fpu-64-S2-data-reg", UBICOM32_OPERAND_FPU_64_S2_DATA_REG, HW_H_FPU_DATA_REG_64, 14, 3,
+    { 0, { (const PTR) &ubicom32_cgen_ifld_table[UBICOM32_F_FPS2_REG64] } }, 
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }  },
+/* fpu-64-S2-acc-reg: FPU S2 is a 64 bit accumulator register */
+  { "fpu-64-S2-acc-reg", UBICOM32_OPERAND_FPU_64_S2_ACC_REG, HW_H_FPU_ACC_64, 14, 3,
+    { 0, { (const PTR) &ubicom32_cgen_ifld_table[UBICOM32_F_FPS2_REG64] } }, 
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }  },
+/* fpu-64-S1-data-reg: FPU S1 is a 64 bit data register */
+  { "fpu-64-S1-data-reg", UBICOM32_OPERAND_FPU_64_S1_DATA_REG, HW_H_FPU_DATA_REG_64, 3, 3,
+    { 0, { (const PTR) &ubicom32_cgen_ifld_table[UBICOM32_F_FPS1_REG64] } }, 
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }  },
+/* fpu-64-S1-acc-reg: FPU S1 is a 64 bit accumulator register */
+  { "fpu-64-S1-acc-reg", UBICOM32_OPERAND_FPU_64_S1_ACC_REG, HW_H_FPU_ACC_64, 3, 3,
+    { 0, { (const PTR) &ubicom32_cgen_ifld_table[UBICOM32_F_FPS1_REG64] } }, 
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }  },
+/* fpu-32-dest-reg: FPU Destination is a 32 bit accumulator register */
+  { "fpu-32-dest-reg", UBICOM32_OPERAND_FPU_32_DEST_REG, HW_H_FPU_ACC_32, 17, 2,
+    { 0, { (const PTR) &ubicom32_cgen_ifld_table[UBICOM32_F_FPD32] } }, 
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }  },
+/* fpu-64-dest-reg: FPU Destination is a 64 bit accumulator register */
+  { "fpu-64-dest-reg", UBICOM32_OPERAND_FPU_64_DEST_REG, HW_H_FPU_ACC_64, 17, 1,
+    { 0, { (const PTR) &ubicom32_cgen_ifld_table[UBICOM32_F_FPD64] } }, 
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }  },
+/* fpu-32-src2-data-reg:  */
+/* fpu-32-src2-acc-reg:  */
 /* dsp-src2-reg-acc-reg-mul:  */
 /* dsp-src2-reg-acc-reg-addsub:  */
 /* dsp-src2-data-reg:  */
@@ -981,6 +1084,76 @@ static const CGEN_IBASE ubicom32_cgen_insn_table[MAX_INSNS] =
      A `num' value of zero is thus invalid.
      Also, the special `invalid' insn resides here.  */
   { 0, 0, 0, 0, { 0, { { { (1<<MACH_BASE), 0 } } } } },
+/* fadds ${fpu-32-dest-reg},${s1-direct-addr},${fpu-32-S2-acc-reg} */
+  {
+    UBICOM32_INSN_FADDS_ACC_S1_DIRECT, "fadds_acc-s1-direct", "fadds", 32,
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+  },
+/* fadds ${fpu-32-dest-reg},#${s1-imm8},${fpu-32-S2-acc-reg} */
+  {
+    UBICOM32_INSN_FADDS_ACC_S1_IMMEDIATE, "fadds_acc-s1-immediate", "fadds", 32,
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+  },
+/* fadds ${fpu-32-dest-reg},(${s1-An},${s1-r}),${fpu-32-S2-acc-reg} */
+  {
+    UBICOM32_INSN_FADDS_ACC_S1_INDIRECT_WITH_INDEX_4, "fadds_acc-s1-indirect-with-index-4", "fadds", 32,
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+  },
+/* fadds ${fpu-32-dest-reg},${s1-imm7-4}(${s1-An}),${fpu-32-S2-acc-reg} */
+  {
+    UBICOM32_INSN_FADDS_ACC_S1_INDIRECT_WITH_OFFSET_4, "fadds_acc-s1-indirect-with-offset-4", "fadds", 32,
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+  },
+/* fadds ${fpu-32-dest-reg},(${s1-An}),${fpu-32-S2-acc-reg} */
+  {
+    UBICOM32_INSN_FADDS_ACC_S1_INDIRECT_4, "fadds_acc-s1-indirect-4", "fadds", 32,
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+  },
+/* fadds ${fpu-32-dest-reg},(${s1-An})${s1-i4-4}++,${fpu-32-S2-acc-reg} */
+  {
+    UBICOM32_INSN_FADDS_ACC_S1_INDIRECT_WITH_POST_INCREMENT_4, "fadds_acc-s1-indirect-with-post-increment-4", "fadds", 32,
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+  },
+/* fadds ${fpu-32-dest-reg},${s1-i4-4}(${s1-An})++,${fpu-32-S2-acc-reg} */
+  {
+    UBICOM32_INSN_FADDS_ACC_S1_INDIRECT_WITH_PRE_INCREMENT_4, "fadds_acc-s1-indirect-with-pre-increment-4", "fadds", 32,
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+  },
+/* fadds ${fpu-32-dest-reg},${s1-direct-addr},${fpu-32-S2-data-reg} */
+  {
+    UBICOM32_INSN_FADDS_DATA_S1_DIRECT, "fadds_data-s1-direct", "fadds", 32,
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+  },
+/* fadds ${fpu-32-dest-reg},#${s1-imm8},${fpu-32-S2-data-reg} */
+  {
+    UBICOM32_INSN_FADDS_DATA_S1_IMMEDIATE, "fadds_data-s1-immediate", "fadds", 32,
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+  },
+/* fadds ${fpu-32-dest-reg},(${s1-An},${s1-r}),${fpu-32-S2-data-reg} */
+  {
+    UBICOM32_INSN_FADDS_DATA_S1_INDIRECT_WITH_INDEX_4, "fadds_data-s1-indirect-with-index-4", "fadds", 32,
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+  },
+/* fadds ${fpu-32-dest-reg},${s1-imm7-4}(${s1-An}),${fpu-32-S2-data-reg} */
+  {
+    UBICOM32_INSN_FADDS_DATA_S1_INDIRECT_WITH_OFFSET_4, "fadds_data-s1-indirect-with-offset-4", "fadds", 32,
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+  },
+/* fadds ${fpu-32-dest-reg},(${s1-An}),${fpu-32-S2-data-reg} */
+  {
+    UBICOM32_INSN_FADDS_DATA_S1_INDIRECT_4, "fadds_data-s1-indirect-4", "fadds", 32,
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+  },
+/* fadds ${fpu-32-dest-reg},(${s1-An})${s1-i4-4}++,${fpu-32-S2-data-reg} */
+  {
+    UBICOM32_INSN_FADDS_DATA_S1_INDIRECT_WITH_POST_INCREMENT_4, "fadds_data-s1-indirect-with-post-increment-4", "fadds", 32,
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+  },
+/* fadds ${fpu-32-dest-reg},${s1-i4-4}(${s1-An})++,${fpu-32-S2-data-reg} */
+  {
+    UBICOM32_INSN_FADDS_DATA_S1_INDIRECT_WITH_PRE_INCREMENT_4, "fadds_data-s1-indirect-with-pre-increment-4", "fadds", 32,
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+  },
 /* msub.2${dsp-c}${dsp-t-addsub} ${dsp-destA},${s1-direct-addr},${dsp-S2-data-reg-addsub} */
   {
     UBICOM32_INSN_DSP_MSUB_2_S1_DIRECT_DSP_SRC2_DATA_REG_ADDSUB2, "dsp-msub.2-s1-direct-dsp-src2-data-reg-addsub2", "msub.2", 32,
@@ -15706,6 +15879,26 @@ static const CGEN_IBASE ubicom32_cgen_insn_table[MAX_INSNS] =
     UBICOM32_INSN_DSP_CLRACC, "dsp-clracc", "__clracc__", 32,
     { 0, { { { (1<<MACH_UBICOM32DSP)|(1<<MACH_UBICOM32_VER4), 0 } } } }
   },
+/* faddd ${fpu-64-dest-reg},${fpu-64-S1-data-reg},${fpu-64-S2-data-reg} */
+  {
+    UBICOM32_INSN_FADDD_DATA_DATA, "faddd_data_data", "faddd", 32,
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+  },
+/* faddd ${fpu-64-dest-reg},${fpu-64-S1-data-reg},${fpu-64-S2-acc-reg} */
+  {
+    UBICOM32_INSN_FADDD_DATA_ACC, "faddd_data_acc", "faddd", 32,
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+  },
+/* faddd ${fpu-64-dest-reg},${fpu-64-S1-acc-reg},${fpu-64-S2-data-reg} */
+  {
+    UBICOM32_INSN_FADDD_ACC_DATA, "faddd_acc_data", "faddd", 32,
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+  },
+/* faddd ${fpu-64-dest-reg},${fpu-64-S1-acc-reg},${fpu-64-S2-acc-reg} */
+  {
+    UBICOM32_INSN_FADDD_ACC_ACC, "faddd_acc_acc", "faddd", 32,
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+  },
 /* __unused__00_11 */
   {
     UBICOM32_INSN_UNUSED_00_11, "unused.00_11", "__unused__00_11", 32,
@@ -15764,11 +15957,6 @@ static const CGEN_IBASE ubicom32_cgen_insn_table[MAX_INSNS] =
 /* __unused__01 */
   {
     UBICOM32_INSN_UNUSED_01, "unused.01", "__unused__01", 32,
-    { 0|A(NO_DIS), { { { (1<<MACH_BASE), 0 } } } }
-  },
-/* __unused__03 */
-  {
-    UBICOM32_INSN_UNUSED_03, "unused.03", "__unused__03", 32,
     { 0|A(NO_DIS), { { { (1<<MACH_BASE), 0 } } } }
   },
 /* __unused__07 */

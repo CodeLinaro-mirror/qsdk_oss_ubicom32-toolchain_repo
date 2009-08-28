@@ -1306,7 +1306,10 @@ ubicom32bf_cpu::reset()
   hrt_index = 0;
 #endif
 
-  currentHrtBase = HRT_TABLE_ADDR_1;
+  if (cpu_type >= 3)
+    currentHrtBase = 0xb8000800;
+  else
+    currentHrtBase = HRT_TABLE_ADDR_1;
   currentHrtSlot = 0;
 
   direct_access = 0;
@@ -1318,7 +1321,10 @@ ubicom32bf_cpu::reset()
       memset (register_file[i], 0, 256 * sizeof(SI));
       if(cpu_type)
 	{
-	  register_file[i][ubicom32bf_cpu_cgen::PC_INDEX] = 0x60000000;
+	  if (cpu_type >= 3)
+	    register_file[i][ubicom32bf_cpu_cgen::PC_INDEX] = 0xb0000000;
+	  else
+	    register_file[i][ubicom32bf_cpu_cgen::PC_INDEX] = 0x60000000;
 	  //pc[i] = 0x60000000;
 	  common_register_file[0] = 1;
 	  //ubicom32bf_cpu_cgen::REVISION_ID_VALUE =1;
@@ -1383,7 +1389,10 @@ ubicom32bf_cpu::reset()
     {
       if(cpu_type)
 	{
-	  set_h_pc_c (0x60000000, i);
+	  if (cpu_type >= 3)
+	    set_h_pc_c (0xb0000000, i);
+	  else
+	    set_h_pc_c (0x60000000, i);
 	  common_register_file[0] = 1;
 	}
       else
@@ -1437,7 +1446,10 @@ ubicom32bf_cpu::reset()
   memset (& this->hardware, 0, sizeof (this->hardware));
   if(cpu_type)
     {
-      this->hardware.h_pc = 0x60000000;
+      if (cpu_type >= 3)
+	this->hardware.h_pc = 0xb0000000;
+      else
+	this->hardware.h_pc = 0x60000000;
       common_register_file[0] = 1;
     }
   else
@@ -1453,7 +1465,13 @@ ubicom32bf_cpu::reset()
       ADDR hrt = 0x800;
       if(cpu_type)
 	{
-	  pc = 0x60000000;
+	  if (cpu_type >= 3)
+	    {
+	      pc = 0xb0000000;
+	      hrt = 0xb8000800;
+	    }
+	  else
+	    pc = 0x60000000;
 	  common_register_file[0] = 1;
 	}
       else
@@ -1477,7 +1495,13 @@ ubicom32bf_cpu::reset()
       ADDR hrt = 0x900;
       if(cpu_type)
 	{
-	  pc = 0x60000000;
+	  if (cpu_type >= 3)
+	    {
+	      pc = 0xb0000000;
+	      hrt = 0xb8000900;
+	    }
+	  else
+	    pc = 0x60000000;
 	  common_register_file[0] = 1;
 	}
       else
@@ -2846,9 +2870,20 @@ void
 ubicom32bf_cpu::build_hrt_table ()
 {
   char *ptr = this->hrt_table;
-  USI mem_ptr = (get_h_glbl_ctl_hrt_table_select_bit() ? 
-		 (USI)(ubicom32bf_cpu_cgen::HRT_TABLE_ADDR_2): 
-		 (USI)(ubicom32bf_cpu_cgen::HRT_TABLE_ADDR_1));
+  USI mem_ptr;
+
+  if (cpu_type >= 3)
+    {
+      mem_ptr = (get_h_glbl_ctl_hrt_table_select_bit() ? 
+		 (USI)(0xb8000800): 
+		 (USI)(0xb8000900));
+    }
+  else
+    {
+      mem_ptr= (get_h_glbl_ctl_hrt_table_select_bit() ? 
+		(USI)(ubicom32bf_cpu_cgen::HRT_TABLE_ADDR_2): 
+		(USI)(ubicom32bf_cpu_cgen::HRT_TABLE_ADDR_1));
+    }
 
   hrt_index = 0; 
 
@@ -3267,10 +3302,141 @@ ubicom32bf_cpu::check_mask (UINT use_32_bit_flags, UINT cc)
   return 0;
 }
 
+SF
+ubicom32bf_cpu_cgen::get_acc_fpu_32(UINT reg_no) const
+{
+  USI regval;
+  SF *regptr = (SF *) &regval;
+  switch(reg_no)
+    {
+    case 0:
+      regval = get_h_mac_lo();
+      break;
+    case 1:
+      regval = get_h_mac_hi();
+      break;
+    case 2:
+      regval = get_h_acc1_lo();
+      break;
+    case 3:
+      regval = get_h_acc1_hi();
+      break;
+    }
+
+  return *regptr;
+}
+
+void
+ubicom32bf_cpu_cgen::set_acc_fpu_32(UINT reg_no, SF newval)
+{
+  USI *regval = (USI *) &newval;
+  switch(reg_no)
+    {
+    case 0:
+      set_h_mac_lo(*regval);
+      break;
+    case 1:
+      set_h_mac_hi(*regval);
+      break;
+    case 2:
+      set_h_acc1_lo(*regval);
+      break;
+    case 3:
+      set_h_acc1_hi(*regval);
+      break;
+    }
+}
+
+DF
+ubicom32bf_cpu_cgen::get_acc_fpu_64(UINT index) const
+{
+  DI tmp1, tmp2;
+  if(index == 0) {
+    tmp1 = get_h_mac_hi();
+    tmp2 = get_h_mac_lo();
+  } else {
+    tmp1 = get_h_acc1_hi();
+    tmp2 = get_h_acc1_lo();
+  }
+
+  DI result = (((DI) tmp1)<<32 | ((DI)tmp2));
+
+  //printf("accfpu64 hi=0x%x lo=0x%x result = %lx\n", tmp1, tmp2, result);
+  DF *regptr = (DF *) &result;
+
+  return *regptr;
+}
+
+void
+ubicom32bf_cpu_cgen::set_acc_fpu_64(UINT reg_no, DF newval)
+{
+  UDI *regval = (UDI *) &newval;
+  USI tmp2 = (*regval >> 32) & 0xffffffff;
+  USI tmp1 = *regval & 0xffffffff;
+
+  switch(reg_no)
+    {
+    case 0:
+      set_h_mac_lo(tmp1);
+      set_h_mac_hi(tmp2);
+      break;
+    case 1:
+      set_h_acc1_lo(tmp1);
+      set_h_acc1_hi(tmp2);
+      break;
+    }
+}
+
+SF
+ubicom32bf_cpu_cgen::get_fpu_32_from_data_reg(UINT reg_no) const
+{
+  USI regval;
+  SF *regptr = (SF *) &regval;
+
+  regval = get_h_dr(reg_no);
+  return *regptr;
+}
+
+DF
+ubicom32bf_cpu_cgen::get_fpu_64_from_data_reg(UINT reg_no) const
+{
+  USI tmp1, tmp2;
+  host_int_4 index=reg_no*2;
+  tmp1 = (USI) get_h_dr(index);
+  index++;
+  tmp2 = (USI) get_h_dr(index);
+  UDI result = (((UDI) tmp1)<<32 | ((UDI)tmp2));
+  DF *regptr = (DF *) &result;
+
+  return *regptr;
+}
+
+SF
+ubicom32bf_cpu::fadds(SI source1, SF source2)
+{
+  float *s1, *s2;
+
+  s1 = (float *)&source1;
+  s2 = (float *)&source2;
+  *s2 += *s1;
+  return (source2);
+}
+
+DF
+ubicom32bf_cpu::faddd(DF source1, DF source2)
+{
+  double *s1, *s2;
+
+  s1 = (double *)&source1;
+  s2 = (double *)&source2;
+  *s1 += *s2;
+  return (source1);
+}
+
 SI
 ubicom32bf_cpu::finish_lshift_2(SI tmp_result, USI tmp_uresult)
 {
-  if (cpu_type == 2)
+  if (cpu_type >= 2)
     return (SI) tmp_uresult;
   else
     return tmp_result;
@@ -4232,10 +4398,18 @@ ubicom32bf_cpu::scheduler ()
 	  currentHrtSlot = 0;
 
 	  // Switch the base address of the table if needed
-	  currentHrtBase = (get_h_glbl_ctl_hrt_table_select_bit() ? 
-			    (USI)(ubicom32bf_cpu_cgen::HRT_TABLE_ADDR_2): 
-			    (USI)(ubicom32bf_cpu_cgen::HRT_TABLE_ADDR_1));
-
+	  if (cpu_type >= 3)
+	    {
+	      currentHrtBase = (get_h_glbl_ctl_hrt_table_select_bit() ? 
+				(USI)(0xb8000800): 
+				(USI)(0xb8000900));
+	    }
+	  else
+	    {
+	      currentHrtBase= (get_h_glbl_ctl_hrt_table_select_bit() ? 
+			       (USI)(ubicom32bf_cpu_cgen::HRT_TABLE_ADDR_2): 
+			       (USI)(ubicom32bf_cpu_cgen::HRT_TABLE_ADDR_1));
+	    }
 	}
       else if(++currentHrtSlot == 64)
 	{

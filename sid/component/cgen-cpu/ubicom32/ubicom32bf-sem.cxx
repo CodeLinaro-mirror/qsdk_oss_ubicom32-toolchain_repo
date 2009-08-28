@@ -20,6 +20,378 @@ using namespace ubicom32bf; // FIXME: namespace organization still wip
 #define GET_ATTR(name) GET_ATTR_##name ()
 
 
+// ********** fadds_acc-s1-direct: fadds ${fpu-32-dest-reg},${s1-direct-addr},${fpu-32-S2-acc-reg}
+
+sem_status
+ubicom32_sem_fadds_acc_s1_direct (ubicom32bf_cpu* current_cpu, ubicom32_scache* sem)
+{
+#define FLD(f) abuf->fields.sfmt_fadds_acc_s1_direct.f
+  sem_status status = SEM_STATUS_NORMAL;
+  ubicom32_scache* abuf = sem;
+  PCADDR pc = abuf->addr;
+  PCADDR npc = pc + 4;
+
+{
+  SF tmp_result;
+  {
+    SF opval = current_cpu->fadds (current_cpu->get_s1_direct_mem (FLD (f_s1_direct)), current_cpu->h_FPU_acc_32_get (FLD (f_FPS2_reg32)));
+    current_cpu->h_FPU_acc_32_set (FLD (f_FPD32), opval);
+    if (UNLIKELY(current_cpu->trace_result_p))
+      current_cpu->trace_stream << "FPU-acc-32" << '[' << FLD (f_FPD32) << ']' << ":=0x" << hex << opval << dec << "  ";
+  }
+}
+
+  current_cpu->done_insn (npc, status);
+  return status;
+#undef FLD
+}
+
+// ********** fadds_acc-s1-immediate: fadds ${fpu-32-dest-reg},#${s1-imm8},${fpu-32-S2-acc-reg}
+
+sem_status
+ubicom32_sem_fadds_acc_s1_immediate (ubicom32bf_cpu* current_cpu, ubicom32_scache* sem)
+{
+#define FLD(f) abuf->fields.sfmt_fadds_acc_s1_immediate.f
+  sem_status status = SEM_STATUS_NORMAL;
+  ubicom32_scache* abuf = sem;
+  PCADDR pc = abuf->addr;
+  PCADDR npc = pc + 4;
+
+{
+  SF tmp_result;
+  {
+    SF opval = current_cpu->fadds (EXTSISI (FLD (f_s1_imm8)), current_cpu->h_FPU_acc_32_get (FLD (f_FPS2_reg32)));
+    current_cpu->h_FPU_acc_32_set (FLD (f_FPD32), opval);
+    if (UNLIKELY(current_cpu->trace_result_p))
+      current_cpu->trace_stream << "FPU-acc-32" << '[' << FLD (f_FPD32) << ']' << ":=0x" << hex << opval << dec << "  ";
+  }
+}
+
+  current_cpu->done_insn (npc, status);
+  return status;
+#undef FLD
+}
+
+// ********** fadds_acc-s1-indirect-with-index-4: fadds ${fpu-32-dest-reg},(${s1-An},${s1-r}),${fpu-32-S2-acc-reg}
+
+sem_status
+ubicom32_sem_fadds_acc_s1_indirect_with_index_4 (ubicom32bf_cpu* current_cpu, ubicom32_scache* sem)
+{
+#define FLD(f) abuf->fields.sfmt_fadds_acc_s1_indirect_with_index_4.f
+  sem_status status = SEM_STATUS_NORMAL;
+  ubicom32_scache* abuf = sem;
+  PCADDR pc = abuf->addr;
+  PCADDR npc = pc + 4;
+
+{
+  SF tmp_result;
+  {
+    SF opval = current_cpu->fadds (EXTSISI (current_cpu->GETMEMSI (pc, ADDSI (current_cpu->h_ar_get (FLD (f_s1_An)), SLLSI (current_cpu->h_s1_dr_get (FLD (f_s1_r)), SRLSI (4, 1))))), current_cpu->h_FPU_acc_32_get (FLD (f_FPS2_reg32)));
+    current_cpu->h_FPU_acc_32_set (FLD (f_FPD32), opval);
+    if (UNLIKELY(current_cpu->trace_result_p))
+      current_cpu->trace_stream << "FPU-acc-32" << '[' << FLD (f_FPD32) << ']' << ":=0x" << hex << opval << dec << "  ";
+  }
+}
+
+  current_cpu->done_insn (npc, status);
+  return status;
+#undef FLD
+}
+
+// ********** fadds_acc-s1-indirect-with-offset-4: fadds ${fpu-32-dest-reg},${s1-imm7-4}(${s1-An}),${fpu-32-S2-acc-reg}
+
+sem_status
+ubicom32_sem_fadds_acc_s1_indirect_with_offset_4 (ubicom32bf_cpu* current_cpu, ubicom32_scache* sem)
+{
+#define FLD(f) abuf->fields.sfmt_fadds_acc_s1_indirect_with_offset_4.f
+  sem_status status = SEM_STATUS_NORMAL;
+  ubicom32_scache* abuf = sem;
+  PCADDR pc = abuf->addr;
+  PCADDR npc = pc + 4;
+
+{
+  SF tmp_result;
+  {
+    SF opval = current_cpu->fadds (EXTSISI (current_cpu->GETMEMSI (pc, ADDSI (current_cpu->h_ar_get (FLD (f_s1_An)), FLD (f_s1_imm7_4)))), current_cpu->h_FPU_acc_32_get (FLD (f_FPS2_reg32)));
+    current_cpu->h_FPU_acc_32_set (FLD (f_FPD32), opval);
+    if (UNLIKELY(current_cpu->trace_result_p))
+      current_cpu->trace_stream << "FPU-acc-32" << '[' << FLD (f_FPD32) << ']' << ":=0x" << hex << opval << dec << "  ";
+  }
+}
+
+  current_cpu->done_insn (npc, status);
+  return status;
+#undef FLD
+}
+
+// ********** fadds_acc-s1-indirect-4: fadds ${fpu-32-dest-reg},(${s1-An}),${fpu-32-S2-acc-reg}
+
+sem_status
+ubicom32_sem_fadds_acc_s1_indirect_4 (ubicom32bf_cpu* current_cpu, ubicom32_scache* sem)
+{
+#define FLD(f) abuf->fields.sfmt_fadds_acc_s1_indirect_with_post_increment_4.f
+  sem_status status = SEM_STATUS_NORMAL;
+  ubicom32_scache* abuf = sem;
+  PCADDR pc = abuf->addr;
+  PCADDR npc = pc + 4;
+
+{
+  SF tmp_result;
+  {
+    SF opval = current_cpu->fadds (EXTSISI (current_cpu->GETMEMSI (pc, current_cpu->h_ar_get (FLD (f_s1_An)))), current_cpu->h_FPU_acc_32_get (FLD (f_FPS2_reg32)));
+    current_cpu->h_FPU_acc_32_set (FLD (f_FPD32), opval);
+    if (UNLIKELY(current_cpu->trace_result_p))
+      current_cpu->trace_stream << "FPU-acc-32" << '[' << FLD (f_FPD32) << ']' << ":=0x" << hex << opval << dec << "  ";
+  }
+}
+
+  current_cpu->done_insn (npc, status);
+  return status;
+#undef FLD
+}
+
+// ********** fadds_acc-s1-indirect-with-post-increment-4: fadds ${fpu-32-dest-reg},(${s1-An})${s1-i4-4}++,${fpu-32-S2-acc-reg}
+
+sem_status
+ubicom32_sem_fadds_acc_s1_indirect_with_post_increment_4 (ubicom32bf_cpu* current_cpu, ubicom32_scache* sem)
+{
+#define FLD(f) abuf->fields.sfmt_fadds_acc_s1_indirect_with_post_increment_4.f
+  sem_status status = SEM_STATUS_NORMAL;
+  ubicom32_scache* abuf = sem;
+  PCADDR pc = abuf->addr;
+  PCADDR npc = pc + 4;
+
+{
+  SF tmp_result;
+  {
+    SF opval = current_cpu->fadds ((current_cpu->hardware.h_ar_inc[FLD (f_s1_An)] = EXTSISI (FLD (f_s1_i4_4)), current_cpu->hardware.h_ar_inc_flag = 1, EXTSISI (current_cpu->GETMEMSI (pc, current_cpu->h_ar_get (FLD (f_s1_An))))), current_cpu->h_FPU_acc_32_get (FLD (f_FPS2_reg32)));
+    current_cpu->h_FPU_acc_32_set (FLD (f_FPD32), opval);
+    if (UNLIKELY(current_cpu->trace_result_p))
+      current_cpu->trace_stream << "FPU-acc-32" << '[' << FLD (f_FPD32) << ']' << ":=0x" << hex << opval << dec << "  ";
+  }
+}
+
+  current_cpu->done_insn (npc, status);
+  return status;
+#undef FLD
+}
+
+// ********** fadds_acc-s1-indirect-with-pre-increment-4: fadds ${fpu-32-dest-reg},${s1-i4-4}(${s1-An})++,${fpu-32-S2-acc-reg}
+
+sem_status
+ubicom32_sem_fadds_acc_s1_indirect_with_pre_increment_4 (ubicom32bf_cpu* current_cpu, ubicom32_scache* sem)
+{
+#define FLD(f) abuf->fields.sfmt_fadds_acc_s1_indirect_with_post_increment_4.f
+  sem_status status = SEM_STATUS_NORMAL;
+  ubicom32_scache* abuf = sem;
+  PCADDR pc = abuf->addr;
+  PCADDR npc = pc + 4;
+
+{
+  SF tmp_result;
+  {
+    SF opval = current_cpu->fadds (({   SI tmp_Atmp;
+current_cpu->hardware.h_ar_inc[FLD (f_s1_An)] = EXTSISI (FLD (f_s1_i4_4));
+; current_cpu->hardware.h_ar_inc_flag = 1;
+;   tmp_Atmp = ADDSI (current_cpu->h_ar_get (FLD (f_s1_An)), current_cpu->hardware.h_ar_inc[FLD (f_s1_An)]);
+; EXTSISI (current_cpu->GETMEMSI (pc, tmp_Atmp)); }), current_cpu->h_FPU_acc_32_get (FLD (f_FPS2_reg32)));
+    current_cpu->h_FPU_acc_32_set (FLD (f_FPD32), opval);
+    if (UNLIKELY(current_cpu->trace_result_p))
+      current_cpu->trace_stream << "FPU-acc-32" << '[' << FLD (f_FPD32) << ']' << ":=0x" << hex << opval << dec << "  ";
+  }
+}
+
+  current_cpu->done_insn (npc, status);
+  return status;
+#undef FLD
+}
+
+// ********** fadds_data-s1-direct: fadds ${fpu-32-dest-reg},${s1-direct-addr},${fpu-32-S2-data-reg}
+
+sem_status
+ubicom32_sem_fadds_data_s1_direct (ubicom32bf_cpu* current_cpu, ubicom32_scache* sem)
+{
+#define FLD(f) abuf->fields.sfmt_fadds_acc_s1_direct.f
+  sem_status status = SEM_STATUS_NORMAL;
+  ubicom32_scache* abuf = sem;
+  PCADDR pc = abuf->addr;
+  PCADDR npc = pc + 4;
+
+{
+  SF tmp_result;
+  {
+    SF opval = current_cpu->fadds (current_cpu->get_s1_direct_mem (FLD (f_s1_direct)), current_cpu->h_FPU_data_reg_32_get (FLD (f_FPS2_reg32)));
+    current_cpu->h_FPU_acc_32_set (FLD (f_FPD32), opval);
+    if (UNLIKELY(current_cpu->trace_result_p))
+      current_cpu->trace_stream << "FPU-acc-32" << '[' << FLD (f_FPD32) << ']' << ":=0x" << hex << opval << dec << "  ";
+  }
+}
+
+  current_cpu->done_insn (npc, status);
+  return status;
+#undef FLD
+}
+
+// ********** fadds_data-s1-immediate: fadds ${fpu-32-dest-reg},#${s1-imm8},${fpu-32-S2-data-reg}
+
+sem_status
+ubicom32_sem_fadds_data_s1_immediate (ubicom32bf_cpu* current_cpu, ubicom32_scache* sem)
+{
+#define FLD(f) abuf->fields.sfmt_fadds_acc_s1_immediate.f
+  sem_status status = SEM_STATUS_NORMAL;
+  ubicom32_scache* abuf = sem;
+  PCADDR pc = abuf->addr;
+  PCADDR npc = pc + 4;
+
+{
+  SF tmp_result;
+  {
+    SF opval = current_cpu->fadds (EXTSISI (FLD (f_s1_imm8)), current_cpu->h_FPU_data_reg_32_get (FLD (f_FPS2_reg32)));
+    current_cpu->h_FPU_acc_32_set (FLD (f_FPD32), opval);
+    if (UNLIKELY(current_cpu->trace_result_p))
+      current_cpu->trace_stream << "FPU-acc-32" << '[' << FLD (f_FPD32) << ']' << ":=0x" << hex << opval << dec << "  ";
+  }
+}
+
+  current_cpu->done_insn (npc, status);
+  return status;
+#undef FLD
+}
+
+// ********** fadds_data-s1-indirect-with-index-4: fadds ${fpu-32-dest-reg},(${s1-An},${s1-r}),${fpu-32-S2-data-reg}
+
+sem_status
+ubicom32_sem_fadds_data_s1_indirect_with_index_4 (ubicom32bf_cpu* current_cpu, ubicom32_scache* sem)
+{
+#define FLD(f) abuf->fields.sfmt_fadds_acc_s1_indirect_with_index_4.f
+  sem_status status = SEM_STATUS_NORMAL;
+  ubicom32_scache* abuf = sem;
+  PCADDR pc = abuf->addr;
+  PCADDR npc = pc + 4;
+
+{
+  SF tmp_result;
+  {
+    SF opval = current_cpu->fadds (EXTSISI (current_cpu->GETMEMSI (pc, ADDSI (current_cpu->h_ar_get (FLD (f_s1_An)), SLLSI (current_cpu->h_s1_dr_get (FLD (f_s1_r)), SRLSI (4, 1))))), current_cpu->h_FPU_data_reg_32_get (FLD (f_FPS2_reg32)));
+    current_cpu->h_FPU_acc_32_set (FLD (f_FPD32), opval);
+    if (UNLIKELY(current_cpu->trace_result_p))
+      current_cpu->trace_stream << "FPU-acc-32" << '[' << FLD (f_FPD32) << ']' << ":=0x" << hex << opval << dec << "  ";
+  }
+}
+
+  current_cpu->done_insn (npc, status);
+  return status;
+#undef FLD
+}
+
+// ********** fadds_data-s1-indirect-with-offset-4: fadds ${fpu-32-dest-reg},${s1-imm7-4}(${s1-An}),${fpu-32-S2-data-reg}
+
+sem_status
+ubicom32_sem_fadds_data_s1_indirect_with_offset_4 (ubicom32bf_cpu* current_cpu, ubicom32_scache* sem)
+{
+#define FLD(f) abuf->fields.sfmt_fadds_acc_s1_indirect_with_offset_4.f
+  sem_status status = SEM_STATUS_NORMAL;
+  ubicom32_scache* abuf = sem;
+  PCADDR pc = abuf->addr;
+  PCADDR npc = pc + 4;
+
+{
+  SF tmp_result;
+  {
+    SF opval = current_cpu->fadds (EXTSISI (current_cpu->GETMEMSI (pc, ADDSI (current_cpu->h_ar_get (FLD (f_s1_An)), FLD (f_s1_imm7_4)))), current_cpu->h_FPU_data_reg_32_get (FLD (f_FPS2_reg32)));
+    current_cpu->h_FPU_acc_32_set (FLD (f_FPD32), opval);
+    if (UNLIKELY(current_cpu->trace_result_p))
+      current_cpu->trace_stream << "FPU-acc-32" << '[' << FLD (f_FPD32) << ']' << ":=0x" << hex << opval << dec << "  ";
+  }
+}
+
+  current_cpu->done_insn (npc, status);
+  return status;
+#undef FLD
+}
+
+// ********** fadds_data-s1-indirect-4: fadds ${fpu-32-dest-reg},(${s1-An}),${fpu-32-S2-data-reg}
+
+sem_status
+ubicom32_sem_fadds_data_s1_indirect_4 (ubicom32bf_cpu* current_cpu, ubicom32_scache* sem)
+{
+#define FLD(f) abuf->fields.sfmt_fadds_acc_s1_indirect_with_post_increment_4.f
+  sem_status status = SEM_STATUS_NORMAL;
+  ubicom32_scache* abuf = sem;
+  PCADDR pc = abuf->addr;
+  PCADDR npc = pc + 4;
+
+{
+  SF tmp_result;
+  {
+    SF opval = current_cpu->fadds (EXTSISI (current_cpu->GETMEMSI (pc, current_cpu->h_ar_get (FLD (f_s1_An)))), current_cpu->h_FPU_data_reg_32_get (FLD (f_FPS2_reg32)));
+    current_cpu->h_FPU_acc_32_set (FLD (f_FPD32), opval);
+    if (UNLIKELY(current_cpu->trace_result_p))
+      current_cpu->trace_stream << "FPU-acc-32" << '[' << FLD (f_FPD32) << ']' << ":=0x" << hex << opval << dec << "  ";
+  }
+}
+
+  current_cpu->done_insn (npc, status);
+  return status;
+#undef FLD
+}
+
+// ********** fadds_data-s1-indirect-with-post-increment-4: fadds ${fpu-32-dest-reg},(${s1-An})${s1-i4-4}++,${fpu-32-S2-data-reg}
+
+sem_status
+ubicom32_sem_fadds_data_s1_indirect_with_post_increment_4 (ubicom32bf_cpu* current_cpu, ubicom32_scache* sem)
+{
+#define FLD(f) abuf->fields.sfmt_fadds_acc_s1_indirect_with_post_increment_4.f
+  sem_status status = SEM_STATUS_NORMAL;
+  ubicom32_scache* abuf = sem;
+  PCADDR pc = abuf->addr;
+  PCADDR npc = pc + 4;
+
+{
+  SF tmp_result;
+  {
+    SF opval = current_cpu->fadds ((current_cpu->hardware.h_ar_inc[FLD (f_s1_An)] = EXTSISI (FLD (f_s1_i4_4)), current_cpu->hardware.h_ar_inc_flag = 1, EXTSISI (current_cpu->GETMEMSI (pc, current_cpu->h_ar_get (FLD (f_s1_An))))), current_cpu->h_FPU_data_reg_32_get (FLD (f_FPS2_reg32)));
+    current_cpu->h_FPU_acc_32_set (FLD (f_FPD32), opval);
+    if (UNLIKELY(current_cpu->trace_result_p))
+      current_cpu->trace_stream << "FPU-acc-32" << '[' << FLD (f_FPD32) << ']' << ":=0x" << hex << opval << dec << "  ";
+  }
+}
+
+  current_cpu->done_insn (npc, status);
+  return status;
+#undef FLD
+}
+
+// ********** fadds_data-s1-indirect-with-pre-increment-4: fadds ${fpu-32-dest-reg},${s1-i4-4}(${s1-An})++,${fpu-32-S2-data-reg}
+
+sem_status
+ubicom32_sem_fadds_data_s1_indirect_with_pre_increment_4 (ubicom32bf_cpu* current_cpu, ubicom32_scache* sem)
+{
+#define FLD(f) abuf->fields.sfmt_fadds_acc_s1_indirect_with_post_increment_4.f
+  sem_status status = SEM_STATUS_NORMAL;
+  ubicom32_scache* abuf = sem;
+  PCADDR pc = abuf->addr;
+  PCADDR npc = pc + 4;
+
+{
+  SF tmp_result;
+  {
+    SF opval = current_cpu->fadds (({   SI tmp_Atmp;
+current_cpu->hardware.h_ar_inc[FLD (f_s1_An)] = EXTSISI (FLD (f_s1_i4_4));
+; current_cpu->hardware.h_ar_inc_flag = 1;
+;   tmp_Atmp = ADDSI (current_cpu->h_ar_get (FLD (f_s1_An)), current_cpu->hardware.h_ar_inc[FLD (f_s1_An)]);
+; EXTSISI (current_cpu->GETMEMSI (pc, tmp_Atmp)); }), current_cpu->h_FPU_data_reg_32_get (FLD (f_FPS2_reg32)));
+    current_cpu->h_FPU_acc_32_set (FLD (f_FPD32), opval);
+    if (UNLIKELY(current_cpu->trace_result_p))
+      current_cpu->trace_stream << "FPU-acc-32" << '[' << FLD (f_FPD32) << ']' << ":=0x" << hex << opval << dec << "  ";
+  }
+}
+
+  current_cpu->done_insn (npc, status);
+  return status;
+#undef FLD
+}
+
 // ********** dsp-msub.2-s1-direct-dsp-src2-data-reg-addsub2: msub.2${dsp-c}${dsp-t-addsub} ${dsp-destA},${s1-direct-addr},${dsp-S2-data-reg-addsub}
 
 sem_status
@@ -145517,6 +145889,110 @@ current_cpu->finish_multiply ();
 #undef FLD
 }
 
+// ********** faddd_data_data: faddd ${fpu-64-dest-reg},${fpu-64-S1-data-reg},${fpu-64-S2-data-reg}
+
+sem_status
+ubicom32_sem_faddd_data_data (ubicom32bf_cpu* current_cpu, ubicom32_scache* sem)
+{
+#define FLD(f) abuf->fields.sfmt_faddd_data_data.f
+  sem_status status = SEM_STATUS_NORMAL;
+  ubicom32_scache* abuf = sem;
+  PCADDR pc = abuf->addr;
+  PCADDR npc = pc + 4;
+
+{
+  DF tmp_result;
+  {
+    DF opval = current_cpu->faddd (current_cpu->h_FPU_data_reg_64_get (FLD (f_FPS1_reg64)), current_cpu->h_FPU_data_reg_32_get (FLD (f_FPS2_reg32)));
+    current_cpu->h_FPU_acc_64_set (FLD (f_FPD64), opval);
+    if (UNLIKELY(current_cpu->trace_result_p))
+      current_cpu->trace_stream << "FPU-acc-64" << '[' << FLD (f_FPD64) << ']' << ":=0x" << hex << opval << dec << "  ";
+  }
+}
+
+  current_cpu->done_insn (npc, status);
+  return status;
+#undef FLD
+}
+
+// ********** faddd_data_acc: faddd ${fpu-64-dest-reg},${fpu-64-S1-data-reg},${fpu-64-S2-acc-reg}
+
+sem_status
+ubicom32_sem_faddd_data_acc (ubicom32bf_cpu* current_cpu, ubicom32_scache* sem)
+{
+#define FLD(f) abuf->fields.sfmt_faddd_data_acc.f
+  sem_status status = SEM_STATUS_NORMAL;
+  ubicom32_scache* abuf = sem;
+  PCADDR pc = abuf->addr;
+  PCADDR npc = pc + 4;
+
+{
+  DF tmp_result;
+  {
+    DF opval = current_cpu->faddd (current_cpu->h_FPU_data_reg_64_get (FLD (f_FPS1_reg64)), current_cpu->h_FPU_acc_64_get (FLD (f_FPS2_reg64)));
+    current_cpu->h_FPU_acc_64_set (FLD (f_FPD64), opval);
+    if (UNLIKELY(current_cpu->trace_result_p))
+      current_cpu->trace_stream << "FPU-acc-64" << '[' << FLD (f_FPD64) << ']' << ":=0x" << hex << opval << dec << "  ";
+  }
+}
+
+  current_cpu->done_insn (npc, status);
+  return status;
+#undef FLD
+}
+
+// ********** faddd_acc_data: faddd ${fpu-64-dest-reg},${fpu-64-S1-acc-reg},${fpu-64-S2-data-reg}
+
+sem_status
+ubicom32_sem_faddd_acc_data (ubicom32bf_cpu* current_cpu, ubicom32_scache* sem)
+{
+#define FLD(f) abuf->fields.sfmt_faddd_data_acc.f
+  sem_status status = SEM_STATUS_NORMAL;
+  ubicom32_scache* abuf = sem;
+  PCADDR pc = abuf->addr;
+  PCADDR npc = pc + 4;
+
+{
+  DF tmp_result;
+  {
+    DF opval = current_cpu->faddd (current_cpu->h_FPU_acc_64_get (FLD (f_FPS1_reg64)), current_cpu->h_FPU_data_reg_64_get (FLD (f_FPS2_reg64)));
+    current_cpu->h_FPU_acc_64_set (FLD (f_FPD64), opval);
+    if (UNLIKELY(current_cpu->trace_result_p))
+      current_cpu->trace_stream << "FPU-acc-64" << '[' << FLD (f_FPD64) << ']' << ":=0x" << hex << opval << dec << "  ";
+  }
+}
+
+  current_cpu->done_insn (npc, status);
+  return status;
+#undef FLD
+}
+
+// ********** faddd_acc_acc: faddd ${fpu-64-dest-reg},${fpu-64-S1-acc-reg},${fpu-64-S2-acc-reg}
+
+sem_status
+ubicom32_sem_faddd_acc_acc (ubicom32bf_cpu* current_cpu, ubicom32_scache* sem)
+{
+#define FLD(f) abuf->fields.sfmt_faddd_data_acc.f
+  sem_status status = SEM_STATUS_NORMAL;
+  ubicom32_scache* abuf = sem;
+  PCADDR pc = abuf->addr;
+  PCADDR npc = pc + 4;
+
+{
+  DF tmp_result;
+  {
+    DF opval = current_cpu->faddd (current_cpu->h_FPU_acc_64_get (FLD (f_FPS1_reg64)), current_cpu->h_FPU_acc_64_get (FLD (f_FPS2_reg64)));
+    current_cpu->h_FPU_acc_64_set (FLD (f_FPD64), opval);
+    if (UNLIKELY(current_cpu->trace_result_p))
+      current_cpu->trace_stream << "FPU-acc-64" << '[' << FLD (f_FPD64) << ']' << ":=0x" << hex << opval << dec << "  ";
+  }
+}
+
+  current_cpu->done_insn (npc, status);
+  return status;
+#undef FLD
+}
+
 // ********** unused.00_11: __unused__00_11
 
 sem_status
@@ -145741,26 +146217,6 @@ current_cpu->unused_insn ();
 
 sem_status
 ubicom32_sem_unused_01 (ubicom32bf_cpu* current_cpu, ubicom32_scache* sem)
-{
-#define FLD(f) abuf->fields.fmt_empty.f
-  sem_status status = SEM_STATUS_NORMAL;
-  ubicom32_scache* abuf = sem;
-  PCADDR pc = abuf->addr;
-  PCADDR npc = pc + 4;
-
-{
-current_cpu->unused_insn ();
-}
-
-  current_cpu->done_insn (npc, status);
-  return status;
-#undef FLD
-}
-
-// ********** unused.03: __unused__03
-
-sem_status
-ubicom32_sem_unused_03 (ubicom32bf_cpu* current_cpu, ubicom32_scache* sem)
 {
 #define FLD(f) abuf->fields.fmt_empty.f
   sem_status status = SEM_STATUS_NORMAL;

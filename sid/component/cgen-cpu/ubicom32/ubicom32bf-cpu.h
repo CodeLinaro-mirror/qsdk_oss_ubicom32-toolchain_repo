@@ -157,6 +157,22 @@ public:
   inline void h_DSP_S2_Acc_reg_addsub_set (UINT regno, DI newval) { ((void) 0); /*nop*/
  }
 
+  inline DF h_FPU_acc_64_get (UINT regno) const { return current_cpu->get_acc_fpu_64 (regno); }
+  inline void h_FPU_acc_64_set (UINT regno, DF newval) { current_cpu->set_acc_fpu_64 (regno, newval);
+ }
+
+  inline SF h_FPU_acc_32_get (UINT regno) const { return current_cpu->get_acc_fpu_32 (regno); }
+  inline void h_FPU_acc_32_set (UINT regno, SF newval) { current_cpu->set_acc_fpu_32 (regno, newval);
+ }
+
+  inline SF h_FPU_data_reg_32_get (UINT regno) const { return current_cpu->get_fpu_32_from_data_reg (regno); }
+  inline void h_FPU_data_reg_32_set (UINT regno, SF newval) { ((void) 0); /*nop*/
+ }
+
+  inline DF h_FPU_data_reg_64_get (UINT regno) const { return current_cpu->get_fpu_64_from_data_reg (regno); }
+  inline void h_FPU_data_reg_64_set (UINT regno, DF newval) { ((void) 0); /*nop*/
+ }
+
   inline SI h_sp_get (UINT regno) const { return current_cpu->get_h_scratchpad (regno); }
   inline void h_sp_set (UINT regno, SI newval) { current_cpu->set_h_scratchpad (regno, newval);
  }

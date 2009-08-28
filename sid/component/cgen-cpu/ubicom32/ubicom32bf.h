@@ -174,6 +174,13 @@ namespace ubicom32bf
       void set_h_dr (UINT index, SI value);
       void set_h_dr_internal (UINT index, SI value);
 
+      SF get_acc_fpu_32(UINT reg_no) const;
+      void set_acc_fpu_32(UINT reg_no, SF newval);
+      DF get_acc_fpu_64(UINT reg_no) const;
+      void set_acc_fpu_64(UINT reg_no, DF newval);
+      SF get_fpu_32_from_data_reg(UINT reg_no) const;
+      DF get_fpu_64_from_data_reg(UINT reg_no) const;
+
       USI  get_h_ar (UINT index) const;
       void set_h_ar (UINT index, USI value);
 
@@ -740,6 +747,8 @@ namespace ubicom32bf
 	return context;
       }
 
+      SF fadds(SI source1, SF source2);
+      DF faddd(DF source1, DF source2);
       void do_syscall ();
 #if 0
       void build_hrt_table ();

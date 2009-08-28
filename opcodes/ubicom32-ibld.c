@@ -695,6 +695,30 @@ ubicom32_cgen_insert_operand (CGEN_CPU_DESC cd,
     case UBICOM32_OPERAND_DSP_T_ADDSUB :
       errmsg = insert_normal (cd, fields->f_dsp_T, 0, 0, 19, 1, 32, total_length, buffer);
       break;
+    case UBICOM32_OPERAND_FPU_32_S2_ACC_REG :
+      errmsg = insert_normal (cd, fields->f_FPS2_reg32, 0, 0, 14, 4, 32, total_length, buffer);
+      break;
+    case UBICOM32_OPERAND_FPU_32_S2_DATA_REG :
+      errmsg = insert_normal (cd, fields->f_FPS2_reg32, 0, 0, 14, 4, 32, total_length, buffer);
+      break;
+    case UBICOM32_OPERAND_FPU_32_DEST_REG :
+      errmsg = insert_normal (cd, fields->f_FPD32, 0, 0, 17, 2, 32, total_length, buffer);
+      break;
+    case UBICOM32_OPERAND_FPU_64_S1_ACC_REG :
+      errmsg = insert_normal (cd, fields->f_FPS1_reg64, 0, 0, 3, 3, 32, total_length, buffer);
+      break;
+    case UBICOM32_OPERAND_FPU_64_S1_DATA_REG :
+      errmsg = insert_normal (cd, fields->f_FPS1_reg64, 0, 0, 3, 3, 32, total_length, buffer);
+      break;
+    case UBICOM32_OPERAND_FPU_64_S2_ACC_REG :
+      errmsg = insert_normal (cd, fields->f_FPS2_reg64, 0, 0, 14, 3, 32, total_length, buffer);
+      break;
+    case UBICOM32_OPERAND_FPU_64_S2_DATA_REG :
+      errmsg = insert_normal (cd, fields->f_FPS2_reg64, 0, 0, 14, 3, 32, total_length, buffer);
+      break;
+    case UBICOM32_OPERAND_FPU_64_DEST_REG :
+      errmsg = insert_normal (cd, fields->f_FPD64, 0, 0, 17, 1, 32, total_length, buffer);
+      break;
     case UBICOM32_OPERAND_IMM16_1 :
       errmsg = insert_normal (cd, fields->f_imm16_1, 0|(1<<CGEN_IFLD_SIGNED), 0, 26, 16, 32, total_length, buffer);
       break;
@@ -1069,6 +1093,30 @@ ubicom32_cgen_extract_operand (CGEN_CPU_DESC cd,
     case UBICOM32_OPERAND_DSP_T_ADDSUB :
       length = extract_normal (cd, ex_info, insn_value, 0, 0, 19, 1, 32, total_length, pc, & fields->f_dsp_T);
       break;
+    case UBICOM32_OPERAND_FPU_32_S2_ACC_REG :
+      length = extract_normal (cd, ex_info, insn_value, 0, 0, 14, 4, 32, total_length, pc, & fields->f_FPS2_reg32);
+      break;
+    case UBICOM32_OPERAND_FPU_32_S2_DATA_REG :
+      length = extract_normal (cd, ex_info, insn_value, 0, 0, 14, 4, 32, total_length, pc, & fields->f_FPS2_reg32);
+      break;
+    case UBICOM32_OPERAND_FPU_32_DEST_REG :
+      length = extract_normal (cd, ex_info, insn_value, 0, 0, 17, 2, 32, total_length, pc, & fields->f_FPD32);
+      break;
+    case UBICOM32_OPERAND_FPU_64_S1_ACC_REG :
+      length = extract_normal (cd, ex_info, insn_value, 0, 0, 3, 3, 32, total_length, pc, & fields->f_FPS1_reg64);
+      break;
+    case UBICOM32_OPERAND_FPU_64_S1_DATA_REG :
+      length = extract_normal (cd, ex_info, insn_value, 0, 0, 3, 3, 32, total_length, pc, & fields->f_FPS1_reg64);
+      break;
+    case UBICOM32_OPERAND_FPU_64_S2_ACC_REG :
+      length = extract_normal (cd, ex_info, insn_value, 0, 0, 14, 3, 32, total_length, pc, & fields->f_FPS2_reg64);
+      break;
+    case UBICOM32_OPERAND_FPU_64_S2_DATA_REG :
+      length = extract_normal (cd, ex_info, insn_value, 0, 0, 14, 3, 32, total_length, pc, & fields->f_FPS2_reg64);
+      break;
+    case UBICOM32_OPERAND_FPU_64_DEST_REG :
+      length = extract_normal (cd, ex_info, insn_value, 0, 0, 17, 1, 32, total_length, pc, & fields->f_FPD64);
+      break;
     case UBICOM32_OPERAND_IMM16_1 :
       length = extract_normal (cd, ex_info, insn_value, 0|(1<<CGEN_IFLD_SIGNED), 0, 26, 16, 32, total_length, pc, & fields->f_imm16_1);
       break;
@@ -1377,6 +1425,30 @@ ubicom32_cgen_get_int_operand (CGEN_CPU_DESC cd ATTRIBUTE_UNUSED,
     case UBICOM32_OPERAND_DSP_T_ADDSUB :
       value = fields->f_dsp_T;
       break;
+    case UBICOM32_OPERAND_FPU_32_S2_ACC_REG :
+      value = fields->f_FPS2_reg32;
+      break;
+    case UBICOM32_OPERAND_FPU_32_S2_DATA_REG :
+      value = fields->f_FPS2_reg32;
+      break;
+    case UBICOM32_OPERAND_FPU_32_DEST_REG :
+      value = fields->f_FPD32;
+      break;
+    case UBICOM32_OPERAND_FPU_64_S1_ACC_REG :
+      value = fields->f_FPS1_reg64;
+      break;
+    case UBICOM32_OPERAND_FPU_64_S1_DATA_REG :
+      value = fields->f_FPS1_reg64;
+      break;
+    case UBICOM32_OPERAND_FPU_64_S2_ACC_REG :
+      value = fields->f_FPS2_reg64;
+      break;
+    case UBICOM32_OPERAND_FPU_64_S2_DATA_REG :
+      value = fields->f_FPS2_reg64;
+      break;
+    case UBICOM32_OPERAND_FPU_64_DEST_REG :
+      value = fields->f_FPD64;
+      break;
     case UBICOM32_OPERAND_IMM16_1 :
       value = fields->f_imm16_1;
       break;
@@ -1582,6 +1654,30 @@ ubicom32_cgen_get_vma_operand (CGEN_CPU_DESC cd ATTRIBUTE_UNUSED,
       break;
     case UBICOM32_OPERAND_DSP_T_ADDSUB :
       value = fields->f_dsp_T;
+      break;
+    case UBICOM32_OPERAND_FPU_32_S2_ACC_REG :
+      value = fields->f_FPS2_reg32;
+      break;
+    case UBICOM32_OPERAND_FPU_32_S2_DATA_REG :
+      value = fields->f_FPS2_reg32;
+      break;
+    case UBICOM32_OPERAND_FPU_32_DEST_REG :
+      value = fields->f_FPD32;
+      break;
+    case UBICOM32_OPERAND_FPU_64_S1_ACC_REG :
+      value = fields->f_FPS1_reg64;
+      break;
+    case UBICOM32_OPERAND_FPU_64_S1_DATA_REG :
+      value = fields->f_FPS1_reg64;
+      break;
+    case UBICOM32_OPERAND_FPU_64_S2_ACC_REG :
+      value = fields->f_FPS2_reg64;
+      break;
+    case UBICOM32_OPERAND_FPU_64_S2_DATA_REG :
+      value = fields->f_FPS2_reg64;
+      break;
+    case UBICOM32_OPERAND_FPU_64_DEST_REG :
+      value = fields->f_FPD64;
       break;
     case UBICOM32_OPERAND_IMM16_1 :
       value = fields->f_imm16_1;
@@ -1794,6 +1890,30 @@ ubicom32_cgen_set_int_operand (CGEN_CPU_DESC cd ATTRIBUTE_UNUSED,
     case UBICOM32_OPERAND_DSP_T_ADDSUB :
       fields->f_dsp_T = value;
       break;
+    case UBICOM32_OPERAND_FPU_32_S2_ACC_REG :
+      fields->f_FPS2_reg32 = value;
+      break;
+    case UBICOM32_OPERAND_FPU_32_S2_DATA_REG :
+      fields->f_FPS2_reg32 = value;
+      break;
+    case UBICOM32_OPERAND_FPU_32_DEST_REG :
+      fields->f_FPD32 = value;
+      break;
+    case UBICOM32_OPERAND_FPU_64_S1_ACC_REG :
+      fields->f_FPS1_reg64 = value;
+      break;
+    case UBICOM32_OPERAND_FPU_64_S1_DATA_REG :
+      fields->f_FPS1_reg64 = value;
+      break;
+    case UBICOM32_OPERAND_FPU_64_S2_ACC_REG :
+      fields->f_FPS2_reg64 = value;
+      break;
+    case UBICOM32_OPERAND_FPU_64_S2_DATA_REG :
+      fields->f_FPS2_reg64 = value;
+      break;
+    case UBICOM32_OPERAND_FPU_64_DEST_REG :
+      fields->f_FPD64 = value;
+      break;
     case UBICOM32_OPERAND_IMM16_1 :
       fields->f_imm16_1 = value;
       break;
@@ -1988,6 +2108,30 @@ ubicom32_cgen_set_vma_operand (CGEN_CPU_DESC cd ATTRIBUTE_UNUSED,
       break;
     case UBICOM32_OPERAND_DSP_T_ADDSUB :
       fields->f_dsp_T = value;
+      break;
+    case UBICOM32_OPERAND_FPU_32_S2_ACC_REG :
+      fields->f_FPS2_reg32 = value;
+      break;
+    case UBICOM32_OPERAND_FPU_32_S2_DATA_REG :
+      fields->f_FPS2_reg32 = value;
+      break;
+    case UBICOM32_OPERAND_FPU_32_DEST_REG :
+      fields->f_FPD32 = value;
+      break;
+    case UBICOM32_OPERAND_FPU_64_S1_ACC_REG :
+      fields->f_FPS1_reg64 = value;
+      break;
+    case UBICOM32_OPERAND_FPU_64_S1_DATA_REG :
+      fields->f_FPS1_reg64 = value;
+      break;
+    case UBICOM32_OPERAND_FPU_64_S2_ACC_REG :
+      fields->f_FPS2_reg64 = value;
+      break;
+    case UBICOM32_OPERAND_FPU_64_S2_DATA_REG :
+      fields->f_FPS2_reg64 = value;
+      break;
+    case UBICOM32_OPERAND_FPU_64_DEST_REG :
+      fields->f_FPD64 = value;
       break;
     case UBICOM32_OPERAND_IMM16_1 :
       fields->f_imm16_1 = value;

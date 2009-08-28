@@ -1426,6 +1426,30 @@ ubicom32_cgen_parse_operand (CGEN_CPU_DESC cd,
     case UBICOM32_OPERAND_DSP_T_ADDSUB :
       errmsg = parse_t_is_set_for_addsub (cd, strp, & ubicom32_cgen_opval_h_DSP_T_addsub, & fields->f_dsp_T);
       break;
+    case UBICOM32_OPERAND_FPU_32_S2_ACC_REG :
+      errmsg = cgen_parse_keyword (cd, strp, & ubicom32_cgen_opval_acc_lo_names, & fields->f_FPS2_reg32);
+      break;
+    case UBICOM32_OPERAND_FPU_32_S2_DATA_REG :
+      errmsg = cgen_parse_keyword (cd, strp, & ubicom32_cgen_opval_data_names_even, & fields->f_FPS2_reg32);
+      break;
+    case UBICOM32_OPERAND_FPU_32_DEST_REG :
+      errmsg = cgen_parse_keyword (cd, strp, & ubicom32_cgen_opval_acc_lo_names, & fields->f_FPD32);
+      break;
+    case UBICOM32_OPERAND_FPU_64_S1_ACC_REG :
+      errmsg = cgen_parse_keyword (cd, strp, & ubicom32_cgen_opval_acc_names, & fields->f_FPS1_reg64);
+      break;
+    case UBICOM32_OPERAND_FPU_64_S1_DATA_REG :
+      errmsg = cgen_parse_keyword (cd, strp, & ubicom32_cgen_opval_data_names_even, & fields->f_FPS1_reg64);
+      break;
+    case UBICOM32_OPERAND_FPU_64_S2_ACC_REG :
+      errmsg = cgen_parse_keyword (cd, strp, & ubicom32_cgen_opval_acc_names, & fields->f_FPS2_reg64);
+      break;
+    case UBICOM32_OPERAND_FPU_64_S2_DATA_REG :
+      errmsg = cgen_parse_keyword (cd, strp, & ubicom32_cgen_opval_data_names_even, & fields->f_FPS2_reg64);
+      break;
+    case UBICOM32_OPERAND_FPU_64_DEST_REG :
+      errmsg = cgen_parse_keyword (cd, strp, & ubicom32_cgen_opval_acc_names, & fields->f_FPD64);
+      break;
     case UBICOM32_OPERAND_IMM16_1 :
       errmsg = cgen_parse_signed_integer (cd, strp, UBICOM32_OPERAND_IMM16_1, (long *) (& fields->f_imm16_1));
       break;

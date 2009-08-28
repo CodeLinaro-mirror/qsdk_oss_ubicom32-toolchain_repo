@@ -23,7 +23,7 @@ typedef enum insn_opmoveai {
 
 /* Enum declaration for insn format enums.  */
 typedef enum insn_op1 {
-  OP_X0, OP_UNUSED_01, OP_X2, OP_UNUSED_03
+  OP_X0, OP_UNUSED_01, OP_X2, OP_FPU
  , OP_BSET, OP_BCLR, OP_DSP, OP_UNUSED_07
  , OP_AND_2, OP_AND_4, OP_OR_2, OP_OR_4
  , OP_XOR_2, OP_XOR_4, OP_ADD_2, OP_ADD_4
@@ -69,6 +69,18 @@ typedef enum insn_dsp_subop {
  , OPDSP_UNUSED_1C, OPDSP_UNUSED_1D, OPDSP_UNUSED_1E, OPDSP_UNUSED_1F
 } INSN_DSP_SUBOP;
 
+/* Enum declaration for insn FPU opcode ext enums.  */
+typedef enum insn_fpu_subop {
+  OPFPU_FADDS, OPFPU_FSUBS, OPFPU_FMULS, OPFPU_FDIVS
+ , OPFPU_FI2D, OPFPU_FS2D, OPFPU_FS2L, OPFPU_FSQRTS
+ , OPFPU_FNEGS, OPFPU_FABSS, OPFPU_FI2S, OPFPU_FS2I
+ , OPFPU_FCMPS, OPFPU_UNUSED_0D, OPFPU_UNUSED_0E, OPFPU_UNUSED_0F
+ , OPFPU_FADDD, OPFPU_FSUBD, OPFPU_FMULD, OPFPU_FDIVD
+ , OPFPU_FL2S, OPFPU_FD2S, OPFPU_FD2I, OPFPU_FSQRTD
+ , OPFPU_FNEGD, OPFPU_FABSD, OPFPU_FL2D, OPFPU_FD2L
+ , OPFPU_FCMPD, OPFPU_UNUSED_1D, OPFPU_UNUSED_1E, OPFPU_UNUSED_1F
+} INSN_FPU_SUBOP;
+
 /* Enum declaration for .  */
 typedef enum data_names {
   H_DR_D0, H_DR_D1, H_DR_D2, H_DR_D3
@@ -86,8 +98,19 @@ typedef enum addr_names {
 
 /* Enum declaration for .  */
 typedef enum acc_names {
-  ACC_LOS_ACC0, ACC_LOS_ACC1
+  ACCS_ACC0, ACCS_ACC1
 } ACC_NAMES;
+
+/* Enum declaration for .  */
+typedef enum acc_lo_names {
+  ACC_LOS_ACC0_LO, ACC_LOS_ACC0_HI, ACC_LOS_ACC1_LO, ACC_LOS_ACC1_HI
+} ACC_LO_NAMES;
+
+/* Enum declaration for .  */
+typedef enum data_names_even {
+  H_DR_EVEN_D0, H_DR_EVEN_D2, H_DR_EVEN_D4, H_DR_EVEN_D6
+ , H_DR_EVEN_D8, H_DR_EVEN_D10, H_DR_EVEN_D12, H_DR_EVEN_D14
+} DATA_NAMES_EVEN;
 
 /* Enum declaration for .  */
 typedef enum spad_names {
