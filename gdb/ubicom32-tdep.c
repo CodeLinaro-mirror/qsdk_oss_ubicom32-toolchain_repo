@@ -2448,11 +2448,11 @@ struct ubicom32_reg ubicom32v3_ver5_regs[] = {
   /* Stack pointer.  */
   { "sp", UBICOM32_SP_REGNUM, 4, &builtin_type_int32, UBICOM32_SP_REGADDR, 0 },
   /* High 16 bits of multiply accumulator.  */
-  { "mac_hi", 24, 4, &builtin_type_int32, 0xa0, REG_HIDESOME },
+  { "mac_hi", 24, 4, &builtin_type_int32, 0xa0, 0},
   /* Low 32 bits of multiply accumulator.  */
-  { "mac_lo", 25, 4, &builtin_type_int32, 0xa4, REG_HIDESOME },
+  { "mac_lo", 25, 4, &builtin_type_int32, 0xa4, 0 },
   /* Rounded and clipped S16.15 image of multiply accumulator.  */
-  { "mac_rc16", 26, 4, &builtin_type_int32, 0xa8, REG_HIDESOME | REG_RDONLY },
+  { "mac_rc16", 26, 4, &builtin_type_int32, 0xa8, REG_RDONLY },
   /* 3rd source operand.  */
   { "source_3", 27, 4, &builtin_type_uint32, 0xac, 0 },
   /* Current thread's execution count. */
@@ -2861,7 +2861,7 @@ ubicom32_posix_frame_chain_valid (struct frame_info *fi)
 /* Return the name of register number NUM, or null if no such register
    exists in the current architecture.  */
 static const char *
-machine_register_name (int num)
+machine_register_name (struct gdbarch *gdbarch, int num)
 {
   struct ubicom32_reg *reg;
 
@@ -3094,7 +3094,7 @@ ubicom32_arch_init_common(const struct gdbarch_info *info, const char *name, enu
 
   set_gdbarch_num_pseudo_regs (gdbarch, 0);
 
-  set_gdbarch_register_name (gdbarch, (gdbarch_register_name_ftype *)machine_register_name);
+  set_gdbarch_register_name (gdbarch, machine_register_name);
   set_gdbarch_register_type (gdbarch, machine_register_type);
   set_gdbarch_print_registers_info (gdbarch, machine_do_registers_info);
 
