@@ -307,7 +307,7 @@ ubicom32_cgen_print_operand (CGEN_CPU_DESC cd,
       print_keyword (cd, info, & ubicom32_cgen_opval_acc_lo_names, fields->f_FPS2_reg32, 0);
       break;
     case UBICOM32_OPERAND_FPU_32_S2_DATA_REG :
-      print_keyword (cd, info, & ubicom32_cgen_opval_data_names_even, fields->f_FPS2_reg32, 0);
+      print_keyword (cd, info, & ubicom32_cgen_opval_data_names, fields->f_FPS2_reg32, 0);
       break;
     case UBICOM32_OPERAND_FPU_32_DEST_REG :
       print_keyword (cd, info, & ubicom32_cgen_opval_acc_lo_names, fields->f_FPD32, 0);

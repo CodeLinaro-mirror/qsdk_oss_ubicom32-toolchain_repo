@@ -431,7 +431,7 @@ const CGEN_HW_ENTRY ubicom32_cgen_hw_table[] =
   { "h-DSP-S2-Acc-reg-addsub", HW_H_DSP_S2_ACC_REG_ADDSUB, CGEN_ASM_KEYWORD, (PTR) & ubicom32_cgen_opval_acc_names, { 0|A(VIRTUAL), { { { (1<<MACH_UBICOM32DSP)|(1<<MACH_UBICOM32_VER4), 0 } } } } },
   { "h-FPU-acc-64", HW_H_FPU_ACC_64, CGEN_ASM_KEYWORD, (PTR) & ubicom32_cgen_opval_acc_names, { 0|A(VIRTUAL), { { { (1<<MACH_UBICOM32_VER5), 0 } } } } },
   { "h-FPU-acc-32", HW_H_FPU_ACC_32, CGEN_ASM_KEYWORD, (PTR) & ubicom32_cgen_opval_acc_lo_names, { 0|A(VIRTUAL), { { { (1<<MACH_UBICOM32_VER5), 0 } } } } },
-  { "h-FPU-data-reg-32", HW_H_FPU_DATA_REG_32, CGEN_ASM_KEYWORD, (PTR) & ubicom32_cgen_opval_data_names_even, { 0|A(VIRTUAL), { { { (1<<MACH_UBICOM32_VER5), 0 } } } } },
+  { "h-FPU-data-reg-32", HW_H_FPU_DATA_REG_32, CGEN_ASM_KEYWORD, (PTR) & ubicom32_cgen_opval_data_names, { 0|A(VIRTUAL), { { { (1<<MACH_UBICOM32_VER5), 0 } } } } },
   { "h-FPU-data-reg-64", HW_H_FPU_DATA_REG_64, CGEN_ASM_KEYWORD, (PTR) & ubicom32_cgen_opval_data_names_even, { 0|A(VIRTUAL), { { { (1<<MACH_UBICOM32_VER5), 0 } } } } },
   { "h-sp", HW_H_SP, CGEN_ASM_KEYWORD, (PTR) & ubicom32_cgen_opval_spad_names, { 0|A(VIRTUAL), { { { (1<<MACH_BASE), 0 } } } } },
   { 0, 0, CGEN_ASM_NONE, 0, { 0, { { { (1<<MACH_BASE), 0 } } } } }
@@ -1084,6 +1084,566 @@ static const CGEN_IBASE ubicom32_cgen_insn_table[MAX_INSNS] =
      A `num' value of zero is thus invalid.
      Also, the special `invalid' insn resides here.  */
   { 0, 0, 0, 0, { 0, { { { (1<<MACH_BASE), 0 } } } } },
+/* fcmps ${s1-direct-addr},${fpu-32-S2-acc-reg} */
+  {
+    UBICOM32_INSN_FCMPS_ACC_S1_DIRECT, "fcmps_acc-s1-direct", "fcmps", 32,
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+  },
+/* fcmps #${s1-imm8},${fpu-32-S2-acc-reg} */
+  {
+    UBICOM32_INSN_FCMPS_ACC_S1_IMMEDIATE, "fcmps_acc-s1-immediate", "fcmps", 32,
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+  },
+/* fcmps (${s1-An},${s1-r}),${fpu-32-S2-acc-reg} */
+  {
+    UBICOM32_INSN_FCMPS_ACC_S1_INDIRECT_WITH_INDEX_4, "fcmps_acc-s1-indirect-with-index-4", "fcmps", 32,
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+  },
+/* fcmps ${s1-imm7-4}(${s1-An}),${fpu-32-S2-acc-reg} */
+  {
+    UBICOM32_INSN_FCMPS_ACC_S1_INDIRECT_WITH_OFFSET_4, "fcmps_acc-s1-indirect-with-offset-4", "fcmps", 32,
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+  },
+/* fcmps (${s1-An}),${fpu-32-S2-acc-reg} */
+  {
+    UBICOM32_INSN_FCMPS_ACC_S1_INDIRECT_4, "fcmps_acc-s1-indirect-4", "fcmps", 32,
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+  },
+/* fcmps (${s1-An})${s1-i4-4}++,${fpu-32-S2-acc-reg} */
+  {
+    UBICOM32_INSN_FCMPS_ACC_S1_INDIRECT_WITH_POST_INCREMENT_4, "fcmps_acc-s1-indirect-with-post-increment-4", "fcmps", 32,
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+  },
+/* fcmps ${s1-i4-4}(${s1-An})++,${fpu-32-S2-acc-reg} */
+  {
+    UBICOM32_INSN_FCMPS_ACC_S1_INDIRECT_WITH_PRE_INCREMENT_4, "fcmps_acc-s1-indirect-with-pre-increment-4", "fcmps", 32,
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+  },
+/* fcmps ${s1-direct-addr},${fpu-32-S2-data-reg} */
+  {
+    UBICOM32_INSN_FCMPS_DATA_S1_DIRECT, "fcmps_data-s1-direct", "fcmps", 32,
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+  },
+/* fcmps #${s1-imm8},${fpu-32-S2-data-reg} */
+  {
+    UBICOM32_INSN_FCMPS_DATA_S1_IMMEDIATE, "fcmps_data-s1-immediate", "fcmps", 32,
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+  },
+/* fcmps (${s1-An},${s1-r}),${fpu-32-S2-data-reg} */
+  {
+    UBICOM32_INSN_FCMPS_DATA_S1_INDIRECT_WITH_INDEX_4, "fcmps_data-s1-indirect-with-index-4", "fcmps", 32,
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+  },
+/* fcmps ${s1-imm7-4}(${s1-An}),${fpu-32-S2-data-reg} */
+  {
+    UBICOM32_INSN_FCMPS_DATA_S1_INDIRECT_WITH_OFFSET_4, "fcmps_data-s1-indirect-with-offset-4", "fcmps", 32,
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+  },
+/* fcmps (${s1-An}),${fpu-32-S2-data-reg} */
+  {
+    UBICOM32_INSN_FCMPS_DATA_S1_INDIRECT_4, "fcmps_data-s1-indirect-4", "fcmps", 32,
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+  },
+/* fcmps (${s1-An})${s1-i4-4}++,${fpu-32-S2-data-reg} */
+  {
+    UBICOM32_INSN_FCMPS_DATA_S1_INDIRECT_WITH_POST_INCREMENT_4, "fcmps_data-s1-indirect-with-post-increment-4", "fcmps", 32,
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+  },
+/* fcmps ${s1-i4-4}(${s1-An})++,${fpu-32-S2-data-reg} */
+  {
+    UBICOM32_INSN_FCMPS_DATA_S1_INDIRECT_WITH_PRE_INCREMENT_4, "fcmps_data-s1-indirect-with-pre-increment-4", "fcmps", 32,
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+  },
+/* fs2l ${fpu-64-dest-reg},${s1-direct-addr} */
+  {
+    UBICOM32_INSN_FS2L_S1_DIRECT, "fs2l-s1-direct", "fs2l", 32,
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+  },
+/* fs2l ${fpu-64-dest-reg},#${s1-imm8} */
+  {
+    UBICOM32_INSN_FS2L_S1_IMMEDIATE, "fs2l-s1-immediate", "fs2l", 32,
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+  },
+/* fs2l ${fpu-64-dest-reg},(${s1-An},${s1-r}) */
+  {
+    UBICOM32_INSN_FS2L_S1_INDIRECT_WITH_INDEX_4, "fs2l-s1-indirect-with-index-4", "fs2l", 32,
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+  },
+/* fs2l ${fpu-64-dest-reg},${s1-imm7-4}(${s1-An}) */
+  {
+    UBICOM32_INSN_FS2L_S1_INDIRECT_WITH_OFFSET_4, "fs2l-s1-indirect-with-offset-4", "fs2l", 32,
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+  },
+/* fs2l ${fpu-64-dest-reg},(${s1-An}) */
+  {
+    UBICOM32_INSN_FS2L_S1_INDIRECT_4, "fs2l-s1-indirect-4", "fs2l", 32,
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+  },
+/* fs2l ${fpu-64-dest-reg},(${s1-An})${s1-i4-4}++ */
+  {
+    UBICOM32_INSN_FS2L_S1_INDIRECT_WITH_POST_INCREMENT_4, "fs2l-s1-indirect-with-post-increment-4", "fs2l", 32,
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+  },
+/* fs2l ${fpu-64-dest-reg},${s1-i4-4}(${s1-An})++ */
+  {
+    UBICOM32_INSN_FS2L_S1_INDIRECT_WITH_PRE_INCREMENT_4, "fs2l-s1-indirect-with-pre-increment-4", "fs2l", 32,
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+  },
+/* fs2i ${fpu-32-dest-reg},${s1-direct-addr} */
+  {
+    UBICOM32_INSN_FS2I_S1_DIRECT, "fs2i-s1-direct", "fs2i", 32,
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+  },
+/* fs2i ${fpu-32-dest-reg},#${s1-imm8} */
+  {
+    UBICOM32_INSN_FS2I_S1_IMMEDIATE, "fs2i-s1-immediate", "fs2i", 32,
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+  },
+/* fs2i ${fpu-32-dest-reg},(${s1-An},${s1-r}) */
+  {
+    UBICOM32_INSN_FS2I_S1_INDIRECT_WITH_INDEX_4, "fs2i-s1-indirect-with-index-4", "fs2i", 32,
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+  },
+/* fs2i ${fpu-32-dest-reg},${s1-imm7-4}(${s1-An}) */
+  {
+    UBICOM32_INSN_FS2I_S1_INDIRECT_WITH_OFFSET_4, "fs2i-s1-indirect-with-offset-4", "fs2i", 32,
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+  },
+/* fs2i ${fpu-32-dest-reg},(${s1-An}) */
+  {
+    UBICOM32_INSN_FS2I_S1_INDIRECT_4, "fs2i-s1-indirect-4", "fs2i", 32,
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+  },
+/* fs2i ${fpu-32-dest-reg},(${s1-An})${s1-i4-4}++ */
+  {
+    UBICOM32_INSN_FS2I_S1_INDIRECT_WITH_POST_INCREMENT_4, "fs2i-s1-indirect-with-post-increment-4", "fs2i", 32,
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+  },
+/* fs2i ${fpu-32-dest-reg},${s1-i4-4}(${s1-An})++ */
+  {
+    UBICOM32_INSN_FS2I_S1_INDIRECT_WITH_PRE_INCREMENT_4, "fs2i-s1-indirect-with-pre-increment-4", "fs2i", 32,
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+  },
+/* fs2d ${fpu-64-dest-reg},${s1-direct-addr} */
+  {
+    UBICOM32_INSN_FS2D_S1_DIRECT, "fs2d-s1-direct", "fs2d", 32,
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+  },
+/* fs2d ${fpu-64-dest-reg},#${s1-imm8} */
+  {
+    UBICOM32_INSN_FS2D_S1_IMMEDIATE, "fs2d-s1-immediate", "fs2d", 32,
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+  },
+/* fs2d ${fpu-64-dest-reg},(${s1-An},${s1-r}) */
+  {
+    UBICOM32_INSN_FS2D_S1_INDIRECT_WITH_INDEX_4, "fs2d-s1-indirect-with-index-4", "fs2d", 32,
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+  },
+/* fs2d ${fpu-64-dest-reg},${s1-imm7-4}(${s1-An}) */
+  {
+    UBICOM32_INSN_FS2D_S1_INDIRECT_WITH_OFFSET_4, "fs2d-s1-indirect-with-offset-4", "fs2d", 32,
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+  },
+/* fs2d ${fpu-64-dest-reg},(${s1-An}) */
+  {
+    UBICOM32_INSN_FS2D_S1_INDIRECT_4, "fs2d-s1-indirect-4", "fs2d", 32,
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+  },
+/* fs2d ${fpu-64-dest-reg},(${s1-An})${s1-i4-4}++ */
+  {
+    UBICOM32_INSN_FS2D_S1_INDIRECT_WITH_POST_INCREMENT_4, "fs2d-s1-indirect-with-post-increment-4", "fs2d", 32,
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+  },
+/* fs2d ${fpu-64-dest-reg},${s1-i4-4}(${s1-An})++ */
+  {
+    UBICOM32_INSN_FS2D_S1_INDIRECT_WITH_PRE_INCREMENT_4, "fs2d-s1-indirect-with-pre-increment-4", "fs2d", 32,
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+  },
+/* fi2d ${fpu-64-dest-reg},${s1-direct-addr} */
+  {
+    UBICOM32_INSN_FI2D_S1_DIRECT, "fi2d-s1-direct", "fi2d", 32,
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+  },
+/* fi2d ${fpu-64-dest-reg},#${s1-imm8} */
+  {
+    UBICOM32_INSN_FI2D_S1_IMMEDIATE, "fi2d-s1-immediate", "fi2d", 32,
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+  },
+/* fi2d ${fpu-64-dest-reg},(${s1-An},${s1-r}) */
+  {
+    UBICOM32_INSN_FI2D_S1_INDIRECT_WITH_INDEX_4, "fi2d-s1-indirect-with-index-4", "fi2d", 32,
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+  },
+/* fi2d ${fpu-64-dest-reg},${s1-imm7-4}(${s1-An}) */
+  {
+    UBICOM32_INSN_FI2D_S1_INDIRECT_WITH_OFFSET_4, "fi2d-s1-indirect-with-offset-4", "fi2d", 32,
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+  },
+/* fi2d ${fpu-64-dest-reg},(${s1-An}) */
+  {
+    UBICOM32_INSN_FI2D_S1_INDIRECT_4, "fi2d-s1-indirect-4", "fi2d", 32,
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+  },
+/* fi2d ${fpu-64-dest-reg},(${s1-An})${s1-i4-4}++ */
+  {
+    UBICOM32_INSN_FI2D_S1_INDIRECT_WITH_POST_INCREMENT_4, "fi2d-s1-indirect-with-post-increment-4", "fi2d", 32,
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+  },
+/* fi2d ${fpu-64-dest-reg},${s1-i4-4}(${s1-An})++ */
+  {
+    UBICOM32_INSN_FI2D_S1_INDIRECT_WITH_PRE_INCREMENT_4, "fi2d-s1-indirect-with-pre-increment-4", "fi2d", 32,
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+  },
+/* fi2s ${fpu-32-dest-reg},${s1-direct-addr} */
+  {
+    UBICOM32_INSN_FI2S_S1_DIRECT, "fi2s-s1-direct", "fi2s", 32,
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+  },
+/* fi2s ${fpu-32-dest-reg},#${s1-imm8} */
+  {
+    UBICOM32_INSN_FI2S_S1_IMMEDIATE, "fi2s-s1-immediate", "fi2s", 32,
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+  },
+/* fi2s ${fpu-32-dest-reg},(${s1-An},${s1-r}) */
+  {
+    UBICOM32_INSN_FI2S_S1_INDIRECT_WITH_INDEX_4, "fi2s-s1-indirect-with-index-4", "fi2s", 32,
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+  },
+/* fi2s ${fpu-32-dest-reg},${s1-imm7-4}(${s1-An}) */
+  {
+    UBICOM32_INSN_FI2S_S1_INDIRECT_WITH_OFFSET_4, "fi2s-s1-indirect-with-offset-4", "fi2s", 32,
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+  },
+/* fi2s ${fpu-32-dest-reg},(${s1-An}) */
+  {
+    UBICOM32_INSN_FI2S_S1_INDIRECT_4, "fi2s-s1-indirect-4", "fi2s", 32,
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+  },
+/* fi2s ${fpu-32-dest-reg},(${s1-An})${s1-i4-4}++ */
+  {
+    UBICOM32_INSN_FI2S_S1_INDIRECT_WITH_POST_INCREMENT_4, "fi2s-s1-indirect-with-post-increment-4", "fi2s", 32,
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+  },
+/* fi2s ${fpu-32-dest-reg},${s1-i4-4}(${s1-An})++ */
+  {
+    UBICOM32_INSN_FI2S_S1_INDIRECT_WITH_PRE_INCREMENT_4, "fi2s-s1-indirect-with-pre-increment-4", "fi2s", 32,
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+  },
+/* fabss ${fpu-32-dest-reg},${s1-direct-addr} */
+  {
+    UBICOM32_INSN_FABSS_S1_DIRECT, "fabss-s1-direct", "fabss", 32,
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+  },
+/* fabss ${fpu-32-dest-reg},#${s1-imm8} */
+  {
+    UBICOM32_INSN_FABSS_S1_IMMEDIATE, "fabss-s1-immediate", "fabss", 32,
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+  },
+/* fabss ${fpu-32-dest-reg},(${s1-An},${s1-r}) */
+  {
+    UBICOM32_INSN_FABSS_S1_INDIRECT_WITH_INDEX_4, "fabss-s1-indirect-with-index-4", "fabss", 32,
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+  },
+/* fabss ${fpu-32-dest-reg},${s1-imm7-4}(${s1-An}) */
+  {
+    UBICOM32_INSN_FABSS_S1_INDIRECT_WITH_OFFSET_4, "fabss-s1-indirect-with-offset-4", "fabss", 32,
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+  },
+/* fabss ${fpu-32-dest-reg},(${s1-An}) */
+  {
+    UBICOM32_INSN_FABSS_S1_INDIRECT_4, "fabss-s1-indirect-4", "fabss", 32,
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+  },
+/* fabss ${fpu-32-dest-reg},(${s1-An})${s1-i4-4}++ */
+  {
+    UBICOM32_INSN_FABSS_S1_INDIRECT_WITH_POST_INCREMENT_4, "fabss-s1-indirect-with-post-increment-4", "fabss", 32,
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+  },
+/* fabss ${fpu-32-dest-reg},${s1-i4-4}(${s1-An})++ */
+  {
+    UBICOM32_INSN_FABSS_S1_INDIRECT_WITH_PRE_INCREMENT_4, "fabss-s1-indirect-with-pre-increment-4", "fabss", 32,
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+  },
+/* fnegs ${fpu-32-dest-reg},${s1-direct-addr} */
+  {
+    UBICOM32_INSN_FNEGS_S1_DIRECT, "fnegs-s1-direct", "fnegs", 32,
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+  },
+/* fnegs ${fpu-32-dest-reg},#${s1-imm8} */
+  {
+    UBICOM32_INSN_FNEGS_S1_IMMEDIATE, "fnegs-s1-immediate", "fnegs", 32,
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+  },
+/* fnegs ${fpu-32-dest-reg},(${s1-An},${s1-r}) */
+  {
+    UBICOM32_INSN_FNEGS_S1_INDIRECT_WITH_INDEX_4, "fnegs-s1-indirect-with-index-4", "fnegs", 32,
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+  },
+/* fnegs ${fpu-32-dest-reg},${s1-imm7-4}(${s1-An}) */
+  {
+    UBICOM32_INSN_FNEGS_S1_INDIRECT_WITH_OFFSET_4, "fnegs-s1-indirect-with-offset-4", "fnegs", 32,
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+  },
+/* fnegs ${fpu-32-dest-reg},(${s1-An}) */
+  {
+    UBICOM32_INSN_FNEGS_S1_INDIRECT_4, "fnegs-s1-indirect-4", "fnegs", 32,
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+  },
+/* fnegs ${fpu-32-dest-reg},(${s1-An})${s1-i4-4}++ */
+  {
+    UBICOM32_INSN_FNEGS_S1_INDIRECT_WITH_POST_INCREMENT_4, "fnegs-s1-indirect-with-post-increment-4", "fnegs", 32,
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+  },
+/* fnegs ${fpu-32-dest-reg},${s1-i4-4}(${s1-An})++ */
+  {
+    UBICOM32_INSN_FNEGS_S1_INDIRECT_WITH_PRE_INCREMENT_4, "fnegs-s1-indirect-with-pre-increment-4", "fnegs", 32,
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+  },
+/* fsqrts ${fpu-32-dest-reg},${s1-direct-addr} */
+  {
+    UBICOM32_INSN_FSQRTS_S1_DIRECT, "fsqrts-s1-direct", "fsqrts", 32,
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+  },
+/* fsqrts ${fpu-32-dest-reg},#${s1-imm8} */
+  {
+    UBICOM32_INSN_FSQRTS_S1_IMMEDIATE, "fsqrts-s1-immediate", "fsqrts", 32,
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+  },
+/* fsqrts ${fpu-32-dest-reg},(${s1-An},${s1-r}) */
+  {
+    UBICOM32_INSN_FSQRTS_S1_INDIRECT_WITH_INDEX_4, "fsqrts-s1-indirect-with-index-4", "fsqrts", 32,
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+  },
+/* fsqrts ${fpu-32-dest-reg},${s1-imm7-4}(${s1-An}) */
+  {
+    UBICOM32_INSN_FSQRTS_S1_INDIRECT_WITH_OFFSET_4, "fsqrts-s1-indirect-with-offset-4", "fsqrts", 32,
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+  },
+/* fsqrts ${fpu-32-dest-reg},(${s1-An}) */
+  {
+    UBICOM32_INSN_FSQRTS_S1_INDIRECT_4, "fsqrts-s1-indirect-4", "fsqrts", 32,
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+  },
+/* fsqrts ${fpu-32-dest-reg},(${s1-An})${s1-i4-4}++ */
+  {
+    UBICOM32_INSN_FSQRTS_S1_INDIRECT_WITH_POST_INCREMENT_4, "fsqrts-s1-indirect-with-post-increment-4", "fsqrts", 32,
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+  },
+/* fsqrts ${fpu-32-dest-reg},${s1-i4-4}(${s1-An})++ */
+  {
+    UBICOM32_INSN_FSQRTS_S1_INDIRECT_WITH_PRE_INCREMENT_4, "fsqrts-s1-indirect-with-pre-increment-4", "fsqrts", 32,
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+  },
+/* fdivs ${fpu-32-dest-reg},${s1-direct-addr},${fpu-32-S2-acc-reg} */
+  {
+    UBICOM32_INSN_FDIVS_ACC_S1_DIRECT, "fdivs_acc-s1-direct", "fdivs", 32,
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+  },
+/* fdivs ${fpu-32-dest-reg},#${s1-imm8},${fpu-32-S2-acc-reg} */
+  {
+    UBICOM32_INSN_FDIVS_ACC_S1_IMMEDIATE, "fdivs_acc-s1-immediate", "fdivs", 32,
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+  },
+/* fdivs ${fpu-32-dest-reg},(${s1-An},${s1-r}),${fpu-32-S2-acc-reg} */
+  {
+    UBICOM32_INSN_FDIVS_ACC_S1_INDIRECT_WITH_INDEX_4, "fdivs_acc-s1-indirect-with-index-4", "fdivs", 32,
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+  },
+/* fdivs ${fpu-32-dest-reg},${s1-imm7-4}(${s1-An}),${fpu-32-S2-acc-reg} */
+  {
+    UBICOM32_INSN_FDIVS_ACC_S1_INDIRECT_WITH_OFFSET_4, "fdivs_acc-s1-indirect-with-offset-4", "fdivs", 32,
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+  },
+/* fdivs ${fpu-32-dest-reg},(${s1-An}),${fpu-32-S2-acc-reg} */
+  {
+    UBICOM32_INSN_FDIVS_ACC_S1_INDIRECT_4, "fdivs_acc-s1-indirect-4", "fdivs", 32,
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+  },
+/* fdivs ${fpu-32-dest-reg},(${s1-An})${s1-i4-4}++,${fpu-32-S2-acc-reg} */
+  {
+    UBICOM32_INSN_FDIVS_ACC_S1_INDIRECT_WITH_POST_INCREMENT_4, "fdivs_acc-s1-indirect-with-post-increment-4", "fdivs", 32,
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+  },
+/* fdivs ${fpu-32-dest-reg},${s1-i4-4}(${s1-An})++,${fpu-32-S2-acc-reg} */
+  {
+    UBICOM32_INSN_FDIVS_ACC_S1_INDIRECT_WITH_PRE_INCREMENT_4, "fdivs_acc-s1-indirect-with-pre-increment-4", "fdivs", 32,
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+  },
+/* fdivs ${fpu-32-dest-reg},${s1-direct-addr},${fpu-32-S2-data-reg} */
+  {
+    UBICOM32_INSN_FDIVS_DATA_S1_DIRECT, "fdivs_data-s1-direct", "fdivs", 32,
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+  },
+/* fdivs ${fpu-32-dest-reg},#${s1-imm8},${fpu-32-S2-data-reg} */
+  {
+    UBICOM32_INSN_FDIVS_DATA_S1_IMMEDIATE, "fdivs_data-s1-immediate", "fdivs", 32,
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+  },
+/* fdivs ${fpu-32-dest-reg},(${s1-An},${s1-r}),${fpu-32-S2-data-reg} */
+  {
+    UBICOM32_INSN_FDIVS_DATA_S1_INDIRECT_WITH_INDEX_4, "fdivs_data-s1-indirect-with-index-4", "fdivs", 32,
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+  },
+/* fdivs ${fpu-32-dest-reg},${s1-imm7-4}(${s1-An}),${fpu-32-S2-data-reg} */
+  {
+    UBICOM32_INSN_FDIVS_DATA_S1_INDIRECT_WITH_OFFSET_4, "fdivs_data-s1-indirect-with-offset-4", "fdivs", 32,
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+  },
+/* fdivs ${fpu-32-dest-reg},(${s1-An}),${fpu-32-S2-data-reg} */
+  {
+    UBICOM32_INSN_FDIVS_DATA_S1_INDIRECT_4, "fdivs_data-s1-indirect-4", "fdivs", 32,
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+  },
+/* fdivs ${fpu-32-dest-reg},(${s1-An})${s1-i4-4}++,${fpu-32-S2-data-reg} */
+  {
+    UBICOM32_INSN_FDIVS_DATA_S1_INDIRECT_WITH_POST_INCREMENT_4, "fdivs_data-s1-indirect-with-post-increment-4", "fdivs", 32,
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+  },
+/* fdivs ${fpu-32-dest-reg},${s1-i4-4}(${s1-An})++,${fpu-32-S2-data-reg} */
+  {
+    UBICOM32_INSN_FDIVS_DATA_S1_INDIRECT_WITH_PRE_INCREMENT_4, "fdivs_data-s1-indirect-with-pre-increment-4", "fdivs", 32,
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+  },
+/* fmuls ${fpu-32-dest-reg},${s1-direct-addr},${fpu-32-S2-acc-reg} */
+  {
+    UBICOM32_INSN_FMULS_ACC_S1_DIRECT, "fmuls_acc-s1-direct", "fmuls", 32,
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+  },
+/* fmuls ${fpu-32-dest-reg},#${s1-imm8},${fpu-32-S2-acc-reg} */
+  {
+    UBICOM32_INSN_FMULS_ACC_S1_IMMEDIATE, "fmuls_acc-s1-immediate", "fmuls", 32,
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+  },
+/* fmuls ${fpu-32-dest-reg},(${s1-An},${s1-r}),${fpu-32-S2-acc-reg} */
+  {
+    UBICOM32_INSN_FMULS_ACC_S1_INDIRECT_WITH_INDEX_4, "fmuls_acc-s1-indirect-with-index-4", "fmuls", 32,
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+  },
+/* fmuls ${fpu-32-dest-reg},${s1-imm7-4}(${s1-An}),${fpu-32-S2-acc-reg} */
+  {
+    UBICOM32_INSN_FMULS_ACC_S1_INDIRECT_WITH_OFFSET_4, "fmuls_acc-s1-indirect-with-offset-4", "fmuls", 32,
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+  },
+/* fmuls ${fpu-32-dest-reg},(${s1-An}),${fpu-32-S2-acc-reg} */
+  {
+    UBICOM32_INSN_FMULS_ACC_S1_INDIRECT_4, "fmuls_acc-s1-indirect-4", "fmuls", 32,
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+  },
+/* fmuls ${fpu-32-dest-reg},(${s1-An})${s1-i4-4}++,${fpu-32-S2-acc-reg} */
+  {
+    UBICOM32_INSN_FMULS_ACC_S1_INDIRECT_WITH_POST_INCREMENT_4, "fmuls_acc-s1-indirect-with-post-increment-4", "fmuls", 32,
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+  },
+/* fmuls ${fpu-32-dest-reg},${s1-i4-4}(${s1-An})++,${fpu-32-S2-acc-reg} */
+  {
+    UBICOM32_INSN_FMULS_ACC_S1_INDIRECT_WITH_PRE_INCREMENT_4, "fmuls_acc-s1-indirect-with-pre-increment-4", "fmuls", 32,
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+  },
+/* fmuls ${fpu-32-dest-reg},${s1-direct-addr},${fpu-32-S2-data-reg} */
+  {
+    UBICOM32_INSN_FMULS_DATA_S1_DIRECT, "fmuls_data-s1-direct", "fmuls", 32,
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+  },
+/* fmuls ${fpu-32-dest-reg},#${s1-imm8},${fpu-32-S2-data-reg} */
+  {
+    UBICOM32_INSN_FMULS_DATA_S1_IMMEDIATE, "fmuls_data-s1-immediate", "fmuls", 32,
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+  },
+/* fmuls ${fpu-32-dest-reg},(${s1-An},${s1-r}),${fpu-32-S2-data-reg} */
+  {
+    UBICOM32_INSN_FMULS_DATA_S1_INDIRECT_WITH_INDEX_4, "fmuls_data-s1-indirect-with-index-4", "fmuls", 32,
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+  },
+/* fmuls ${fpu-32-dest-reg},${s1-imm7-4}(${s1-An}),${fpu-32-S2-data-reg} */
+  {
+    UBICOM32_INSN_FMULS_DATA_S1_INDIRECT_WITH_OFFSET_4, "fmuls_data-s1-indirect-with-offset-4", "fmuls", 32,
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+  },
+/* fmuls ${fpu-32-dest-reg},(${s1-An}),${fpu-32-S2-data-reg} */
+  {
+    UBICOM32_INSN_FMULS_DATA_S1_INDIRECT_4, "fmuls_data-s1-indirect-4", "fmuls", 32,
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+  },
+/* fmuls ${fpu-32-dest-reg},(${s1-An})${s1-i4-4}++,${fpu-32-S2-data-reg} */
+  {
+    UBICOM32_INSN_FMULS_DATA_S1_INDIRECT_WITH_POST_INCREMENT_4, "fmuls_data-s1-indirect-with-post-increment-4", "fmuls", 32,
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+  },
+/* fmuls ${fpu-32-dest-reg},${s1-i4-4}(${s1-An})++,${fpu-32-S2-data-reg} */
+  {
+    UBICOM32_INSN_FMULS_DATA_S1_INDIRECT_WITH_PRE_INCREMENT_4, "fmuls_data-s1-indirect-with-pre-increment-4", "fmuls", 32,
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+  },
+/* fsubs ${fpu-32-dest-reg},${s1-direct-addr},${fpu-32-S2-acc-reg} */
+  {
+    UBICOM32_INSN_FSUBS_ACC_S1_DIRECT, "fsubs_acc-s1-direct", "fsubs", 32,
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+  },
+/* fsubs ${fpu-32-dest-reg},#${s1-imm8},${fpu-32-S2-acc-reg} */
+  {
+    UBICOM32_INSN_FSUBS_ACC_S1_IMMEDIATE, "fsubs_acc-s1-immediate", "fsubs", 32,
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+  },
+/* fsubs ${fpu-32-dest-reg},(${s1-An},${s1-r}),${fpu-32-S2-acc-reg} */
+  {
+    UBICOM32_INSN_FSUBS_ACC_S1_INDIRECT_WITH_INDEX_4, "fsubs_acc-s1-indirect-with-index-4", "fsubs", 32,
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+  },
+/* fsubs ${fpu-32-dest-reg},${s1-imm7-4}(${s1-An}),${fpu-32-S2-acc-reg} */
+  {
+    UBICOM32_INSN_FSUBS_ACC_S1_INDIRECT_WITH_OFFSET_4, "fsubs_acc-s1-indirect-with-offset-4", "fsubs", 32,
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+  },
+/* fsubs ${fpu-32-dest-reg},(${s1-An}),${fpu-32-S2-acc-reg} */
+  {
+    UBICOM32_INSN_FSUBS_ACC_S1_INDIRECT_4, "fsubs_acc-s1-indirect-4", "fsubs", 32,
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+  },
+/* fsubs ${fpu-32-dest-reg},(${s1-An})${s1-i4-4}++,${fpu-32-S2-acc-reg} */
+  {
+    UBICOM32_INSN_FSUBS_ACC_S1_INDIRECT_WITH_POST_INCREMENT_4, "fsubs_acc-s1-indirect-with-post-increment-4", "fsubs", 32,
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+  },
+/* fsubs ${fpu-32-dest-reg},${s1-i4-4}(${s1-An})++,${fpu-32-S2-acc-reg} */
+  {
+    UBICOM32_INSN_FSUBS_ACC_S1_INDIRECT_WITH_PRE_INCREMENT_4, "fsubs_acc-s1-indirect-with-pre-increment-4", "fsubs", 32,
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+  },
+/* fsubs ${fpu-32-dest-reg},${s1-direct-addr},${fpu-32-S2-data-reg} */
+  {
+    UBICOM32_INSN_FSUBS_DATA_S1_DIRECT, "fsubs_data-s1-direct", "fsubs", 32,
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+  },
+/* fsubs ${fpu-32-dest-reg},#${s1-imm8},${fpu-32-S2-data-reg} */
+  {
+    UBICOM32_INSN_FSUBS_DATA_S1_IMMEDIATE, "fsubs_data-s1-immediate", "fsubs", 32,
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+  },
+/* fsubs ${fpu-32-dest-reg},(${s1-An},${s1-r}),${fpu-32-S2-data-reg} */
+  {
+    UBICOM32_INSN_FSUBS_DATA_S1_INDIRECT_WITH_INDEX_4, "fsubs_data-s1-indirect-with-index-4", "fsubs", 32,
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+  },
+/* fsubs ${fpu-32-dest-reg},${s1-imm7-4}(${s1-An}),${fpu-32-S2-data-reg} */
+  {
+    UBICOM32_INSN_FSUBS_DATA_S1_INDIRECT_WITH_OFFSET_4, "fsubs_data-s1-indirect-with-offset-4", "fsubs", 32,
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+  },
+/* fsubs ${fpu-32-dest-reg},(${s1-An}),${fpu-32-S2-data-reg} */
+  {
+    UBICOM32_INSN_FSUBS_DATA_S1_INDIRECT_4, "fsubs_data-s1-indirect-4", "fsubs", 32,
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+  },
+/* fsubs ${fpu-32-dest-reg},(${s1-An})${s1-i4-4}++,${fpu-32-S2-data-reg} */
+  {
+    UBICOM32_INSN_FSUBS_DATA_S1_INDIRECT_WITH_POST_INCREMENT_4, "fsubs_data-s1-indirect-with-post-increment-4", "fsubs", 32,
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+  },
+/* fsubs ${fpu-32-dest-reg},${s1-i4-4}(${s1-An})++,${fpu-32-S2-data-reg} */
+  {
+    UBICOM32_INSN_FSUBS_DATA_S1_INDIRECT_WITH_PRE_INCREMENT_4, "fsubs_data-s1-indirect-with-pre-increment-4", "fsubs", 32,
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+  },
 /* fadds ${fpu-32-dest-reg},${s1-direct-addr},${fpu-32-S2-acc-reg} */
   {
     UBICOM32_INSN_FADDS_ACC_S1_DIRECT, "fadds_acc-s1-direct", "fadds", 32,
@@ -15897,6 +16457,166 @@ static const CGEN_IBASE ubicom32_cgen_insn_table[MAX_INSNS] =
 /* faddd ${fpu-64-dest-reg},${fpu-64-S1-acc-reg},${fpu-64-S2-acc-reg} */
   {
     UBICOM32_INSN_FADDD_ACC_ACC, "faddd_acc_acc", "faddd", 32,
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+  },
+/* fsubd ${fpu-64-dest-reg},${fpu-64-S1-data-reg},${fpu-64-S2-data-reg} */
+  {
+    UBICOM32_INSN_FSUBD_DATA_DATA, "fsubd_data_data", "fsubd", 32,
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+  },
+/* fsubd ${fpu-64-dest-reg},${fpu-64-S1-data-reg},${fpu-64-S2-acc-reg} */
+  {
+    UBICOM32_INSN_FSUBD_DATA_ACC, "fsubd_data_acc", "fsubd", 32,
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+  },
+/* fsubd ${fpu-64-dest-reg},${fpu-64-S1-acc-reg},${fpu-64-S2-data-reg} */
+  {
+    UBICOM32_INSN_FSUBD_ACC_DATA, "fsubd_acc_data", "fsubd", 32,
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+  },
+/* fsubd ${fpu-64-dest-reg},${fpu-64-S1-acc-reg},${fpu-64-S2-acc-reg} */
+  {
+    UBICOM32_INSN_FSUBD_ACC_ACC, "fsubd_acc_acc", "fsubd", 32,
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+  },
+/* fmuld ${fpu-64-dest-reg},${fpu-64-S1-data-reg},${fpu-64-S2-data-reg} */
+  {
+    UBICOM32_INSN_FMULD_DATA_DATA, "fmuld_data_data", "fmuld", 32,
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+  },
+/* fmuld ${fpu-64-dest-reg},${fpu-64-S1-data-reg},${fpu-64-S2-acc-reg} */
+  {
+    UBICOM32_INSN_FMULD_DATA_ACC, "fmuld_data_acc", "fmuld", 32,
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+  },
+/* fmuld ${fpu-64-dest-reg},${fpu-64-S1-acc-reg},${fpu-64-S2-data-reg} */
+  {
+    UBICOM32_INSN_FMULD_ACC_DATA, "fmuld_acc_data", "fmuld", 32,
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+  },
+/* fmuld ${fpu-64-dest-reg},${fpu-64-S1-acc-reg},${fpu-64-S2-acc-reg} */
+  {
+    UBICOM32_INSN_FMULD_ACC_ACC, "fmuld_acc_acc", "fmuld", 32,
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+  },
+/* fdivd ${fpu-64-dest-reg},${fpu-64-S1-data-reg},${fpu-64-S2-data-reg} */
+  {
+    UBICOM32_INSN_FDIVD_DATA_DATA, "fdivd_data_data", "fdivd", 32,
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+  },
+/* fdivd ${fpu-64-dest-reg},${fpu-64-S1-data-reg},${fpu-64-S2-acc-reg} */
+  {
+    UBICOM32_INSN_FDIVD_DATA_ACC, "fdivd_data_acc", "fdivd", 32,
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+  },
+/* fdivd ${fpu-64-dest-reg},${fpu-64-S1-acc-reg},${fpu-64-S2-data-reg} */
+  {
+    UBICOM32_INSN_FDIVD_ACC_DATA, "fdivd_acc_data", "fdivd", 32,
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+  },
+/* fdivd ${fpu-64-dest-reg},${fpu-64-S1-acc-reg},${fpu-64-S2-acc-reg} */
+  {
+    UBICOM32_INSN_FDIVD_ACC_ACC, "fdivd_acc_acc", "fdivd", 32,
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+  },
+/* fsqrtd ${fpu-64-dest-reg},${fpu-64-S1-data-reg} */
+  {
+    UBICOM32_INSN_FSQRTD_DATA, "fsqrtd_data", "fsqrtd", 32,
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+  },
+/* fsqrtd ${fpu-64-dest-reg},${fpu-64-S1-acc-reg} */
+  {
+    UBICOM32_INSN_FSQRTD_ACC, "fsqrtd_acc", "fsqrtd", 32,
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+  },
+/* fnegd ${fpu-64-dest-reg},${fpu-64-S1-data-reg} */
+  {
+    UBICOM32_INSN_FNEGD_DATA, "fnegd_data", "fnegd", 32,
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+  },
+/* fnegd ${fpu-64-dest-reg},${fpu-64-S1-acc-reg} */
+  {
+    UBICOM32_INSN_FNEGD_ACC, "fnegd_acc", "fnegd", 32,
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+  },
+/* fabsd ${fpu-64-dest-reg},${fpu-64-S1-data-reg} */
+  {
+    UBICOM32_INSN_FABSD_DATA, "fabsd_data", "fabsd", 32,
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+  },
+/* fabsd ${fpu-64-dest-reg},${fpu-64-S1-acc-reg} */
+  {
+    UBICOM32_INSN_FABSD_ACC, "fabsd_acc", "fabsd", 32,
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+  },
+/* fl2s ${fpu-32-dest-reg},${fpu-64-S1-data-reg} */
+  {
+    UBICOM32_INSN_FL2S_DATA, "fl2s_data", "fl2s", 32,
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+  },
+/* fl2s ${fpu-32-dest-reg},${fpu-64-S1-acc-reg} */
+  {
+    UBICOM32_INSN_FL2S_ACC, "fl2s_acc", "fl2s", 32,
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+  },
+/* fl2d ${fpu-64-dest-reg},${fpu-64-S1-data-reg} */
+  {
+    UBICOM32_INSN_FL2D_DATA, "fl2d_data", "fl2d", 32,
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+  },
+/* fl2d ${fpu-64-dest-reg},${fpu-64-S1-acc-reg} */
+  {
+    UBICOM32_INSN_FL2D_ACC, "fl2d_acc", "fl2d", 32,
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+  },
+/* fd2s ${fpu-32-dest-reg},${fpu-64-S1-data-reg} */
+  {
+    UBICOM32_INSN_FD2S_DATA, "fd2s_data", "fd2s", 32,
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+  },
+/* fd2s ${fpu-32-dest-reg},${fpu-64-S1-acc-reg} */
+  {
+    UBICOM32_INSN_FD2S_ACC, "fd2s_acc", "fd2s", 32,
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+  },
+/* fd2i ${fpu-32-dest-reg},${fpu-64-S1-data-reg} */
+  {
+    UBICOM32_INSN_FD2I_DATA, "fd2i_data", "fd2i", 32,
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+  },
+/* fd2i ${fpu-32-dest-reg},${fpu-64-S1-acc-reg} */
+  {
+    UBICOM32_INSN_FD2I_ACC, "fd2i_acc", "fd2i", 32,
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+  },
+/* fd2l ${fpu-64-dest-reg},${fpu-64-S1-data-reg} */
+  {
+    UBICOM32_INSN_FD2L_DATA, "fd2l_data", "fd2l", 32,
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+  },
+/* fd2l ${fpu-64-dest-reg},${fpu-64-S1-acc-reg} */
+  {
+    UBICOM32_INSN_FD2L_ACC, "fd2l_acc", "fd2l", 32,
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+  },
+/* fcmpd ${fpu-64-S1-data-reg},${fpu-64-S2-data-reg} */
+  {
+    UBICOM32_INSN_FCMPD_DATA_DATA, "fcmpd_data_data", "fcmpd", 32,
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+  },
+/* fcmpd ${fpu-64-S1-data-reg},${fpu-64-S2-acc-reg} */
+  {
+    UBICOM32_INSN_FCMPD_DATA_ACC, "fcmpd_data_acc", "fcmpd", 32,
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+  },
+/* fcmpd ${fpu-64-S1-acc-reg},${fpu-64-S2-acc-reg} */
+  {
+    UBICOM32_INSN_FCMPD_ACC_ACC, "fcmpd_acc_acc", "fcmpd", 32,
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+  },
+/* fcmpd ${fpu-64-S1-acc-reg},${fpu-64-S2-data-reg} */
+  {
+    UBICOM32_INSN_FCMPD_ACC_DATA, "fcmpd_acc_data", "fcmpd", 32,
     { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
   },
 /* __unused__00_11 */

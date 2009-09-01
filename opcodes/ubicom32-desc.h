@@ -401,7 +401,7 @@ extern CGEN_KEYWORD ubicom32_cgen_opval_acc_names;
 extern CGEN_KEYWORD ubicom32_cgen_opval_acc_names;
 extern CGEN_KEYWORD ubicom32_cgen_opval_acc_names;
 extern CGEN_KEYWORD ubicom32_cgen_opval_acc_lo_names;
-extern CGEN_KEYWORD ubicom32_cgen_opval_data_names_even;
+extern CGEN_KEYWORD ubicom32_cgen_opval_data_names;
 extern CGEN_KEYWORD ubicom32_cgen_opval_data_names_even;
 extern CGEN_KEYWORD ubicom32_cgen_opval_spad_names;
 
