@@ -829,7 +829,7 @@ connect-bus data-mapper hrttable2:[0x900,0x9ff] hrttable2 read-write-port
 	  &sidconf_new("hw-memory-ram/rom-basic", "onchipmem") . "\n" .
           "set onchipmem size 0x40000\n" .
 	  &sidconf_new("hw-memory-ram/rom-basic", "offchipmem") . "\n" .
-          "set offchipmem size 0x1000000\n" .
+          "set offchipmem size 0x8000000\n" .
 	  &sidconf_new("hw-memory-ram/rom-basic", "hrttable1") . "\n" .
           "set hrttable1 size 0x100\n" .
 	  &sidconf_new("hw-memory-ram/rom-basic", "hrttable2") . "\n" .
