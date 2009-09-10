@@ -391,6 +391,7 @@ struct ubicom32_cgen_data_space_map ubicom32_cgen_data_space_map_jupiter[] = {
 	{ 0x1c0,        "mt_trap_set", WO, },
 	{ 0x1c4,        "mt_trap_clr", WO, },
 	{ 0x1c8,        "sep", RW, },
+
 	/* 0x1cc-0x1FF Reserved */
  	{ 0x200,	"i_range0_hi", RW},
 	{ 0x204,	"i_range1_hi", RW},
@@ -415,7 +416,7 @@ struct ubicom32_cgen_data_space_map ubicom32_cgen_data_space_map_jupiter[] = {
 	{ 0x268,	"d_range2_hi", RW},
 	{ 0x26c,	"d_range3_hi", RW},
 	{ 0x270,	"d_range4_hi", RW},
-	{ 0x27c,	"d_range5_hi", RW},
+	{ 0x274,	"d_range5_hi", RW},
 
 	/* 0x278-0x27f Reserved */
  	{ 0x280,	"d_range0_lo", RW},
