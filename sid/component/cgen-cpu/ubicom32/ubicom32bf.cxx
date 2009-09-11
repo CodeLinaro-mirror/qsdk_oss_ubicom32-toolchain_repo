@@ -4753,9 +4753,21 @@ ubicom32bf_cpu::dbg_set_reg (host_int_4 reg, const string& attr)
   else
     common_register_file[(index - ubicom32bf_cpu_cgen::ID_REVISION_INDEX)] = val4;
 
-  if (u32_regs[cpu_type][reg].addr == 0xd0)
-    this->hardware.h_pc = val4;
-
+  switch(u32_regs[cpu_type][reg].addr)
+    {
+    case 0xb4:	set_h_csr (val4);			break;
+    case 0xd0:	this->hardware.h_pc = val4;		break;
+    case 0x114:	set_h_intset_0 (val4);			break;
+    case 0x118:	set_h_intset_1 (val4);			break;
+    case 0x124:	set_h_intclr_0 (val4);			break;
+    case 0x128:	set_h_intclr_1 (val4);			break;
+    case 0x134:	set_h_glbl_ctl (val4);			break;
+    case 0x13c:	set_h_mt_active_set (val4);		break;
+    case 0x140:	set_h_mt_active_clr (val4);		break;
+    case 0x148:	set_h_mt_dbg_active_set (val4);		break;
+    case 0x15c:	set_h_mt_break_clr (val4);		break;
+    case 0x17c:	set_h_mt_dbg_active_clr(val4);		break;
+    }
   gdbAccess = 0;
 
   return component::ok;
