@@ -1562,8 +1562,13 @@ ubicom32_internal_print_insn (CGEN_CPU_DESC cd, bfd_vma pc, disassemble_info *in
 {
   if ((info)->mach <= bfd_mach_ubicom32ver4)
     (cd)->machs |= (1 << MACH_UBICOM32_OLDMOVEAI);
-  else
-    (cd)->machs |= (1 << MACH_UBICOM32_NEWMOVEAI);
+  else if ((info)->mach == bfd_mach_ubicom32ver5)
+    {
+      (cd)->machs |= (1 << MACH_UBICOM32_NEWMOVEAI);
+      (cd)->machs |= (1 << MACH_UBICOM32DSP);
+      (cd)->machs |= (1 << MACH_UBICOM32_VER4);
+    }
+
   return default_print_insn (cd, pc, info);
 }
 
