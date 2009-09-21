@@ -51,10 +51,12 @@ libsid_la_LIBADD = $(top_builddir)/../../component/audio/libaudio.la \
                    $(top_builddir)/../../component/lcd/liblcd-char-display.la \
                    $(top_builddir)/../../component/lcd/libt6963c.la \
                    $(top_builddir)/../../component/loader/libloader.la \
+                   $(top_builddir)/../../component/loader/libVerilogLoader.la \
                    $(top_builddir)/../../component/mailbox/libmailbox.la \
                    $(top_builddir)/../../component/mapper/libmapper.la \
                    $(top_builddir)/../../component/memory/libmemory.la \
                    $(top_builddir)/../../component/mmu/libmmu.la \
+                   $(top_builddir)/../../component/mmu/libjupiterMMU.la \
                    $(top_builddir)/../../component/parport/libparport.la \
                    $(top_builddir)/../../component/profiling/libprof.la \
                    $(top_builddir)/../../component/rtc/librtc.la \
@@ -62,7 +64,8 @@ libsid_la_LIBADD = $(top_builddir)/../../component/audio/libaudio.la \
                    $(top_builddir)/../../component/tcl/libtclapi.la \
                    $(top_builddir)/../../component/timers/libtimers.la \
                    $(top_builddir)/../../component/uart/libuart.la
-libsid_la_LDFLAGS = -export-dynamic -static -export-symbols-regex '[a-zA-Z0-9]*_library$$' $(DLPREOPEN_COMP_LIBS) -dlpreopen libsidcpu.la
+#libsid_la_LDFLAGS = -export-dynamic -static -export-symbols-regex '[a-zA-Z0-9]*_library$$' $(DLPREOPEN_COMP_LIBS) -dlpreopen libsidcpu.la
+libsid_la_LDFLAGS = -export-dynamic -static -export-symbols-regex '[a-zA-Z0-9]*_library$$' $(DLPREOPEN_COMP_LIBS) .libs/libsidcpu.a
 
 if HAVE_EXTERNAL_INTLLIB
 $(INTLLIBS_INSTALL): @INTLLIBS_EXTERNAL@

@@ -167,32 +167,9 @@ PACKAGE_TARNAME = @PACKAGE_TARNAME@
 PACKAGE_VERSION = @PACKAGE_VERSION@
 PATH_SEPARATOR = @PATH_SEPARATOR@
 RANLIB = @RANLIB@
+SED = @SED@
 SET_MAKE = @SET_MAKE@
 SHELL = @SHELL@
-SIDTARGET_ARM_FALSE = @SIDTARGET_ARM_FALSE@
-SIDTARGET_ARM_TRUE = @SIDTARGET_ARM_TRUE@
-SIDTARGET_M32R_FALSE = @SIDTARGET_M32R_FALSE@
-SIDTARGET_M32R_TRUE = @SIDTARGET_M32R_TRUE@
-SIDTARGET_M68K_FALSE = @SIDTARGET_M68K_FALSE@
-SIDTARGET_M68K_TRUE = @SIDTARGET_M68K_TRUE@
-SIDTARGET_MEP_FALSE = @SIDTARGET_MEP_FALSE@
-SIDTARGET_MEP_TRUE = @SIDTARGET_MEP_TRUE@
-SIDTARGET_MIPS_FALSE = @SIDTARGET_MIPS_FALSE@
-SIDTARGET_MIPS_TRUE = @SIDTARGET_MIPS_TRUE@
-SIDTARGET_MT_FALSE = @SIDTARGET_MT_FALSE@
-SIDTARGET_MT_TRUE = @SIDTARGET_MT_TRUE@
-SIDTARGET_PPC_FALSE = @SIDTARGET_PPC_FALSE@
-SIDTARGET_PPC_TRUE = @SIDTARGET_PPC_TRUE@
-SIDTARGET_SH64_FALSE = @SIDTARGET_SH64_FALSE@
-SIDTARGET_SH64_TRUE = @SIDTARGET_SH64_TRUE@
-SIDTARGET_SH_FALSE = @SIDTARGET_SH_FALSE@
-SIDTARGET_SH_TRUE = @SIDTARGET_SH_TRUE@
-SIDTARGET_UBICOM32_FALSE = @SIDTARGET_UBICOM32_FALSE@
-SIDTARGET_UBICOM32_TRUE = @SIDTARGET_UBICOM32_TRUE@
-SIDTARGET_X86_FALSE = @SIDTARGET_X86_FALSE@
-SIDTARGET_X86_TRUE = @SIDTARGET_X86_TRUE@
-SIDTARGET_XSTORMY16_FALSE = @SIDTARGET_XSTORMY16_FALSE@
-SIDTARGET_XSTORMY16_TRUE = @SIDTARGET_XSTORMY16_TRUE@
 STRIP = @STRIP@
 VERSION = @VERSION@
 ac_ct_AR = @ac_ct_AR@
@@ -242,18 +219,6 @@ prefix = @prefix@
 program_transform_name = @program_transform_name@
 sbindir = @sbindir@
 sharedstatedir = @sharedstatedir@
-sidtarget_arm = @sidtarget_arm@
-sidtarget_m32r = @sidtarget_m32r@
-sidtarget_m68k = @sidtarget_m68k@
-sidtarget_mep = @sidtarget_mep@
-sidtarget_mips = @sidtarget_mips@
-sidtarget_mt = @sidtarget_mt@
-sidtarget_ppc = @sidtarget_ppc@
-sidtarget_sh = @sidtarget_sh@
-sidtarget_sh64 = @sidtarget_sh64@
-sidtarget_ubicom32 = @sidtarget_ubicom32@
-sidtarget_x86 = @sidtarget_x86@
-sidtarget_xstormy16 = @sidtarget_xstormy16@
 subdirs = @subdirs@
 sysconfdir = @sysconfdir@
 target_alias = @target_alias@
@@ -296,10 +261,12 @@ libsid_la_LIBADD = $(top_builddir)/../../component/audio/libaudio.la \
                    $(top_builddir)/../../component/lcd/liblcd-char-display.la \
                    $(top_builddir)/../../component/lcd/libt6963c.la \
                    $(top_builddir)/../../component/loader/libloader.la \
+                   $(top_builddir)/../../component/loader/libVerilogLoader.la \
                    $(top_builddir)/../../component/mailbox/libmailbox.la \
                    $(top_builddir)/../../component/mapper/libmapper.la \
                    $(top_builddir)/../../component/memory/libmemory.la \
                    $(top_builddir)/../../component/mmu/libmmu.la \
+                   $(top_builddir)/../../component/mmu/libjupiterMMU.la \
                    $(top_builddir)/../../component/parport/libparport.la \
                    $(top_builddir)/../../component/profiling/libprof.la \
                    $(top_builddir)/../../component/rtc/librtc.la \
@@ -308,7 +275,8 @@ libsid_la_LIBADD = $(top_builddir)/../../component/audio/libaudio.la \
                    $(top_builddir)/../../component/timers/libtimers.la \
                    $(top_builddir)/../../component/uart/libuart.la
 
-libsid_la_LDFLAGS = -export-dynamic -static -export-symbols-regex '[a-zA-Z0-9]*_library$$' $(DLPREOPEN_COMP_LIBS) -dlpreopen libsidcpu.la
+#libsid_la_LDFLAGS = -export-dynamic -static -export-symbols-regex '[a-zA-Z0-9]*_library$$' $(DLPREOPEN_COMP_LIBS) -dlpreopen libsidcpu.la
+libsid_la_LDFLAGS = -export-dynamic -static -export-symbols-regex '[a-zA-Z0-9]*_library$$' $(DLPREOPEN_COMP_LIBS) .libs/libsidcpu.a
 all: config.h
 	$(MAKE) $(AM_MAKEFLAGS) all-recursive
 

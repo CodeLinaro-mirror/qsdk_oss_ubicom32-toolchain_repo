@@ -23,10 +23,12 @@ extern char ide_component_library;
 extern char interrupt_component_library;
 extern char lcd_char_display_component_library;
 extern char loader_component_library;
+extern char VerilogLoader_component_library;
 extern char mbox_component_library;
 extern char mapper_component_library;
 extern char mem_component_library;
 extern char mmu_component_library;
+extern char jupiterMMU_component_library;
 extern char parport_component_library;
 extern char prof_component_library;
 extern char rtc_component_library;
@@ -69,10 +71,12 @@ struct mysymbols lt_preloaded_symbols[] =
   {"lcd_char_display_component_library", (lt_ptr_t) &lcd_char_display_component_library},
   {"t6963c_component_library", (lt_ptr_t) &t6963c_component_library},
   {"loader_component_library", (lt_ptr_t) &loader_component_library},
+  {"VerilogLoader_component_library", (lt_ptr_t) &VerilogLoader_component_library},
   {"mbox_component_library", (lt_ptr_t) &mbox_component_library},
   {"mapper_component_library", (lt_ptr_t) &mapper_component_library},
   {"mem_component_library", (lt_ptr_t) &mem_component_library},
   {"mmu_component_library", (lt_ptr_t) &mmu_component_library},
+  {"jupiterMMU_component_library", (lt_ptr_t) &jupiterMMU_component_library},
   {"parport_component_library", (lt_ptr_t) &parport_component_library},
   {"prof_component_library", (lt_ptr_t) &prof_component_library},
   {"rtc_component_library", (lt_ptr_t) &rtc_component_library},
