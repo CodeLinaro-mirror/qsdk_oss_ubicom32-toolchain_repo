@@ -176,7 +176,7 @@
 #include <sidbusutil.h>
 #include <sidtypes.h>
 #include <sidwatchutil.h>
-#include <sidmmu.h>
+//#include <sidmmu.h>
 #include <stdint.h>
 
 using std::map;
@@ -227,9 +227,9 @@ typedef uint64_t TLB_ENTRY;
 
 class jupiterMMU:
 
-//	public virtual component,
+	public virtual component,
 //	public bus,
-	public sidmmu,
+//	public sidmmu,
 	protected fixed_attribute_map_component,
 	protected fixed_bus_map_component,
 	protected fixed_pin_map_component,
