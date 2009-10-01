@@ -1959,7 +1959,7 @@ __mf_backtrace (char ***symbols, void *guess_pc, unsigned guess_omit_levels)
   /* Unroll some calls __builtin_return_address because this function
      only takes a literal integer parameter.  */
   FETCH (0);
-#if 0
+#if 1
   /* XXX: __builtin_return_address sometimes crashes (!) on >0 arguments,
      rather than simply returning 0.  :-(  */
   FETCH (1);
