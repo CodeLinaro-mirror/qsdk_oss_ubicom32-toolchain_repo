@@ -396,6 +396,15 @@ namespace sidlib
 						ubicom32cpu::regno_t regno,
 					        sid::host_int_4 value);
     
+    sid::bus::status set_MMU_thread_num(host_int_4 value);
+    sid::bus::status set_MMU_privilege_level(host_int_4 value);
+
+    sid::bus::status read_data_TLB_entry(host_int_4 index, host_int_8 &value);
+    sid::bus::status write_data_TLB_entry(host_int_4 index, host_int_8 value);
+
+    sid::bus::status read_insn_TLB_entry(host_int_4 index, host_int_8 &value);
+    sid::bus::status write_insn_TLB_entry(host_int_4 index, host_int_8 value);
+
     // translate interrupt number into appropriate interrupt pin
     sid::component::status interrupt_main (unsigned interrupt_number);
     
@@ -413,17 +422,19 @@ namespace sidlib
     int schedule();
     void execute_main();
     void execute_copro();
-    
+   
+	bool has_MMU_flag; 
   private:
 
-    sid::component *cpu;
+    sid::component *cpu, *mmu;
     sid::component *timer;	/* Timer block */
     sid::pin *mpt_pin;		/* Timer block mpt clock */
     sid::pin *sys_pin;		/* Timer block sys clock */
     sid::pin *scheduler_pin;	/* Scheduler driver pin */
     sid::pin *execute_pin_main;	/* execute driver pin for main */
-    sid::bus *cpu_data_bus;
-    sid::bus *cpu_insn_bus;
+    sid::bus *cpu_data_bus, *cpu_insn_bus;
+    sid::bus *data_tlb_bus, *insn_tlb_bus;
+    sid::bus *thread_num_bus, *privilege_level_bus;
 
   };
 }

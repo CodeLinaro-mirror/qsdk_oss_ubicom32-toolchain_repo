@@ -24,6 +24,17 @@ ubicom32_main_plus_timer::ubicom32_main_plus_timer (const string& conf_file_name
   // set the insn step count for the cpu to be 1
   this->cpu = lookup_component ("cpu");
   assert (cpu != 0);
+  // The MMU may not be included so we don't check the result
+  this->mmu = lookup_component ("mmu");
+  this->has_MMU_flag = this->mmu ? 1 : 0;
+  if (this->has_MMU_flag) {
+	this->data_tlb_bus = this->mmu->find_bus("data-tlb-access-port");
+	this->insn_tlb_bus = this->mmu->find_bus("insn-tlb-access-port");
+	this->thread_num_bus = this->mmu->find_bus("thread-num-access-port");
+	this->privilege_level_bus = this->mmu->find_bus("privilege-level-access-port");
+  } else
+    this->data_tlb_bus = this->insn_tlb_bus = this->thread_num_bus = this->privilege_level_bus;
+
   this->cpu_data_bus = cpu->find_bus ("data-bus");
   assert (cpu_data_bus != 0);
   this->cpu_insn_bus = cpu->find_bus ("debugger-bus");
@@ -338,6 +349,70 @@ ubicom32_main_plus_timer::write_register_main (int context,
     return this->write_register_main (regno, value);
 
   return component::ok;
+}
+
+sid::bus::status ubicom32_main_plus_timer::set_MMU_thread_num(host_int_4 value)
+
+{
+	if (!this->mmu || !this->thread_num_bus) {
+		cout << "Error: Tried to set the MMU's thread number with no MMU or no thread_num_bus in simulation" << endl;
+		abort();
+	}
+
+	/* We don't care about the index, so we use 0 */
+	return this->thread_num_bus->write(0, (big_int_4)value);
+}
+
+sid::bus::status ubicom32_main_plus_timer::set_MMU_privilege_level(host_int_4 value)
+
+{
+	if (!this->mmu || !this->privilege_level_bus) {
+		cout << "Error: Tried to set the MMU's privilege level with no MMU or no privilege_level_bus in simulation" << endl;
+		abort();
+	}
+
+	/* We don't care about the index, so we use 0 */
+	return this->privilege_level_bus->write(0, (big_int_4)value);
+}
+
+sid::bus::status ubicom32_main_plus_timer::read_data_TLB_entry(host_int_4 index, host_int_8 &value) 
+{
+	if (!this->mmu || !this->data_tlb_bus) {
+		cout << "Error: Tried to read an MMU data TLB entry with no MMU or no data_tlb_bus in simulation" << endl;
+		abort();
+	}
+
+	return this->data_tlb_bus->read(index, (big_int_8 &)value);
+}
+
+sid::bus::status ubicom32_main_plus_timer::write_data_TLB_entry(host_int_4 index, host_int_8 value)
+{
+	if (!this->mmu || !this->data_tlb_bus) {
+		cout << "Error: Tried to write an MMU data TLB entry with no MMU or no data_tlb_bus in simulation" << endl;
+		abort();
+	}
+
+	return this->data_tlb_bus->write(index, (big_int_8)value);
+}
+
+sid::bus::status ubicom32_main_plus_timer::read_insn_TLB_entry(host_int_4 index, host_int_8 &value)
+{
+	if (!this->mmu || !this->insn_tlb_bus) {
+		cout << "Error: Tried to read an MMU instruction TLB entry with no MMU or no insn_tlb_bus in simulation" << endl;
+		abort();
+	}
+
+	return this->insn_tlb_bus->read(index, (big_int_8 &)value);
+}
+
+sid::bus::status ubicom32_main_plus_timer::write_insn_TLB_entry(host_int_4 index, host_int_8 value)
+{
+	if (!this->mmu || !this->insn_tlb_bus) {
+		cout << "Error: Tried to write an MMU instruction TLB entry with no MMU or no insn_tlb_bus in simulation" << endl;
+		abort();
+	}
+
+	return this->insn_tlb_bus->write(index, (big_int_8)value);
 }
 
 sid::component::status
