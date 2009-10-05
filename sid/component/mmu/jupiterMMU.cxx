@@ -69,7 +69,9 @@
 ** PTE   = Process Table Entry
 */
 
-#define MMU_ADDRESS		0xb9000e00
+#define TRANSLATED_ADDRESS(x)		(x < 0xb0000000)
+#define MMU_START_ADDRESS		0xb9000e00
+#define MMU_END_ADDRESS			0xb9001000
 
 // Number of hardware threads
 #define HW_THREADS		12
@@ -113,29 +115,29 @@
 ** v      valid qualifier         1 bit        bit  0
 */
 
-/* The upper 20 bits of the virtual page of the TLB entry (20 bits) */
-#define TLB_ENTRY_VPN(tlb, index)		((tlb[index] >> 34) & 0x7ffff)
+/* The upper 19 bits of the virtual page of the TLB entry (19 bits) */
+#define TLB_ENTRY_VPN(tlb, index)		((int)(tlb[index] >> 34) & 0x7ffff)
 
 /* The ASID of the TLB entry (10 bits) */
-#define TLB_ENTRY_ASID(tlb, index)		((tlb[index] >> 24) & 0x3ff)
+#define TLB_ENTRY_ASID(tlb, index)		((int)(tlb[index] >> 24) & 0x3ff)
 
 /* The physical page page number of the TLB entry (20 bits) */
-#define TLB_ENTRY_PPN(tlb, index)		((tlb[index] >> 5) & 0x7ffff)
+#define TLB_ENTRY_PPN(tlb, index)		((int)(tlb[index] >> 5) & 0x7ffff)
 
 /* The read permission bit for the TLB entry (1 bit)*/
-#define TLB_ENTRY_READ_BIT(tlb, index)		((tlb[index] >> 4) & 1)
+#define TLB_ENTRY_READ_BIT(tlb, index)		((int)(tlb[index] >> 4) & 1)
 
 /* The write permission bit for the TLB entry (1 bit) */
-#define TLB_ENTRY_WRITE_BIT(tlb, index)		((tlb[index] >> 3) & 1)
+#define TLB_ENTRY_WRITE_BIT(tlb, index)		((int)(tlb[index] >> 3) & 1)
 
 /* The execute permission bit for the TLB entry (1 bit) */
-#define TLB_ENTRY_EXECUTE_BIT(tlb, index)	((tlb[index] >> 2) & 1)
+#define TLB_ENTRY_EXECUTE_BIT(tlb, index)	((int)(tlb[index] >> 2) & 1)
 
 /* The supervisor permission bit for the TLB entry (1 bit) */
-#define TLB_ENTRY_SUPERVISOR_BIT(tlb, index)	((tlb[index] >> 1) & 1)
+#define TLB_ENTRY_SUPERVISOR_BIT(tlb, index)	((int)(tlb[index] >> 1) & 1)
 
 /* The valid bit for the TLB entry (1 bit) */
-#define TLB_ENTRY_VALID_BIT(tlb, index)		((tlb[index] >> 0) & 1)
+#define TLB_ENTRY_VALID_BIT(tlb, index)		((int)(tlb[index] >> 0) & 1)
 
 /*************************************
 * End TLB entry macros 
@@ -228,8 +230,6 @@ typedef uint64_t TLB_ENTRY;
 class jupiterMMU:
 
 	public virtual component,
-//	public bus,
-//	public sidmmu,
 	protected fixed_attribute_map_component,
 	protected fixed_bus_map_component,
 	protected fixed_pin_map_component,
@@ -290,52 +290,68 @@ class jupiterMMU:
 
 				bus::status write(host_int_4 address, little_int_1 data) throw() {
 					mmu->write(address, data, 0);
+					return bus::ok;
 				}
 				bus::status write(host_int_4 address, little_int_2 data) throw() {
 					mmu->write(address, data, 0);
+					return bus::ok;
 				}
 				bus::status write(host_int_4 address, little_int_4 data) throw() {
 					mmu->write(address, data, 0);
+					return bus::ok;
 				}
 				bus::status write(host_int_4 address, little_int_8 data) throw() {
 					mmu->write(address, data, 0);
+					return bus::ok;
 				}
 				bus::status write(host_int_4 address, big_int_1 data) throw() {
 					mmu->write(address, data, 0);
+					return bus::ok;
 				}
 				bus::status write(host_int_4 address, big_int_2 data) throw() {
 					mmu->write(address, data, 0);
+					return bus::ok;
 				}
 				bus::status write(host_int_4 address, big_int_4 data) throw() {
 					mmu->write(address, data, 0);
+					return bus::ok;
 				}
 				bus::status write(host_int_4 address, big_int_8 data) throw() {
 					mmu->write(address, data, 0);
+					return bus::ok;
 				}
 
 				bus::status read(host_int_4 address, little_int_1 &data) throw() {
 					mmu->read(address, data, 0);
+					return bus::ok;
 				}
 				bus::status read(host_int_4 address, little_int_2 &data) throw() {
 					mmu->read(address, data, 0);
+					return bus::ok;
 				}
 				bus::status read(host_int_4 address, little_int_4 &data) throw() {
 					mmu->read(address, data, 0);
+					return bus::ok;
 				}
 				bus::status read(host_int_4 address, little_int_8 &data) throw() {
 					mmu->read(address, data, 0);
+					return bus::ok;
 				}
 				bus::status read(host_int_4 address, big_int_1 &data) throw() {
 					mmu->read(address, data, 0);
+					return bus::ok;
 				}
 				bus::status read(host_int_4 address, big_int_2 &data) throw() {
 					mmu->read(address, data, 0);
+					return bus::ok;
 				}
 				bus::status read(host_int_4 address, big_int_4 &data) throw() {
 					mmu->read(address, data, 0);
+					return bus::ok;
 				}
 				bus::status read(host_int_4 address, big_int_8 &data) throw() {
 					mmu->read(address, data, 0);
+					return bus::ok;
 				}
 			};
 
@@ -349,52 +365,68 @@ class jupiterMMU:
 
 				bus::status write(host_int_4 address, little_int_1 data) throw() {
 					mmu->write(address, data, 1);
+					return bus::ok;
 				}
 				bus::status write(host_int_4 address, little_int_2 data) throw() {
 					mmu->write(address, data, 1);
+					return bus::ok;
 				}
 				bus::status write(host_int_4 address, little_int_4 data) throw() {
 					mmu->write(address, data, 1);
+					return bus::ok;
 				}
 				bus::status write(host_int_4 address, little_int_8 data) throw() {
 					mmu->write(address, data, 1);
+					return bus::ok;
 				}
 				bus::status write(host_int_4 address, big_int_1 data) throw() {
 					mmu->write(address, data, 1);
+					return bus::ok;
 				}
 				bus::status write(host_int_4 address, big_int_2 data) throw() {
 					mmu->write(address, data, 1);
+					return bus::ok;
 				}
 				bus::status write(host_int_4 address, big_int_4 data) throw() {
 					mmu->write(address, data, 1);
+					return bus::ok;
 				}
 				bus::status write(host_int_4 address, big_int_8 data) throw() {
 					mmu->write(address, data, 1);
+					return bus::ok;
 				}
 
 				bus::status read(host_int_4 address, little_int_1 &data) throw() {
 					mmu->read(address, data, 1);
+					return bus::ok;
 				}
 				bus::status read(host_int_4 address, little_int_2 &data) throw() {
 					mmu->read(address, data, 1);
+					return bus::ok;
 				}
 				bus::status read(host_int_4 address, little_int_4 &data) throw() {
 					mmu->read(address, data, 1);
+					return bus::ok;
 				}
 				bus::status read(host_int_4 address, little_int_8 &data) throw() {
 					mmu->read(address, data, 1);
+					return bus::ok;
 				}
 				bus::status read(host_int_4 address, big_int_1 &data) throw() {
 					mmu->read(address, data, 1);
+					return bus::ok;
 				}
 				bus::status read(host_int_4 address, big_int_2 &data) throw() {
 					mmu->read(address, data, 1);
+					return bus::ok;
 				}
 				bus::status read(host_int_4 address, big_int_4 &data) throw() {
 					mmu->read(address, data, 1);
+					return bus::ok;
 				}
 				bus::status read(host_int_4 address, big_int_8 &data) throw() {
 					mmu->read(address, data, 1);
+					return bus::ok;
 				}
 		};
 
@@ -408,52 +440,68 @@ class jupiterMMU:
 
 				bus::status write(host_int_4 address, little_int_1 data) throw() {
 					mmu->TLB_write(address, data, 0);
+					return bus::ok;
 				}
 				bus::status write(host_int_4 address, little_int_2 data) throw() {
 					mmu->TLB_write(address, data, 0);
+					return bus::ok;
 				}
 				bus::status write(host_int_4 address, little_int_4 data) throw() {
 					mmu->TLB_write(address, data, 0);
+					return bus::ok;
 				}
 				bus::status write(host_int_4 address, little_int_8 data) throw() {
 					mmu->TLB_write(address, data, 0);
+					return bus::ok;
 				}
 				bus::status write(host_int_4 address, big_int_1 data) throw() {
 					mmu->TLB_write(address, data, 0);
+					return bus::ok;
 				}
 				bus::status write(host_int_4 address, big_int_2 data) throw() {
 					mmu->TLB_write(address, data, 0);
+					return bus::ok;
 				}
 				bus::status write(host_int_4 address, big_int_4 data) throw() {
 					mmu->TLB_write(address, data, 0);
+					return bus::ok;
 				}
 				bus::status write(host_int_4 address, big_int_8 data) throw() {
 					mmu->TLB_write(address, data, 0);
+					return bus::ok;
 				}
 
 				bus::status read(host_int_4 address, little_int_1 &data) throw() {
 					mmu->TLB_read(address, data, 0);
+					return bus::ok;
 				}
 				bus::status read(host_int_4 address, little_int_2 &data) throw() {
 					mmu->TLB_read(address, data, 0);
+					return bus::ok;
 				}
 				bus::status read(host_int_4 address, little_int_4 &data) throw() {
 					mmu->TLB_read(address, data, 0);
+					return bus::ok;
 				}
 				bus::status read(host_int_4 address, little_int_8 &data) throw() {
 					mmu->TLB_read(address, data, 0);
+					return bus::ok;
 				}
 				bus::status read(host_int_4 address, big_int_1 &data) throw() {
 					mmu->TLB_read(address, data, 0);
+					return bus::ok;
 				}
 				bus::status read(host_int_4 address, big_int_2 &data) throw() {
 					mmu->TLB_read(address, data, 0);
+					return bus::ok;
 				}
 				bus::status read(host_int_4 address, big_int_4 &data) throw() {
 					mmu->TLB_read(address, data, 0);
+					return bus::ok;
 				}
 				bus::status read(host_int_4 address, big_int_8 &data) throw() {
 					mmu->TLB_read(address, data, 0);
+					return bus::ok;
 				}
 		};
 
@@ -467,52 +515,224 @@ class jupiterMMU:
 
 				bus::status write(host_int_4 address, little_int_1 data) throw() {
 					mmu->TLB_write(address, data, 1);
+					return bus::ok;
 				}
 				bus::status write(host_int_4 address, little_int_2 data) throw() {
 					mmu->TLB_write(address, data, 1);
+					return bus::ok;
 				}
 				bus::status write(host_int_4 address, little_int_4 data) throw() {
 					mmu->TLB_write(address, data, 1);
+					return bus::ok;
 				}
 				bus::status write(host_int_4 address, little_int_8 data) throw() {
 					mmu->TLB_write(address, data, 1);
+					return bus::ok;
 				}
 				bus::status write(host_int_4 address, big_int_1 data) throw() {
 					mmu->TLB_write(address, data, 1);
+					return bus::ok;
 				}
 				bus::status write(host_int_4 address, big_int_2 data) throw() {
 					mmu->TLB_write(address, data, 1);
+					return bus::ok;
 				}
 				bus::status write(host_int_4 address, big_int_4 data) throw() {
 					mmu->TLB_write(address, data, 1);
+					return bus::ok;
 				}
 				bus::status write(host_int_4 address, big_int_8 data) throw() {
 					mmu->TLB_write(address, data, 1);
+					return bus::ok;
 				}
 
 				bus::status read(host_int_4 address, little_int_1 &data) throw() {
 					mmu->TLB_read(address, data, 1);
+					return bus::ok;
 				}
 				bus::status read(host_int_4 address, little_int_2 &data) throw() {
 					mmu->TLB_read(address, data, 1);
+					return bus::ok;
 				}
 				bus::status read(host_int_4 address, little_int_4 &data) throw() {
 					mmu->TLB_read(address, data, 1);
+					return bus::ok;
 				}
 				bus::status read(host_int_4 address, little_int_8 &data) throw() {
 					mmu->TLB_read(address, data, 1);
+					return bus::ok;
 				}
 				bus::status read(host_int_4 address, big_int_1 &data) throw() {
 					mmu->TLB_read(address, data, 1);
+					return bus::ok;
 				}
 				bus::status read(host_int_4 address, big_int_2 &data) throw() {
 					mmu->TLB_read(address, data, 1);
+					return bus::ok;
 				}
 				bus::status read(host_int_4 address, big_int_4 &data) throw() {
 					mmu->TLB_read(address, data, 1);
+					return bus::ok;
 				}
 				bus::status read(host_int_4 address, big_int_8 &data) throw() {
 					mmu->TLB_read(address, data, 1);
+					return bus::ok;
+				}
+		};
+
+		/* Bus for setting the thread_number */
+
+		class thread_num_access: public bus
+		{
+			class jupiterMMU *mmu;
+
+			public:
+
+				thread_num_access(jupiterMMU *mmu) : mmu(mmu) { };
+
+				bus::status write(host_int_4 address, little_int_1 data) throw() {
+					mmu->current_thread_num = data;
+					return bus::ok;
+				}
+				bus::status write(host_int_4 address, little_int_2 data) throw() {
+					mmu->current_thread_num = data;
+					return bus::ok;
+				}
+				bus::status write(host_int_4 address, little_int_4 data) throw() {
+					mmu->current_thread_num = data;
+					return bus::ok;
+				}
+				bus::status write(host_int_4 address, little_int_8 data) throw() {
+					mmu->current_thread_num = data;
+					return bus::ok;
+				}
+				bus::status write(host_int_4 address, big_int_1 data) throw() {
+					mmu->current_thread_num = data;
+					return bus::ok;
+				}
+				bus::status write(host_int_4 address, big_int_2 data) throw() {
+					mmu->current_thread_num = data;
+					return bus::ok;
+				}
+				bus::status write(host_int_4 address, big_int_4 data) throw() {
+					printf("jupiterMMU: current_thread_num set to %d\n", (int)data);
+					mmu->current_thread_num = data;
+					return bus::ok;
+				}
+				bus::status write(host_int_4 address, big_int_8 data) throw() {
+					mmu->current_thread_num = data;
+					return bus::ok;
+				}
+
+				bus::status read(host_int_4 address, little_int_1 &data) throw() {
+					data = mmu->current_thread_num;
+					return bus::ok;
+				}
+				bus::status read(host_int_4 address, little_int_2 &data) throw() {
+					data = mmu->current_thread_num;
+					return bus::ok;
+				}
+				bus::status read(host_int_4 address, little_int_4 &data) throw() {
+					data = mmu->current_thread_num;
+					return bus::ok;
+				}
+				bus::status read(host_int_4 address, little_int_8 &data) throw() {
+					data = mmu->current_thread_num;
+					return bus::ok;
+				}
+				bus::status read(host_int_4 address, big_int_1 &data) throw() {
+					data = mmu->current_thread_num;
+					return bus::ok;
+				}
+				bus::status read(host_int_4 address, big_int_2 &data) throw() {
+					data = mmu->current_thread_num;
+					return bus::ok;
+				}
+				bus::status read(host_int_4 address, big_int_4 &data) throw() {
+					data = mmu->current_thread_num;
+					return bus::ok;
+				}
+				bus::status read(host_int_4 address, big_int_8 &data) throw() {
+					data = mmu->current_thread_num;
+					return bus::ok;
+				}
+		};
+
+		/* Bus for setting the privilege level */
+
+		class privilege_level_access: public bus
+		{
+			class jupiterMMU *mmu;
+
+			public:
+
+				privilege_level_access(jupiterMMU *mmu) : mmu(mmu) { };
+
+				bus::status write(host_int_4 address, little_int_1 data) throw() {
+					mmu->privilege_level = data;
+					return bus::ok;
+				}
+				bus::status write(host_int_4 address, little_int_2 data) throw() {
+					mmu->privilege_level = data;
+					return bus::ok;
+				}
+				bus::status write(host_int_4 address, little_int_4 data) throw() {
+					mmu->privilege_level = data;
+					return bus::ok;
+				}
+				bus::status write(host_int_4 address, little_int_8 data) throw() {
+					mmu->privilege_level = data;
+					return bus::ok;
+				}
+				bus::status write(host_int_4 address, big_int_1 data) throw() {
+					mmu->privilege_level = data;
+					return bus::ok;
+				}
+				bus::status write(host_int_4 address, big_int_2 data) throw() {
+					mmu->privilege_level = data;
+					return bus::ok;
+				}
+				bus::status write(host_int_4 address, big_int_4 data) throw() {
+					printf("jupiterMMU: privilege_level set to %d\n", (int)data);
+					mmu->privilege_level = data;
+					return bus::ok;
+				}
+				bus::status write(host_int_4 address, big_int_8 data) throw() {
+					mmu->privilege_level = data;
+					return bus::ok;
+				}
+
+				bus::status read(host_int_4 address, little_int_1 &data) throw() {
+					data = mmu->privilege_level;
+					return bus::ok;
+				}
+				bus::status read(host_int_4 address, little_int_2 &data) throw() {
+					data = mmu->privilege_level;
+					return bus::ok;
+				}
+				bus::status read(host_int_4 address, little_int_4 &data) throw() {
+					data = mmu->privilege_level;
+					return bus::ok;
+				}
+				bus::status read(host_int_4 address, little_int_8 &data) throw() {
+					data = mmu->privilege_level;
+					return bus::ok;
+				}
+				bus::status read(host_int_4 address, big_int_1 &data) throw() {
+					data = mmu->privilege_level;
+					return bus::ok;
+				}
+				bus::status read(host_int_4 address, big_int_2 &data) throw() {
+					data = mmu->privilege_level;
+					return bus::ok;
+				}
+				bus::status read(host_int_4 address, big_int_4 &data) throw() {
+					data = mmu->privilege_level;
+					return bus::ok;
+				}
+				bus::status read(host_int_4 address, big_int_8 &data) throw() {
+					data = mmu->privilege_level;
+					return bus::ok;
 				}
 		};
 
@@ -523,6 +743,12 @@ class jupiterMMU:
 		/* Backdoor bus for TLB access */
 		data_TLB_access data_TLB_bus;
 		insn_TLB_access insn_TLB_bus;
+
+		/* Backdoor bus for accessing the current thread number */
+		thread_num_access thread_num_bus;
+
+		/* Backdoor bus for setting the privilege_level (supervisor bit) */	
+		privilege_level_access privilege_level_bus;
 
 		// MMU registers - see the Jupiter manual section 9.1.16
 		// for a description of the hardware registers.
@@ -536,19 +762,23 @@ class jupiterMMU:
 		bus *downstream_bus;
 
 		// Are we currently applying the translation map?
-		bool mmu_enabled;
+		bool enabled_flag;
+
+		/* Current privilege level. (supervisor = 1, otherwise 0) */
+		int privilege_level;
 
 		/* The MMU must know which hardware thread is currently executing */
 		int current_thread_num;
 
 		/* Main address translation routine */
 		host_int_4 translate_address(host_int_4 vaddr, int insn_flag);
-		void filter_address(host_int_4 vaddr, host_int_4 data);
+		void snoop_write(host_int_4 vaddr, host_int_4 data);
 
 		void reset(host_int_4 value);
+		void enable(host_int_4 value);
 		host_int_4 resetStatus;
 
-		callback_pin<jupiterMMU> resetPin;
+		callback_pin<jupiterMMU> resetPin, enable_pin;
 		friend class callback_pin<jupiterMMU>;
 
 		output_pin halt;
@@ -565,8 +795,8 @@ class jupiterMMU:
 };
 
 jupiterMMU::jupiterMMU()
-	: data_bus(this), insn_bus(this), data_TLB_bus(this), insn_TLB_bus(this), downstream_bus(0), resetStatus(0),
-	  mmu_enabled(false), resetPin(this, & jupiterMMU::reset), triggerpoint_manager(this)
+	: data_bus(this), insn_bus(this), data_TLB_bus(this), insn_TLB_bus(this), privilege_level_bus(this), thread_num_bus(this), downstream_bus(0), resetStatus(0),
+	  enabled_flag(false), resetPin(this, &jupiterMMU::reset), enable_pin(this, &jupiterMMU::enable), triggerpoint_manager(this)
 {
 	add_accessor("all", &downstream_bus);
 	add_attribute_virtual("state-snapshot", this, &jupiterMMU::restore_state, &jupiterMMU::save_state);
@@ -574,12 +804,20 @@ jupiterMMU::jupiterMMU()
 	add_bus("insn-access-port", dynamic_cast<sid::bus *>(&insn_bus));
 	add_bus("data-tlb-access-port",  dynamic_cast<sid::bus *>(&data_TLB_bus));
 	add_bus("insn-tlb-access-port",  dynamic_cast<sid::bus *>(&insn_TLB_bus));
-//	add_bus("registers", &registers);
+	add_bus("thread-num-access-port",       dynamic_cast<sid::bus *>(&thread_num_bus));
+	add_bus("privilege-level-access-port", dynamic_cast<sid::bus *>(&privilege_level_bus));
 	add_pin("reset", &resetPin);
+	add_pin("enable", &enable_pin);
 	add_pin("halt!", &halt);
+}
 
-//	triggerpoint_manager.add_watchable_attribute("remapping?");
-//	categorize("remapping?", "watchable");
+void debug_TLB_entry(TLB_ENTRY *tlb, int index)
+
+{
+	printf("entry: %d: ASID: %x, VPN: %08x, PPN: %08x, R: %d, W: %d, X: %d, S: %d, V: %d\n",
+		index, TLB_ENTRY_ASID(tlb, index), TLB_ENTRY_VPN(tlb, index) << 13, TLB_ENTRY_PPN(tlb, index) << 13,
+		TLB_ENTRY_READ_BIT(tlb, index), TLB_ENTRY_WRITE_BIT(tlb, index), TLB_ENTRY_EXECUTE_BIT(tlb, index), TLB_ENTRY_SUPERVISOR_BIT(tlb, index),
+		TLB_ENTRY_VALID_BIT(tlb, index));
 }
 
 /*************************************
@@ -592,13 +830,20 @@ host_int_4 jupiterMMU::translate_address(host_int_4 vaddr, int insn_flag)
 	int upper_vaddr_bits, asid, i, paddr, matches;
 	TLB_ENTRY *tlb;
 
-	if (!mmu_enabled)
+	if (!enabled_flag || !TRANSLATED_ADDRESS(vaddr))
 		return vaddr;
 
 	/* Determine which ASID matches the virtual address. */
 
 	upper_vaddr_bits = (vaddr >> 28) & 0x0f;
+
+	printf("upper_vaddr_bits: %d\n", upper_vaddr_bits);
+
 	asid = -1;
+
+	printf("CMP_0_EN: %d, ASID_MASK0: %x, ASID_CMP0: %x\n", CMP_0_EN(current_thread_num), ASID_MASK0(current_thread_num), ASID_CMP0(current_thread_num));
+	printf("CMP_1_EN: %d, ASID_MASK1: %x, ASID_CMP1: %x\n", CMP_1_EN(current_thread_num), ASID_MASK1(current_thread_num), ASID_CMP1(current_thread_num));
+	printf("CMP_2_EN: %d, ASID_MASK2: %x, ASID_CMP2: %x\n", CMP_2_EN(current_thread_num), ASID_MASK2(current_thread_num), ASID_CMP2(current_thread_num));
 
 	if (CMP_0_EN(current_thread_num)) {
 		if ((upper_vaddr_bits & ASID_MASK0(current_thread_num)) == ASID_CMP0(current_thread_num))
@@ -615,17 +860,24 @@ host_int_4 jupiterMMU::translate_address(host_int_4 vaddr, int insn_flag)
 			asid = ASID2(current_thread_num);
 	}
 
+	printf("asid: %d\n", asid);
+
 	/* If this assert fails, then none of the ASIDs matched the virtual address, which should never happen. */
 	assert(asid != -1);
 
 	/* Now that we have a valid ASID, we can search through the TLB entries to find one which matches. */
 
-	upper_vaddr_bits = vaddr >> 12;
+	upper_vaddr_bits = vaddr >> 13;
 
 	/* Select either data TLB or instruction TLB depending on access type */
-	tlb = insn_flag ? data_TLB : insn_TLB;
+	tlb = insn_flag ? insn_TLB : data_TLB;
 
 	for (matches=i=0; i<64; i++) {
+
+		if (!TLB_ENTRY_VALID_BIT(tlb, i))
+			continue;
+
+		debug_TLB_entry(tlb, i);
 
 		if ((TLB_ENTRY_ASID(tlb, i) == asid) && (TLB_ENTRY_VPN(tlb, i) == upper_vaddr_bits)) {
 
@@ -633,19 +885,19 @@ host_int_4 jupiterMMU::translate_address(host_int_4 vaddr, int insn_flag)
 
 				case 1:
 
-					/* The TLB_ENTRY_PPN is always 20 bits regardless of the page size.
+					/* The TLB_ENTRY_PPN is always 19 bits regardless of the page size.
 					   For 8k mode, we need to OR in the lower 13 bits of the virtual address. */
 
-					paddr = (TLB_ENTRY_PPN(tlb, i) << 12) | (vaddr & ((1 << 13) - 1));
+					paddr = (TLB_ENTRY_PPN(tlb, i) << 13) | (vaddr & ((1 << 13) - 1));
 					matches++;
 					break;
 
 				case 3:
 
-					/* The TLB_ENTRY_PPN is always 20 bits regardless of the page size.
+					/* The TLB_ENTRY_PPN is always 19 bits regardless of the page size.
 					   For 16k mode, we need to OR in the lower 14 bits of the virtual address. */
 
-					paddr = (TLB_ENTRY_PPN(tlb, i) << 12) | (vaddr & ((1 << 14) - 1));
+					paddr = (TLB_ENTRY_PPN(tlb, i) << 13) | (vaddr & ((1 << 14) - 1));
 					matches++;
 					break;
 
@@ -659,21 +911,21 @@ host_int_4 jupiterMMU::translate_address(host_int_4 vaddr, int insn_flag)
 
 	assert(matches == 1);
 
+	printf("=> paddr: %x\n", paddr);
+
 	return paddr;
 }
 
-void jupiterMMU::filter_address(host_int_4 vaddr, host_int_4 data)
+void jupiterMMU::snoop_write(host_int_4 vaddr, host_int_4 data)
 {
 	int offset;
 
 	/* We translate all addresses below 0xb0000000. For addresses above 0xb0000000, we only intercept
 	   MMU accesses and pass through all other addresses. */
 
-	if (vaddr < 0xb0000000) {
+	if ((vaddr >= MMU_START_ADDRESS) && (vaddr < MMU_END_ADDRESS)) {
 
-	} else if ((vaddr >= 0xb9000e00) && (vaddr < 0xb9001000)) {
-
-		offset = vaddr & 0xfff;
+		offset = (vaddr - MMU_START_ADDRESS) >> 2;
 
 		MMU_register[offset] = data;
 
@@ -700,6 +952,8 @@ bus::status jupiterMMU::write(host_int_4 address, little_int_1 data, int insn_fl
 {
 	host_int_4 paddr;
 
+	snoop_write(address, data);
+
 	paddr = translate_address(address, insn_flag);
 
 	return downstream_bus->write(paddr, data);
@@ -708,6 +962,8 @@ bus::status jupiterMMU::write(host_int_4 address, little_int_1 data, int insn_fl
 bus::status jupiterMMU::write(host_int_4 address, little_int_2 data, int insn_flag) throw ()
 {
 	host_int_4 paddr;
+
+	snoop_write(address, data);
 
 	paddr = translate_address(address, insn_flag);
 
@@ -718,6 +974,8 @@ bus::status jupiterMMU::write(host_int_4 address, little_int_4 data, int insn_fl
 {
 	host_int_4 paddr;
 
+	snoop_write(address, data);
+
 	paddr = translate_address(address, insn_flag);
 
 	return downstream_bus->write(paddr, data);
@@ -726,6 +984,8 @@ bus::status jupiterMMU::write(host_int_4 address, little_int_4 data, int insn_fl
 bus::status jupiterMMU::write(host_int_4 address, little_int_8 data, int insn_flag) throw ()
 {
 	host_int_4 paddr;
+
+	snoop_write(address, data);
 
 	paddr = translate_address(address, insn_flag);
 
@@ -736,6 +996,8 @@ bus::status jupiterMMU::write(host_int_4 address, big_int_1 data, int insn_flag)
 {
 	host_int_4 paddr;
 
+	snoop_write(address, data);
+
 	paddr = translate_address(address, insn_flag);
 
 	return downstream_bus->write(paddr, data);
@@ -744,6 +1006,8 @@ bus::status jupiterMMU::write(host_int_4 address, big_int_1 data, int insn_flag)
 bus::status jupiterMMU::write(host_int_4 address, big_int_2 data, int insn_flag) throw ()
 {
 	host_int_4 paddr;
+
+	snoop_write(address, data);
 
 	paddr = translate_address(address, insn_flag);
 
@@ -754,6 +1018,8 @@ bus::status jupiterMMU::write(host_int_4 address, big_int_4 data, int insn_flag)
 {
 	host_int_4 paddr;
 
+	snoop_write(address, data);
+
 	paddr = translate_address(address, insn_flag);
 
 	return downstream_bus->write(paddr, data);
@@ -762,6 +1028,8 @@ bus::status jupiterMMU::write(host_int_4 address, big_int_4 data, int insn_flag)
 bus::status jupiterMMU::write(host_int_4 address, big_int_8 data, int insn_flag) throw ()
 {
 	host_int_4 paddr;
+
+	snoop_write(address, data);
 
 	paddr = translate_address(address, insn_flag);
 
@@ -774,7 +1042,7 @@ bus::status jupiterMMU::read(host_int_4 address, little_int_1 &data, int insn_fl
 
 	paddr = translate_address(address, insn_flag);
 
-	return downstream_bus->write(paddr, data);
+	return downstream_bus->read(paddr, data);
 }
 
 bus::status jupiterMMU::read(host_int_4 address, little_int_2 &data, int insn_flag) throw()
@@ -783,7 +1051,7 @@ bus::status jupiterMMU::read(host_int_4 address, little_int_2 &data, int insn_fl
 
 	paddr = translate_address(address, insn_flag);
 
-	return downstream_bus->write(paddr, data);
+	return downstream_bus->read(paddr, data);
 }
 
 bus::status jupiterMMU::read(host_int_4 address, little_int_4 &data, int insn_flag) throw()
@@ -792,7 +1060,7 @@ bus::status jupiterMMU::read(host_int_4 address, little_int_4 &data, int insn_fl
 
 	paddr = translate_address(address, insn_flag);
 
-	return downstream_bus->write(paddr, data);
+	return downstream_bus->read(paddr, data);
 }
 
 bus::status jupiterMMU::read(host_int_4 address, little_int_8 &data, int insn_flag) throw()
@@ -801,7 +1069,7 @@ bus::status jupiterMMU::read(host_int_4 address, little_int_8 &data, int insn_fl
 
 	paddr = translate_address(address, insn_flag);
 
-	return downstream_bus->write(paddr, data);
+	return downstream_bus->read(paddr, data);
 }
 
 bus::status jupiterMMU::read(host_int_4 address, big_int_1 &data, int insn_flag) throw()
@@ -810,7 +1078,7 @@ bus::status jupiterMMU::read(host_int_4 address, big_int_1 &data, int insn_flag)
 
 	paddr = translate_address(address, insn_flag);
 
-	return downstream_bus->write(paddr, data);
+	return downstream_bus->read(paddr, data);
 }
 
 bus::status jupiterMMU::read(host_int_4 address, big_int_2 &data, int insn_flag) throw()
@@ -819,7 +1087,7 @@ bus::status jupiterMMU::read(host_int_4 address, big_int_2 &data, int insn_flag)
 
 	paddr = translate_address(address, insn_flag);
 
-	return downstream_bus->write(paddr, data);
+	return downstream_bus->read(paddr, data);
 }
 
 bus::status jupiterMMU::read(host_int_4 address, big_int_4 &data, int insn_flag) throw()
@@ -828,7 +1096,7 @@ bus::status jupiterMMU::read(host_int_4 address, big_int_4 &data, int insn_flag)
 
 	paddr = translate_address(address, insn_flag);
 
-	return downstream_bus->write(paddr, data);
+	return downstream_bus->read(paddr, data);
 }
 
 bus::status jupiterMMU::read(host_int_4 address, big_int_8 &data, int insn_flag) throw()
@@ -837,7 +1105,7 @@ bus::status jupiterMMU::read(host_int_4 address, big_int_8 &data, int insn_flag)
 
 	paddr = translate_address(address, insn_flag);
 
-	return downstream_bus->write(paddr, data);
+	return downstream_bus->read(paddr, data);
 }
 
 /*************************************
@@ -866,11 +1134,11 @@ bus::status jupiterMMU::TLB_write(host_int_4 address, little_int_8 data, int ins
 {
 	TLB_ENTRY *tlb;
 
-	printf("TLB_write()\n");
-
 	tlb = insn_flag ? insn_TLB : data_TLB;
 
 	tlb[address] = data;
+
+	debug_TLB_entry(tlb, address);
 
 	return bus::ok;
 }
@@ -894,11 +1162,11 @@ bus::status jupiterMMU::TLB_write(host_int_4 address, big_int_8 data, int insn_f
 {
 	TLB_ENTRY *tlb;
 
-	printf("TLB_write()\n");
-
 	tlb = insn_flag ? insn_TLB : data_TLB;
 
 	tlb[address] = data;
+
+	debug_TLB_entry(tlb, address);
 
 	return bus::ok;
 }
@@ -926,6 +1194,8 @@ bus::status jupiterMMU::TLB_read(host_int_4 address, little_int_8 &data, int ins
 
 	data = tlb[address];
 
+	debug_TLB_entry(tlb, address);
+
 	return bus::ok;
 }
 
@@ -951,6 +1221,8 @@ bus::status jupiterMMU::TLB_read(host_int_4 address, big_int_8 &data, int insn_f
 	tlb = insn_flag ? insn_TLB : data_TLB;
 
 	data = tlb[address];
+
+	debug_TLB_entry(tlb, address);
 
 	return bus::ok;
 }
@@ -982,6 +1254,13 @@ void jupiterMMU::reset(host_int_4 value)
 {
 	if (value > 0)
 		resetStatus |= 1;
+}
+
+void jupiterMMU::enable(host_int_4 value)
+{
+	printf("MMU enable flag set to %d\n", (int)value);
+
+	enabled_flag = !!value;
 }
 
 static vector<string> compMmuListTypes()
