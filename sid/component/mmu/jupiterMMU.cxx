@@ -771,7 +771,8 @@ class jupiterMMU:
 		int current_thread_num;
 
 		/* Main address translation routine */
-		host_int_4 translate_address(host_int_4 vaddr, int insn_flag);
+		int protection_check(TLB_ENTRY *tlb, int index, int read_bit, int write_bit, int execute_bit);
+		bus::status translate_address(host_int_4 vaddr, host_int_4 &paddr, int read_bit, int write_bit, int execute_bit);
 		void snoop_write(host_int_4 vaddr, host_int_4 data);
 
 		void reset(host_int_4 value);
@@ -824,14 +825,42 @@ void debug_TLB_entry(TLB_ENTRY *tlb, int index)
 * Start translation read/write methods
 *************************************/
 
-host_int_4 jupiterMMU::translate_address(host_int_4 vaddr, int insn_flag)
+int jupiterMMU::protection_check(TLB_ENTRY *tlb, int index, int read_bit, int write_bit, int execute_bit)
 
 {
-	int upper_vaddr_bits, asid, i, paddr, matches;
+	if (read_bit && !TLB_ENTRY_READ_BIT(tlb, index)) {
+		printf("jupiterMMU: read protection violation\n");
+		return 0;
+	}
+
+	if (write_bit && !TLB_ENTRY_WRITE_BIT(tlb, index)) {
+		printf("jupiterMMU: write protection violation\n");
+		return 0;
+	}
+
+	if (execute_bit && !TLB_ENTRY_EXECUTE_BIT(tlb, index)) {
+		printf("jupiterMMU: execute protection violation\n");
+		return 0;
+	}
+
+	if (!privilege_level && TLB_ENTRY_SUPERVISOR_BIT(tlb, index)) {
+		printf("jupiterMMU: supervisor protection violation\n");
+		return 0;
+	}
+
+	return 1;
+}
+
+bus::status jupiterMMU::translate_address(host_int_4 vaddr, host_int_4 &paddr, int read_bit, int write_bit, int execute_bit)
+
+{
+	int upper_vaddr_bits, asid, i, matches;
 	TLB_ENTRY *tlb;
 
-	if (!enabled_flag || !TRANSLATED_ADDRESS(vaddr))
-		return vaddr;
+	if (!enabled_flag || !TRANSLATED_ADDRESS(vaddr)) {
+		paddr = vaddr;
+		return bus::ok;
+	}
 
 	/* Determine which ASID matches the virtual address. */
 
@@ -870,7 +899,7 @@ host_int_4 jupiterMMU::translate_address(host_int_4 vaddr, int insn_flag)
 	upper_vaddr_bits = vaddr >> 13;
 
 	/* Select either data TLB or instruction TLB depending on access type */
-	tlb = insn_flag ? insn_TLB : data_TLB;
+	tlb = execute_bit ? insn_TLB : data_TLB;
 
 	for (matches=i=0; i<64; i++) {
 
@@ -880,6 +909,11 @@ host_int_4 jupiterMMU::translate_address(host_int_4 vaddr, int insn_flag)
 		debug_TLB_entry(tlb, i);
 
 		if ((TLB_ENTRY_ASID(tlb, i) == asid) && (TLB_ENTRY_VPN(tlb, i) == upper_vaddr_bits)) {
+
+			if (!protection_check(tlb, i, read_bit, write_bit, execute_bit)) {
+				printf("MMU protection violation\n");
+				return bus::unmapped;
+			}
 
 			switch (PAGE_MASK) {
 
@@ -913,7 +947,7 @@ host_int_4 jupiterMMU::translate_address(host_int_4 vaddr, int insn_flag)
 
 	printf("=> paddr: %x\n", paddr);
 
-	return paddr;
+	return bus::ok;
 }
 
 void jupiterMMU::snoop_write(host_int_4 vaddr, host_int_4 data)
@@ -954,7 +988,8 @@ bus::status jupiterMMU::write(host_int_4 address, little_int_1 data, int insn_fl
 
 	snoop_write(address, data);
 
-	paddr = translate_address(address, insn_flag);
+	if (translate_address(address, paddr, 0, 1, insn_flag) == bus::unmapped)
+		return bus::unmapped;
 
 	return downstream_bus->write(paddr, data);
 }
@@ -965,7 +1000,8 @@ bus::status jupiterMMU::write(host_int_4 address, little_int_2 data, int insn_fl
 
 	snoop_write(address, data);
 
-	paddr = translate_address(address, insn_flag);
+	if (translate_address(address, paddr, 0, 1, insn_flag) == bus::unmapped)
+		return bus::unmapped;
 
 	return downstream_bus->write(paddr, data);
 }
@@ -976,7 +1012,8 @@ bus::status jupiterMMU::write(host_int_4 address, little_int_4 data, int insn_fl
 
 	snoop_write(address, data);
 
-	paddr = translate_address(address, insn_flag);
+	if (translate_address(address, paddr, 0, 1, insn_flag) == bus::unmapped)
+		return bus::unmapped;
 
 	return downstream_bus->write(paddr, data);
 }
@@ -987,7 +1024,8 @@ bus::status jupiterMMU::write(host_int_4 address, little_int_8 data, int insn_fl
 
 	snoop_write(address, data);
 
-	paddr = translate_address(address, insn_flag);
+	if (translate_address(address, paddr, 0, 1, insn_flag) == bus::unmapped)
+		return bus::unmapped;
 
 	return downstream_bus->write(paddr, data);
 }
@@ -998,7 +1036,8 @@ bus::status jupiterMMU::write(host_int_4 address, big_int_1 data, int insn_flag)
 
 	snoop_write(address, data);
 
-	paddr = translate_address(address, insn_flag);
+	if (translate_address(address, paddr, 0, 1, insn_flag) == bus::unmapped)
+		return bus::unmapped;
 
 	return downstream_bus->write(paddr, data);
 }
@@ -1009,7 +1048,8 @@ bus::status jupiterMMU::write(host_int_4 address, big_int_2 data, int insn_flag)
 
 	snoop_write(address, data);
 
-	paddr = translate_address(address, insn_flag);
+	if (translate_address(address, paddr, 0, 1, insn_flag) == bus::unmapped)
+		return bus::unmapped;
 
 	return downstream_bus->write(paddr, data);
 }
@@ -1020,7 +1060,8 @@ bus::status jupiterMMU::write(host_int_4 address, big_int_4 data, int insn_flag)
 
 	snoop_write(address, data);
 
-	paddr = translate_address(address, insn_flag);
+	if (translate_address(address, paddr, 0, 1, insn_flag) == bus::unmapped)
+		return bus::unmapped;
 
 	return downstream_bus->write(paddr, data);
 }
@@ -1031,7 +1072,8 @@ bus::status jupiterMMU::write(host_int_4 address, big_int_8 data, int insn_flag)
 
 	snoop_write(address, data);
 
-	paddr = translate_address(address, insn_flag);
+	if (translate_address(address, paddr, 0, 1, insn_flag) == bus::unmapped)
+		return bus::unmapped;
 
 	return downstream_bus->write(paddr, data);
 }
@@ -1040,7 +1082,8 @@ bus::status jupiterMMU::read(host_int_4 address, little_int_1 &data, int insn_fl
 {
 	host_int_4 paddr;
 
-	paddr = translate_address(address, insn_flag);
+	if (translate_address(address, paddr, 1, 0, insn_flag) == bus::unmapped)
+		return bus::unmapped;
 
 	return downstream_bus->read(paddr, data);
 }
@@ -1049,7 +1092,8 @@ bus::status jupiterMMU::read(host_int_4 address, little_int_2 &data, int insn_fl
 {
 	host_int_4 paddr;
 
-	paddr = translate_address(address, insn_flag);
+	if (translate_address(address, paddr, 1, 0, insn_flag) == bus::unmapped)
+		return bus::unmapped;
 
 	return downstream_bus->read(paddr, data);
 }
@@ -1058,7 +1102,8 @@ bus::status jupiterMMU::read(host_int_4 address, little_int_4 &data, int insn_fl
 {
 	host_int_4 paddr;
 
-	paddr = translate_address(address, insn_flag);
+	if (translate_address(address, paddr, 1, 0, insn_flag) == bus::unmapped)
+		return bus::unmapped;
 
 	return downstream_bus->read(paddr, data);
 }
@@ -1067,7 +1112,8 @@ bus::status jupiterMMU::read(host_int_4 address, little_int_8 &data, int insn_fl
 {
 	host_int_4 paddr;
 
-	paddr = translate_address(address, insn_flag);
+	if (translate_address(address, paddr, 1, 0, insn_flag) == bus::unmapped)
+		return bus::unmapped;
 
 	return downstream_bus->read(paddr, data);
 }
@@ -1076,7 +1122,8 @@ bus::status jupiterMMU::read(host_int_4 address, big_int_1 &data, int insn_flag)
 {
 	host_int_4 paddr;
 
-	paddr = translate_address(address, insn_flag);
+	if (translate_address(address, paddr, 1, 0, insn_flag) == bus::unmapped)
+		return bus::unmapped;
 
 	return downstream_bus->read(paddr, data);
 }
@@ -1085,7 +1132,8 @@ bus::status jupiterMMU::read(host_int_4 address, big_int_2 &data, int insn_flag)
 {
 	host_int_4 paddr;
 
-	paddr = translate_address(address, insn_flag);
+	if (translate_address(address, paddr, 1, 0, insn_flag) == bus::unmapped)
+		return bus::unmapped;
 
 	return downstream_bus->read(paddr, data);
 }
@@ -1094,7 +1142,8 @@ bus::status jupiterMMU::read(host_int_4 address, big_int_4 &data, int insn_flag)
 {
 	host_int_4 paddr;
 
-	paddr = translate_address(address, insn_flag);
+	if (translate_address(address, paddr, 1, 0, insn_flag) == bus::unmapped)
+		return bus::unmapped;
 
 	return downstream_bus->read(paddr, data);
 }
@@ -1103,7 +1152,8 @@ bus::status jupiterMMU::read(host_int_4 address, big_int_8 &data, int insn_flag)
 {
 	host_int_4 paddr;
 
-	paddr = translate_address(address, insn_flag);
+	if (translate_address(address, paddr, 1, 0, insn_flag) == bus::unmapped)
+		return bus::unmapped;
 
 	return downstream_bus->read(paddr, data);
 }
