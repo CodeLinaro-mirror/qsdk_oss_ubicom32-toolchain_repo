@@ -3,6 +3,10 @@
 ** by Toshiyasu Morita
 ** Copyright (C) 2009 Ubicom, Inc.
 **
+**
+** Note: The "-m" option must be passed on the sidrefcompare command line
+**       to enable the MMU.
+**
 ** Quick intro to the MMU design:
 **
 ** This code was originally derived from the armRemap.cxx file, but has been
