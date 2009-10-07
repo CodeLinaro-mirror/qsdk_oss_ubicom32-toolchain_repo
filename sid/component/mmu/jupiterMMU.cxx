@@ -4,20 +4,19 @@
 ** Copyright (C) 2009 Ubicom, Inc.
 **
 **
-** Note: The "-m" option must be passed on the sidrefcompare command line
-**       to enable the MMU.
-**
 ** Quick intro to the MMU design:
 **
 ** This code was originally derived from the armRemap.cxx file, but has been
 ** extensively modified.
 **
-** The MMU has four buses:
+** The MMU has six buses:
 **
-** data-access-port
-** insn-access-port
-** data-tlb-access-port
-** insn-tlb-access-port
+** data-access-port		(used by the CPU for data access)
+** insn-access-port		(used by the CPU for instruction access)
+** data-tlb-access-port		(used by sidrefcompare to update the data TLB)
+** insn-tlb-access-port		(used by sidrefcompare to update the instruction TLB)
+** thread-num-access-port	(used by sidrefcompare to set the thread number)
+** privilege-level-access-port	(used by sidrefcompare to set the supervisor bit)
 **
 ** All instruction access should be done through the insn-access-port
 ** and all data access should be performed through the data-acess-port.
@@ -29,7 +28,10 @@
 ** Note:
 **
 ** This MMU only implements the features required for proper operation by
-** sidrefcompare. The following features are intentionally not implemented:
+** sidrefcompare. This MMU is NOT usable in a standalone configuration
+** without sidrefcompare.
+**
+** The following features are intentionally not implemented:
 **
 ** 1) TLB replacement policy
 **
@@ -840,7 +842,7 @@ bus::status jupiterMMU::translate_address(host_int_4 vaddr, host_int_4 &paddr, i
 
 	upper_vaddr_bits = (vaddr >> 28) & 0x0f;
 
-	asid = -1;
+	matches = 0;
 
 	if (debug_mmu_flag) {
 		printf("upper_vaddr_bits: %d\n", upper_vaddr_bits);
@@ -850,25 +852,42 @@ bus::status jupiterMMU::translate_address(host_int_4 vaddr, host_int_4 &paddr, i
 	}
 
 	if (CMP_0_EN(current_thread_num)) {
-		if ((upper_vaddr_bits & ASID_MASK0(current_thread_num)) == ASID_CMP0(current_thread_num))
+		if ((upper_vaddr_bits & ASID_MASK0(current_thread_num)) == ASID_CMP0(current_thread_num)) {
 			asid = ASID0(current_thread_num);
+			matches++;
+		}
 	}
 
 	if (CMP_1_EN(current_thread_num)) {
-		if ((upper_vaddr_bits & ASID_MASK1(current_thread_num)) == ASID_CMP1(current_thread_num))
+		if ((upper_vaddr_bits & ASID_MASK1(current_thread_num)) == ASID_CMP1(current_thread_num)) {
 			asid = ASID1(current_thread_num);
+			matches++;
+		}
 	}
 
 	if (CMP_2_EN(current_thread_num)) {
-		if ((upper_vaddr_bits & ASID_MASK2(current_thread_num)) == ASID_CMP2(current_thread_num))
+		if ((upper_vaddr_bits & ASID_MASK2(current_thread_num)) == ASID_CMP2(current_thread_num)) {
 			asid = ASID2(current_thread_num);
+			matches++;
+		}
 	}
 
 	if (debug_mmu_flag)
 		printf("asid: %d\n", asid);
 
-	/* If this assert fails, then none of the ASIDs matched the virtual address, which should never happen. */
-	assert(asid != -1);
+	/* Ensure that an ASID matched the virtual address */
+
+	if (!matches) {
+		printf("No matching ASID found for memory access asid: %x, vaddr: %x\n", asid, vaddr);
+		printf("Rerun sidrefcompare with -d flag to enable debug output\n");
+		printf("** FAIL **\n");
+		abort();
+	} else if (matches > 1) {
+		printf("%d matching ASID found for memory access asid: %x, vaddr: %x\n", matches, asid, vaddr);
+		printf("Rerun sidrefcompare with -d flag to enable debug output\n");
+		printf("** FAIL **\n");
+		abort();
+	}
 
 	/* Now that we have a valid ASID, we can search through the TLB entries to find one which matches. */
 
@@ -919,7 +938,17 @@ bus::status jupiterMMU::translate_address(host_int_4 vaddr, host_int_4 &paddr, i
 		}
 	}
 
-	assert(matches == 1);
+	if (!matches) {
+		printf("No matching TLB entries found for memory access asid: %x, vaddr: %x\n", asid, vaddr);
+		printf("Rerun sidrefcompare with -d flag to enable debug output\n");
+		printf("** FAIL **\n");
+		abort();
+	} else if (matches != 1) {
+		printf("%d matching TLB entries found for memory access asid: %x, vaddr: %x\n", matches, asid, vaddr);
+		printf("Rerun sidrefcompare with -d flag to enable debug output\n");
+		printf("** FAIL **\n");
+		abort();
+	}
 
 	if (debug_mmu_flag)
 		printf("vaddr: %x => paddr: %x\n", vaddr, paddr);
