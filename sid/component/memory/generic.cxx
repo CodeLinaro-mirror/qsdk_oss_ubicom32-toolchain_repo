@@ -60,7 +60,7 @@ generic_memory::generic_memory() throw (bad_alloc):
   warn_rom_write (false),
   allow_rom_write (false)
 {
-  this->max_buffer_length = 128UL * 1024UL * 1024UL;
+  this->max_buffer_length = 256UL * 1024UL * 1024UL;
   this->buffer = 0;
   this->buffer_length = 0;
   this->mmapping_p = false;
