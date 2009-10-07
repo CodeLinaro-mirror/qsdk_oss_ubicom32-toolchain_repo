@@ -586,7 +586,7 @@ class jupiterMMU:
 					return bus::ok;
 				}
 				bus::status write(host_int_4 address, big_int_4 data) throw() {
-					printf("jupiterMMU: current_thread_num set to %d\n", (int)data);
+//					printf("jupiterMMU: current_thread_num set to %d\n", (int)data);
 					mmu->current_thread_num = data;
 					return bus::ok;
 				}
@@ -664,7 +664,7 @@ class jupiterMMU:
 					return bus::ok;
 				}
 				bus::status write(host_int_4 address, big_int_4 data) throw() {
-					printf("jupiterMMU: privilege_level set to %d\n", (int)data);
+//					printf("jupiterMMU: privilege_level set to %d\n", (int)data);
 					mmu->privilege_level = data;
 					return bus::ok;
 				}
