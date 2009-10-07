@@ -230,7 +230,7 @@ using sidutil::tokenize;
 
 typedef uint64_t TLB_ENTRY;
 
-int debug_read_write_flag = 0;
+int debug_mmu_flag = 0;
 
 class jupiterMMU:
 
@@ -586,7 +586,8 @@ class jupiterMMU:
 					return bus::ok;
 				}
 				bus::status write(host_int_4 address, big_int_4 data) throw() {
-//					printf("jupiterMMU: current_thread_num set to %d\n", (int)data);
+					if (debug_mmu_flag)
+						printf("jupiterMMU: current_thread_num set to %d\n", (int)data);
 					mmu->current_thread_num = data;
 					return bus::ok;
 				}
@@ -664,7 +665,8 @@ class jupiterMMU:
 					return bus::ok;
 				}
 				bus::status write(host_int_4 address, big_int_4 data) throw() {
-//					printf("jupiterMMU: privilege_level set to %d\n", (int)data);
+					if (debug_mmu_flag)
+						printf("jupiterMMU: privilege_level set to %d\n", (int)data);
 					mmu->privilege_level = data;
 					return bus::ok;
 				}
@@ -786,10 +788,11 @@ jupiterMMU::jupiterMMU()
 void debug_TLB_entry(TLB_ENTRY *tlb, int index)
 
 {
-	printf("entry: %d: ASID: %x, VPN: %08x, PPN: %08x, R: %d, W: %d, X: %d, S: %d, V: %d\n",
-		index, TLB_ENTRY_ASID(tlb, index), TLB_ENTRY_VPN(tlb, index) << 13, TLB_ENTRY_PPN(tlb, index) << 13,
-		TLB_ENTRY_READ_BIT(tlb, index), TLB_ENTRY_WRITE_BIT(tlb, index), TLB_ENTRY_EXECUTE_BIT(tlb, index), TLB_ENTRY_SUPERVISOR_BIT(tlb, index),
-		TLB_ENTRY_VALID_BIT(tlb, index));
+	if (debug_mmu_flag)
+		printf("entry: %d: ASID: %x, VPN: %08x, PPN: %08x, R: %d, W: %d, X: %d, S: %d, V: %d\n",
+			index, TLB_ENTRY_ASID(tlb, index), TLB_ENTRY_VPN(tlb, index) << 13, TLB_ENTRY_PPN(tlb, index) << 13,
+			TLB_ENTRY_READ_BIT(tlb, index), TLB_ENTRY_WRITE_BIT(tlb, index), TLB_ENTRY_EXECUTE_BIT(tlb, index), TLB_ENTRY_SUPERVISOR_BIT(tlb, index),
+			TLB_ENTRY_VALID_BIT(tlb, index));
 }
 
 /*************************************
@@ -837,13 +840,14 @@ bus::status jupiterMMU::translate_address(host_int_4 vaddr, host_int_4 &paddr, i
 
 	upper_vaddr_bits = (vaddr >> 28) & 0x0f;
 
-	printf("upper_vaddr_bits: %d\n", upper_vaddr_bits);
-
 	asid = -1;
 
-	printf("CMP_0_EN: %d, ASID_MASK0: %x, ASID_CMP0: %x\n", CMP_0_EN(current_thread_num), ASID_MASK0(current_thread_num), ASID_CMP0(current_thread_num));
-	printf("CMP_1_EN: %d, ASID_MASK1: %x, ASID_CMP1: %x\n", CMP_1_EN(current_thread_num), ASID_MASK1(current_thread_num), ASID_CMP1(current_thread_num));
-	printf("CMP_2_EN: %d, ASID_MASK2: %x, ASID_CMP2: %x\n", CMP_2_EN(current_thread_num), ASID_MASK2(current_thread_num), ASID_CMP2(current_thread_num));
+	if (debug_mmu_flag) {
+		printf("upper_vaddr_bits: %d\n", upper_vaddr_bits);
+		printf("CMP_0_EN: %d, ASID_MASK0: %x, ASID_CMP0: %x\n", CMP_0_EN(current_thread_num), ASID_MASK0(current_thread_num), ASID_CMP0(current_thread_num));
+		printf("CMP_1_EN: %d, ASID_MASK1: %x, ASID_CMP1: %x\n", CMP_1_EN(current_thread_num), ASID_MASK1(current_thread_num), ASID_CMP1(current_thread_num));
+		printf("CMP_2_EN: %d, ASID_MASK2: %x, ASID_CMP2: %x\n", CMP_2_EN(current_thread_num), ASID_MASK2(current_thread_num), ASID_CMP2(current_thread_num));
+	}
 
 	if (CMP_0_EN(current_thread_num)) {
 		if ((upper_vaddr_bits & ASID_MASK0(current_thread_num)) == ASID_CMP0(current_thread_num))
@@ -860,7 +864,8 @@ bus::status jupiterMMU::translate_address(host_int_4 vaddr, host_int_4 &paddr, i
 			asid = ASID2(current_thread_num);
 	}
 
-	printf("asid: %d\n", asid);
+	if (debug_mmu_flag)
+		printf("asid: %d\n", asid);
 
 	/* If this assert fails, then none of the ASIDs matched the virtual address, which should never happen. */
 	assert(asid != -1);
@@ -916,7 +921,8 @@ bus::status jupiterMMU::translate_address(host_int_4 vaddr, host_int_4 &paddr, i
 
 	assert(matches == 1);
 
-	printf("vaddr: %x => paddr: %x\n", vaddr, paddr);
+	if (debug_mmu_flag)
+		printf("vaddr: %x => paddr: %x\n", vaddr, paddr);
 
 	return bus::ok;
 }
@@ -1010,7 +1016,7 @@ bus::status jupiterMMU::write(host_int_4 address, big_int_1 data, int insn_flag)
 	if (translate_address(address, paddr, 0, 1, insn_flag) == bus::unmapped)
 		return bus::unmapped;
 
-	if (debug_read_write_flag)
+	if (debug_mmu_flag)
 		printf("jupiterMMU: write address: %08x = %02x\n", paddr, (int)data);
 
 	return downstream_bus->write(paddr, data);
@@ -1025,7 +1031,7 @@ bus::status jupiterMMU::write(host_int_4 address, big_int_2 data, int insn_flag)
 	if (translate_address(address, paddr, 0, 1, insn_flag) == bus::unmapped)
 		return bus::unmapped;
 
-	if (debug_read_write_flag)
+	if (debug_mmu_flag)
 		printf("jupiterMMU: write address: %08x = %04x\n", paddr, (int)data);
 
 	return downstream_bus->write(paddr, data);
@@ -1040,7 +1046,7 @@ bus::status jupiterMMU::write(host_int_4 address, big_int_4 data, int insn_flag)
 	if (translate_address(address, paddr, 0, 1, insn_flag) == bus::unmapped)
 		return bus::unmapped;
 
-	if (debug_read_write_flag)
+	if (debug_mmu_flag)
 		printf("jupiterMMU: write address: %08x = %08x\n", paddr, (int)data);
 
 	return downstream_bus->write(paddr, data);
@@ -1055,7 +1061,7 @@ bus::status jupiterMMU::write(host_int_4 address, big_int_8 data, int insn_flag)
 	if (translate_address(address, paddr, 0, 1, insn_flag) == bus::unmapped)
 		return bus::unmapped;
 
-	if (debug_read_write_flag)
+	if (debug_mmu_flag)
 		printf("jupiterMMU: write address: %08x = %08llx\n", paddr, (long long int)data);
 
 	return downstream_bus->write(paddr, data);
@@ -1111,7 +1117,7 @@ bus::status jupiterMMU::read(host_int_4 address, big_int_1 &data, int insn_flag)
 
 	temp = downstream_bus->read(paddr, data);
 
-	if (debug_read_write_flag)
+	if (debug_mmu_flag)
 		printf("jupiterMMU: read address %08x = %02x\n", paddr, (int)data);
 
 	return temp;
@@ -1127,7 +1133,7 @@ bus::status jupiterMMU::read(host_int_4 address, big_int_2 &data, int insn_flag)
 
 	temp = downstream_bus->read(paddr, data);
 
-	if (debug_read_write_flag)
+	if (debug_mmu_flag)
 		printf("jupiterMMU: read address %08x = %04x\n", paddr, (int)data);
 
 	return temp;
@@ -1143,7 +1149,7 @@ bus::status jupiterMMU::read(host_int_4 address, big_int_4 &data, int insn_flag)
 
 	temp = downstream_bus->read(paddr, data);
 
-	if (debug_read_write_flag)
+	if (debug_mmu_flag)
 		printf("jupiterMMU: read address %08x = %08x\n", paddr, (int)data);
 
 	return temp;
@@ -1159,7 +1165,7 @@ bus::status jupiterMMU::read(host_int_4 address, big_int_8 &data, int insn_flag)
 
 	temp = downstream_bus->read(paddr, data);
 
-	if (debug_read_write_flag)
+	if (debug_mmu_flag)
 		printf("jupiterMMU: read address %08x = %08llx\n", paddr, (long long int)data);
 
 	return temp;
