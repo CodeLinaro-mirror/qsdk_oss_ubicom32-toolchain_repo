@@ -293,69 +293,52 @@ class jupiterMMU:
 				data_access(jupiterMMU *mmu) : mmu(mmu) { };
 
 				bus::status write(host_int_4 address, little_int_1 data) throw() {
-					mmu->write(address, data, 0);
-					return bus::ok;
+					return mmu->write(address, data, 0);
 				}
 				bus::status write(host_int_4 address, little_int_2 data) throw() {
-					mmu->write(address, data, 0);
-					return bus::ok;
+					return mmu->write(address, data, 0);
 				}
 				bus::status write(host_int_4 address, little_int_4 data) throw() {
-					mmu->write(address, data, 0);
-					return bus::ok;
+					return mmu->write(address, data, 0);
 				}
 				bus::status write(host_int_4 address, little_int_8 data) throw() {
-					mmu->write(address, data, 0);
-					return bus::ok;
+					return mmu->write(address, data, 0);
 				}
 				bus::status write(host_int_4 address, big_int_1 data) throw() {
-					mmu->write(address, data, 0);
-					return bus::ok;
+					return mmu->write(address, data, 0);
 				}
 				bus::status write(host_int_4 address, big_int_2 data) throw() {
-					mmu->write(address, data, 0);
-					return bus::ok;
+					return mmu->write(address, data, 0);
 				}
 				bus::status write(host_int_4 address, big_int_4 data) throw() {
-					mmu->write(address, data, 0);
-					return bus::ok;
+					return mmu->write(address, data, 0);
 				}
 				bus::status write(host_int_4 address, big_int_8 data) throw() {
-					mmu->write(address, data, 0);
-					return bus::ok;
+					return mmu->write(address, data, 0);
 				}
-
 				bus::status read(host_int_4 address, little_int_1 &data) throw() {
-					mmu->read(address, data, 0);
-					return bus::ok;
+					return mmu->read(address, data, 0);
 				}
 				bus::status read(host_int_4 address, little_int_2 &data) throw() {
-					mmu->read(address, data, 0);
-					return bus::ok;
+					return mmu->read(address, data, 0);
 				}
 				bus::status read(host_int_4 address, little_int_4 &data) throw() {
-					mmu->read(address, data, 0);
-					return bus::ok;
+					return mmu->read(address, data, 0);
 				}
 				bus::status read(host_int_4 address, little_int_8 &data) throw() {
-					mmu->read(address, data, 0);
-					return bus::ok;
+					return mmu->read(address, data, 0);
 				}
 				bus::status read(host_int_4 address, big_int_1 &data) throw() {
-					mmu->read(address, data, 0);
-					return bus::ok;
+					return mmu->read(address, data, 0);
 				}
 				bus::status read(host_int_4 address, big_int_2 &data) throw() {
-					mmu->read(address, data, 0);
-					return bus::ok;
+					return mmu->read(address, data, 0);
 				}
 				bus::status read(host_int_4 address, big_int_4 &data) throw() {
-					mmu->read(address, data, 0);
-					return bus::ok;
+					return mmu->read(address, data, 0);
 				}
 				bus::status read(host_int_4 address, big_int_8 &data) throw() {
-					mmu->read(address, data, 0);
-					return bus::ok;
+					return mmu->read(address, data, 0);
 				}
 			};
 
@@ -368,69 +351,52 @@ class jupiterMMU:
 				insn_access(jupiterMMU *mmu) : mmu(mmu) { };
 
 				bus::status write(host_int_4 address, little_int_1 data) throw() {
-					mmu->write(address, data, 1);
-					return bus::ok;
+					return mmu->write(address, data, 1);
 				}
 				bus::status write(host_int_4 address, little_int_2 data) throw() {
-					mmu->write(address, data, 1);
-					return bus::ok;
+					return mmu->write(address, data, 1);
 				}
 				bus::status write(host_int_4 address, little_int_4 data) throw() {
-					mmu->write(address, data, 1);
-					return bus::ok;
+					return mmu->write(address, data, 1);
 				}
 				bus::status write(host_int_4 address, little_int_8 data) throw() {
-					mmu->write(address, data, 1);
-					return bus::ok;
+					return mmu->write(address, data, 1);
 				}
 				bus::status write(host_int_4 address, big_int_1 data) throw() {
-					mmu->write(address, data, 1);
-					return bus::ok;
+					return mmu->write(address, data, 1);
 				}
 				bus::status write(host_int_4 address, big_int_2 data) throw() {
-					mmu->write(address, data, 1);
-					return bus::ok;
+					return mmu->write(address, data, 1);
 				}
 				bus::status write(host_int_4 address, big_int_4 data) throw() {
-					mmu->write(address, data, 1);
-					return bus::ok;
+					return mmu->write(address, data, 1);
 				}
 				bus::status write(host_int_4 address, big_int_8 data) throw() {
-					mmu->write(address, data, 1);
-					return bus::ok;
+					return mmu->write(address, data, 1);
 				}
-
 				bus::status read(host_int_4 address, little_int_1 &data) throw() {
-					mmu->read(address, data, 1);
-					return bus::ok;
+					return mmu->read(address, data, 1);
 				}
 				bus::status read(host_int_4 address, little_int_2 &data) throw() {
-					mmu->read(address, data, 1);
-					return bus::ok;
+					return mmu->read(address, data, 1);
 				}
 				bus::status read(host_int_4 address, little_int_4 &data) throw() {
-					mmu->read(address, data, 1);
-					return bus::ok;
+					return mmu->read(address, data, 1);
 				}
 				bus::status read(host_int_4 address, little_int_8 &data) throw() {
-					mmu->read(address, data, 1);
-					return bus::ok;
+					return mmu->read(address, data, 1);
 				}
 				bus::status read(host_int_4 address, big_int_1 &data) throw() {
-					mmu->read(address, data, 1);
-					return bus::ok;
+					return mmu->read(address, data, 1);
 				}
 				bus::status read(host_int_4 address, big_int_2 &data) throw() {
-					mmu->read(address, data, 1);
-					return bus::ok;
+					return mmu->read(address, data, 1);
 				}
 				bus::status read(host_int_4 address, big_int_4 &data) throw() {
-					mmu->read(address, data, 1);
-					return bus::ok;
+					return mmu->read(address, data, 1);
 				}
 				bus::status read(host_int_4 address, big_int_8 &data) throw() {
-					mmu->read(address, data, 1);
-					return bus::ok;
+					return mmu->read(address, data, 1);
 				}
 		};
 
