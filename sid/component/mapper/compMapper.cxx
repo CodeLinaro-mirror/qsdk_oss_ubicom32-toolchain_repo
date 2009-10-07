@@ -900,6 +900,8 @@ generic_mapper_bus::read_any (host_int_4 address, Data& data) throw ()
 	  assert (0);
       }
     else
+      /* Return "0xbadadd" (bad address) if address is unmapped so we don't get random data */
+      data = 0xbadadd;
       return bus::unmapped;
   }
 
