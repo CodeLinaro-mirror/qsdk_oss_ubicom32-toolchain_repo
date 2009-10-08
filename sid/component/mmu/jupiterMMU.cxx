@@ -76,14 +76,12 @@
 */
 
 #define TRANSLATED_ADDRESS(x)		(x < 0xb0000000)
-#define MMU_START_ADDRESS		0xb9000e00
-#define MMU_END_ADDRESS			0xb9001000
+#define MMU_REGISTER_START_ADDRESS	0xb9000e00
+#define MMU_REGISTER_END_ADDRESS	0xb9001000
+#define MMU_REGISTERS_NUM		((MMU_REGISTER_END_ADDRESS - MMU_REGISTER_START_ADDRESS) / 4)
 
 // Number of hardware threads
-#define HW_THREADS		12
-
-// The number of ASIDS supported per hardware thread
-#define ASIDS_PER_HW_THREAD	3
+#define HW_THREADS_NUM		12
 
 // The number of hardware TLB entries
 #define TLB_ENTRIES		64
@@ -93,6 +91,7 @@
 *************************************/
 
 /* MMU page size - 1 = 8kbytes, 3 = 16kbytes */
+
 #define PAGE_MASK			(MMU_register[0] & 3)
 
 /*************************************
@@ -121,6 +120,11 @@
 ** v      valid qualifier         1 bit        bit  0
 */
 
+/*
+** Note: "tlb" is a long long * (pointer to a 64-bit value) macros should return int
+** in case the code prints the value with %d or %x.
+*/
+
 /* The upper 19 bits of the virtual page of the TLB entry (19 bits) */
 #define TLB_ENTRY_VPN(tlb, index)		((int)(tlb[index] >> 34) & 0x7ffff)
 
@@ -147,6 +151,35 @@
 
 /*************************************
 * End TLB entry macros 
+*************************************/
+/*************************************
+* MMU register offsets
+*************************************/
+
+/*
+** Note: The values in the Jupiter Chip Specification section 9.1: MMU registers are BYTE indexes.
+**       These are INT indexes (byte index / 4) 
+*/
+
+#define CONFIG		0
+#define PTEC_CFG0	1
+#define PTEC_CFG1	2
+#define PTEC_CFG2	3
+#define MISSQW0		4
+#define MISSQW1		5
+#define RESTART		6
+#define INSERTW0	7
+#define INSERTW1	8
+#define I_PURGE		9
+#define D_PURGE		10
+#define PTEC_ERR	11
+#define TLB_IDX		12
+#define ENTRYW0		13
+#define ENTRYW21	14
+#define STATSU		15
+
+/*************************************
+* MMU register offsets
 *************************************/
 /*************************************
 * Start ASID access macros 
@@ -228,9 +261,7 @@ using sidutil::tokenize;
 #include <vector>
 #include <string>
 
-/* The data for each TLB entry */
-
-typedef uint64_t TLB_ENTRY;
+typedef long long int TLB_ENTRY;
 
 int debug_mmu_flag = 0;
 
@@ -564,36 +595,101 @@ class jupiterMMU:
 				thread_num_access(jupiterMMU *mmu) : mmu(mmu) { };
 
 				bus::status write(host_int_4 address, little_int_1 data) throw() {
+
+					if (data >= HW_THREADS_NUM) {
+						printf("Tried to set illegal thread number %d (max thread num is %d)\n", (int)data, HW_THREADS_NUM-1);
+						printf("Rerun sidrefcompare with -d flag to enable debug output\n");
+						printf("** FAIL **\n");
+						abort();
+					}
+
 					mmu->current_thread_num = data;
 					return bus::ok;
 				}
 				bus::status write(host_int_4 address, little_int_2 data) throw() {
+
+					if (data >= HW_THREADS_NUM) {
+						printf("Tried to set illegal thread number %d (max thread num is %d)\n", (int)data, HW_THREADS_NUM-1);
+						printf("Rerun sidrefcompare with -d flag to enable debug output\n");
+						printf("** FAIL **\n");
+						abort();
+					}
+
 					mmu->current_thread_num = data;
 					return bus::ok;
 				}
 				bus::status write(host_int_4 address, little_int_4 data) throw() {
+
+					if (data >= HW_THREADS_NUM) {
+						printf("Tried to set illegal thread number %d (max thread num is %d)\n", (int)data, HW_THREADS_NUM-1);
+						printf("Rerun sidrefcompare with -d flag to enable debug output\n");
+						printf("** FAIL **\n");
+						abort();
+					}
+
 					mmu->current_thread_num = data;
 					return bus::ok;
 				}
 				bus::status write(host_int_4 address, little_int_8 data) throw() {
+
+					if (data >= HW_THREADS_NUM) {
+						printf("Tried to set illegal thread number %d (max thread num is %d)\n", (int)data, HW_THREADS_NUM-1);
+						printf("Rerun sidrefcompare with -d flag to enable debug output\n");
+						printf("** FAIL **\n");
+						abort();
+					}
+
 					mmu->current_thread_num = data;
 					return bus::ok;
 				}
 				bus::status write(host_int_4 address, big_int_1 data) throw() {
+
+					if (data >= HW_THREADS_NUM) {
+						printf("Tried to set illegal thread number %d (max thread num is %d)\n", (int)data, HW_THREADS_NUM-1);
+						printf("Rerun sidrefcompare with -d flag to enable debug output\n");
+						printf("** FAIL **\n");
+						abort();
+					}
+
 					mmu->current_thread_num = data;
 					return bus::ok;
 				}
 				bus::status write(host_int_4 address, big_int_2 data) throw() {
+
+					if (data >= HW_THREADS_NUM) {
+						printf("Tried to set illegal thread number %d (max thread num is %d)\n", (int)data, HW_THREADS_NUM-1);
+						printf("Rerun sidrefcompare with -d flag to enable debug output\n");
+						printf("** FAIL **\n");
+						abort();
+					}
+
 					mmu->current_thread_num = data;
 					return bus::ok;
 				}
 				bus::status write(host_int_4 address, big_int_4 data) throw() {
+
+					if (data >= HW_THREADS_NUM) {
+						printf("Tried to set illegal thread number %d (max thread num is %d)\n", (int)data, HW_THREADS_NUM-1);
+						printf("Rerun sidrefcompare with -d flag to enable debug output\n");
+						printf("** FAIL **\n");
+						abort();
+					}
+
 					if (debug_mmu_flag)
 						printf("jupiterMMU: current_thread_num set to %d\n", (int)data);
+
 					mmu->current_thread_num = data;
 					return bus::ok;
 				}
 				bus::status write(host_int_4 address, big_int_8 data) throw() {
+
+					if (data >= HW_THREADS_NUM) {
+						printf("Tried to set illegal thread number %d (max thread num is %d)\n", (int)data, HW_THREADS_NUM-1);
+						printf("Rerun sidrefcompare with -d flag to enable debug output\n");
+						printf("** FAIL **\n");
+						abort();
+					}
+
 					mmu->current_thread_num = data;
 					return bus::ok;
 				}
@@ -643,69 +739,198 @@ class jupiterMMU:
 				privilege_level_access(jupiterMMU *mmu) : mmu(mmu) { };
 
 				bus::status write(host_int_4 address, little_int_1 data) throw() {
+
+					if (data & ~1) {
+						printf("Privilege level must be 0 or 1, but was set to %d\n", (int)data);
+						printf("Rerun sidrefcompare with -d flag to enable debug output\n");
+						printf("** FAIL **\n");
+						abort();
+					}
+
 					mmu->privilege_level = data;
 					return bus::ok;
 				}
 				bus::status write(host_int_4 address, little_int_2 data) throw() {
+
+					if (data & ~1) {
+						printf("Privilege level must be 0 or 1, but was set to %d\n", (int)data);
+						printf("Rerun sidrefcompare with -d flag to enable debug output\n");
+						printf("** FAIL **\n");
+						abort();
+					}
+
 					mmu->privilege_level = data;
 					return bus::ok;
 				}
 				bus::status write(host_int_4 address, little_int_4 data) throw() {
+
+					if (data & ~1) {
+						printf("Privilege level must be 0 or 1, but was set to %d\n", (int)data);
+						printf("Rerun sidrefcompare with -d flag to enable debug output\n");
+						printf("** FAIL **\n");
+						abort();
+					}
+
 					mmu->privilege_level = data;
 					return bus::ok;
 				}
 				bus::status write(host_int_4 address, little_int_8 data) throw() {
+
+					if (data & ~1) {
+						printf("Privilege level must be 0 or 1, but was set to %d\n", (int)data);
+						printf("Rerun sidrefcompare with -d flag to enable debug output\n");
+						printf("** FAIL **\n");
+						abort();
+					}
+
 					mmu->privilege_level = data;
 					return bus::ok;
 				}
 				bus::status write(host_int_4 address, big_int_1 data) throw() {
+
+					if (data & ~1) {
+						printf("Privilege level must be 0 or 1, but was set to %d\n", (int)data);
+						printf("Rerun sidrefcompare with -d flag to enable debug output\n");
+						printf("** FAIL **\n");
+						abort();
+					}
+
 					mmu->privilege_level = data;
 					return bus::ok;
 				}
 				bus::status write(host_int_4 address, big_int_2 data) throw() {
+
+					if (data & ~1) {
+						printf("Privilege level must be 0 or 1, but was set to %d\n", (int)data);
+						printf("Rerun sidrefcompare with -d flag to enable debug output\n");
+						printf("** FAIL **\n");
+						abort();
+					}
+
 					mmu->privilege_level = data;
 					return bus::ok;
 				}
 				bus::status write(host_int_4 address, big_int_4 data) throw() {
+
+					if (data & ~1) {
+						printf("Privilege level must be 0 or 1, but was set to %d\n", (int)data);
+						printf("Rerun sidrefcompare with -d flag to enable debug output\n");
+						printf("** FAIL **\n");
+						abort();
+					}
+
 					if (debug_mmu_flag)
 						printf("jupiterMMU: privilege_level set to %d\n", (int)data);
+
 					mmu->privilege_level = data;
 					return bus::ok;
 				}
 				bus::status write(host_int_4 address, big_int_8 data) throw() {
+
+					if (data & ~1) {
+						printf("Privilege level must be 0 or 1, but was set to %d\n", (int)data);
+						printf("Rerun sidrefcompare with -d flag to enable debug output\n");
+						printf("** FAIL **\n");
+						abort();
+					}
+
 					mmu->privilege_level = data;
 					return bus::ok;
 				}
 
 				bus::status read(host_int_4 address, little_int_1 &data) throw() {
+
+					if (data & ~1) {
+						printf("Privilege level must be 0 or 1, but was set to %d\n", (int)data);
+						printf("Rerun sidrefcompare with -d flag to enable debug output\n");
+						printf("** FAIL **\n");
+						abort();
+					}
+
 					data = mmu->privilege_level;
 					return bus::ok;
 				}
 				bus::status read(host_int_4 address, little_int_2 &data) throw() {
+
+					if (data & ~1) {
+						printf("Privilege level must be 0 or 1, but was set to %d\n", (int)data);
+						printf("Rerun sidrefcompare with -d flag to enable debug output\n");
+						printf("** FAIL **\n");
+						abort();
+					}
+
 					data = mmu->privilege_level;
 					return bus::ok;
 				}
 				bus::status read(host_int_4 address, little_int_4 &data) throw() {
+
+					if (data & ~1) {
+						printf("Privilege level must be 0 or 1, but was set to %d\n", (int)data);
+						printf("Rerun sidrefcompare with -d flag to enable debug output\n");
+						printf("** FAIL **\n");
+						abort();
+					}
+
 					data = mmu->privilege_level;
 					return bus::ok;
 				}
 				bus::status read(host_int_4 address, little_int_8 &data) throw() {
+
+					if (data & ~1) {
+						printf("Privilege level must be 0 or 1, but was set to %d\n", (int)data);
+						printf("Rerun sidrefcompare with -d flag to enable debug output\n");
+						printf("** FAIL **\n");
+						abort();
+					}
+
 					data = mmu->privilege_level;
 					return bus::ok;
 				}
 				bus::status read(host_int_4 address, big_int_1 &data) throw() {
+
+					if (data & ~1) {
+						printf("Privilege level must be 0 or 1, but was set to %d\n", (int)data);
+						printf("Rerun sidrefcompare with -d flag to enable debug output\n");
+						printf("** FAIL **\n");
+						abort();
+					}
+
 					data = mmu->privilege_level;
 					return bus::ok;
 				}
 				bus::status read(host_int_4 address, big_int_2 &data) throw() {
+
+					if (data & ~1) {
+						printf("Privilege level must be 0 or 1, but was set to %d\n", (int)data);
+						printf("Rerun sidrefcompare with -d flag to enable debug output\n");
+						printf("** FAIL **\n");
+						abort();
+					}
+
 					data = mmu->privilege_level;
 					return bus::ok;
 				}
 				bus::status read(host_int_4 address, big_int_4 &data) throw() {
+
+					if (data & ~1) {
+						printf("Privilege level must be 0 or 1, but was set to %d\n", (int)data);
+						printf("Rerun sidrefcompare with -d flag to enable debug output\n");
+						printf("** FAIL **\n");
+						abort();
+					}
+
 					data = mmu->privilege_level;
 					return bus::ok;
 				}
 				bus::status read(host_int_4 address, big_int_8 &data) throw() {
+
+					if (data & ~1) {
+						printf("Privilege level must be 0 or 1, but was set to %d\n", (int)data);
+						printf("Rerun sidrefcompare with -d flag to enable debug output\n");
+						printf("** FAIL **\n");
+						abort();
+					}
+
 					data = mmu->privilege_level;
 					return bus::ok;
 				}
@@ -727,7 +952,7 @@ class jupiterMMU:
 
 		// MMU registers - see the Jupiter manual section 9.1.16
 		// for a description of the hardware registers.
-		host_int_4 MMU_register[(0x100 + (HW_THREADS * 16)) / 4];
+		host_int_4 MMU_register[MMU_REGISTERS_NUM];
 
 		/* TLB entries */
 		TLB_ENTRY data_TLB[TLB_ENTRIES];
@@ -774,6 +999,12 @@ jupiterMMU::jupiterMMU()
 	: data_bus(this), insn_bus(this), data_TLB_bus(this), insn_TLB_bus(this), privilege_level_bus(this), thread_num_bus(this), downstream_bus(0), resetStatus(0),
 	  enabled_flag(false), resetPin(this, &jupiterMMU::reset), enable_pin(this, &jupiterMMU::enable), triggerpoint_manager(this)
 {
+	/* Reset registers values current as of 10/8/2009 - TM */
+
+	memset(this->MMU_register, 0, MMU_REGISTERS_NUM * sizeof(host_int_4));
+	MMU_register[CONFIG]    = 0x000000f3;
+	MMU_register[PTEC_CFG0] = 0x00005000;
+
 	add_accessor("all", &downstream_bus);
 	add_attribute_virtual("state-snapshot", this, &jupiterMMU::restore_state, &jupiterMMU::save_state);
 	add_bus("data-access-port", dynamic_cast<sid::bus *>(&data_bus));
@@ -939,15 +1170,21 @@ bus::status jupiterMMU::translate_address(host_int_4 vaddr, host_int_4 &paddr, i
 	}
 
 	if (!matches) {
-		printf("No matching TLB entries found for memory access asid: %x, vaddr: %x\n", asid, vaddr);
+		printf("No matching TLB entries found for memory access asid: %x, vaddr: %x\n", asid, (int)vaddr);
 		printf("Rerun sidrefcompare with -d flag to enable debug output\n");
 		printf("** FAIL **\n");
 		abort();
 	} else if (matches != 1) {
-		printf("%d matching TLB entries found for memory access asid: %x, vaddr: %x\n", matches, asid, vaddr);
+		printf("%d matching TLB entries found for memory access asid: %x, vaddr: %x\n", matches, asid, (int)vaddr);
 		printf("Rerun sidrefcompare with -d flag to enable debug output\n");
 		printf("** FAIL **\n");
 		abort();
+	}
+
+	if (paddr < 0xb0000000) {
+		printf("MMU translated virtual address %x to physical address %x in unmapped space\n", (int)vaddr, (int)paddr);
+		printf("Rerun sidrefcompare with -d flag to enable debug output\n");
+		printf("** FAIL **\n");
 	}
 
 	if (debug_mmu_flag)
@@ -963,15 +1200,15 @@ void jupiterMMU::snoop_write(host_int_4 vaddr, host_int_4 data)
 	/* We translate all addresses below 0xb0000000. For addresses above 0xb0000000, we only intercept
 	   MMU accesses and pass through all other addresses. */
 
-	if ((vaddr >= MMU_START_ADDRESS) && (vaddr < MMU_END_ADDRESS)) {
+	if ((vaddr >= MMU_REGISTER_START_ADDRESS) && (vaddr < MMU_REGISTER_END_ADDRESS)) {
 
-		offset = (vaddr - MMU_START_ADDRESS) >> 2;
+		offset = (vaddr - MMU_REGISTER_START_ADDRESS) >> 2;
 
 		MMU_register[offset] = data;
 
 		switch (offset) {
 
-			case 0x20:		/* INSERTW1 */
+			case INSERTW1:
 
 				break;
 
@@ -1227,7 +1464,7 @@ bus::status jupiterMMU::TLB_write(host_int_4 address, little_int_8 data, int ins
 	TLB_ENTRY *tlb;
 
 	if (address >= TLB_ENTRIES) {
-		printf("Tried to write to invalid %s TLB entry %d", insn_flag ? "insn" : "data", data);
+		printf(insn_flag ? "Tried to write to invalid insn TLB entry %d" : "Tried to write to invalid data TLB entry %d", address);
 		printf("Rerun sidrefcompare with -d flag to enable debug output\n");
 		printf("** FAIL **\n");
 		abort();
@@ -1262,7 +1499,7 @@ bus::status jupiterMMU::TLB_write(host_int_4 address, big_int_8 data, int insn_f
 	TLB_ENTRY *tlb;
 
 	if (address >= TLB_ENTRIES) {
-		printf("Tried to write to invalid %s TLB entry %d", insn_flag ? "insn" : "data", data);
+		printf(insn_flag ? "Tried to write to invalid insn TLB entry %d" : "Tried to write to invalid data TLB entry %d", address);
 		printf("Rerun sidrefcompare with -d flag to enable debug output\n");
 		printf("** FAIL **\n");
 		abort();
@@ -1297,7 +1534,7 @@ bus::status jupiterMMU::TLB_read(host_int_4 address, little_int_8 &data, int ins
 	TLB_ENTRY *tlb;
 
 	if (address >= TLB_ENTRIES) {
-		printf("Tried to read from invalid %s TLB entry %d", insn_flag ? "insn" : "data", data);
+		printf("Tried to read from invalid %s TLB entry %d", insn_flag ? "insn" : "data", address);
 		printf("Rerun sidrefcompare with -d flag to enable debug output\n");
 		printf("** FAIL **\n");
 		abort();
@@ -1332,7 +1569,7 @@ bus::status jupiterMMU::TLB_read(host_int_4 address, big_int_8 &data, int insn_f
 	TLB_ENTRY *tlb;
 
 	if (address >= TLB_ENTRIES) {
-		printf("Tried to read from invalid %s TLB entry %d", insn_flag ? "insn" : "data", data);
+		printf(insn_flag ? "Tried to read from invalid insn TLB entry %d" : "Tried to read from invalid data TLB entry %d", address);
 		printf("Rerun sidrefcompare with -d flag to enable debug output\n");
 		printf("** FAIL **\n");
 		abort();
