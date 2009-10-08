@@ -896,7 +896,7 @@ bus::status jupiterMMU::translate_address(host_int_4 vaddr, host_int_4 &paddr, i
 	/* Select either data TLB or instruction TLB depending on access type */
 	tlb = execute_bit ? insn_TLB : data_TLB;
 
-	for (matches=i=0; i<64; i++) {
+	for (matches=i=0; i<TLB_ENTRIES; i++) {
 
 		if (!TLB_ENTRY_VALID_BIT(tlb, i))
 			continue;
@@ -1226,6 +1226,13 @@ bus::status jupiterMMU::TLB_write(host_int_4 address, little_int_8 data, int ins
 {
 	TLB_ENTRY *tlb;
 
+	if (address >= TLB_ENTRIES) {
+		printf("Tried to write to invalid %s TLB entry %d", insn_flag ? "insn" : "data", data);
+		printf("Rerun sidrefcompare with -d flag to enable debug output\n");
+		printf("** FAIL **\n");
+		abort();
+	}
+
 	tlb = insn_flag ? insn_TLB : data_TLB;
 
 	tlb[address] = data;
@@ -1253,6 +1260,13 @@ bus::status jupiterMMU::TLB_write(host_int_4 address, big_int_4 data, int insn_f
 bus::status jupiterMMU::TLB_write(host_int_4 address, big_int_8 data, int insn_flag) throw ()
 {
 	TLB_ENTRY *tlb;
+
+	if (address >= TLB_ENTRIES) {
+		printf("Tried to write to invalid %s TLB entry %d", insn_flag ? "insn" : "data", data);
+		printf("Rerun sidrefcompare with -d flag to enable debug output\n");
+		printf("** FAIL **\n");
+		abort();
+	}
 
 	tlb = insn_flag ? insn_TLB : data_TLB;
 
@@ -1282,6 +1296,13 @@ bus::status jupiterMMU::TLB_read(host_int_4 address, little_int_8 &data, int ins
 {
 	TLB_ENTRY *tlb;
 
+	if (address >= TLB_ENTRIES) {
+		printf("Tried to read from invalid %s TLB entry %d", insn_flag ? "insn" : "data", data);
+		printf("Rerun sidrefcompare with -d flag to enable debug output\n");
+		printf("** FAIL **\n");
+		abort();
+	}
+
 	tlb = insn_flag ? insn_TLB : data_TLB;
 
 	data = tlb[address];
@@ -1309,6 +1330,13 @@ bus::status jupiterMMU::TLB_read(host_int_4 address, big_int_4 &data, int insn_f
 bus::status jupiterMMU::TLB_read(host_int_4 address, big_int_8 &data, int insn_flag) throw()
 {
 	TLB_ENTRY *tlb;
+
+	if (address >= TLB_ENTRIES) {
+		printf("Tried to read from invalid %s TLB entry %d", insn_flag ? "insn" : "data", data);
+		printf("Rerun sidrefcompare with -d flag to enable debug output\n");
+		printf("** FAIL **\n");
+		abort();
+	}
 
 	tlb = insn_flag ? insn_TLB : data_TLB;
 
