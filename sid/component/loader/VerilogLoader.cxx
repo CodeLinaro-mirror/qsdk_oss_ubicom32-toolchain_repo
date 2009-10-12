@@ -361,6 +361,11 @@ void verilog_loader::load_it (host_int_4)
 					break;
 			}
 
+			if (!digits) {
+				printf("VerilogLoader.cxx: input file %s not recognized; ignoring\n", this->load_file.c_str());
+				return;
+			}
+
 			/* Ensure there are no more than 8 hexadecimal digits */
 
 			assert(!isalnum(*input));
@@ -379,7 +384,10 @@ void verilog_loader::load_it (host_int_4)
 
 				retval = load_accessor_data->write(address, (sid::big_int_4)value);
 
-				assert(retval == bus::ok);
+				if (retval != bus::ok) {
+					printf("VeriogLoader.cxx: failed to write to address: %x\n", (int)value);
+					abort();
+				}
 
 				/* Ensure there were an even number of digits. */
 
