@@ -1077,9 +1077,12 @@ bus::status jupiterMMU::translate_address(host_int_4 vaddr, host_int_4 &paddr, i
 
 	if (debug_mmu_flag) {
 		printf("upper_vaddr_bits: %d\n", upper_vaddr_bits);
-		printf("CMP_0_EN: %d, ASID_MASK0: %x, ASID_CMP0: %x\n", CMP_0_EN(current_thread_num), ASID_MASK0(current_thread_num), ASID_CMP0(current_thread_num));
-		printf("CMP_1_EN: %d, ASID_MASK1: %x, ASID_CMP1: %x\n", CMP_1_EN(current_thread_num), ASID_MASK1(current_thread_num), ASID_CMP1(current_thread_num));
-		printf("CMP_2_EN: %d, ASID_MASK2: %x, ASID_CMP2: %x\n", CMP_2_EN(current_thread_num), ASID_MASK2(current_thread_num), ASID_CMP2(current_thread_num));
+		printf("CMP_0_EN: %d, ASID_MASK0: %x, ASID_CMP0: %x, ASID0: %x\n", CMP_0_EN(current_thread_num), ASID_MASK0(current_thread_num),
+			ASID_CMP0(current_thread_num), ASID0(current_thread_num));
+		printf("CMP_1_EN: %d, ASID_MASK1: %x, ASID_CMP1: %x, ASID1: %x\n", CMP_1_EN(current_thread_num), ASID_MASK1(current_thread_num),
+			ASID_CMP1(current_thread_num), ASID1(current_thread_num));
+		printf("CMP_2_EN: %d, ASID_MASK2: %x, ASID_CMP2: %x, ASID2; %x\n", CMP_2_EN(current_thread_num), ASID_MASK2(current_thread_num),
+			ASID_CMP2(current_thread_num), ASID2(current_thread_num));
 	}
 
 	if (CMP_0_EN(current_thread_num)) {
@@ -1104,7 +1107,7 @@ bus::status jupiterMMU::translate_address(host_int_4 vaddr, host_int_4 &paddr, i
 	}
 
 	if (debug_mmu_flag)
-		printf("asid: %d\n", asid);
+		printf("asid: 0x%x\n", asid);
 
 	/* Ensure that an ASID matched the virtual address */
 
