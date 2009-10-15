@@ -2828,6 +2828,13 @@ ubicom32v3_add_module_file (char *args, int from_tty)
   /* Find the 2nd last files psymtab. */
   psymtabs = ofiles->psymtabs;
 
+  if (psymtabs == NULL)
+    {
+      /* Degenerate case. */
+      ofiles->psymtabs = ofiles->next->psymtabs;
+      return;
+    }
+
   /* find the last entry on this psymtab linked list. */
   while(psymtabs->next)
     psymtabs = psymtabs->next;
