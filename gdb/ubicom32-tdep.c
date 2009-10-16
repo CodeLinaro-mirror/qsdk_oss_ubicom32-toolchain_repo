@@ -827,6 +827,9 @@ ubicom32_parse_prologue (struct frame_info *next_frame,
   /* find the start and the end of the function */
   if(find_pc_partial_function (pc, NULL, &start, &end))
     {
+      long subtrahend_regaddr = -1;
+      long subtrahend;
+
       /* Start out with an enclosing (up, prev, outer) frame's SP set to
 	 NULL.  Hopefully the logic below will find a better value, if not
 	 well the frame will just terminate a little early.  Note that
@@ -896,35 +899,32 @@ ubicom32_parse_prologue (struct frame_info *next_frame,
 			       &fields.f_imm16_2, lt, 0l,
 			       (long *) 0))
 	    {
-	      long regaddr;
-	      long subtrahend = fields.f_imm16_2;
-	      regaddr = fields.f_d_direct;
-
-	      /* Check that the code sequence really did compute ``SP = SP -
-		 SP_OFFSET''.  If it didn't bail out returning a PC pointing to
-		 the first instruction before this entire mess started.  */
-
-	      /* lea.1 sp,(sp,d15)  Subtract frame size from sp.  */
-	      if(start == pc)
-		break;
-	      if (!fetch_insn (UBICOM32_INSN_LEA_1_D_DIRECT_S1_EA_INDIRECT_WITH_INDEX_1,
+	      subtrahend = fields.f_imm16_2;
+	      subtrahend_regaddr = fields.f_d_direct;
+	    }
+	  else if ((subtrahend_regaddr != -1) &&
+		   fetch_insn (UBICOM32_INSN_LEA_1_D_DIRECT_S1_EA_INDIRECT_WITH_INDEX_1,
 			       &start, &fields,
 			       &fields.f_d_direct, eq, sp_regaddr,
 			       &fields.f_s1_An, eq, H_AR_SP,
-			       &fields.f_s1_r, eq, regaddr / UBICOM32_REG_SIZE,
-			       (long *) 0)
-		  /* add.4 sp, sp, d15  Alternative insn.  */
-		  && !fetch_insn (UBICOM32_INSN_ADD_4_D_DIRECT_S1_DIRECT,
-				  &start, &fields,
-				  &fields.f_d_direct, eq, sp_regaddr,
-				  &fields.f_s1_direct, eq, sp_regaddr,
-				  &fields.f_s2, eq, regaddr / UBICOM32_REG_SIZE,
-				  (long*) 0)) 
-		{
-		  //break;
-		  continue;
-		}
+			       &fields.f_s1_r, eq, subtrahend_regaddr / UBICOM32_REG_SIZE,
+			       (long *) 0))
+	    {
+	      /* lea.1 sp,(sp,d15)  Subtract frame size from sp.  */
 	      sp_offset += -subtrahend;	
+	      subtrahend_regaddr = -1;
+	    }
+	  else if ((subtrahend_regaddr != -1) &&
+		   fetch_insn (UBICOM32_INSN_ADD_4_D_DIRECT_S1_DIRECT,
+			       &start, &fields,
+			       &fields.f_d_direct, eq, sp_regaddr,
+			       &fields.f_s1_direct, eq, sp_regaddr,
+			       &fields.f_s2, eq, subtrahend_regaddr / UBICOM32_REG_SIZE,
+			       (long*) 0)) 
+	    {
+	      /* add.4 sp, sp, d15  Alternative insn.  */
+	      sp_offset += -subtrahend;	
+	      subtrahend_regaddr = -1;
 	    }
 	  /* move.4	-32(sp)++,a5 */
 	  else if(fetch_insn (UBICOM32_INSN_MOVE_4_D_INDIRECT_WITH_PRE_INCREMENT_4_S1_DIRECT,
