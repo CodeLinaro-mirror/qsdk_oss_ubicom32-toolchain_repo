@@ -1076,6 +1076,7 @@ bus::status jupiterMMU::translate_address(host_int_4 vaddr, host_int_4 &paddr, i
 	matches = 0;
 
 	if (debug_mmu_flag) {
+		printf("translating vaddr: %x, R: %d, W: %d, X: %d\n", (int)vaddr, read_bit, write_bit, execute_bit);
 		printf("upper_vaddr_bits: %d\n", upper_vaddr_bits);
 		printf("CMP_0_EN: %d, ASID_MASK0: %x, ASID_CMP0: %x, ASID0: %x\n", CMP_0_EN(current_thread_num), ASID_MASK0(current_thread_num),
 			ASID_CMP0(current_thread_num), ASID0(current_thread_num));
@@ -1107,7 +1108,7 @@ bus::status jupiterMMU::translate_address(host_int_4 vaddr, host_int_4 &paddr, i
 	}
 
 	if (debug_mmu_flag)
-		printf("asid: 0x%x\n", asid);
+		printf("matched ASID: 0x%x\n", asid);
 
 	/* Ensure that an ASID matched the virtual address */
 
@@ -1141,7 +1142,10 @@ bus::status jupiterMMU::translate_address(host_int_4 vaddr, host_int_4 &paddr, i
 
 			if (!protection_check(tlb, i, read_bit, write_bit, execute_bit)) {
 				printf("MMU protection violation\n");
-				return bus::unmapped;
+				printf("Should never happen; probably bug in trace file or sidrefcompare\n");
+				printf("Rerun sidrefcompare with -d flag to enable debug output\n");
+				printf("** FAIL **\n");
+				abort();
 			}
 
 			switch (PAGE_MASK) {
@@ -1173,12 +1177,14 @@ bus::status jupiterMMU::translate_address(host_int_4 vaddr, host_int_4 &paddr, i
 	}
 
 	if (!matches) {
-		printf("No matching TLB entries found for memory access asid: %x, vaddr: %x\n", asid, (int)vaddr);
+		printf("No matching TLB entries found for memory access ASID: %x, vaddr: %x\n", asid, (int)vaddr);
+		printf("Should never happen; probably bug in either trace file or sidrefcompare\n");
 		printf("Rerun sidrefcompare with -d flag to enable debug output\n");
 		printf("** FAIL **\n");
 		abort();
 	} else if (matches != 1) {
-		printf("%d matching TLB entries found for memory access asid: %x, vaddr: %x\n", matches, asid, (int)vaddr);
+		printf("%d matching TLB entries found for memory access ASID: %x, vaddr: %x\n", matches, asid, (int)vaddr);
+		printf("Should never happen; probably bug in trace file or sidrefcompare\n");
 		printf("Rerun sidrefcompare with -d flag to enable debug output\n");
 		printf("** FAIL **\n");
 		abort();
@@ -1186,8 +1192,10 @@ bus::status jupiterMMU::translate_address(host_int_4 vaddr, host_int_4 &paddr, i
 
 	if (paddr < 0xb0000000) {
 		printf("MMU translated virtual address %x to physical address %x in unmapped space\n", (int)vaddr, (int)paddr);
+		printf("Should never happen; probably bug in testcase or sidrefcompare\n");
 		printf("Rerun sidrefcompare with -d flag to enable debug output\n");
 		printf("** FAIL **\n");
+		abort();
 	}
 
 	if (debug_mmu_flag)
