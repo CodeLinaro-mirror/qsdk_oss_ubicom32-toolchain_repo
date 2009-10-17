@@ -439,7 +439,13 @@ ubicom32_current_sos (void)
      ubicom32_current_sos, and also precedes the call to
      SOLIB_CREATE_INFERIOR_HOOK().   (See post_create_inferior() in
      infcmd.c.)  */
+
+#if 0
   if (main_executable_lm_info == 0 && core_bfd != NULL)
+    ubicom32_relocate_main_executable ();
+#endif
+
+  if (main_executable_lm_info == 0)
     ubicom32_relocate_main_executable ();
 
   /* Fetch the GOT corresponding to the main executable.  */
@@ -510,10 +516,19 @@ ubicom32_current_sos (void)
 		     safe_strerror (errcode));
 	  else
 	    {
-	      strncpy (sop->so_name, name_buf, SO_NAME_MAX_PATH_SIZE - 1);
+	      char buffer[SO_NAME_MAX_PATH_SIZE + 2];
+	      char *ptr = strrchr(name_buf, '/');
+	      if (ptr)
+		ptr++;
+	      else
+		ptr = name_buf;
+
+	      sprintf(buffer, "./%s", ptr);
+	      strncpy (sop->so_name, buffer, SO_NAME_MAX_PATH_SIZE - 1);
 	      sop->so_name[SO_NAME_MAX_PATH_SIZE - 1] = '\0';
+	      strncpy (sop->so_original_name, name_buf, SO_NAME_MAX_PATH_SIZE - 1);
 	      xfree (name_buf);
-	      strcpy (sop->so_original_name, sop->so_name);
+	      //strcpy (sop->so_original_name, sop->so_name);
 	    }
 
 	  *sos_next_ptr = sop;
