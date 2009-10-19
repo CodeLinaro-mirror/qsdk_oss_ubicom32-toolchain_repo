@@ -117,7 +117,7 @@ unsigned int debugging_processor;
 static int
 ubicom32_loadable_section(bfd *loadfile_bfd, asection *s)
 {
-  long addr, length;
+  int addr, length;
 
   if (!(s->flags & SEC_LOAD))
     return 0;
@@ -570,8 +570,8 @@ ubicom32_core_open (char *args, int from_tty)
 	continue;
       else
 	{
-	  long length = bfd_get_section_size (s);
-	  long addr = s->lma;
+	  int length = bfd_get_section_size (s);
+	  int addr = s->lma;
 	  addr -= 0x20000000;
 	  bfd_get_section_contents (loadfile_bfd, s, &ubicom32_core.flash_mem[addr], 0, length);
 	}
@@ -2111,9 +2111,9 @@ ubicom32_load (char *file, int from_tty)
 {
   bfd *loadfile_bfd;
   asection *s;
-  long total_length = 0;
-  long progress = 0;
-  long addr, length, offs, size;
+  int total_length = 0;
+  int progress = 0;
+  int addr, length, offs, size;
   unsigned char *data, *protect, *foundK;
   unsigned int last_address = 0;
   unsigned int first_address = 0xffffffff;
@@ -2214,7 +2214,7 @@ ubicom32_load (char *file, int from_tty)
 	while(length)
 	  {
 	    int transfer, readtransfer;
-	    long myaddr;
+	    int myaddr;
 	    char *mydata;
 	    char *verifybuf = &data[size];
 
@@ -2573,9 +2573,9 @@ ubicom32_load_protect (char *arg, int from_tty)
 {
   bfd *loadfile_bfd;
   asection *s;
-  long total_length = 0;
-  long progress = 0;
-  long addr, length, offs, size;
+  int total_length = 0;
+  int progress = 0;
+  int addr, length, offs, size;
   unsigned char *data, *verifybuf, *protect, *version, *foundK;
   unsigned int last_address = 0;
   unsigned int first_address = 0xffffffff;
@@ -2827,7 +2827,7 @@ box under \"ipHAL-ubicom32 GDB Support\" is turned on.\n\
 	while(length)
 	  {
 	    int transfer, readtransfer;
-	    long myaddr;
+	    int myaddr;
 	    char *mydata;
 	    char *verifybuf = &data[size];
 
@@ -3314,9 +3314,9 @@ ubicom32_verify (char *arg, int from_tty)
 {
   bfd *loadfile_bfd;
   asection *s;
-  long total_length = 0;
-  long progress = 0;
-  long addr, length, offs, size;
+  int total_length = 0;
+  int progress = 0;
+  int addr, length, offs, size;
   unsigned char *data, *verifybuf, *protect;
   unsigned int last_address = 0;
   unsigned int first_address = 0xffffffff;
@@ -3380,7 +3380,7 @@ ubicom32_verify (char *arg, int from_tty)
 	      int i;
 	      char *badblock = verifybuf;
 	      char *cmpblock = data;
-	      long currentaddress = addr;
+	      int currentaddress = addr;
 	      for(i = 0; i< readtransfer; i++, currentaddress++) {
 		if(badblock[i] != cmpblock[i]){
 		  printf("addr = 0x%08lx expect 0x%02hhx got 0x%02hhx\n", currentaddress, (unsigned)cmpblock[i], (unsigned)badblock[i]);
@@ -3407,9 +3407,9 @@ ubicom32_fix_protect (char *arg, int from_tty)
 {
   bfd *loadfile_bfd;
   asection *s;
-  long total_length = 0;
-  long progress = 0;
-  long addr, length, offs, size;
+  int total_length = 0;
+  int progress = 0;
+  int addr, length, offs, size;
   unsigned char *data, *verifybuf, *protect, *version, *foundK;
   unsigned int last_address = 0;
   unsigned int first_address = 0xffffffff;
@@ -3574,7 +3574,7 @@ box under \"ipHAL-ubicom32 GDB Support\" is turned on.\n\
       while(length)
 	{
 	  int transfer, readtransfer;
-	  long myaddr;
+	  int myaddr;
 	  char *mydata;
 
 	  if(size > length)
