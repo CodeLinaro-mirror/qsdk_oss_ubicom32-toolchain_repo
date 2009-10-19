@@ -118,6 +118,15 @@
 ** x      execute permission      1 bit        bit  2 
 ** s      supervisor permission   1 bit        bit  1
 ** v      valid qualifier         1 bit        bit  0
+**
+** IMPORTANT NOTE IMPORTANT NOTE IMPORTANT NOTE IMPORTANT NOTE
+**
+** The "supervisor permission" bit is inverted!
+**
+** 0 = supervisor mode
+** 1 = user mode
+**
+** IMPORTANT NOTE IMPORTANT NOTE IMPORTANT NOTE IMPORTANT NOTE
 */
 
 /*
@@ -144,7 +153,7 @@
 #define TLB_ENTRY_EXECUTE_BIT(tlb, index)	((int)(tlb[index] >> 2) & 1)
 
 /* The supervisor permission bit for the TLB entry (1 bit) */
-#define TLB_ENTRY_SUPERVISOR_BIT(tlb, index)	((int)(tlb[index] >> 1) & 1)
+#define TLB_ENTRY_SUPERVISOR_BIT(tlb, index)	(((int)(tlb[index] >> 1) & 1) ^ 1)
 
 /* The valid bit for the TLB entry (1 bit) */
 #define TLB_ENTRY_VALID_BIT(tlb, index)		((int)(tlb[index] >> 0) & 1)
@@ -964,7 +973,7 @@ class jupiterMMU:
 		// Are we currently applying the translation map?
 		bool enabled_flag;
 
-		/* Current privilege level. (supervisor = 1, otherwise 0) */
+		/* Current privilege level. (0 = supervisor mode, 1 = user mode - yes, this is intentional) */
 		int privilege_level;
 
 		/* The MMU must know which hardware thread is currently executing */
@@ -1050,8 +1059,8 @@ int jupiterMMU::protection_check(TLB_ENTRY *tlb, int index, int read_bit, int wr
 		return 0;
 	}
 
-	if (!privilege_level && TLB_ENTRY_SUPERVISOR_BIT(tlb, index)) {
-		printf("jupiterMMU: supervisor protection violation\n");
+	if (privilege_level && !TLB_ENTRY_SUPERVISOR_BIT(tlb, index)) {
+		printf("jupiterMMU: supervisor protection violation: CPU in user mode accessed TLB requiring supervisor mode\n");
 		return 0;
 	}
 
