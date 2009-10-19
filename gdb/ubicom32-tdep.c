@@ -337,21 +337,21 @@ addr_to_num_cmp (const void *memp, const void *regp)
 
 /* Return whether N1 == N2.  */
 static int
-eq (long n1, long n2)
+eq (int n1, int n2)
 {
   return n1 == n2;
 }
 
 /* Return whether N1 >= N2.  */
 static int
-ge (long n1, long n2)
+ge (int n1, int n2)
 {
   return n1 >= n2;
 }
 
 /* Return whether N1 < N2.  */
 static int
-lt (long n1, long n2)
+lt (int n1, int n2)
 {
   return n1 < n2;
 }
@@ -376,10 +376,10 @@ enum instructions {
 };
 
 static int
-analyze_general_operand(long *field, long *f_bit10, long *f_type,
-			long *f_r, long *f_M, long *f_i4_1,
-			long *f_An, long *f_direct, long *f_imm8,
-			long *f_imm7_1)
+analyze_general_operand(int *field, int *f_bit10, int *f_type,
+			int *f_r, int *f_M, int *f_i4_1,
+			int *f_An, int *f_direct, int *f_imm8,
+			int *f_imm7_1)
 {
   int ret;
 
@@ -388,7 +388,7 @@ analyze_general_operand(long *field, long *f_bit10, long *f_type,
 
   if(*field & 0x400)
     {
-      long imm7, imm7t;
+      int imm7, imm7t;
       *f_bit10 = 1;
 
       /* 7 bit immediate with An register */
@@ -473,8 +473,8 @@ fetch_insn (int num, CORE_ADDR *pc, CGEN_FIELDS *fields, ...)
 {
   int len;
   va_list args;
-  long *opnd, val;
-  int (*match) (long, long);
+  int *opnd, val;
+  int (*match) (int, int);
   int insn;
   int dest_type, s1_type;
   int adjust_offsets = 1;
@@ -681,12 +681,12 @@ fetch_insn (int num, CORE_ADDR *pc, CGEN_FIELDS *fields, ...)
   va_start (args, fields);
   for (;;)
     {
-      opnd = va_arg (args, long *);
+      opnd = va_arg (args, int *);
       if (!opnd)
 	break;
 
-      match = (int (*)(long, long)) va_arg (args, void *);
-      val = va_arg (args, long);
+      match = (int (*)(int, int)) va_arg (args, void *);
+      val = va_arg (args, int);
       if (!match (*opnd, val))
 	return 0;
     }
@@ -779,10 +779,10 @@ ubicom32_parse_prologue (struct frame_info *next_frame,
 
 {
   struct ubicom32_unwind_cache *ubicom32_frame_info;
-  long const sp_regaddr = UBICOM32_SP_REGADDR;
-  long const fp_regaddr = UBICOM32_A6_REGADDR;
+  int const sp_regaddr = UBICOM32_SP_REGADDR;
+  int const fp_regaddr = UBICOM32_A6_REGADDR;
   CGEN_FIELDS fields;
-  long sp_offset, fp_offset;
+  int sp_offset, fp_offset;
   CORE_ADDR sp;
   CORE_ADDR entry_sp;
   CORE_ADDR fp;
@@ -797,8 +797,8 @@ ubicom32_parse_prologue (struct frame_info *next_frame,
   /* Table of offsets describing where each register is stored.  -1
      denotes a register that was not saved.  */
 
-  long *saved_regs_offset;
-  long sizeof_saved_regs_offset = current_machine->num_regs * sizeof (*saved_regs_offset);
+  int *saved_regs_offset;
+  int sizeof_saved_regs_offset = current_machine->num_regs * sizeof (*saved_regs_offset);
   saved_regs_offset = alloca (sizeof_saved_regs_offset);
   memset (saved_regs_offset, -1, sizeof_saved_regs_offset);
 
@@ -826,8 +826,8 @@ ubicom32_parse_prologue (struct frame_info *next_frame,
   /* find the start and the end of the function */
   if(find_pc_partial_function (pc, NULL, &start, &end))
     {
-      long subtrahend_regaddr = -1;
-      long subtrahend;
+      int subtrahend_regaddr = -1;
+      int subtrahend;
 
       /* Start out with an enclosing (up, prev, outer) frame's SP set to
 	 NULL.  Hopefully the logic below will find a better value, if not
@@ -852,7 +852,7 @@ ubicom32_parse_prologue (struct frame_info *next_frame,
 			      &start, &fields,
 			      &fields.f_s1_direct, eq, UBICOM32_D9_REGADDR,
 			      &fields.f_d_An, eq, H_AR_SP,
-			      (long *) 0))
+			      (int *) 0))
 		{
 		  int i;
 		  
@@ -868,7 +868,7 @@ ubicom32_parse_prologue (struct frame_info *next_frame,
 					   &fields.f_d_i4_4, eq, -4l,
 					   &fields.f_s1_direct, eq, UBICOM32_D0_REGADDR + 4 * i,
 					   &fields.f_d_An, eq, H_AR_SP,
-					   (long *) 0))
+					   (int *) 0))
 			    {
 			      break;
 			    }
@@ -896,7 +896,7 @@ ubicom32_parse_prologue (struct frame_info *next_frame,
 	  if (fetch_insn (UBICOM32_INSN_MOVEI_D_DIRECT,
 			       &start, &fields,
 			       &fields.f_imm16_2, lt, 0l,
-			       (long *) 0))
+			       (int *) 0))
 	    {
 	      subtrahend = fields.f_imm16_2;
 	      subtrahend_regaddr = fields.f_d_direct;
@@ -907,7 +907,7 @@ ubicom32_parse_prologue (struct frame_info *next_frame,
 			       &fields.f_d_direct, eq, sp_regaddr,
 			       &fields.f_s1_An, eq, H_AR_SP,
 			       &fields.f_s1_r, eq, subtrahend_regaddr / UBICOM32_REG_SIZE,
-			       (long *) 0))
+			       (int *) 0))
 	    {
 	      /* lea.1 sp,(sp,d15)  Subtract frame size from sp.  */
 	      sp_offset += -subtrahend;	
@@ -919,7 +919,7 @@ ubicom32_parse_prologue (struct frame_info *next_frame,
 			       &fields.f_d_direct, eq, sp_regaddr,
 			       &fields.f_s1_direct, eq, sp_regaddr,
 			       &fields.f_s2, eq, subtrahend_regaddr / UBICOM32_REG_SIZE,
-			       (long*) 0)) 
+			       (int*) 0))
 	    {
 	      /* add.4 sp, sp, d15  Alternative insn.  */
 	      sp_offset += -subtrahend;	
@@ -929,10 +929,10 @@ ubicom32_parse_prologue (struct frame_info *next_frame,
 	  else if(fetch_insn (UBICOM32_INSN_MOVE_4_D_INDIRECT_WITH_PRE_INCREMENT_4_S1_DIRECT,
 			      &start, &fields,
 			      &fields.f_d_An, eq, H_AR_SP,
-			      (long *) 0))
+			      (int *) 0))
 	    {
-	      long saved_regaddr = fields.f_s1_direct;
-	      long regnum = machine_addr_to_num (saved_regaddr, "parse_prologue");
+	      int saved_regaddr = fields.f_s1_direct;
+	      int regnum = machine_addr_to_num (saved_regaddr, "parse_prologue");
 	      gdb_assert (regnum >= 0 && regnum < current_machine->num_regs);
 
 	      sp_offset += -fields.f_d_i4_4;
@@ -956,7 +956,7 @@ ubicom32_parse_prologue (struct frame_info *next_frame,
 			       &start, &fields,
 			       &fields.f_s1_An, eq, H_AR_SP,
 			       &fields.f_d_direct, eq, sp_regaddr,
-			       (long *) 0))
+			       (int *) 0))
 	    {
 	      sp_offset += fields.f_s1_imm7_4;
 	      fp_offset = sp_offset;
@@ -968,11 +968,11 @@ ubicom32_parse_prologue (struct frame_info *next_frame,
 			       &start, &fields,
 			       &fields.f_d_imm7_4, ge, 0l,
 			       &fields.f_d_An, eq, H_AR_SP,
-			       (long *) 0))
+			       (int *) 0))
 	    {
-	      long saved_offset = sp_offset - fields.f_d_imm7_4;
-	      long saved_regaddr = fields.f_s1_direct;
-	      long regnum = machine_addr_to_num (saved_regaddr, "parse_prologue");
+	      int saved_offset = sp_offset - fields.f_d_imm7_4;
+	      int saved_regaddr = fields.f_s1_direct;
+	      int regnum = machine_addr_to_num (saved_regaddr, "parse_prologue");
 	      gdb_assert (regnum >= 0 && regnum < current_machine->num_regs);
 
 	      if (regnum > 9)
@@ -994,11 +994,11 @@ ubicom32_parse_prologue (struct frame_info *next_frame,
 	  else if (fetch_insn (UBICOM32_INSN_MOVE_4_D_INDIRECT_4_S1_DIRECT,
 			       &start, &fields,
 			       &fields.f_d_An, eq, H_AR_SP,
-			       (long *) 0))
+			       (int *) 0))
 	    {
-	      long saved_offset = sp_offset;
-	      long saved_regaddr = fields.f_s1_direct;
-	      long regnum = machine_addr_to_num (saved_regaddr, "parse_prologue");
+	      int saved_offset = sp_offset;
+	      int saved_regaddr = fields.f_s1_direct;
+	      int regnum = machine_addr_to_num (saved_regaddr, "parse_prologue");
 	      gdb_assert (regnum >= 0 && regnum < current_machine->num_regs);
 
 	      if (regnum > 9)
@@ -1021,7 +1021,7 @@ ubicom32_parse_prologue (struct frame_info *next_frame,
 			       &start, &fields,
 			       &fields.f_s1_An, eq, H_AR_SP,
 			       &fields.f_d_direct, eq, fp_regaddr,
-			       (long *) 0))
+			       (int *) 0))
 	    {
 	      fp_offset = sp_offset - fields.f_s1_imm7_4;
 	      fpSetUp = 1;
@@ -1119,10 +1119,10 @@ ubicom32_parse_prologue (struct frame_info *next_frame,
 static CORE_ADDR
 find_end_prologue (CORE_ADDR pc)
 {
-  long const sp_regaddr = UBICOM32_SP_REGADDR;
-  long const fp_regaddr = UBICOM32_A6_REGADDR;
+  int const sp_regaddr = UBICOM32_SP_REGADDR;
+  int const fp_regaddr = UBICOM32_A6_REGADDR;
   CGEN_FIELDS fields;
-  long sp_offset, fp_offset;
+  int sp_offset, fp_offset;
   CORE_ADDR start, end;
   CORE_ADDR old_pc = pc;
   int fpSetUp = 0;
@@ -1154,7 +1154,7 @@ find_end_prologue (CORE_ADDR pc)
 			  &pc, &fields,
 			  &fields.f_s1_direct, eq, UBICOM32_D9_REGADDR,
 			  &fields.f_d_An, eq, H_AR_SP,
-			  (long *) 0))
+			  (int *) 0))
 	    {
 	      int i;
 	      
@@ -1166,7 +1166,7 @@ find_end_prologue (CORE_ADDR pc)
 				   &fields.f_d_i4_4, eq, -4l,
 				   &fields.f_s1_direct, eq, UBICOM32_D0_REGADDR + 4 * i,
 				   &fields.f_d_An, eq, H_AR_SP,
-				   (long *) 0))
+				   (int *) 0))
 		    {
 		      return pc;
 		    }
@@ -1178,9 +1178,9 @@ find_end_prologue (CORE_ADDR pc)
       if (fetch_insn (UBICOM32_INSN_MOVEI_D_DIRECT,
 		      &pc, &fields,
 		      &fields.f_imm16_2, lt, 0l,
-		      (long *) 0))
+		      (int *) 0))
 	{
-	  long regaddr = fields.f_d_direct;
+	  int regaddr = fields.f_d_direct;
 	  //sp_offset += -fields.f_imm16_2;
 
 	  /* Check that the code sequence really did compute ``SP = SP -
@@ -1193,14 +1193,14 @@ find_end_prologue (CORE_ADDR pc)
 			   &fields.f_d_direct, eq, sp_regaddr,
 			   &fields.f_s1_An, eq, H_AR_SP,
 			   &fields.f_s1_r, eq, regaddr / UBICOM32_REG_SIZE,
-			   (long *) 0)
+			   (int *) 0)
 	      /* add.4 sp, sp, d15  Alternative insn.  */
 	      && !fetch_insn (UBICOM32_INSN_ADD_4_D_DIRECT_S1_DIRECT,
 			      &pc, &fields,
 			      &fields.f_d_direct, eq, sp_regaddr,
 			      &fields.f_s1_direct, eq, sp_regaddr,
 			      &fields.f_s2, eq, regaddr / UBICOM32_REG_SIZE,
-			      (long*) 0))
+			      (int*) 0))
 	    {
 	      //return old_pc;
 	      continue;
@@ -1213,10 +1213,10 @@ find_end_prologue (CORE_ADDR pc)
       else if(fetch_insn (UBICOM32_INSN_MOVE_4_D_INDIRECT_WITH_PRE_INCREMENT_4_S1_DIRECT,
 			  &pc, &fields,
 			  &fields.f_d_An, eq, H_AR_SP,
-			  (long *) 0))
+			  (int *) 0))
 	{
-	  long saved_regaddr = fields.f_s1_direct;
-	  long regnum = machine_addr_to_num (saved_regaddr, "parse_prologue");
+	  int saved_regaddr = fields.f_s1_direct;
+	  int regnum = machine_addr_to_num (saved_regaddr, "parse_prologue");
 
 	  if (regnum > 9)
 	    {
@@ -1229,7 +1229,7 @@ find_end_prologue (CORE_ADDR pc)
 			   &pc, &fields,
 			   &fields.f_s1_An, eq, H_AR_SP,
 			   &fields.f_d_direct, eq, sp_regaddr,
-			   (long *) 0))
+			   (int *) 0))
 	{
 	  fpSetUp = 1;
 	  end_prologue = pc;
@@ -1239,10 +1239,10 @@ find_end_prologue (CORE_ADDR pc)
 			   &pc, &fields,
 			   &fields.f_d_imm7_4, ge, 0l,
 			   &fields.f_d_An, eq, H_AR_SP,
-			   (long *) 0))
+			   (int *) 0))
 	{
-	  long saved_regaddr = fields.f_s1_direct;
-	  long regnum = machine_addr_to_num (saved_regaddr, "parse_prologue");
+	  int saved_regaddr = fields.f_s1_direct;
+	  int regnum = machine_addr_to_num (saved_regaddr, "parse_prologue");
 	  gdb_assert (regnum >= 0 && regnum < current_machine->num_regs);
 	  
 	  if (regnum > 9)
@@ -1255,10 +1255,10 @@ find_end_prologue (CORE_ADDR pc)
       else if (fetch_insn (UBICOM32_INSN_MOVE_4_D_INDIRECT_4_S1_DIRECT,
 			   &pc, &fields,
 			   &fields.f_d_An, eq, H_AR_SP,
-			   (long *) 0))
+			   (int *) 0))
 	{
-	  long saved_regaddr = fields.f_s1_direct;
-	  long regnum = machine_addr_to_num (saved_regaddr, "parse_prologue");
+	  int saved_regaddr = fields.f_s1_direct;
+	  int regnum = machine_addr_to_num (saved_regaddr, "parse_prologue");
 	  gdb_assert (regnum >= 0 && regnum < current_machine->num_regs);
 	  
 	  if (regnum > 9)
@@ -1270,7 +1270,7 @@ find_end_prologue (CORE_ADDR pc)
       else if(fetch_insn (UBICOM32_INSN_MOVE_4_D_INDIRECT_WITH_PRE_INCREMENT_4_S1_DIRECT,
 			  &pc, &fields,
 			  &fields.f_d_An, eq, H_AR_SP,
-			  (long *) 0))
+			  (int *) 0))
 	{
 	  fpSetUp = 1;
 	  end_prologue = pc;
@@ -1280,7 +1280,7 @@ find_end_prologue (CORE_ADDR pc)
 			   &pc, &fields,
 			   &fields.f_s1_An, eq, H_AR_SP,
 			   &fields.f_d_direct, eq, fp_regaddr,
-			   (long *) 0))
+			   (int *) 0))
 	{
 	  fpSetUp = 1;
 	  end_prologue = pc;
@@ -1612,7 +1612,7 @@ display_val (struct type *type, char *buf, int format, int width,
 	     struct ui_file *file)
 {
   char *memstr;
-  long len;
+  int len;
   struct cleanup *cleanups;
 
   /* Clear the buffer passed to val_print(), creating it first if needed.  */
@@ -1978,7 +1978,7 @@ ubicom32_remote_threads_extra_info (struct thread_info *tp)
   static struct ui_file *buf = NULL;
   static char *bufcpy = NULL;
   int bit, mt_active, mt_pri, mt_sched, mt_en;
-  long buflen;
+  int buflen;
   char mybuffer[1000];
   char *printBuf = mybuffer;
   char *buffer = mybuffer;
@@ -2950,7 +2950,7 @@ ubicom32v3_remote_threads_extra_info (struct thread_info *tp)
   static struct ui_file *buf = NULL;
   static char *bufcpy = NULL;
   int bit, mt_active, mt_pri, mt_sched, mt_en;
-  long buflen;
+  int buflen;
   char mybuffer[1000];
   char *printBuf = mybuffer;
   char *buffer = mybuffer;

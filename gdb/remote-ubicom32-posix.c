@@ -112,7 +112,7 @@ unsigned int text_start, text_size, data_start, data_size;
 static int
 ubicom32_loadable_section(bfd *loadfile_bfd, asection *s)
 {
-  long addr, length;
+  int addr, length;
 
   if (!(s->flags & SEC_LOAD))
     return 0;
