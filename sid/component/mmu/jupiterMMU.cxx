@@ -153,7 +153,8 @@
 #define TLB_ENTRY_EXECUTE_BIT(tlb, index)	((int)(tlb[index] >> 2) & 1)
 
 /* The supervisor permission bit for the TLB entry (1 bit) */
-#define TLB_ENTRY_SUPERVISOR_BIT(tlb, index)	(((int)(tlb[index] >> 1) & 1) ^ 1)
+/* 0 = supervisor mode, 1 = user mode - this is the way the hardware works! */
+#define TLB_ENTRY_SUPERVISOR_BIT(tlb, index)	((int)(tlb[index] >> 1) & 1)
 
 /* The valid bit for the TLB entry (1 bit) */
 #define TLB_ENTRY_VALID_BIT(tlb, index)		((int)(tlb[index] >> 0) & 1)
@@ -1027,14 +1028,18 @@ jupiterMMU::jupiterMMU()
 	add_pin("halt!", &halt);
 }
 
-void debug_TLB_entry(TLB_ENTRY *tlb, int index)
+void debug_TLB_entry(TLB_ENTRY *tlb, int insn_flag, int index)
 
 {
-	if (debug_mmu_flag)
-		printf("entry: %d: ASID: %x, VPN: %08x, PPN: %08x, R: %d, W: %d, X: %d, S: %d, V: %d\n",
+	if (debug_mmu_flag) {
+
+		printf(insn_flag ? "insn" : "data");
+
+		printf(" TLB entry: %d: ASID: %x, VPN: %08x, PPN: %08x, R: %d, W: %d, X: %d, S: %d, V: %d\n",
 			index, TLB_ENTRY_ASID(tlb, index), TLB_ENTRY_VPN(tlb, index) << 13, TLB_ENTRY_PPN(tlb, index) << 13,
 			TLB_ENTRY_READ_BIT(tlb, index), TLB_ENTRY_WRITE_BIT(tlb, index), TLB_ENTRY_EXECUTE_BIT(tlb, index), TLB_ENTRY_SUPERVISOR_BIT(tlb, index),
 			TLB_ENTRY_VALID_BIT(tlb, index));
+	}
 }
 
 /*************************************
@@ -1145,7 +1150,7 @@ bus::status jupiterMMU::translate_address(host_int_4 vaddr, host_int_4 &paddr, i
 		if (!TLB_ENTRY_VALID_BIT(tlb, i))
 			continue;
 
-		debug_TLB_entry(tlb, i);
+		debug_TLB_entry(tlb, execute_bit, i);
 
 		if ((TLB_ENTRY_ASID(tlb, i) == asid) && (TLB_ENTRY_VPN(tlb, i) == upper_vaddr_bits)) {
 
@@ -1494,7 +1499,7 @@ bus::status jupiterMMU::TLB_write(host_int_4 address, little_int_8 data, int ins
 
 	tlb[address] = data;
 
-	debug_TLB_entry(tlb, address);
+	debug_TLB_entry(tlb, insn_flag, address);
 
 	return bus::ok;
 }
@@ -1529,7 +1534,7 @@ bus::status jupiterMMU::TLB_write(host_int_4 address, big_int_8 data, int insn_f
 
 	tlb[address] = data;
 
-	debug_TLB_entry(tlb, address);
+	debug_TLB_entry(tlb, insn_flag, address);
 
 	return bus::ok;
 }
@@ -1564,7 +1569,7 @@ bus::status jupiterMMU::TLB_read(host_int_4 address, little_int_8 &data, int ins
 
 	data = tlb[address];
 
-	debug_TLB_entry(tlb, address);
+	debug_TLB_entry(tlb, insn_flag, address);
 
 	return bus::ok;
 }
@@ -1599,7 +1604,7 @@ bus::status jupiterMMU::TLB_read(host_int_4 address, big_int_8 &data, int insn_f
 
 	data = tlb[address];
 
-	debug_TLB_entry(tlb, address);
+	debug_TLB_entry(tlb, insn_flag, address);
 
 	return bus::ok;
 }
