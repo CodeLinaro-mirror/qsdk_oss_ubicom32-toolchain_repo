@@ -6,6 +6,34 @@
 // See the file COPYING.SID for conditions for redistribution.
 
 #include "ubicom32bf.h"
+#include <fenv.h>
+#include <math.h>
+
+#define FE_FLTPREC       0x000
+#define FE_INVALIDPREC   0x100
+#define FE_DBLPREC       0x200
+#define FE_LDBLPREC      0x300
+
+/*
+  Set the precision to prec if it is a valid
+  floating point precision macro.
+  Returns 1 if precision set, 0 otherwise.
+  */
+int fesetprecision(int prec)
+{
+  unsigned short cw;
+  asm volatile ("fnstcw %0" : "=m" (cw));
+  if ( !(prec & ~FE_LDBLPREC) && (prec != FE_INVALIDPREC) )
+    {
+      cw = (cw & ~FE_LDBLPREC) | (prec & FE_LDBLPREC);
+      //cw &= ~0x3f;
+      //cw |= 0x2;
+      asm volatile ("fldcw %0" : : "m" (cw));
+      return 1;
+    }
+  else
+    return 0;
+}
 
 using namespace std;
 using namespace sid;
@@ -3609,14 +3637,74 @@ ubicom32bf_cpu_cgen::get_fpu_64_from_data_reg(UINT reg_no) const
   return *regptr;
 }
 
+void
+ubicom32bf_cpu::setup_rounding(void)
+{
+  USI round_mode = (get_h_cc_csr () >> UCSR_FPRM_SHIFT) & 0x3;
+
+  USI i386_rm;
+
+  switch(round_mode) {
+  case UCSR_FPRM_ROUND_NEAREST:
+    i386_rm = FE_TONEAREST;
+    break;
+  case UCSR_FPRM_ROUND_ZERO:
+    i386_rm = FE_TOWARDZERO;
+    break;
+  case UCSR_FPRM_ROUND_POSITIVE:
+    i386_rm = FE_UPWARD;
+    break;
+  case UCSR_FPRM_ROUND_NEGATIVE:
+    i386_rm = FE_DOWNWARD;
+    break;
+  }
+
+  //printf("\nRounding = 0x%2x 386rm = 0x%2x\n", round_mode, i386_rm);
+
+  feclearexcept(FE_ALL_EXCEPT);
+  fesetround(i386_rm);
+}
+
+void
+ubicom32bf_cpu::set_fpu_exception_flags(void)
+{
+  fexcept_t ex_flags;
+  int fp_ret = fegetexceptflag(&ex_flags, (FE_ALL_EXCEPT));
+  USI fpu_trap_enable = (get_h_cc_csr () >> UCSR_FPTE_SHIFT) & 0x1f;
+
+  USI exceptions = get_h_cc_csr();
+
+  //printf("EX_flags = 0x%2x\n", ex_flags);
+  if (ex_flags &FE_INVALID)
+    exceptions |= UCSR_FPESB_INVALID;
+  if (ex_flags &FE_DIVBYZERO)
+    exceptions |= UCSR_FPESB_DIV0;
+  if (ex_flags &FE_OVERFLOW)
+    exceptions |= UCSR_FPESB_OVERFLOW;
+  if (ex_flags &FE_UNDERFLOW)
+    exceptions |= UCSR_FPESB_UNDERFLOW;
+  if (ex_flags &FE_INEXACT)
+    exceptions |= UCSR_FPESB_INEXACT;
+
+  set_h_cc_csr(exceptions);
+
+  /*
+   * Set the proper bit in the trap cause register and create a trap.
+   */
+}
+
 SF
 ubicom32bf_cpu::fadds(SI source1, SF source2)
 {
   float *s1, *s2;
+  (void) fesetprecision(FE_FLTPREC);
+  setup_rounding();
 
   s1 = (float *)&source1;
   s2 = (float *)&source2;
   *s2 += *s1;
+  set_fpu_exception_flags();
+
   return (source2);
 }
 
@@ -3624,11 +3712,429 @@ DF
 ubicom32bf_cpu::faddd(DF source1, DF source2)
 {
   double *s1, *s2;
+  (void) fesetprecision(FE_DBLPREC);
+  setup_rounding();
 
   s1 = (double *)&source1;
   s2 = (double *)&source2;
   *s1 += *s2;
+
+  set_fpu_exception_flags();
   return (source1);
+}
+
+SF
+ubicom32bf_cpu::fsubs(SI source1, SF source2)
+{
+  float *s1, *s2;
+  (void) fesetprecision(FE_FLTPREC);
+  setup_rounding();
+
+  s1 = (float *)&source1;
+  s2 = (float *)&source2;
+  *s2 = *s1 - *s2;
+  set_fpu_exception_flags();
+
+  return (source2);
+}
+
+DF
+ubicom32bf_cpu::fsubd(DF source1, DF source2)
+{
+  double *s1, *s2;
+  (void) fesetprecision(FE_DBLPREC);
+  setup_rounding();
+
+  s1 = (double *)&source1;
+  s2 = (double *)&source2;
+  *s1 -= *s2;
+
+  set_fpu_exception_flags();
+  return (source1);
+}
+
+SF
+ubicom32bf_cpu::fmuls(SI source1, SF source2)
+{
+  float *s1, *s2;
+  (void) fesetprecision(FE_FLTPREC);
+  setup_rounding();
+
+  s1 = (float *)&source1;
+  s2 = (float *)&source2;
+  *s2 = *s1 * *s2;
+  set_fpu_exception_flags();
+
+  return (source2);
+}
+
+DF
+ubicom32bf_cpu::fmuld(DF source1, DF source2)
+{
+  double *s1, *s2;
+  (void) fesetprecision(FE_DBLPREC);
+  setup_rounding();
+
+  s1 = (double *)&source1;
+  s2 = (double *)&source2;
+  *s1 *= *s2;
+
+  set_fpu_exception_flags();
+  return (source1);
+}
+
+SF
+ubicom32bf_cpu::fdivs(SI source1, SF source2)
+{
+  float *s1, *s2;
+  (void) fesetprecision(FE_FLTPREC);
+  setup_rounding();
+
+  s1 = (float *)&source1;
+  s2 = (float *)&source2;
+  *s2 = *s1 / *s2;
+  set_fpu_exception_flags();
+
+  return (source2);
+}
+
+DF
+ubicom32bf_cpu::fdivd(DF source1, DF source2)
+{
+  double *s1, *s2;
+  (void) fesetprecision(FE_DBLPREC);
+  setup_rounding();
+
+  s1 = (double *)&source1;
+  s2 = (double *)&source2;
+  *s1 /= *s2;
+
+  set_fpu_exception_flags();
+  return (source1);
+}
+
+SF
+ubicom32bf_cpu::fsqrts(SI source1)
+{
+  float *s1, result;
+  SF *rptr = (SF *)&result;
+  
+  (void) fesetprecision(FE_FLTPREC);
+  setup_rounding();
+
+  s1 = (float *)&source1;
+  result = sqrtf(*s1);
+  set_fpu_exception_flags();
+
+  return (*rptr);
+}
+
+DF
+ubicom32bf_cpu::fsqrtd(DF source1)
+{
+  double *s1;
+  (void) fesetprecision(FE_DBLPREC);
+  setup_rounding();
+
+  s1 = (double *)&source1;
+  *s1 = sqrt(*s1);
+
+  set_fpu_exception_flags();
+  return (source1);
+}
+
+SF
+ubicom32bf_cpu::fnegs(SI source1)
+{
+  float *s1, result;
+  SF *rptr = (SF *)&result;
+  
+  (void) fesetprecision(FE_FLTPREC);
+  setup_rounding();
+
+  s1 = (float *)&source1;
+  result = -*s1;
+  set_fpu_exception_flags();
+
+  return (*rptr);
+}
+
+DF
+ubicom32bf_cpu::fnegd(DF source1)
+{
+  double *s1;
+  (void) fesetprecision(FE_DBLPREC);
+  setup_rounding();
+
+  s1 = (double *)&source1;
+  *s1 = -*s1;
+
+  set_fpu_exception_flags();
+  return (source1);
+}
+
+SF
+ubicom32bf_cpu::fabss(SI source1)
+{
+  float *s1, result;
+  SF *rptr = (SF *)&result;
+  
+  (void) fesetprecision(FE_FLTPREC);
+  setup_rounding();
+
+  s1 = (float *)&source1;
+  result = fabsf(*s1);
+  set_fpu_exception_flags();
+
+  return (*rptr);
+}
+
+DF
+ubicom32bf_cpu::fabsd(DF source1)
+{
+  double *s1 = (double *)&source1;
+
+  (void) fesetprecision(FE_DBLPREC);
+  setup_rounding();
+
+  *s1 = fabs(*s1);
+
+  set_fpu_exception_flags();
+  return (source1);
+}
+
+SF
+ubicom32bf_cpu::fi2s(SI source1)
+{
+  float result;
+  SF *rptr = (SF *)&result;
+  
+  (void) fesetprecision(FE_FLTPREC);
+  setup_rounding();
+
+  result = (float)((long)source1);
+  set_fpu_exception_flags();
+
+  return (*rptr);
+}
+
+DF
+ubicom32bf_cpu::fi2d(SI source1)
+{
+  double result;
+  DF *rptr = (DF *)&result;
+  (void) fesetprecision(FE_DBLPREC);
+  setup_rounding();
+
+  result = (double)((long)source1);
+
+  set_fpu_exception_flags();
+  return (*rptr);
+}
+
+SF
+ubicom32bf_cpu::fl2s(DF source1)
+{
+  float result;
+  SF *rptr = (SF *)&result;
+  long long data = source1;
+  (void) fesetprecision(FE_FLTPREC);
+  setup_rounding();
+
+  result = (float)(data);
+  set_fpu_exception_flags();
+
+  return (*rptr);
+}
+
+DF
+ubicom32bf_cpu::fl2d(DF source1)
+{
+  double result;
+  DF *rptr = (DF *)&result;
+  (void) fesetprecision(FE_DBLPREC);
+  setup_rounding();
+
+  result = (double)((long long)source1);
+
+  set_fpu_exception_flags();
+  return (*rptr);
+}
+
+DF
+ubicom32bf_cpu::fs2d(SI source1)
+{
+  float *s1 = (float *)&source1;
+  double result;
+  DF *rptr = (DF *)&result;
+  (void) fesetprecision(FE_DBLPREC);
+  setup_rounding();
+
+  result = (double)(*s1);
+
+  set_fpu_exception_flags();
+  return (*rptr);
+}
+
+SF
+ubicom32bf_cpu::fd2s(DF source1)
+{
+  double *s1 = (double *)&source1;
+  float result;
+  SF *rptr = (SF *)&result;
+  (void) fesetprecision(FE_DBLPREC);
+  setup_rounding();
+
+  result = (float)(*s1);
+
+  set_fpu_exception_flags();
+  return (*rptr);
+}
+
+SF
+ubicom32bf_cpu::fs2i(SI source1)
+{
+  float *s1 = (float *)&source1;
+  SF result;
+  
+  (void) fesetprecision(FE_FLTPREC);
+  setup_rounding();
+
+  result = (int)(*s1);
+  set_fpu_exception_flags();
+
+  return (result);
+}
+
+SF
+ubicom32bf_cpu::fd2i(DF source1)
+{
+  double *s1 = (double *)&source1;
+  SF result;
+  
+  (void) fesetprecision(FE_DBLPREC);
+  setup_rounding();
+
+  result = (int)(*s1);
+  set_fpu_exception_flags();
+
+  return (result);
+}
+
+DF
+ubicom32bf_cpu::fs2l(SI source1)
+{
+  float *s1 = (float *)&source1;
+  long long int result;
+  DF *rptr = (DF *)&result;
+  
+  (void) fesetprecision(FE_FLTPREC);
+  setup_rounding();
+
+  result = (long long int)(*s1);
+  set_fpu_exception_flags();
+
+  return (*rptr);
+}
+
+DF
+ubicom32bf_cpu::fd2l(DF source1)
+{
+  double *s1 = (double *)&source1;
+  long long int result;
+  DF *rptr = (DF *)&result;
+  
+  (void) fesetprecision(FE_DBLPREC);
+  setup_rounding();
+
+  result = (long long int)(*s1);
+  set_fpu_exception_flags();
+
+  return (*rptr);
+}
+
+SF
+ubicom32bf_cpu::fcmps(SI source1, SF source2)
+{
+  float *s1 = (float *)&source1;
+  float *s2 = (float *)&source2;
+
+  if (*s1 == *s2) {
+    /* Set Z clean N and V */
+    set_h_zbit_16(1);
+    set_h_zbit_32(1);
+    set_h_nbit_16(0);
+    set_h_nbit_32(0);
+    set_h_vbit_16(0);
+    set_h_vbit_32(0);
+  } else if(*s1 < *s2) {
+    /* set N clear V and Z */
+    set_h_zbit_16(0);
+    set_h_zbit_32(0);
+    set_h_nbit_16(1);
+    set_h_nbit_32(1);
+    set_h_vbit_16(0);
+    set_h_vbit_32(0);
+  } else if (*s1 > *s2) {
+    /* Clear N Z and V */
+    set_h_zbit_16(0);
+    set_h_zbit_32(0);
+    set_h_nbit_16(0);
+    set_h_nbit_32(0);
+    set_h_vbit_16(0);
+    set_h_vbit_32(0);
+  } else {
+    /* Unordered, Set V clear N and Z */
+    set_h_zbit_16(0);
+    set_h_zbit_32(0);
+    set_h_nbit_16(0);
+    set_h_nbit_32(0);
+    set_h_vbit_16(1);
+    set_h_vbit_32(1);
+  }
+  return 0;
+}
+
+DF
+ubicom32bf_cpu::fcmpd(DF source1, DF source2)
+{
+  double *s1 = (double *)&source1;
+  double *s2 = (double *)&source2;
+
+  if (*s1 == *s2) {
+    /* Set Z clean N and V */
+    set_h_zbit_16(1);
+    set_h_zbit_32(1);
+    set_h_nbit_16(0);
+    set_h_nbit_32(0);
+    set_h_vbit_16(0);
+    set_h_vbit_32(0);
+  } else if(*s1 < *s2) {
+    /* set N clear V and Z */
+    set_h_zbit_16(0);
+    set_h_zbit_32(0);
+    set_h_nbit_16(1);
+    set_h_nbit_32(1);
+    set_h_vbit_16(0);
+    set_h_vbit_32(0);
+  } else if (*s1 > *s2) {
+    /* Clear N Z and V */
+    set_h_zbit_16(0);
+    set_h_zbit_32(0);
+    set_h_nbit_16(0);
+    set_h_nbit_32(0);
+    set_h_vbit_16(0);
+    set_h_vbit_32(0);
+  } else {
+    /* Unordered, Set V clear N and Z */
+    set_h_zbit_16(0);
+    set_h_zbit_32(0);
+    set_h_nbit_16(0);
+    set_h_nbit_32(0);
+    set_h_vbit_16(1);
+    set_h_vbit_32(1);
+  }
+  return 0;
 }
 
 SI

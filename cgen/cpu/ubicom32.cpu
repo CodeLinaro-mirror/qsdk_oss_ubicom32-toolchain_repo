@@ -670,6 +670,33 @@
   (set (newval) (c-call VOID "set_h_privbit" newval))
 )
 
+; (define-hardware
+;   (name h-fprm)
+;   (comment "Floating Point rounding mode bits from UCSR")
+;   (attrs VIRTUAL)
+;   (type register BI)
+;   (get () (c-call BI "get_h_fprm"))
+;   (set (newval) (c-call VOID "set_h_fprm" newval))
+; )
+
+; (define-hardware
+;   (name h-fpesb)
+;   (comment "Floating Point Exception sticky bits from UCSR")
+;   (attrs VIRTUAL)
+;   (type register BI)
+;   (get () (c-call BI "get_h_fpesb"))
+;   (set (newval) (c-call VOID "set_h_fpesb" newval))
+; )
+
+; (define-hardware
+;   (name h-fpte)
+;   (comment "Floating Point Trap enable bits from UCSR")
+;   (attrs VIRTUAL)
+;   (type register BI)
+;   (get () (c-call BI "get_h_fpte"))
+;   (set (newval) (c-call VOID "set_h_fpte" newval))
+; )
+
 ; fake hardware to help parse
 (define-hardware
   (name h-cc)
@@ -4104,7 +4131,7 @@
      ("fi2d ${fpu-64-dest-reg},${s1-4}")
      (+ OP_FPU OPFPU_FI2D fpu-64-dest-reg s1-4 (f-bit26 0) (f-FPunused15 0) (f-FPunused20 0) (f-bit16 0))
      (sequence ((SF result))
-	       (set fpu-64-dest-reg (c-call SF "fi2d" s1-4)))
+	       (set fpu-64-dest-reg (c-call DF "fi2d" s1-4)))
      ()
 )
 
@@ -4115,7 +4142,7 @@
      ("fl2s ${fpu-32-dest-reg},${fpu-64-S1-data-reg}")
      (+ OP_FPU OPFPU_FL2S fpu-32-dest-reg (f-FPS1-sel 0) fpu-64-S1-data-reg (f-FPS2-sel 0) (f-FPS2-reg64 0) (f-bit26 0) (f-FPunused20 0) (f-FPunused11 0) (f-bit0 0) )
      (sequence ((DF result))
-	       (set fpu-32-dest-reg (c-call DF "fl2s" fpu-64-S1-data-reg)))
+	       (set fpu-32-dest-reg (c-call SF "fl2s" fpu-64-S1-data-reg)))
      ()
 )
 
@@ -4126,7 +4153,7 @@
      ("fl2s ${fpu-32-dest-reg},${fpu-64-S1-acc-reg}")
      (+ OP_FPU OPFPU_FL2S fpu-32-dest-reg (f-FPS1-sel 1) fpu-64-S1-acc-reg (f-FPS2-sel 0) (f-FPS2-reg64 0) (f-bit26 0) (f-FPunused20 0) (f-FPunused11 0) (f-bit0 0) )
      (sequence ((DF result))
-	       (set fpu-32-dest-reg (c-call DF "fl2s" fpu-64-S1-acc-reg)))
+	       (set fpu-32-dest-reg (c-call SF "fl2s" fpu-64-S1-acc-reg)))
      ()
 )
 
@@ -4159,7 +4186,7 @@
      ("fs2d ${fpu-64-dest-reg},${s1-4}")
      (+ OP_FPU OPFPU_FS2D fpu-64-dest-reg s1-4 (f-bit26 0) (f-FPunused15 0) (f-FPunused20 0) (f-bit16 0))
      (sequence ((SF result))
-	       (set fpu-64-dest-reg (c-call SF "fs2d" s1-4)))
+	       (set fpu-64-dest-reg (c-call DF "fs2d" s1-4)))
      ()
 )
 
@@ -4170,7 +4197,7 @@
      ("fd2s ${fpu-32-dest-reg},${fpu-64-S1-data-reg}")
      (+ OP_FPU OPFPU_FD2S fpu-32-dest-reg (f-FPS1-sel 0) fpu-64-S1-data-reg (f-FPS2-sel 0) (f-FPS2-reg64 0) (f-bit26 0) (f-FPunused20 0) (f-FPunused11 0) (f-bit0 0) )
      (sequence ((DF result))
-	       (set fpu-32-dest-reg (c-call DF "fd2s" fpu-64-S1-data-reg)))
+	       (set fpu-32-dest-reg (c-call SF "fd2s" fpu-64-S1-data-reg)))
      ()
 )
 
@@ -4181,7 +4208,7 @@
      ("fd2s ${fpu-32-dest-reg},${fpu-64-S1-acc-reg}")
      (+ OP_FPU OPFPU_FD2S fpu-32-dest-reg (f-FPS1-sel 1) fpu-64-S1-acc-reg (f-FPS2-sel 0) (f-FPS2-reg64 0) (f-bit26 0) (f-FPunused20 0) (f-FPunused11 0) (f-bit0 0) )
      (sequence ((DF result))
-	       (set fpu-32-dest-reg (c-call DF "fd2s" fpu-64-S1-acc-reg)))
+	       (set fpu-32-dest-reg (c-call SF "fd2s" fpu-64-S1-acc-reg)))
      ()
 )
 
@@ -4203,7 +4230,7 @@
      ("fd2i ${fpu-32-dest-reg},${fpu-64-S1-data-reg}")
      (+ OP_FPU OPFPU_FD2I fpu-32-dest-reg (f-FPS1-sel 0) fpu-64-S1-data-reg (f-FPS2-sel 0) (f-FPS2-reg64 0) (f-bit26 0) (f-FPunused20 0) (f-FPunused11 0) (f-bit0 0) )
      (sequence ((DF result))
-	       (set fpu-32-dest-reg (c-call DF "fd2i" fpu-64-S1-data-reg)))
+	       (set fpu-32-dest-reg (c-call SF "fd2i" fpu-64-S1-data-reg)))
      ()
 )
 
@@ -4214,7 +4241,7 @@
      ("fd2i ${fpu-32-dest-reg},${fpu-64-S1-acc-reg}")
      (+ OP_FPU OPFPU_FD2I fpu-32-dest-reg (f-FPS1-sel 1) fpu-64-S1-acc-reg (f-FPS2-sel 0) (f-FPS2-reg64 0) (f-bit26 0) (f-FPunused20 0) (f-FPunused11 0) (f-bit0 0) )
      (sequence ((DF result))
-	       (set fpu-32-dest-reg (c-call DF "fd2i" fpu-64-S1-acc-reg)))
+	       (set fpu-32-dest-reg (c-call SF "fd2i" fpu-64-S1-acc-reg)))
      ()
 )
 
@@ -4225,7 +4252,7 @@
      ("fs2l ${fpu-64-dest-reg},${s1-4}")
      (+ OP_FPU OPFPU_FS2L fpu-64-dest-reg s1-4 (f-bit26 0) (f-FPunused15 0) (f-FPunused20 0) (f-bit16 0))
      (sequence ((SF result))
-	       (set fpu-64-dest-reg (c-call SF "fs2l" s1-4)))
+	       (set fpu-64-dest-reg (c-call DF "fs2l" s1-4)))
      ()
 )
 

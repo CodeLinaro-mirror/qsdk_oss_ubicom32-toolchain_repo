@@ -21,7 +21,35 @@ typedef UINT ubicom32_insn_word;
 
 /* Enum declaration for instructions in cpu family ubicom32.  */
 typedef enum ubicom32_insn_type {
-  UBICOM32_INSN_FADDS_ACC_S1_DIRECT, UBICOM32_INSN_FADDS_ACC_S1_IMMEDIATE, UBICOM32_INSN_FADDS_ACC_S1_INDIRECT_WITH_INDEX_4, UBICOM32_INSN_FADDS_ACC_S1_INDIRECT_WITH_OFFSET_4
+  UBICOM32_INSN_FCMPS_ACC_S1_DIRECT, UBICOM32_INSN_FCMPS_ACC_S1_IMMEDIATE, UBICOM32_INSN_FCMPS_ACC_S1_INDIRECT_WITH_INDEX_4, UBICOM32_INSN_FCMPS_ACC_S1_INDIRECT_WITH_OFFSET_4
+ , UBICOM32_INSN_FCMPS_ACC_S1_INDIRECT_4, UBICOM32_INSN_FCMPS_ACC_S1_INDIRECT_WITH_POST_INCREMENT_4, UBICOM32_INSN_FCMPS_ACC_S1_INDIRECT_WITH_PRE_INCREMENT_4, UBICOM32_INSN_FCMPS_DATA_S1_DIRECT
+ , UBICOM32_INSN_FCMPS_DATA_S1_IMMEDIATE, UBICOM32_INSN_FCMPS_DATA_S1_INDIRECT_WITH_INDEX_4, UBICOM32_INSN_FCMPS_DATA_S1_INDIRECT_WITH_OFFSET_4, UBICOM32_INSN_FCMPS_DATA_S1_INDIRECT_4
+ , UBICOM32_INSN_FCMPS_DATA_S1_INDIRECT_WITH_POST_INCREMENT_4, UBICOM32_INSN_FCMPS_DATA_S1_INDIRECT_WITH_PRE_INCREMENT_4, UBICOM32_INSN_FS2L_S1_DIRECT, UBICOM32_INSN_FS2L_S1_IMMEDIATE
+ , UBICOM32_INSN_FS2L_S1_INDIRECT_WITH_INDEX_4, UBICOM32_INSN_FS2L_S1_INDIRECT_WITH_OFFSET_4, UBICOM32_INSN_FS2L_S1_INDIRECT_4, UBICOM32_INSN_FS2L_S1_INDIRECT_WITH_POST_INCREMENT_4
+ , UBICOM32_INSN_FS2L_S1_INDIRECT_WITH_PRE_INCREMENT_4, UBICOM32_INSN_FS2I_S1_DIRECT, UBICOM32_INSN_FS2I_S1_IMMEDIATE, UBICOM32_INSN_FS2I_S1_INDIRECT_WITH_INDEX_4
+ , UBICOM32_INSN_FS2I_S1_INDIRECT_WITH_OFFSET_4, UBICOM32_INSN_FS2I_S1_INDIRECT_4, UBICOM32_INSN_FS2I_S1_INDIRECT_WITH_POST_INCREMENT_4, UBICOM32_INSN_FS2I_S1_INDIRECT_WITH_PRE_INCREMENT_4
+ , UBICOM32_INSN_FS2D_S1_DIRECT, UBICOM32_INSN_FS2D_S1_IMMEDIATE, UBICOM32_INSN_FS2D_S1_INDIRECT_WITH_INDEX_4, UBICOM32_INSN_FS2D_S1_INDIRECT_WITH_OFFSET_4
+ , UBICOM32_INSN_FS2D_S1_INDIRECT_4, UBICOM32_INSN_FS2D_S1_INDIRECT_WITH_POST_INCREMENT_4, UBICOM32_INSN_FS2D_S1_INDIRECT_WITH_PRE_INCREMENT_4, UBICOM32_INSN_FI2D_S1_DIRECT
+ , UBICOM32_INSN_FI2D_S1_IMMEDIATE, UBICOM32_INSN_FI2D_S1_INDIRECT_WITH_INDEX_4, UBICOM32_INSN_FI2D_S1_INDIRECT_WITH_OFFSET_4, UBICOM32_INSN_FI2D_S1_INDIRECT_4
+ , UBICOM32_INSN_FI2D_S1_INDIRECT_WITH_POST_INCREMENT_4, UBICOM32_INSN_FI2D_S1_INDIRECT_WITH_PRE_INCREMENT_4, UBICOM32_INSN_FI2S_S1_DIRECT, UBICOM32_INSN_FI2S_S1_IMMEDIATE
+ , UBICOM32_INSN_FI2S_S1_INDIRECT_WITH_INDEX_4, UBICOM32_INSN_FI2S_S1_INDIRECT_WITH_OFFSET_4, UBICOM32_INSN_FI2S_S1_INDIRECT_4, UBICOM32_INSN_FI2S_S1_INDIRECT_WITH_POST_INCREMENT_4
+ , UBICOM32_INSN_FI2S_S1_INDIRECT_WITH_PRE_INCREMENT_4, UBICOM32_INSN_FABSS_S1_DIRECT, UBICOM32_INSN_FABSS_S1_IMMEDIATE, UBICOM32_INSN_FABSS_S1_INDIRECT_WITH_INDEX_4
+ , UBICOM32_INSN_FABSS_S1_INDIRECT_WITH_OFFSET_4, UBICOM32_INSN_FABSS_S1_INDIRECT_4, UBICOM32_INSN_FABSS_S1_INDIRECT_WITH_POST_INCREMENT_4, UBICOM32_INSN_FABSS_S1_INDIRECT_WITH_PRE_INCREMENT_4
+ , UBICOM32_INSN_FNEGS_S1_DIRECT, UBICOM32_INSN_FNEGS_S1_IMMEDIATE, UBICOM32_INSN_FNEGS_S1_INDIRECT_WITH_INDEX_4, UBICOM32_INSN_FNEGS_S1_INDIRECT_WITH_OFFSET_4
+ , UBICOM32_INSN_FNEGS_S1_INDIRECT_4, UBICOM32_INSN_FNEGS_S1_INDIRECT_WITH_POST_INCREMENT_4, UBICOM32_INSN_FNEGS_S1_INDIRECT_WITH_PRE_INCREMENT_4, UBICOM32_INSN_FSQRTS_S1_DIRECT
+ , UBICOM32_INSN_FSQRTS_S1_IMMEDIATE, UBICOM32_INSN_FSQRTS_S1_INDIRECT_WITH_INDEX_4, UBICOM32_INSN_FSQRTS_S1_INDIRECT_WITH_OFFSET_4, UBICOM32_INSN_FSQRTS_S1_INDIRECT_4
+ , UBICOM32_INSN_FSQRTS_S1_INDIRECT_WITH_POST_INCREMENT_4, UBICOM32_INSN_FSQRTS_S1_INDIRECT_WITH_PRE_INCREMENT_4, UBICOM32_INSN_FDIVS_ACC_S1_DIRECT, UBICOM32_INSN_FDIVS_ACC_S1_IMMEDIATE
+ , UBICOM32_INSN_FDIVS_ACC_S1_INDIRECT_WITH_INDEX_4, UBICOM32_INSN_FDIVS_ACC_S1_INDIRECT_WITH_OFFSET_4, UBICOM32_INSN_FDIVS_ACC_S1_INDIRECT_4, UBICOM32_INSN_FDIVS_ACC_S1_INDIRECT_WITH_POST_INCREMENT_4
+ , UBICOM32_INSN_FDIVS_ACC_S1_INDIRECT_WITH_PRE_INCREMENT_4, UBICOM32_INSN_FDIVS_DATA_S1_DIRECT, UBICOM32_INSN_FDIVS_DATA_S1_IMMEDIATE, UBICOM32_INSN_FDIVS_DATA_S1_INDIRECT_WITH_INDEX_4
+ , UBICOM32_INSN_FDIVS_DATA_S1_INDIRECT_WITH_OFFSET_4, UBICOM32_INSN_FDIVS_DATA_S1_INDIRECT_4, UBICOM32_INSN_FDIVS_DATA_S1_INDIRECT_WITH_POST_INCREMENT_4, UBICOM32_INSN_FDIVS_DATA_S1_INDIRECT_WITH_PRE_INCREMENT_4
+ , UBICOM32_INSN_FMULS_ACC_S1_DIRECT, UBICOM32_INSN_FMULS_ACC_S1_IMMEDIATE, UBICOM32_INSN_FMULS_ACC_S1_INDIRECT_WITH_INDEX_4, UBICOM32_INSN_FMULS_ACC_S1_INDIRECT_WITH_OFFSET_4
+ , UBICOM32_INSN_FMULS_ACC_S1_INDIRECT_4, UBICOM32_INSN_FMULS_ACC_S1_INDIRECT_WITH_POST_INCREMENT_4, UBICOM32_INSN_FMULS_ACC_S1_INDIRECT_WITH_PRE_INCREMENT_4, UBICOM32_INSN_FMULS_DATA_S1_DIRECT
+ , UBICOM32_INSN_FMULS_DATA_S1_IMMEDIATE, UBICOM32_INSN_FMULS_DATA_S1_INDIRECT_WITH_INDEX_4, UBICOM32_INSN_FMULS_DATA_S1_INDIRECT_WITH_OFFSET_4, UBICOM32_INSN_FMULS_DATA_S1_INDIRECT_4
+ , UBICOM32_INSN_FMULS_DATA_S1_INDIRECT_WITH_POST_INCREMENT_4, UBICOM32_INSN_FMULS_DATA_S1_INDIRECT_WITH_PRE_INCREMENT_4, UBICOM32_INSN_FSUBS_ACC_S1_DIRECT, UBICOM32_INSN_FSUBS_ACC_S1_IMMEDIATE
+ , UBICOM32_INSN_FSUBS_ACC_S1_INDIRECT_WITH_INDEX_4, UBICOM32_INSN_FSUBS_ACC_S1_INDIRECT_WITH_OFFSET_4, UBICOM32_INSN_FSUBS_ACC_S1_INDIRECT_4, UBICOM32_INSN_FSUBS_ACC_S1_INDIRECT_WITH_POST_INCREMENT_4
+ , UBICOM32_INSN_FSUBS_ACC_S1_INDIRECT_WITH_PRE_INCREMENT_4, UBICOM32_INSN_FSUBS_DATA_S1_DIRECT, UBICOM32_INSN_FSUBS_DATA_S1_IMMEDIATE, UBICOM32_INSN_FSUBS_DATA_S1_INDIRECT_WITH_INDEX_4
+ , UBICOM32_INSN_FSUBS_DATA_S1_INDIRECT_WITH_OFFSET_4, UBICOM32_INSN_FSUBS_DATA_S1_INDIRECT_4, UBICOM32_INSN_FSUBS_DATA_S1_INDIRECT_WITH_POST_INCREMENT_4, UBICOM32_INSN_FSUBS_DATA_S1_INDIRECT_WITH_PRE_INCREMENT_4
+ , UBICOM32_INSN_FADDS_ACC_S1_DIRECT, UBICOM32_INSN_FADDS_ACC_S1_IMMEDIATE, UBICOM32_INSN_FADDS_ACC_S1_INDIRECT_WITH_INDEX_4, UBICOM32_INSN_FADDS_ACC_S1_INDIRECT_WITH_OFFSET_4
  , UBICOM32_INSN_FADDS_ACC_S1_INDIRECT_4, UBICOM32_INSN_FADDS_ACC_S1_INDIRECT_WITH_POST_INCREMENT_4, UBICOM32_INSN_FADDS_ACC_S1_INDIRECT_WITH_PRE_INCREMENT_4, UBICOM32_INSN_FADDS_DATA_S1_DIRECT
  , UBICOM32_INSN_FADDS_DATA_S1_IMMEDIATE, UBICOM32_INSN_FADDS_DATA_S1_INDIRECT_WITH_INDEX_4, UBICOM32_INSN_FADDS_DATA_S1_INDIRECT_WITH_OFFSET_4, UBICOM32_INSN_FADDS_DATA_S1_INDIRECT_4
  , UBICOM32_INSN_FADDS_DATA_S1_INDIRECT_WITH_POST_INCREMENT_4, UBICOM32_INSN_FADDS_DATA_S1_INDIRECT_WITH_PRE_INCREMENT_4, UBICOM32_INSN_DSP_MSUB_2_S1_DIRECT_DSP_SRC2_DATA_REG_ADDSUB2, UBICOM32_INSN_DSP_MSUB_2_S1_IMMEDIATE_DSP_SRC2_DATA_REG_ADDSUB2
@@ -737,7 +765,15 @@ typedef enum ubicom32_insn_type {
  , UBICOM32_INSN_AND_2_D_INDIRECT_WITH_POST_INCREMENT_2_S1_INDIRECT_WITH_PRE_INCREMENT_2, UBICOM32_INSN_AND_2_D_INDIRECT_WITH_PRE_INCREMENT_2_S1_INDIRECT_WITH_PRE_INCREMENT_2, UBICOM32_INSN_X_INVALID, UBICOM32_INSN_MOVEAIH
  , UBICOM32_INSN_MOVEAI, UBICOM32_INSN_NOP_INSN, UBICOM32_INSN_JMPCC, UBICOM32_INSN_CALL
  , UBICOM32_INSN_CALLI, UBICOM32_INSN_SUSPEND, UBICOM32_INSN_DSP_CLRACC, UBICOM32_INSN_FADDD_DATA_DATA
- , UBICOM32_INSN_FADDD_DATA_ACC, UBICOM32_INSN_FADDD_ACC_DATA, UBICOM32_INSN_FADDD_ACC_ACC, UBICOM32_INSN_UNUSED_00_11
+ , UBICOM32_INSN_FADDD_DATA_ACC, UBICOM32_INSN_FADDD_ACC_DATA, UBICOM32_INSN_FADDD_ACC_ACC, UBICOM32_INSN_FSUBD_DATA_DATA
+ , UBICOM32_INSN_FSUBD_DATA_ACC, UBICOM32_INSN_FSUBD_ACC_DATA, UBICOM32_INSN_FSUBD_ACC_ACC, UBICOM32_INSN_FMULD_DATA_DATA
+ , UBICOM32_INSN_FMULD_DATA_ACC, UBICOM32_INSN_FMULD_ACC_DATA, UBICOM32_INSN_FMULD_ACC_ACC, UBICOM32_INSN_FDIVD_DATA_DATA
+ , UBICOM32_INSN_FDIVD_DATA_ACC, UBICOM32_INSN_FDIVD_ACC_DATA, UBICOM32_INSN_FDIVD_ACC_ACC, UBICOM32_INSN_FSQRTD_DATA
+ , UBICOM32_INSN_FSQRTD_ACC, UBICOM32_INSN_FNEGD_DATA, UBICOM32_INSN_FNEGD_ACC, UBICOM32_INSN_FABSD_DATA
+ , UBICOM32_INSN_FABSD_ACC, UBICOM32_INSN_FL2S_DATA, UBICOM32_INSN_FL2S_ACC, UBICOM32_INSN_FL2D_DATA
+ , UBICOM32_INSN_FL2D_ACC, UBICOM32_INSN_FD2S_DATA, UBICOM32_INSN_FD2S_ACC, UBICOM32_INSN_FD2I_DATA
+ , UBICOM32_INSN_FD2I_ACC, UBICOM32_INSN_FD2L_DATA, UBICOM32_INSN_FD2L_ACC, UBICOM32_INSN_FCMPD_DATA_DATA
+ , UBICOM32_INSN_FCMPD_DATA_ACC, UBICOM32_INSN_FCMPD_ACC_ACC, UBICOM32_INSN_FCMPD_ACC_DATA, UBICOM32_INSN_UNUSED_00_11
  , UBICOM32_INSN_UNUSED_00_16, UBICOM32_INSN_UNUSED_02_04, UBICOM32_INSN_UNUSED_02_07, UBICOM32_INSN_UNUSED_02_0D
  , UBICOM32_INSN_UNUSED_02_0E, UBICOM32_INSN_UNUSED_02_0F, UBICOM32_INSN_UNUSED_02_17, UBICOM32_INSN_UNUSED_02_19
  , UBICOM32_INSN_UNUSED_02_1B, UBICOM32_INSN_UNUSED_02_1D, UBICOM32_INSN_UNUSED_01, UBICOM32_INSN_UNUSED_07
@@ -779,6 +815,10 @@ union ubicom32_sem_fields {
     int empty;
   } fmt_empty;
   struct { /*  */
+    UINT f_FPD32;
+    UINT f_FPS1_reg64;
+  } sfmt_fl2s_data;
+  struct { /*  */
     IADDR i_offset24;
     UINT f_An;
   } sfmt_call;
@@ -803,14 +843,17 @@ union ubicom32_sem_fields {
     UHI f_d_direct;
   } sfmt_movei_d_direct;
   struct { /*  */
+    INT f_s1_imm8;
     UINT f_FPD64;
-    UINT f_FPS1_reg64;
-    UINT f_FPS2_reg64;
-  } sfmt_faddd_data_acc;
+  } sfmt_fs2l_s1_immediate;
+  struct { /*  */
+    UINT f_FPD64;
+    UHI f_s1_direct;
+  } sfmt_fs2l_s1_direct;
   struct { /*  */
     UINT f_FPD64;
     UINT f_FPS1_reg64;
-    UINT f_FPS2_reg32;
+    UINT f_FPS2_reg64;
   } sfmt_faddd_data_data;
   struct { /*  */
     SI f_o16;
@@ -916,12 +959,27 @@ union ubicom32_sem_fields {
     INT f_s1_imm8;
     UINT f_FPD32;
     UINT f_FPS2_reg32;
-  } sfmt_fadds_acc_s1_immediate;
+  } sfmt_fdivs_acc_s1_immediate;
   struct { /*  */
     UINT f_FPD32;
     UINT f_FPS2_reg32;
     UHI f_s1_direct;
-  } sfmt_fadds_acc_s1_direct;
+  } sfmt_fdivs_acc_s1_direct;
+  struct { /*  */
+    UINT f_FPD64;
+    UINT f_s1_An;
+    HI f_s1_i4_4;
+  } sfmt_fs2l_s1_indirect_with_post_increment_4;
+  struct { /*  */
+    UINT f_FPD64;
+    UINT f_s1_An;
+    UINT f_s1_imm7_4;
+  } sfmt_fs2l_s1_indirect_with_offset_4;
+  struct { /*  */
+    UINT f_FPD64;
+    UINT f_s1_An;
+    UINT f_s1_r;
+  } sfmt_fs2l_s1_indirect_with_index_4;
   struct { /*  */
     INT f_d_imm8;
     UINT f_s1_An;
@@ -1299,19 +1357,19 @@ union ubicom32_sem_fields {
     UINT f_FPS2_reg32;
     UINT f_s1_An;
     HI f_s1_i4_4;
-  } sfmt_fadds_acc_s1_indirect_with_post_increment_4;
+  } sfmt_fdivs_acc_s1_indirect_with_post_increment_4;
   struct { /*  */
     UINT f_FPD32;
     UINT f_FPS2_reg32;
     UINT f_s1_An;
     UINT f_s1_imm7_4;
-  } sfmt_fadds_acc_s1_indirect_with_offset_4;
+  } sfmt_fdivs_acc_s1_indirect_with_offset_4;
   struct { /*  */
     UINT f_FPD32;
     UINT f_FPS2_reg32;
     UINT f_s1_An;
     UINT f_s1_r;
-  } sfmt_fadds_acc_s1_indirect_with_index_4;
+  } sfmt_fdivs_acc_s1_indirect_with_index_4;
   struct { /*  */
     UINT f_d_An;
     UINT f_s1_An;
@@ -1726,6 +1784,118 @@ struct ubicom32_scache {
 // Decls of each semantic fn.
 
 using ubicom32bf::ubicom32_sem_fn;
+extern ubicom32_sem_fn ubicom32_sem_fcmps_acc_s1_direct;
+extern ubicom32_sem_fn ubicom32_sem_fcmps_acc_s1_immediate;
+extern ubicom32_sem_fn ubicom32_sem_fcmps_acc_s1_indirect_with_index_4;
+extern ubicom32_sem_fn ubicom32_sem_fcmps_acc_s1_indirect_with_offset_4;
+extern ubicom32_sem_fn ubicom32_sem_fcmps_acc_s1_indirect_4;
+extern ubicom32_sem_fn ubicom32_sem_fcmps_acc_s1_indirect_with_post_increment_4;
+extern ubicom32_sem_fn ubicom32_sem_fcmps_acc_s1_indirect_with_pre_increment_4;
+extern ubicom32_sem_fn ubicom32_sem_fcmps_data_s1_direct;
+extern ubicom32_sem_fn ubicom32_sem_fcmps_data_s1_immediate;
+extern ubicom32_sem_fn ubicom32_sem_fcmps_data_s1_indirect_with_index_4;
+extern ubicom32_sem_fn ubicom32_sem_fcmps_data_s1_indirect_with_offset_4;
+extern ubicom32_sem_fn ubicom32_sem_fcmps_data_s1_indirect_4;
+extern ubicom32_sem_fn ubicom32_sem_fcmps_data_s1_indirect_with_post_increment_4;
+extern ubicom32_sem_fn ubicom32_sem_fcmps_data_s1_indirect_with_pre_increment_4;
+extern ubicom32_sem_fn ubicom32_sem_fs2l_s1_direct;
+extern ubicom32_sem_fn ubicom32_sem_fs2l_s1_immediate;
+extern ubicom32_sem_fn ubicom32_sem_fs2l_s1_indirect_with_index_4;
+extern ubicom32_sem_fn ubicom32_sem_fs2l_s1_indirect_with_offset_4;
+extern ubicom32_sem_fn ubicom32_sem_fs2l_s1_indirect_4;
+extern ubicom32_sem_fn ubicom32_sem_fs2l_s1_indirect_with_post_increment_4;
+extern ubicom32_sem_fn ubicom32_sem_fs2l_s1_indirect_with_pre_increment_4;
+extern ubicom32_sem_fn ubicom32_sem_fs2i_s1_direct;
+extern ubicom32_sem_fn ubicom32_sem_fs2i_s1_immediate;
+extern ubicom32_sem_fn ubicom32_sem_fs2i_s1_indirect_with_index_4;
+extern ubicom32_sem_fn ubicom32_sem_fs2i_s1_indirect_with_offset_4;
+extern ubicom32_sem_fn ubicom32_sem_fs2i_s1_indirect_4;
+extern ubicom32_sem_fn ubicom32_sem_fs2i_s1_indirect_with_post_increment_4;
+extern ubicom32_sem_fn ubicom32_sem_fs2i_s1_indirect_with_pre_increment_4;
+extern ubicom32_sem_fn ubicom32_sem_fs2d_s1_direct;
+extern ubicom32_sem_fn ubicom32_sem_fs2d_s1_immediate;
+extern ubicom32_sem_fn ubicom32_sem_fs2d_s1_indirect_with_index_4;
+extern ubicom32_sem_fn ubicom32_sem_fs2d_s1_indirect_with_offset_4;
+extern ubicom32_sem_fn ubicom32_sem_fs2d_s1_indirect_4;
+extern ubicom32_sem_fn ubicom32_sem_fs2d_s1_indirect_with_post_increment_4;
+extern ubicom32_sem_fn ubicom32_sem_fs2d_s1_indirect_with_pre_increment_4;
+extern ubicom32_sem_fn ubicom32_sem_fi2d_s1_direct;
+extern ubicom32_sem_fn ubicom32_sem_fi2d_s1_immediate;
+extern ubicom32_sem_fn ubicom32_sem_fi2d_s1_indirect_with_index_4;
+extern ubicom32_sem_fn ubicom32_sem_fi2d_s1_indirect_with_offset_4;
+extern ubicom32_sem_fn ubicom32_sem_fi2d_s1_indirect_4;
+extern ubicom32_sem_fn ubicom32_sem_fi2d_s1_indirect_with_post_increment_4;
+extern ubicom32_sem_fn ubicom32_sem_fi2d_s1_indirect_with_pre_increment_4;
+extern ubicom32_sem_fn ubicom32_sem_fi2s_s1_direct;
+extern ubicom32_sem_fn ubicom32_sem_fi2s_s1_immediate;
+extern ubicom32_sem_fn ubicom32_sem_fi2s_s1_indirect_with_index_4;
+extern ubicom32_sem_fn ubicom32_sem_fi2s_s1_indirect_with_offset_4;
+extern ubicom32_sem_fn ubicom32_sem_fi2s_s1_indirect_4;
+extern ubicom32_sem_fn ubicom32_sem_fi2s_s1_indirect_with_post_increment_4;
+extern ubicom32_sem_fn ubicom32_sem_fi2s_s1_indirect_with_pre_increment_4;
+extern ubicom32_sem_fn ubicom32_sem_fabss_s1_direct;
+extern ubicom32_sem_fn ubicom32_sem_fabss_s1_immediate;
+extern ubicom32_sem_fn ubicom32_sem_fabss_s1_indirect_with_index_4;
+extern ubicom32_sem_fn ubicom32_sem_fabss_s1_indirect_with_offset_4;
+extern ubicom32_sem_fn ubicom32_sem_fabss_s1_indirect_4;
+extern ubicom32_sem_fn ubicom32_sem_fabss_s1_indirect_with_post_increment_4;
+extern ubicom32_sem_fn ubicom32_sem_fabss_s1_indirect_with_pre_increment_4;
+extern ubicom32_sem_fn ubicom32_sem_fnegs_s1_direct;
+extern ubicom32_sem_fn ubicom32_sem_fnegs_s1_immediate;
+extern ubicom32_sem_fn ubicom32_sem_fnegs_s1_indirect_with_index_4;
+extern ubicom32_sem_fn ubicom32_sem_fnegs_s1_indirect_with_offset_4;
+extern ubicom32_sem_fn ubicom32_sem_fnegs_s1_indirect_4;
+extern ubicom32_sem_fn ubicom32_sem_fnegs_s1_indirect_with_post_increment_4;
+extern ubicom32_sem_fn ubicom32_sem_fnegs_s1_indirect_with_pre_increment_4;
+extern ubicom32_sem_fn ubicom32_sem_fsqrts_s1_direct;
+extern ubicom32_sem_fn ubicom32_sem_fsqrts_s1_immediate;
+extern ubicom32_sem_fn ubicom32_sem_fsqrts_s1_indirect_with_index_4;
+extern ubicom32_sem_fn ubicom32_sem_fsqrts_s1_indirect_with_offset_4;
+extern ubicom32_sem_fn ubicom32_sem_fsqrts_s1_indirect_4;
+extern ubicom32_sem_fn ubicom32_sem_fsqrts_s1_indirect_with_post_increment_4;
+extern ubicom32_sem_fn ubicom32_sem_fsqrts_s1_indirect_with_pre_increment_4;
+extern ubicom32_sem_fn ubicom32_sem_fdivs_acc_s1_direct;
+extern ubicom32_sem_fn ubicom32_sem_fdivs_acc_s1_immediate;
+extern ubicom32_sem_fn ubicom32_sem_fdivs_acc_s1_indirect_with_index_4;
+extern ubicom32_sem_fn ubicom32_sem_fdivs_acc_s1_indirect_with_offset_4;
+extern ubicom32_sem_fn ubicom32_sem_fdivs_acc_s1_indirect_4;
+extern ubicom32_sem_fn ubicom32_sem_fdivs_acc_s1_indirect_with_post_increment_4;
+extern ubicom32_sem_fn ubicom32_sem_fdivs_acc_s1_indirect_with_pre_increment_4;
+extern ubicom32_sem_fn ubicom32_sem_fdivs_data_s1_direct;
+extern ubicom32_sem_fn ubicom32_sem_fdivs_data_s1_immediate;
+extern ubicom32_sem_fn ubicom32_sem_fdivs_data_s1_indirect_with_index_4;
+extern ubicom32_sem_fn ubicom32_sem_fdivs_data_s1_indirect_with_offset_4;
+extern ubicom32_sem_fn ubicom32_sem_fdivs_data_s1_indirect_4;
+extern ubicom32_sem_fn ubicom32_sem_fdivs_data_s1_indirect_with_post_increment_4;
+extern ubicom32_sem_fn ubicom32_sem_fdivs_data_s1_indirect_with_pre_increment_4;
+extern ubicom32_sem_fn ubicom32_sem_fmuls_acc_s1_direct;
+extern ubicom32_sem_fn ubicom32_sem_fmuls_acc_s1_immediate;
+extern ubicom32_sem_fn ubicom32_sem_fmuls_acc_s1_indirect_with_index_4;
+extern ubicom32_sem_fn ubicom32_sem_fmuls_acc_s1_indirect_with_offset_4;
+extern ubicom32_sem_fn ubicom32_sem_fmuls_acc_s1_indirect_4;
+extern ubicom32_sem_fn ubicom32_sem_fmuls_acc_s1_indirect_with_post_increment_4;
+extern ubicom32_sem_fn ubicom32_sem_fmuls_acc_s1_indirect_with_pre_increment_4;
+extern ubicom32_sem_fn ubicom32_sem_fmuls_data_s1_direct;
+extern ubicom32_sem_fn ubicom32_sem_fmuls_data_s1_immediate;
+extern ubicom32_sem_fn ubicom32_sem_fmuls_data_s1_indirect_with_index_4;
+extern ubicom32_sem_fn ubicom32_sem_fmuls_data_s1_indirect_with_offset_4;
+extern ubicom32_sem_fn ubicom32_sem_fmuls_data_s1_indirect_4;
+extern ubicom32_sem_fn ubicom32_sem_fmuls_data_s1_indirect_with_post_increment_4;
+extern ubicom32_sem_fn ubicom32_sem_fmuls_data_s1_indirect_with_pre_increment_4;
+extern ubicom32_sem_fn ubicom32_sem_fsubs_acc_s1_direct;
+extern ubicom32_sem_fn ubicom32_sem_fsubs_acc_s1_immediate;
+extern ubicom32_sem_fn ubicom32_sem_fsubs_acc_s1_indirect_with_index_4;
+extern ubicom32_sem_fn ubicom32_sem_fsubs_acc_s1_indirect_with_offset_4;
+extern ubicom32_sem_fn ubicom32_sem_fsubs_acc_s1_indirect_4;
+extern ubicom32_sem_fn ubicom32_sem_fsubs_acc_s1_indirect_with_post_increment_4;
+extern ubicom32_sem_fn ubicom32_sem_fsubs_acc_s1_indirect_with_pre_increment_4;
+extern ubicom32_sem_fn ubicom32_sem_fsubs_data_s1_direct;
+extern ubicom32_sem_fn ubicom32_sem_fsubs_data_s1_immediate;
+extern ubicom32_sem_fn ubicom32_sem_fsubs_data_s1_indirect_with_index_4;
+extern ubicom32_sem_fn ubicom32_sem_fsubs_data_s1_indirect_with_offset_4;
+extern ubicom32_sem_fn ubicom32_sem_fsubs_data_s1_indirect_4;
+extern ubicom32_sem_fn ubicom32_sem_fsubs_data_s1_indirect_with_post_increment_4;
+extern ubicom32_sem_fn ubicom32_sem_fsubs_data_s1_indirect_with_pre_increment_4;
 extern ubicom32_sem_fn ubicom32_sem_fadds_acc_s1_direct;
 extern ubicom32_sem_fn ubicom32_sem_fadds_acc_s1_immediate;
 extern ubicom32_sem_fn ubicom32_sem_fadds_acc_s1_indirect_with_index_4;
@@ -4593,6 +4763,38 @@ extern ubicom32_sem_fn ubicom32_sem_faddd_data_data;
 extern ubicom32_sem_fn ubicom32_sem_faddd_data_acc;
 extern ubicom32_sem_fn ubicom32_sem_faddd_acc_data;
 extern ubicom32_sem_fn ubicom32_sem_faddd_acc_acc;
+extern ubicom32_sem_fn ubicom32_sem_fsubd_data_data;
+extern ubicom32_sem_fn ubicom32_sem_fsubd_data_acc;
+extern ubicom32_sem_fn ubicom32_sem_fsubd_acc_data;
+extern ubicom32_sem_fn ubicom32_sem_fsubd_acc_acc;
+extern ubicom32_sem_fn ubicom32_sem_fmuld_data_data;
+extern ubicom32_sem_fn ubicom32_sem_fmuld_data_acc;
+extern ubicom32_sem_fn ubicom32_sem_fmuld_acc_data;
+extern ubicom32_sem_fn ubicom32_sem_fmuld_acc_acc;
+extern ubicom32_sem_fn ubicom32_sem_fdivd_data_data;
+extern ubicom32_sem_fn ubicom32_sem_fdivd_data_acc;
+extern ubicom32_sem_fn ubicom32_sem_fdivd_acc_data;
+extern ubicom32_sem_fn ubicom32_sem_fdivd_acc_acc;
+extern ubicom32_sem_fn ubicom32_sem_fsqrtd_data;
+extern ubicom32_sem_fn ubicom32_sem_fsqrtd_acc;
+extern ubicom32_sem_fn ubicom32_sem_fnegd_data;
+extern ubicom32_sem_fn ubicom32_sem_fnegd_acc;
+extern ubicom32_sem_fn ubicom32_sem_fabsd_data;
+extern ubicom32_sem_fn ubicom32_sem_fabsd_acc;
+extern ubicom32_sem_fn ubicom32_sem_fl2s_data;
+extern ubicom32_sem_fn ubicom32_sem_fl2s_acc;
+extern ubicom32_sem_fn ubicom32_sem_fl2d_data;
+extern ubicom32_sem_fn ubicom32_sem_fl2d_acc;
+extern ubicom32_sem_fn ubicom32_sem_fd2s_data;
+extern ubicom32_sem_fn ubicom32_sem_fd2s_acc;
+extern ubicom32_sem_fn ubicom32_sem_fd2i_data;
+extern ubicom32_sem_fn ubicom32_sem_fd2i_acc;
+extern ubicom32_sem_fn ubicom32_sem_fd2l_data;
+extern ubicom32_sem_fn ubicom32_sem_fd2l_acc;
+extern ubicom32_sem_fn ubicom32_sem_fcmpd_data_data;
+extern ubicom32_sem_fn ubicom32_sem_fcmpd_data_acc;
+extern ubicom32_sem_fn ubicom32_sem_fcmpd_acc_acc;
+extern ubicom32_sem_fn ubicom32_sem_fcmpd_acc_data;
 extern ubicom32_sem_fn ubicom32_sem_unused_00_11;
 extern ubicom32_sem_fn ubicom32_sem_unused_00_16;
 extern ubicom32_sem_fn ubicom32_sem_unused_02_04;
