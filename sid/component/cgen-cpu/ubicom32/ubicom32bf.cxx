@@ -2991,7 +2991,8 @@ ubicom32bf_cpu_cgen::get_h_perr_addr () const
 USI
 ubicom32bf_cpu_cgen::get_h_count () const
 {
-  return this->register_file[context][ubicom32bf_cpu_cgen::CONTEXT_COUNT_INDEX];
+  // Add +1 for Jupiter due to Processor D pipeline change
+  return this->register_file[context][ubicom32bf_cpu_cgen::CONTEXT_COUNT_INDEX] + 1;
 }
 
 void
