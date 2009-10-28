@@ -1559,7 +1559,7 @@ bus::status jupiterMMU::TLB_read(host_int_4 address, little_int_8 &data, int ins
 	TLB_ENTRY *tlb;
 
 	if (address >= TLB_ENTRIES) {
-		printf("Tried to read from invalid %s TLB entry %d", insn_flag ? "insn" : "data", address);
+		printf(insn_flag ? "Tried to read from invalid insn TLB entry %d" : "Tried to read from invalid data TLB entry %d", address);
 		printf("Rerun sidrefcompare with -d flag to enable debug output\n");
 		printf("** FAIL **\n");
 		abort();
