@@ -21,35 +21,41 @@ using namespace sidutil;
 ubicom32_main_plus_timer::ubicom32_main_plus_timer (const string& conf_file_name) :
   simwcpu (conf_file_name)
 {
-  // set the insn step count for the cpu to be 1
-  this->cpu = lookup_component ("cpu");
-  assert (cpu != 0);
-  // The MMU may not be included so we don't check the result
-  this->mmu = lookup_component ("mmu");
-  this->has_MMU_flag = this->mmu ? 1 : 0;
-  if (this->has_MMU_flag) {
-	this->data_tlb_bus = this->mmu->find_bus("data-tlb-access-port");
-	this->insn_tlb_bus = this->mmu->find_bus("insn-tlb-access-port");
-	this->thread_num_bus = this->mmu->find_bus("thread-num-access-port");
-	this->privilege_level_bus = this->mmu->find_bus("privilege-level-access-port");
-  } else
-    this->data_tlb_bus = this->insn_tlb_bus = this->thread_num_bus = this->privilege_level_bus;
+	// set the insn step count for the cpu to be 1
+	this->cpu = lookup_component("cpu");
+	assert(cpu != 0);
 
-  this->cpu_data_bus = cpu->find_bus ("data-bus");
-  assert (cpu_data_bus != 0);
-  this->cpu_insn_bus = cpu->find_bus ("debugger-bus");
-  assert (cpu_insn_bus != 0);
-  this->timer = lookup_component("ubicom32timer");
-  assert(timer !=0);
+	// The MMU may not be included so we don't check the result
+	this->mmu = lookup_component("mmu");
+	this->has_MMU_flag = this->mmu ? 1 : 0;
+
+	if (this->has_MMU_flag) {
+		this->data_tlb_bus = this->mmu->find_bus("data-tlb-access-port");
+		this->insn_tlb_bus = this->mmu->find_bus("insn-tlb-access-port");
+		this->thread_num_bus = this->mmu->find_bus("thread-num-access-port");
+		this->privilege_level_bus = this->mmu->find_bus("privilege-level-access-port");
+	} else
+		this->data_tlb_bus = this->insn_tlb_bus = this->thread_num_bus = this->privilege_level_bus;
+
+	this->cpu_data_bus = cpu->find_bus ("data-bus");
+	assert (cpu_data_bus != 0);
+
+	/* If an MMU is in the system, then do instruction access through the instruction TLB,
+	   otherwise just use the normal access bus. */
+
+	this->cpu_insn_bus = this->has_MMU_flag ? this->insn_tlb_bus : cpu->find_bus ("debugger-bus");
+	assert(cpu_insn_bus != 0);
+	this->timer = lookup_component("ubicom32timer");
+	assert(timer !=0);
   
-  //Set the pins to be NULL;
-  this->mpt_pin = NULL;
-  this->sys_pin = NULL;
-  this->execute_pin_main = this->cpu->find_pin("mercury-execute");
-  assert(execute_pin_main !=0);
-  this->scheduler_pin = this->cpu->find_pin("mercury-scheduler");
-  assert(scheduler_pin !=0);
-  cpu->set_attribute_value ("step-insn-count", "1");
+	// Set the pins to be NULL;
+	this->mpt_pin = NULL;
+	this->sys_pin = NULL;
+	this->execute_pin_main = this->cpu->find_pin("mercury-execute");
+	assert(execute_pin_main != 0);
+	this->scheduler_pin = this->cpu->find_pin("mercury-scheduler");
+	assert(scheduler_pin != 0);
+	cpu->set_attribute_value("step-insn-count", "1");
 }
 
 sid::bus::status 
