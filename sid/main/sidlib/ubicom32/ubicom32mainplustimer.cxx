@@ -43,7 +43,8 @@ ubicom32_main_plus_timer::ubicom32_main_plus_timer (const string& conf_file_name
 	/* If an MMU is in the system, then do instruction access through the instruction TLB,
 	   otherwise just use the normal access bus. */
 
-	this->cpu_insn_bus = this->has_MMU_flag ? this->insn_tlb_bus : cpu->find_bus ("debugger-bus");
+	this->cpu_insn_bus = this->has_MMU_flag ?
+		this->mmu->find_bus("insn-access-port") : cpu->find_bus ("debugger-bus");
 	assert(cpu_insn_bus != 0);
 	this->timer = lookup_component("ubicom32timer");
 	assert(timer !=0);
