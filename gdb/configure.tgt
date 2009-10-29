@@ -480,7 +480,7 @@ ubicom32-*-*)
 			remote-ubicom32v3-dbginterface.o \
 			ubicom32_dongle.o remote-ubicom32-posix.o \
 			remote-ubicom32-posix-backend.o solib.o \
-			solib-ubicom32.o"
+			solib-ubicom32.o corelow.o"
 	;;
 
 v850*-*-elf)

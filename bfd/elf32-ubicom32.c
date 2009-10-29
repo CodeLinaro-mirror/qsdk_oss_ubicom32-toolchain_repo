@@ -4926,6 +4926,99 @@ ubicom32fdpic_elf_relocate_section (bfd * output_bfd,
 
   return TRUE;
 }
+
+/* Support for core dump NOTE sections.  */
+
+static bfd_boolean
+elf32_ubicom32_grok_prstatus (bfd *abfd, Elf_Internal_Note *note)
+{
+  int offset;
+  unsigned int raw_size;
+
+  if (note->descsz < 256) 
+    {
+      /* The Linux/UBICOM32 elf_prstatus struct is 252 bytes long. For jupiter this
+	 will change. The only thing we know is that the register information offset is 72 
+	 and we will shrink the provided size by 72.  The other
+	 hardcoded offsets and sizes listed below (and contained within
+	 this lexical block) refer to fields in the target's elf_prstatus
+	 struct. 
+	 The gdb backend routines that read the register infomatior will know what
+	 to do based on the size of the section.
+      */
+      
+      /* `pr_cursig' is at offset 12.  */
+      elf_tdata (abfd)->core_signal = bfd_get_16 (abfd, note->descdata + 12);
+      
+      /* `pr_pid' is at offset 24.  */
+      elf_tdata (abfd)->core_pid = bfd_get_32 (abfd, note->descdata + 24);
+      
+      /* `pr_reg' is at offset 72.  */
+      offset = 72;
+      
+      /* Most grok_prstatus implementations set `raw_size' to the size
+	 of the pr_reg field.  For Linux/UBICOM32, we set `raw_size' to be
+	 the size of `pr_reg' plus the size of `pr_exec_fdpic_loadmap'
+	 and `pr_interp_fdpic_loadmap', both of which (by design)
+	 immediately follow `pr_reg'.  This will allow these fields to
+	 be viewed by GDB as registers.
+	 
+	 For a linux dump `pr_exec_fdpic_loadmap' and `pr_interp_fdpic_loadmap' 
+	 are 4 bytes and are located 12 bytes from the end.  */
+      raw_size = note->descsz - 72;
+    }
+  else
+    {
+      /* This is for a kernel core dump. At offset 0 is the pid. Set signal to be 0. */
+      elf_tdata (abfd)->core_signal = 0;
+
+      /* `pr_pid' is at offset 0.  */
+      elf_tdata (abfd)->core_pid = *(int *)note->descdata;
+
+      /* raw_size is the original size - 4 */
+      raw_size = note->descsz - 4;
+
+      offset = 4;
+    }
+  /* Make a ".reg/999" section.  */
+  return _bfd_elfcore_make_pseudosection (abfd, ".reg", raw_size,
+					  note->descpos + offset);
+}
+
+static bfd_boolean
+elf32_ubicom32_grok_psinfo (bfd *abfd, Elf_Internal_Note *note)
+{
+  switch (note->descsz)
+    {
+      default:
+	return FALSE;
+
+      /* The Linux/UBICOM32 elf_prpsinfo struct is 124 bytes long.  */
+      case 124:
+
+	/* `pr_fname' is found at offset 28 and is 16 bytes long.  */
+	elf_tdata (abfd)->core_program
+	  = _bfd_elfcore_strndup (abfd, note->descdata + 28, 16);
+
+	/* `pr_psargs' is found at offset 44 and is 80 bytes long.  */
+	elf_tdata (abfd)->core_command
+	  = _bfd_elfcore_strndup (abfd, note->descdata + 44, 80);
+    }
+
+  /* Note that for some reason, a spurious space is tacked
+     onto the end of the args in some (at least one anyway)
+     implementations, so strip it off if it exists.  */
+
+  {
+    char *command = elf_tdata (abfd)->core_command;
+    int n = strlen (command);
+
+    if (0 < n && command[n - 1] == ' ')
+      command[n - 1] = '\0';
+  }
+
+  return TRUE;
+}
 
 #define elf_info_to_howto			ubicom32_info_to_howto_rela
 #define elf_info_to_howto_rel			NULL
@@ -4948,6 +5041,9 @@ ubicom32fdpic_elf_relocate_section (bfd * output_bfd,
 #define bfd_elf32_bfd_copy_private_bfd_data	ubicom32_elf_copy_private_bfd_data
 #define bfd_elf32_bfd_merge_private_bfd_data	ubicom32_elf_merge_private_bfd_data
 #define bfd_elf32_bfd_print_private_bfd_data	ubicom32_elf_print_private_bfd_data
+
+#define elf_backend_grok_prstatus	elf32_ubicom32_grok_prstatus
+#define elf_backend_grok_psinfo		elf32_ubicom32_grok_psinfo
 
 #define bfd_elf32_bfd_extcode_relax		NULL
 
@@ -5042,5 +5138,8 @@ ubicom32fdpic_elf_relocate_section (bfd * output_bfd,
 
 #undef elf_backend_rela_normal
 #define elf_backend_rela_normal         1
+
+#define elf_backend_grok_prstatus	elf32_ubicom32_grok_prstatus
+#define elf_backend_grok_psinfo		elf32_ubicom32_grok_psinfo
 
 #include "elf32-target.h"

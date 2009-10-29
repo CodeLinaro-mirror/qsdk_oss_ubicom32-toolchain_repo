@@ -162,13 +162,16 @@ int ubicom32v3gdbGetTPacketRegs(struct ubicom32_cpu *cpu, int threadNo);
 int ubicom32v4gdbGetTPacketRegs(struct ubicom32_cpu *cpu, int threadNo);
 int ubicom32v3writeRegisters( int threadNo, int regIndex, int *inBuf, unsigned int length);
 int ubicom32v4writeRegisters( int threadNo, int regIndex, int *inBuf, unsigned int length);
+void ubicom32v3CreateNoteRegs(struct ubicom32_cpu *cpu, int threadNo, void *buffer);
+void ubicom32v4CreateNoteRegs(struct ubicom32_cpu *cpu, int threadNo, void *buffer);
+
 
 struct ubicom32_cpu ubicom32_cpus[] = {
   {(void *)&ubicom32v3Registers, sizeof(ubicom32v3Registers), 10, NUM_PER_THREAD_REGS_UBI32V3, NUM_GLOBAL_REGS_UBI32V3, 0x123455aa, ubicom32v3GdbIndexToRegAddrMap,
-   ubicom32v3gdbGetallRegs, ubicom32v3gdbGetTPacketRegs, NULL, NULL, ubicom32v3writeRegisters, NULL, NULL},
+   ubicom32v3gdbGetallRegs, ubicom32v3gdbGetTPacketRegs, NULL, NULL, ubicom32v3writeRegisters, NULL, NULL, ubicom32v3CreateNoteRegs},
   {(void *)&ubicom32v4Registers, sizeof(ubicom32v4Registers), 12, NUM_PER_THREAD_REGS_UBI32V3, NUM_GLOBAL_REGS_UBI32V4, 0x123455ab, ubicom32v4GdbIndexToRegAddrMap,
-   ubicom32v4gdbGetallRegs, ubicom32v4gdbGetTPacketRegs, NULL, NULL, ubicom32v4writeRegisters, NULL, NULL},
-  { NULL, 0, 0, 0, 0, 0, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL}
+   ubicom32v4gdbGetallRegs, ubicom32v4gdbGetTPacketRegs, NULL, NULL, ubicom32v4writeRegisters, NULL, NULL, ubicom32v4CreateNoteRegs},
+  { NULL, 0, 0, 0, 0, 0, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL}
 };
 
 struct ubicom32_cpu *current_cpu = ubicom32_cpus;
@@ -1549,6 +1552,61 @@ ubicom32v4gdbGetTPacketRegs(struct ubicom32_cpu *cpu, int threadNo)
 
   return 0;
 }
+
+void
+ubicom32v4CreateNoteRegs(struct ubicom32_cpu *cpu, int threadNo, void *buffer)
+{
+  int ret;
+  ubicom32v4Regs_t *mainRegs = (ubicom32v4Regs_t *)cpu->registers;
+  int *dptr = &mainRegs->tRegs[threadNo].dr[0];
+  int *ptr = (int *)buffer;
+
+  if(mainRegs->perThreadRead[threadNo] ==0)
+    {
+      ret = ubicom32v4gdbGetallRegs(cpu, threadNo);
+    }
+
+  if(mainRegs->globalsRead == 0)
+    {
+      ret = ubicom32v4gdbGetallRegs(cpu, threadNo);
+    }
+
+  /* Now load the per thread register data into the buffer */
+  memcpy(buffer, dptr, cpu->num_per_thread_regs * 4);
+
+  /* Now load the global data into the buffer. */
+  dptr = &mainRegs->globals.chip_id;
+  ptr += cpu->num_per_thread_regs;
+  memcpy(ptr, dptr, cpu->num_global_regs * 4);
+}
+
+void
+ubicom32v3CreateNoteRegs(struct ubicom32_cpu *cpu, int threadNo, void *buffer)
+{
+  int ret;
+  ubicom32v3Regs_t *mainRegs = (ubicom32v3Regs_t *)cpu->registers;
+  int *dptr = &mainRegs->tRegs[threadNo].dr[0];
+  int *ptr = (int *)buffer;
+
+  if(mainRegs->perThreadRead[threadNo] ==0)
+    {
+      ret = ubicom32v3gdbGetallRegs(cpu, threadNo);
+    }
+
+  if(mainRegs->globalsRead == 0)
+    {
+      ret = ubicom32v3gdbGetallRegs(cpu, threadNo);
+    }
+
+  /* Now load the per thread register data into the buffer */
+  memcpy(buffer, dptr, cpu->num_per_thread_regs * 4);
+
+  /* Now load the global data into the buffer. */
+  dptr = &mainRegs->globals.chip_id;
+  ptr += cpu->num_per_thread_regs;
+  memcpy(ptr, dptr, cpu->num_global_regs * 4);
+}
+
 
 int
 ubicom32v3readMemory(unsigned int destAddr, unsigned int length, int *data)

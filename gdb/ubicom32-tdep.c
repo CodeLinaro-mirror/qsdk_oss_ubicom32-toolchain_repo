@@ -39,6 +39,7 @@
 #include "opcodes/ubicom32-opc.h"
 #include "ubicom32-tdep.h"
 #include "objfiles.h"
+#include "regset.h"
 
 static enum ubicom32_abi
 ubicom32_abi (struct gdbarch *gdbarch)
@@ -3103,6 +3104,9 @@ init_regsdisp (struct ubicom32_machine *machine)
 
 /* Initialize arch attributes common to all ubicom32
    platforms/machines */
+static const struct regset *
+ubicom32_linux_regset_from_core_section (struct gdbarch *gdbarch,
+					 const char *sect_name, size_t sect_size);
 
 static struct gdbarch *
 ubicom32_arch_init_common(const struct gdbarch_info *info, const char *name, enum ubicom32_abi abi)
@@ -3163,6 +3167,8 @@ ubicom32_arch_init_common(const struct gdbarch_info *info, const char *name, enu
   set_gdbarch_unwind_pc(gdbarch, ubicom32_unwind_pc);
   set_gdbarch_unwind_sp(gdbarch, ubicom32_unwind_sp);
   set_gdbarch_print_insn (gdbarch, print_insn_ubicom32);
+  set_gdbarch_regset_from_core_section (gdbarch,
+                                        ubicom32_linux_regset_from_core_section);
 
   return gdbarch;
 }
@@ -3186,9 +3192,9 @@ ubicom32v3_arch_init (struct gdbarch_info info, struct gdbarch_list *arches)
   set_gdbarch_num_regs (gdbarch, NUM_UBICOM32V3_REGS);
   set_gdbarch_breakpoint_from_pc (gdbarch, ubicom32_breakpoint_from_pc);
   mt_active_regnum = UBICOM32V3_MT_ACTIVE_REGNUM;
-  mt_pri_regnum = UBICOM32V3_MT_EN_REGNUM;
-  mt_sched_regnum = UBICOM32V3_MT_PRI_REGNUM;
-  mt_en_regnum = UBICOM32V3_MT_SCHED_REGNUM;
+  mt_en_regnum = UBICOM32V3_MT_EN_REGNUM;
+  mt_pri_regnum = UBICOM32V3_MT_PRI_REGNUM;
+  mt_sched_regnum = UBICOM32V3_MT_SCHED_REGNUM;
   return gdbarch;
 }
 
@@ -3204,9 +3210,9 @@ ubicom32v3_ver4_arch_init (struct gdbarch_info info, struct gdbarch_list *arches
   set_gdbarch_num_regs (gdbarch, NUM_UBICOM32V3_VER4_REGS);
   set_gdbarch_breakpoint_from_pc (gdbarch, ubicom32_breakpoint_from_pc);
   mt_active_regnum = UBICOM32V3_MT_ACTIVE_REGNUM;
-  mt_pri_regnum = UBICOM32V3_MT_EN_REGNUM;
-  mt_sched_regnum = UBICOM32V3_MT_PRI_REGNUM;
-  mt_en_regnum = UBICOM32V3_MT_SCHED_REGNUM;
+  mt_pri_regnum = UBICOM32V3_MT_PRI_REGNUM;
+  mt_sched_regnum = UBICOM32V3_MT_SCHED_REGNUM;
+  mt_en_regnum = UBICOM32V3_MT_EN_REGNUM;
   return gdbarch;
 }
 
@@ -3364,6 +3370,130 @@ ubicom32_gdbarch_init (struct gdbarch_info info, struct gdbarch_list *arches)
   current_machine->gdbarch = current_machine->arch_init_fn(info, arches);
 
   return current_machine->gdbarch;
+}
+
+/* Unpack an ubicom32_elf_fpregset_t into GDB's register cache.  */
+static void
+swizzled_supply_register (struct regcache *regcache, int regnum, const void *val)
+{
+  int i, j;
+  //char * value = (char *)malloc(REGISTER_RAW_SIZE (regnum));
+  char out_val[MAX_REGISTER_SIZE];
+  char *value = out_val;
+  char *ptr = (char *)val;
+
+  for(i= 3, j=0;i >= 0; i--)
+    {
+      value[j++] = ptr[i];
+    }
+
+  regcache_raw_supply(regcache, regnum, (const void *)value);
+  //free(value);
+}
+
+
+static void 
+ubicom32_linux_supply_gregset (const struct regset *regset,
+			       struct regcache *regcache,
+			       int regnum, const void *gregs, size_t len)
+{
+  int regi;
+  int *ptr = (int *) gregs;
+
+  for (regi = 0; regi < current_machine->num_regs -2;)
+    {
+      //swizzled_supply_register(regcache, regi, ptr++);
+      regcache_raw_supply(regcache, regi++, (const void *)ptr++);
+    }
+
+  /*
+   * Deal with exec_loadmap and fdpic_loadmap.
+   */
+
+#if 0
+  swizzled_supply_register(regcache, regi++, &ptr[2]);
+  swizzled_supply_register(regcache, regi++, &ptr[3]);
+#endif
+  regcache_raw_supply(regcache, regi++, (const void *)&ptr[2]);
+  regcache_raw_supply(regcache, regi++, (const void *)&ptr[3]);
+}
+
+static void
+ubicom32_kernel_supply_gregset (const struct regset *regset,
+				struct regcache *regcache,
+				int regnum, const void *gregs, size_t len)
+{
+  int regi;
+  int *ptr = (int *) gregs;
+
+  for (regi = 0; regi < current_machine->num_regs;)
+    {
+      swizzled_supply_register(regcache, regi++, ptr++);
+      //regcache_raw_supply(regcache, regi++, (const void *)ptr++);
+    }
+}
+
+/* UBICOM32 Linux kernel register sets.  */
+
+static char *
+ubicom32v3_thread_pid_to_str (ptid_t ptid)
+{
+  static char buf[30];
+
+  sprintf (buf, "Thread %d", (PIDGET (ptid))-1);
+  return buf;
+}
+
+
+static const struct regset ubicom32_linux_gregset =
+{
+  NULL,
+  ubicom32_linux_supply_gregset
+};
+
+
+static const struct regset ubicom32_kernel_gregset =
+{
+  NULL,
+  ubicom32_kernel_supply_gregset
+};
+
+static const struct regset *
+ubicom32_linux_regset_from_core_section (struct gdbarch *gdbarch,
+				    const char *sect_name, size_t sect_size)
+{
+  struct gdbarch_info info;
+  extern void gdbarch_info_init (struct gdbarch_info *info);
+
+  if (strcmp (sect_name, ".reg") == 0) {
+    if (sect_size < 256) {
+      /* Looks like a linux core dump. */
+      struct gdbarch_tdep *tdep = gdbarch_tdep(current_gdbarch);
+      char *arch_string = (char *)tdep->name;
+
+      if (strcmp(arch_string, "Ubicom32 uClinux"))
+	{
+	  /* Architecture mismatch. We need to go find the "ubicom32uclinux" arch. */
+	  gdbarch_info_init (&info);
+	  info.bfd_arch_info = bfd_scan_arch ("ubicom32uclinux");
+	  
+	  if (info.bfd_arch_info == NULL)
+	    internal_error (__FILE__, __LINE__,
+			    "set_architecture: bfd_scan_arch failed");
+	  (void)gdbarch_update_p (info);
+	}
+
+      return &ubicom32_linux_gregset;
+    } else {
+      /* Look like all kernel dump. Hijack some of the current_target ops. */
+      current_target.to_pid_to_str = ubicom32v3_thread_pid_to_str;
+      current_target.to_extra_thread_info = ubicom32v3_remote_threads_extra_info;
+      return &ubicom32_kernel_gregset;
+    }
+
+  }
+
+  return NULL;
 }
 
 /* Module initialization.  */

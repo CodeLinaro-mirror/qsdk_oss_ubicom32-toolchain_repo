@@ -4290,7 +4290,7 @@ _initialize_ubicom32 (void)
   init_ubicom32_ops ();
   init_ubicom32_core_ops ();
   add_target (&ubicom32_ops);
-  add_target (&ubicom32_core_ops);
+  //add_target (&ubicom32_core_ops);
   add_com ("reset", class_obscure, common_reset, "reset target.");
   /* Backward compatability.  */
   add_com ("ubicom32reset", class_obscure, common_reset,
