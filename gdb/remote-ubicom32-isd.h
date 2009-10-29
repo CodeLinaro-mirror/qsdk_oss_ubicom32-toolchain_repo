@@ -281,6 +281,7 @@ struct ubicom32_cpu
   int (*write_register_fn)(int threadNo, int regIndex, int *inBuf, unsigned int length); /* Function to write to a cpu register real/core */
   void (*read_core_fn)(struct ubicom32_cpu *cpu);	/* Function to retrive core file data */
   void (*write_core_fn)(struct ubicom32_cpu *cpu); /* Function to write state to core. */
+  void (*create_register_note_data_fn)(struct ubicom32_cpu *cpu, int threadNo, void *buffer); /* Create note section entry from register data */
 };
 
 extern struct ubicom32_cpu *current_cpu;

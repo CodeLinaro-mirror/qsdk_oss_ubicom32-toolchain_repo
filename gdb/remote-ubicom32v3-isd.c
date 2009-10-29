@@ -2198,6 +2198,356 @@ ubicom32v3_cache_dump()
     free(buffer);
 }
 
+static void
+make_output_phdrs (bfd *obfd, asection *osec, void *ignored)
+{
+  int p_flags = 0;
+  int p_type;
+
+  /* FIXME: these constants may only be applicable for ELF.  */
+  if (strncmp (bfd_section_name (obfd, osec), "load", 4) == 0)
+    p_type = PT_LOAD;
+  else
+    p_type = PT_NOTE;
+
+  p_flags |= PF_R;	/* Segment is readable.  */
+  if (!(bfd_get_section_flags (obfd, osec) & SEC_READONLY))
+    p_flags |= PF_W;	/* Segment is writable.  */
+  if (bfd_get_section_flags (obfd, osec) & SEC_CODE)
+    p_flags |= PF_X;	/* Segment is executable.  */
+
+  bfd_record_phdr (obfd, p_type, 1, p_flags, 0, 0, 0, 0, 1, &osec);
+}
+
+/* ubicom32v3_core_dump */
+void
+ubicom32v3_core_dump (char *args, int from_tty)
+{
+  char default_name[]="Ubicom.core";
+  int default_sdram_size = 2*1024*1024;
+  int sdsize, ret;
+  //struct ubicom32v3_core_header coreHeader;
+  bfd *obfd;
+  asection *note_sec = NULL;
+  asection *hrt_sec = NULL;
+  asection *ocm_sec = NULL;
+  asection *ddr_sec = NULL;
+  asection *flash_sec = NULL;
+  flagword flags = SEC_ALLOC | SEC_HAS_CONTENTS | SEC_READONLY;
+
+  char *filename;
+  CORE_ADDR begin, end;
+  unsigned int mem_size;
+  FILE *fp;
+  int i;
+  char *buffer;
+  unsigned int progress, total_size;
+  int save_ubicom32v3_current_thread= ubicom32v3_current_thread;
+  int save_ubicom32v3currentThread= ubicom32v3currentThread;
+  CORE_ADDR begin_sdram, end_sdram;
+  size_t buffer_size = 1024 * 1024;
+  struct cleanup *old_chain;
+  const struct bfd_arch_info *bfdarch = gdbarch_bfd_arch_info(current_gdbarch);
+  char *note_data = NULL;
+  int note_size = 0;
+  int offset;
+
+  /*
+   * Turn off the 2 wire interface if possible.
+   */
+  ret = turnOff2wire();
+
+  /*
+   * Dump the cache before you do anything.
+   */
+  printf_unfiltered("Dumping Caches\n");
+  ubicom32v3_cache_dump();
+
+  filename = default_name;
+
+#if 0
+  fp = fopen(filename, "wb+");
+
+  if(fp == NULL)
+    {
+      printf_filtered("ubicom32v3_core_dump: Cannot open %s\n", filename);
+      return;
+    }
+#endif
+
+  /* Open the output file.  */
+  obfd = bfd_openw (filename, gnutarget);
+  if (!obfd)
+    error (_("Failed to open '%s' for output."), filename);
+
+  /* Need a cleanup that will close the file (FIXME: delete it?).  */
+  old_chain = make_cleanup_bfd_close (obfd);
+
+  bfd_set_format (obfd, bfd_core);
+  bfd_set_arch_mach (obfd, bfdarch->arch, bfdarch->mach);
+
+  elf_elfheader(obfd)->e_flags = elf_elfheader(exec_bfd)->e_flags;
+
+  /* We managed to open the file */
+  /* Update the register info for all the threads */
+  for(i=0; i< current_cpu->num_threads; i++)
+    {
+      ubicom32v3_set_thread(i+1);
+      (void) current_cpu->fetch_registers_fn(current_cpu, i);
+    }
+
+  ubicom32v3_set_thread(save_ubicom32v3_current_thread);
+
+  /* malloc a buffer that will hold per thread register + global regs + pid */
+  buffer_size = (1 + current_cpu->num_per_thread_regs + current_cpu->num_global_regs) * 4;
+  buffer = malloc(buffer_size);
+
+  /* Create a note section consisting of all the thread registers */
+  for(i=0; i< current_cpu->num_threads; i++)
+    {
+      /* The first 4 bytes is for the pid. */
+      char *ptr = buffer + 4;
+      current_cpu->create_register_note_data_fn(current_cpu, i, ptr);
+
+      /* Load the thread number into the space for PID. */
+      *(int *)buffer = (i +1);
+
+      /* Write the note into the note buffer. */
+      note_data = elfcore_write_note(obfd, note_data, &note_size, "CORE", NT_PRSTATUS, buffer, buffer_size);
+    }
+
+  /* Don't bother with a psinfo at this time. */
+
+  /* Create the note section.  */
+  if (note_data != NULL && note_size != 0)
+    {
+      note_sec = bfd_make_section_anyway_with_flags (obfd, "note0",
+						     SEC_HAS_CONTENTS
+						     | SEC_READONLY
+						     | SEC_ALLOC);
+      if (note_sec == NULL)
+	error (_("Failed to create 'note' section for corefile: %s"),
+	       bfd_errmsg (bfd_get_error ()));
+
+      bfd_set_section_vma (obfd, note_sec, 0);
+      bfd_set_section_alignment (obfd, note_sec, 0);
+      bfd_set_section_size (obfd, note_sec, note_size);
+    }
+
+  /*
+   * Create the various sections.
+   */
+  hrt_sec = bfd_make_section_anyway_with_flags (obfd, "load", flags);
+  if (hrt_sec == NULL)
+    {
+      warning (_("Couldn't make core segment: %s"),
+	       bfd_errmsg (bfd_get_error ()));
+      return ;
+    }
+  
+  bfd_set_section_size (obfd, hrt_sec, 512);
+  bfd_set_section_vma (obfd, hrt_sec, 0x800);
+  bfd_section_lma (obfd, hrt_sec) = 0; /* ??? bfd_set_section_lma?  */
+
+  ocm_sec = bfd_make_section_anyway_with_flags (obfd, "load", flags);
+  if (ocm_sec == NULL)
+    {
+      warning (_("Couldn't make core segment: %s"),
+	       bfd_errmsg (bfd_get_error ()));
+      return ;
+    }
+  bfd_set_section_size (obfd, ocm_sec, (UBICOM32V3_DDR_ADDR - UBICOM32V3_OCM_ADDR));
+  bfd_set_section_vma (obfd, ocm_sec, UBICOM32V3_OCM_ADDR);
+  bfd_section_lma (obfd, ocm_sec) = 0; /* ??? bfd_set_section_lma?  */
+
+  
+  ddr_sec = bfd_make_section_anyway_with_flags (obfd, "load", flags);
+  if (ddr_sec == NULL)
+    {
+      warning (_("Couldn't make core segment: %s"),
+	       bfd_errmsg (bfd_get_error ()));
+      return ;
+    }
+
+  /* First see if there are explicit coredump limits */
+  begin_sdram = ubicom32v3_lookup_symbol("__sdram_coredump_begin");
+  end_sdram = ubicom32v3_lookup_symbol("__sdram_coredump_limit");
+  if (!begin_sdram || !end_sdram) {
+
+	  begin_sdram = ubicom32v3_lookup_symbol("__sdram_begin");
+	  end_sdram = ubicom32v3_lookup_symbol("__sdram_limit");
+	  if(begin_sdram == 0)
+		  printf("begin_sdram not found\n");
+
+	  if(end_sdram == 0)
+		  printf("end_sdram not found\n");
+  }
+
+  total_size = mem_size = (end_sdram - begin_sdram);
+  begin = begin_sdram;
+
+  bfd_set_section_size (obfd, ddr_sec, total_size);
+  bfd_set_section_vma (obfd, ddr_sec, begin);
+  bfd_section_lma (obfd, ddr_sec) = 0; /* ??? bfd_set_section_lma?  */
+
+  
+  flash_sec = bfd_make_section_anyway_with_flags (obfd, "load", flags);
+  if (flash_sec == NULL)
+    {
+      warning (_("Couldn't make core segment: %s"),
+	       bfd_errmsg (bfd_get_error ()));
+      return ;
+    }
+
+  begin = UBICOM32V3_FLASH_ADDR;
+  end = ubicom32v3_lookup_symbol("__filemedia_end_addr");
+  total_size = mem_size = end - begin;
+
+  bfd_set_section_size (obfd, flash_sec, total_size);
+  bfd_set_section_vma (obfd, flash_sec, begin);
+  bfd_section_lma (obfd, flash_sec) = 0; /* ??? bfd_set_section_lma?  */
+
+  /* Record phdrs for section-to-segment mapping.  */
+  bfd_map_over_sections (obfd, make_output_phdrs, NULL);
+
+  /* malloc a 1 Meg buffer to move the data through */
+  buffer_size = 1024 * 1024;
+  buffer = malloc(buffer_size);
+
+  if(buffer == NULL)
+    {
+      printf_unfiltered("ubicom32v3_core_dump: Failed to malloc transfer buffer\n");
+      return;
+    }
+
+  /* write out the register data */
+  if (note_data != NULL && note_size != 0)
+    {
+      if (!bfd_set_section_contents (obfd, note_sec, note_data, 0, note_size))
+	warning (_("writing note section (%s)"), bfd_errmsg (bfd_get_error ()));
+    }
+
+  /* set up the fast downloader */
+  ret = ubicom32v3isp_download_fast_transfer_code(UBICOM32V3_OCM_ADDR);
+
+  /* read and write the hrt block */
+  (void) ubicom32v3_read_bytes(0x800, buffer, 512);
+  if (!bfd_set_section_contents (obfd, hrt_sec, buffer, 0, 512))
+    warning (_("writing note section (%s)"), bfd_errmsg (bfd_get_error ()));
+
+  begin = UBICOM32V3_OCM_ADDR;
+  end = UBICOM32V3_DDR_ADDR;
+
+  /* write out the data memory size */
+  mem_size = end - begin;
+
+  printf_unfiltered("Dumping %dk OCM 0x%x-0x%x\n", mem_size / 1024, (int) begin, (int) end);
+  /* now read and write out the ocm memory */
+  offset = 0;
+  while(mem_size)
+    {
+      int length = buffer_size;
+
+      if(length > mem_size)
+	length = mem_size;
+
+      /* read in the data */
+      ret = ubicom32v3UltraFastReadMemoryRaw(begin, length / 4, (int *)buffer);
+
+      /* write out the data. */
+      if (!bfd_set_section_contents (obfd, ocm_sec, buffer, offset, length))
+	warning (_("writing note section (%s)"), bfd_errmsg (bfd_get_error ()));
+
+      begin += length;
+      mem_size -= length;
+      offset += length;
+    }
+
+  /* First see if there are explicit coredump limits */
+  begin_sdram = ubicom32v3_lookup_symbol("__sdram_coredump_begin");
+  end_sdram = ubicom32v3_lookup_symbol("__sdram_coredump_limit");
+  if (!begin_sdram || !end_sdram) {
+
+	  begin_sdram = ubicom32v3_lookup_symbol("__sdram_begin");
+	  end_sdram = ubicom32v3_lookup_symbol("__sdram_limit");
+	  if(begin_sdram == 0)
+		  printf("begin_sdram not found\n");
+
+	  if(end_sdram == 0)
+		  printf("end_sdram not found\n");
+  }
+
+  total_size = mem_size = (end_sdram - begin_sdram);
+  begin = begin_sdram;
+
+  printf("Dumping %dk DDR 0x%x-0x%x. This takes time.\n", mem_size / 1024, (int)begin_sdram, (int)end_sdram);
+  /* now read and write out the DDR memory */
+  progress = 0;
+  offset = 0;
+  ubicom32v3_show_load_progress_default(NULL, 0, 0, progress, total_size);
+
+  while(mem_size)
+    {
+      int length = buffer_size;
+
+      if(length > mem_size)
+	length = mem_size;
+
+      /* read in the data */
+      ret = ubicom32v3UltraFastReadMemoryRaw(begin, length/4, (int *)buffer);
+
+      /* write out the data. */
+      if (!bfd_set_section_contents (obfd, ddr_sec, buffer, offset, length))
+	warning (_("writing note section (%s)"), bfd_errmsg (bfd_get_error ()));
+
+      begin += length;
+      mem_size -= length;
+      progress += length;
+      offset += length;
+      ubicom32v3_show_load_progress_default(NULL, 0, 0, progress, total_size);
+    }
+
+  /* read and write out the dynamic_non_volatile_section  */
+  begin = UBICOM32V3_FLASH_ADDR;
+  end = ubicom32v3_lookup_symbol("__filemedia_end_addr");
+  total_size = mem_size = end - begin;
+
+  printf_unfiltered("Dumping %dk FLASH 0x%x-0x%x\n", mem_size / 1024, (int)begin,(int)end);
+  progress = 0;
+  ubicom32v3_show_load_progress_default(NULL, 0, 0, progress, total_size);
+
+  /* now read and write out the data memory */
+  offset = 0;
+  while(mem_size)
+    {
+      int length = buffer_size;
+
+      if(length > mem_size)
+	length = mem_size;
+
+      /* read in the data */
+      ret = ubicom32v3UltraFastReadMemoryRaw(begin, length/4, (int *)buffer);
+
+      /* write out the data. */
+      if (!bfd_set_section_contents (obfd, flash_sec, buffer, offset, length))
+	warning (_("writing note section (%s)"), bfd_errmsg (bfd_get_error ()));
+
+      offset += length;
+      begin += length;
+      mem_size -= length;
+      progress += length;
+      ubicom32v3_show_load_progress_default(NULL, 0, 0, progress, total_size);
+    }
+  
+  do_cleanups (old_chain);
+
+  /* Turn on turbo 2 wire if possible. */
+  ret = turnOn2wire();
+
+  return;
+}
+
+#if 0
 /* ubicom32v3_core_dump */
 void
 ubicom32v3_core_dump (char *args, int from_tty)
@@ -2410,7 +2760,7 @@ ubicom32v3_core_dump (char *args, int from_tty)
 
   return;
 }
-
+#endif
 /* ubicom32v3_reset.  */
 void
 ubicom32v3_reset (char *args, int from_tty)
