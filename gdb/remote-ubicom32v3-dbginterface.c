@@ -80,6 +80,8 @@ extern int turnOnconsole(void);
 extern int turnOffconsole(void);
 
 extern unsigned int  rosr, pc, mt_active, mt_dbg_active, mt_en;
+unsigned int restart_watchdog;
+
 unsigned int mt_sched, mt_pri;
 
 int ubicom32v3GdbIndexToRegAddrMap []={
@@ -257,6 +259,18 @@ unsigned int restore_current_thread_state [] = {
   0x01206400,  //move.4 a0,(a0)
   0xc9600003,  //movei scratchpad0,#3
   0xc9630000,  //movei scratchpad3,#0
+};
+
+#define STOP_WATCHDOG 0x4d3c2b1a
+#define START_WATCHDOG 0xB2C3D4D5
+
+unsigned int manipulate_watchdog [] = {
+  0xe0220002,  //moveai a1,#%hi(0x01000100) Set a1 to timer base address
+  0x04226400,  //move.4 8(a1),(a0)          Load tkey value from Mbox (0xa1b2c3d4)
+  0x01006400,  //move.4 d0,(a0)		    Load d0 with timer increment (0x1000)
+  0x7c230420,  //add.4 12(a1),(a1),d0	    timer->wdcom = timer->mptval + increment
+  0x04246400,  //move.4 16(a1),(a0)         Load wdcfg value from Mbox (0x4d3c2b1a to stop or 0xb2c3d4e5 to start)
+  0xcc240000,  //movei 8(a1),#0		    timer->tkey = 0
 };
 
 unsigned int restore_watchdog [] = {
@@ -1662,8 +1676,10 @@ ubicom32v3readMemory(unsigned int destAddr, unsigned int length, int *data)
 
       // Ship the packet for processing
       ret = ubicom32command_packet_send(&packet);
-      if(ret)
+      if(ret) {
+	printf("Error in data retrieve\n");
 	return ret;
+      }
 
       // Move the reply data into destination buffer
       command = &packet.commands[transferStartIndex];
@@ -1681,6 +1697,82 @@ ubicom32v3readMemory(unsigned int destAddr, unsigned int length, int *data)
       count = 0;
     }
   return 0;
+}
+
+int
+ubicom32v3changeWatchdogState(unsigned int wdcfg_val)
+{
+  struct ubicom32command_packet packet;
+  int count, ret;
+  ubicom32command_packet_init(&packet);
+
+  /* Restore watchdog .*/
+  /* Load a1 with timer base address */
+  count = ubicom32command_packet_append(&packet, IBUF_CHECK, ISD_WR_IBUF, manipulate_watchdog[0]);
+
+  /* Write TKEY_VALUE 0xa1b2c3d4 to mailbox */
+  count = ubicom32command_packet_append(&packet, WRITE_CHECK, ISD_WRITE_MAIL_BOX, 0xa1b2c3d4);
+
+  /* Load tkey value from mailbox. */
+  count = ubicom32command_packet_append(&packet, IBUF_CHECK, ISD_WR_IBUF, manipulate_watchdog[1]);
+
+  /* Write timer increment to mailbox 0x800000 */
+  count = ubicom32command_packet_append(&packet, WRITE_CHECK, ISD_WRITE_MAIL_BOX, 0x8000000);
+
+  /* Move timer increment from mailbox into d0 */
+  count = ubicom32command_packet_append(&packet, IBUF_CHECK, ISD_WR_IBUF, manipulate_watchdog[2]);
+
+  /* timer->wdcom = timer->mptval + increment */
+  count = ubicom32command_packet_append(&packet, IBUF_CHECK, ISD_WR_IBUF, manipulate_watchdog[3]);
+
+  /* Write WDCFG_VALUE 0xa1b2c3d4 to mailbox */
+  count = ubicom32command_packet_append(&packet, WRITE_CHECK, ISD_WRITE_MAIL_BOX, wdcfg_val);
+
+  /* Load wdcfg value from mailbox. */
+  count = ubicom32command_packet_append(&packet, IBUF_CHECK, ISD_WR_IBUF, manipulate_watchdog[4]);
+
+  /* timer->tkey = 0 */
+  count = ubicom32command_packet_append(&packet, IBUF_CHECK, ISD_WR_IBUF, manipulate_watchdog[5]);
+
+  /* ship down the command */
+  ret = ubicom32command_packet_send(&packet);
+
+  return ret;
+}
+
+int
+ubicom32v3StopWatchdog(void)
+{
+  int watchdog_cfg;
+  int ret = ubicom32v3readMemory(0x01000110, 1, &watchdog_cfg);
+
+  if(watchdog_cfg != STOP_WATCHDOG) {
+    /*
+     * Stop the watchdog.
+     */
+    ret = ubicom32v3changeWatchdogState(STOP_WATCHDOG);
+    restart_watchdog = 1;
+  } else {
+    ret = 0;
+    restart_watchdog = 0;
+  }
+
+  return ret;
+}
+
+int
+ubicom32v3RestartWatchdog(void)
+{
+  int ret = 0;
+  if(restart_watchdog) {
+    /*
+     * Start the watchdog.
+     */
+    ret = ubicom32v3changeWatchdogState(START_WATCHDOG);
+    restart_watchdog = 0;
+  } 
+
+  return ret;
 }
 
 int
@@ -2538,11 +2630,17 @@ ubicom32v3stopProcessor(void)
 
   /* setup the debugger thread */
   ret = ubicom32v3setupDebuggerThread(ubicom32v3currentThread);
+
   already_in_ubicom32v3StopProcessor = 0;
 
   ret = unclog_mailbox();
   if(ret)
     return ret;
+
+  /*
+   * Stop the watchdog.
+   */
+  ret = ubicom32v3StopWatchdog();
 
   return 0;
 }
@@ -2756,6 +2854,12 @@ ubicom32v3waitForBP(bpReason_t *reason)
       printf ("SS mt_dbg_active = 0x%x mt_break = 0x%x mt_trap = 0x%x dbg_halt_mp = 0x%x\n",
 			 mt_dbg_active, mt_break, mt_trap, dbg_halt_mp);
 #endif
+
+      /*
+       * Stop the watchdog.
+       */
+      ret = ubicom32v3StopWatchdog();
+
       return ubicom32v3_current_thread;
     }
 
@@ -2778,6 +2882,11 @@ ubicom32v3waitForBP(bpReason_t *reason)
       printf ("NR mt_dbg_active = 0x%x mt_break = 0x%x mt_trap = 0x%x dbg_halt_mp = 0x%x\n",
 			 mt_dbg_active, mt_break, mt_trap, dbg_halt_mp);
 #endif
+      /*
+       * Stop the watchdog.
+       */
+      ret = ubicom32v3StopWatchdog();
+
       return ubicom32v3_current_thread;
     }
 
@@ -2801,6 +2910,11 @@ ubicom32v3waitForBP(bpReason_t *reason)
       printf ("HLT mt_dbg_active = 0x%x mt_break = 0x%x mt_trap = 0x%x dbg_halt_mp = 0x%x\n",
 			 mt_dbg_active, mt_break, mt_trap, dbg_halt_mp);
 #endif
+      /*
+       * Stop the watchdog.
+       */
+      ret = ubicom32v3StopWatchdog();
+
       return ubicom32v3_current_thread;
     }
 
@@ -2879,6 +2993,11 @@ ubicom32v3waitForBP(bpReason_t *reason)
 	      printf ("TRAP mt_dbg_active = 0x%x mt_break = 0x%x mt_trap = 0x%x dbg_halt_mp = 0x%x\n",
 			 mt_dbg_active, mt_break, mt_trap, dbg_halt_mp);
 #endif
+	      /*
+	       * Stop the watchdog.
+	       */
+	      ret = ubicom32v3StopWatchdog();
+
 	      return ubicom32v3_current_thread;
 	    }
 
@@ -2917,6 +3036,12 @@ ubicom32v3waitForBP(bpReason_t *reason)
 	      printf ("BREAK: mt_dbg_active = 0x%x mt_break = 0x%x mt_trap = 0x%x dbg_halt_mp = 0x%x\n",
 			 mt_dbg_active, mt_break, mt_trap, dbg_halt_mp);
 #endif
+
+	      /*
+	       * Stop the watchdog.
+	       */
+	      ret = ubicom32v3StopWatchdog();
+
 	      return ubicom32v3_current_thread;
 	    }
 
@@ -3028,6 +3153,12 @@ ubicom32v3waitForBPNoTrap(bpReason_t *reason)
       printf ("SS mt_dbg_active = 0x%x mt_break = 0x%x mt_trap = 0x%x dbg_halt_mp = 0x%x\n",
 			 mt_dbg_active, mt_break, mt_trap, dbg_halt_mp);
 #endif
+
+      /*
+       * Stop the watchdog.
+       */
+      ret = ubicom32v3StopWatchdog();
+
       return ubicom32v3_current_thread;
     }
 
@@ -3050,6 +3181,11 @@ ubicom32v3waitForBPNoTrap(bpReason_t *reason)
       printf ("NR mt_dbg_active = 0x%x mt_break = 0x%x mt_trap = 0x%x dbg_halt_mp = 0x%x\n",
 			 mt_dbg_active, mt_break, mt_trap, dbg_halt_mp);
 #endif
+      /*
+       * Stop the watchdog.
+       */
+      ret = ubicom32v3StopWatchdog();
+
       return ubicom32v3_current_thread;
     }
 
@@ -3073,6 +3209,11 @@ ubicom32v3waitForBPNoTrap(bpReason_t *reason)
       printf ("HLT mt_dbg_active = 0x%x mt_break = 0x%x mt_trap = 0x%x dbg_halt_mp = 0x%x\n",
 			 mt_dbg_active, mt_break, mt_trap, dbg_halt_mp);
 #endif
+      /*
+       * Stop the watchdog.
+       */
+      ret = ubicom32v3StopWatchdog();
+
       return ubicom32v3_current_thread;
     }
 
@@ -3103,6 +3244,11 @@ ubicom32v3waitForBPNoTrap(bpReason_t *reason)
 	      printf ("BREAK: mt_dbg_active = 0x%x mt_break = 0x%x mt_trap = 0x%x dbg_halt_mp = 0x%x\n",
 			 mt_dbg_active, mt_break, mt_trap, dbg_halt_mp);
 #endif
+	      /*
+	       * Stop the watchdog.
+	       */
+	      ret = ubicom32v3StopWatchdog();
+
 	      return ubicom32v3_current_thread;
 	    }
 
@@ -3122,6 +3268,11 @@ ubicom32v3isp_detach(void)
 {
   int ret, count;
   struct ubicom32command_packet packet;
+
+  /*
+   * Restart the watchdog.
+   */
+      ret = ubicom32v3RestartWatchdog();
 
   ubicom32command_packet_init(&packet);
 
@@ -3326,6 +3477,9 @@ ubicom32v3isp_reset(void)
   /* reset the board through the mailbox interface */
   int ret;
   extern unsigned int dontDebugMask;
+
+  /* Reset the reset watchdog flag. */
+  restart_watchdog = 0;
 
   if(dongle_interface_status() == 0)
     {

@@ -71,6 +71,8 @@ extern int ubicom32v3isp_initBackendToBootKernel( unsigned int downloader_len, i
 
 extern int ubicom32v3_write_flash_bytes (unsigned int address, char *buffer, int length);
 extern int ubicom32v3_verify_bytes (unsigned int address, char *buffer, unsigned int length);
+extern int ubicom32v3StopWatchdog(void);
+extern int ubicom32v3RestartWatchdog(void);
 #ifdef __cplusplus
 }
 #endif
