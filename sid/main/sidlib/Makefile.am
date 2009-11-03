@@ -73,7 +73,8 @@ $(INTLLIBS_INSTALL): @INTLLIBS_EXTERNAL@
 
 endif
 
-install-exec-local: libtool
-	$(mkinstalldirs) $(DESTDIR)$(bindir)
-	$(INSTALL_PROGRAM) libtool $(DESTDIR)$(bindir)/sidlibtool
+# sidlibtool is no longer required since libsid.la and libsidcpu.la can build with the stock libtool
+#install-exec-local: libtool
+#	$(mkinstalldirs) $(DESTDIR)$(bindir)
+#	$(INSTALL_PROGRAM) libtool $(DESTDIR)$(bindir)/sidlibtool
           

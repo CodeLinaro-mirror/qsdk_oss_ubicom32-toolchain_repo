@@ -735,7 +735,7 @@ info-am:
 
 install-data-am:
 
-install-exec-am: install-exec-local install-pkglibLTLIBRARIES
+install-exec-am: install-pkglibLTLIBRARIES
 
 install-info: install-info-recursive
 
@@ -776,22 +776,23 @@ uninstall-info: uninstall-info-recursive
 	distclean-recursive distclean-tags distcleancheck distdir \
 	distuninstallcheck dvi dvi-am html html-am info info-am \
 	install install-am install-data install-data-am install-exec \
-	install-exec-am install-exec-local install-info \
-	install-info-am install-man install-pkglibLTLIBRARIES \
-	install-strip installcheck installcheck-am installdirs \
-	installdirs-am maintainer-clean maintainer-clean-generic \
-	maintainer-clean-recursive mostlyclean mostlyclean-compile \
-	mostlyclean-generic mostlyclean-libtool mostlyclean-recursive \
-	pdf pdf-am ps ps-am tags tags-recursive uninstall uninstall-am \
-	uninstall-info-am uninstall-pkglibLTLIBRARIES
+	install-exec-am install-info install-info-am install-man \
+	install-pkglibLTLIBRARIES install-strip installcheck \
+	installcheck-am installdirs installdirs-am maintainer-clean \
+	maintainer-clean-generic maintainer-clean-recursive \
+	mostlyclean mostlyclean-compile mostlyclean-generic \
+	mostlyclean-libtool mostlyclean-recursive pdf pdf-am ps ps-am \
+	tags tags-recursive uninstall uninstall-am uninstall-info-am \
+	uninstall-pkglibLTLIBRARIES
 
 
 @HAVE_EXTERNAL_INTLLIB_TRUE@$(INTLLIBS_INSTALL): @INTLLIBS_EXTERNAL@
 @HAVE_EXTERNAL_INTLLIB_TRUE@	cp @INTLLIBS_EXTERNAL@ $(INTLLIBS_INSTALL)
 
-install-exec-local: libtool
-	$(mkinstalldirs) $(DESTDIR)$(bindir)
-	$(INSTALL_PROGRAM) libtool $(DESTDIR)$(bindir)/sidlibtool
+# sidlibtool is no longer required since libsid.la and libsidcpu.la can build with the stock libtool
+#install-exec-local: libtool
+#	$(mkinstalldirs) $(DESTDIR)$(bindir)
+#	$(INSTALL_PROGRAM) libtool $(DESTDIR)$(bindir)/sidlibtool
 # Tell versions [3.59,3.63) of GNU make to not export all variables.
 # Otherwise a system limit (for SysV at least) may be exceeded.
 .NOEXPORT:
