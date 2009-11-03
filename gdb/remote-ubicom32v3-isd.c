@@ -1255,6 +1255,11 @@ ubicom32v3_resume (ptid_t ptid, int step, enum target_signal siggnal)
 
   dcache_status = 0;
 
+  /*
+   * Restart watchdog.
+   */
+  (void) ubicom32v3RestartWatchdog();
+
  //inferior_ptid = ptid;
 
   if (step)
@@ -2865,6 +2870,7 @@ ubicom32v3_erase_flash (char *args, int from_tty)
   unsigned int reply;
   CORE_ADDR ocm_begin;
   int offs, argcnt, ret;
+  extern int restart_watchdog;
 
   if (args == NULL)
     error (_("Usage: erase-flash start_addr length\n"));
@@ -2964,6 +2970,9 @@ ubicom32v3_erase_flash (char *args, int from_tty)
 
   /* read in the .downloader section data from the the file. */
   bfd_get_section_contents (loadfile_bfd, s, data, offs, length);
+
+  /* We are clobbering the system. Wipe out the restart watchdog flag. */
+  restart_watchdog = 0;
 
   /* xxxxxxxxxxxxxxxxxxxxxxxxxx call the backed init */
   ocm_begin = ubicom32v3_lookup_symbol("__ocm_begin");
@@ -3460,6 +3469,7 @@ ubicom32v3_load (char *file, int from_tty)
   int has_downloader = 0;
   unsigned int reply;
   CORE_ADDR ocm_begin;
+  extern int restart_watchdog;
 
   if (remote_debug)
     printf_filtered ("ubicom32v3_load: %s (tty=%d)\n", file, from_tty);
@@ -3532,6 +3542,10 @@ ubicom32v3_load (char *file, int from_tty)
    * Turn off the 2 wire interface if possible.
    */
   ret = turnOff2wire();
+
+  /* We are clobbering the system. Wipe out the restart watchdog flag. */
+  restart_watchdog = 0;
+
 
   ret = ubicom32v3isp_initBackendToBootKernel(length, (unsigned int*)data, ocm_begin);
   if(ret)
