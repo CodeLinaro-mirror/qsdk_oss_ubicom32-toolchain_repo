@@ -35,12 +35,19 @@
 **
 ** 1) TLB replacement policy
 **
-**    The TLB reload information is provided by the RTL trace file so
-**    it is not necessary to implement the replacement policy in this
+**    The Jupiter processor performs a TLB lookup before the instruction
+**    is determined to be either cancelled or graduated. Practically speaking,
+**    this means that instructions which are never executed (such as those
+**    immediately after a branch which is taken) affect the state of the
+**    pseudo-LRU algorithm.
+**
+**    Therefore, the TLB replacement policy cannot be properly implemented
+**    unless the trace file provides a complete list of addresses which are
+**    translated by the TLB in the correct order.
 **    MMU implemention.
 **
-**    As an added bonus, this file will not require changes if the
-**    replacement policy is changed.
+**    Currently, this problem is worked around by relying on the trace file
+**    to provide the TLB reload information.
 **
 ** 2) Hardware TLB miss handler and PTEC
 **
@@ -75,6 +82,8 @@
 ** PTE   = Process Table Entry
 */
 
+//#define CHECK_TLB_INDEX
+
 #define TRANSLATED_ADDRESS(x)		(x < 0xb0000000)
 #define MMU_REGISTER_START_ADDRESS	0xb9000e00
 #define MMU_REGISTER_END_ADDRESS	0xb9001000
@@ -84,10 +93,11 @@
 #define HW_THREADS_NUM		12
 
 // The number of hardware TLB entries
-#define TLB_ENTRIES		64
+#define TLB_ENTRIES_NUM		64
+#define TLB_ENTRIES_SHIFTS_NUM	6
 
 /*************************************
-* Start MMU configuration  macros 
+* Start MMU configuration macros 
 *************************************/
 
 /* MMU page size - 1 = 8kbytes, 3 = 16kbytes */
@@ -95,7 +105,17 @@
 #define PAGE_MASK			(MMU_register[0] & 3)
 
 /*************************************
-* End MMU configuration  macros 
+* End MMU configuration macros 
+*************************************/
+/*************************************
+* Start pseudo-LRU configuration macros 
+*************************************/
+
+#define TREE_NODES_NUM	((TLB_ENTRIES_NUM * 2) - 1)
+#define LAST_NODE_NUM	(TREE_NODES_NUM - 1)
+
+/*************************************
+* End pseudo-LRU configuration macros 
 *************************************/
 /*************************************
 * Start TLB entry macros 
@@ -270,6 +290,18 @@ using sidutil::tokenize;
 #include <map>
 #include <vector>
 #include <string>
+
+#ifdef CHECK_TLB_INDEX
+typedef struct {
+
+	int value;			/* Decision value; either 0 or 1 */
+	int parent;			/* Index of parent node */
+	int child;			/* Index of left child; index of right child is +1 */
+
+} TREE_NODE;
+
+int debug_plru_flag = 1;
+#endif
 
 typedef long long int TLB_ENTRY;
 
@@ -965,8 +997,8 @@ class jupiterMMU:
 		host_int_4 MMU_register[MMU_REGISTERS_NUM];
 
 		/* TLB entries */
-		TLB_ENTRY data_TLB[TLB_ENTRIES];
-		TLB_ENTRY insn_TLB[TLB_ENTRIES];
+		TLB_ENTRY data_TLB[TLB_ENTRIES_NUM];
+		TLB_ENTRY insn_TLB[TLB_ENTRIES_NUM];
 
 		/* Bus for accessing physical memory */
 		bus *downstream_bus;
@@ -1003,6 +1035,24 @@ class jupiterMMU:
 		// Triggerpoint support.
 		friend class self_watcher<jupiterMMU>;
 		self_watcher<jupiterMMU> triggerpoint_manager;
+
+#ifdef CHECK_TLB_INDEXX
+		TREE_NODE tree[TREE_NODES_NUM];
+
+		// pseudo-LRU data
+		int remap_tree_index_to_tlb_index[TLB_ENTRIES_NUM];
+		int remap_tlb_index_to_tree_index[TLB_ENTRIES_NUM];
+		uint64_t plru_tlb[TLB_ENTRIES_NUM];
+		int plru_hits, plru_accesses;
+
+		// pseudo-LRU code
+		void Build_PLRU_Tree(void);
+		void Dump_PLRU_Tree(void);
+		int Reference_PLRU_Entry(int tlb_index);
+		int Get_PLRU_Entry(void);
+		void Init_PLRU(void);
+		int Check_PLRU_TLB_Entries(uint64_t address);
+#endif
 };
 
 jupiterMMU::jupiterMMU()
@@ -1026,6 +1076,10 @@ jupiterMMU::jupiterMMU()
 	add_pin("reset", &resetPin);
 	add_pin("enable", &enable_pin);
 	add_pin("halt!", &halt);
+
+#ifdef CHECK_TLB_INDEX
+	Init_PLRU();
+#endif
 }
 
 void debug_TLB_entry(TLB_ENTRY *tlb, int insn_flag, int index)
@@ -1042,6 +1096,136 @@ void debug_TLB_entry(TLB_ENTRY *tlb, int insn_flag, int index)
 	}
 }
 
+/*************************************
+* Start pseudo-LRU code
+*************************************/
+
+#ifdef CHECK_TLB_INDEX
+
+void jupiterMMU::Build_PLRU_Tree(void)
+
+{
+	int i, j, tree_index, parent_index;
+
+	/* This code builds the binary tree from the bottom to the top.
+	   Build first layer first (32 nodes) then second layer (16 nodes), etc. */
+
+	memset(tree, 0, sizeof(tree));
+
+	tree_index = 0;
+
+	/* Build the layers of the tree */
+
+	for (i=TLB_ENTRIES_NUM; i; i>>=1) {
+
+		plru_tlb[i] = 0;
+
+		parent_index = (i == 1) ? 0 : (tree_index + i);
+
+		/* Build one layer of the tree */
+
+		for (j=0; j<i; j++) {
+
+			tree[tree_index].parent = parent_index;
+
+			if (!(j & 1))
+				tree[parent_index].child = tree_index;
+			else
+				parent_index++;
+
+			tree_index++;
+		}
+	}
+
+	plru_hits = plru_accesses = 0;
+}
+
+void jupiterMMU::Dump_PLRU_Tree(void)
+
+{
+	int i, j, node_index;
+
+	for (i=0; i<TREE_NODES_NUM; i++) {
+
+		printf("node %3d: value: %d, parent: %3d, left: %3d, right: %3d\n",
+			i, tree[i].value, tree[i].parent, tree[i].child, tree[i].child + 1);
+	}
+}
+
+int jupiterMMU::Reference_PLRU_Entry(int tree_index)
+
+{
+	int parent_index;
+
+	if (debug_plru_flag)
+		printf("jupiterMMU: Reference_PLRU_Entry(%d)\n", tree_index);
+
+	do {
+		parent_index = tree[tree_index].parent;
+
+		/* Section 9.1.12 Replacement algorithm
+		   ... When a(sp) entry is referenced or inserted, the values in all it's(sp) parent nodes are set to indicate the other side of the branch
+		   is now least recently used. */
+
+		if ((tree[parent_index].child + tree[parent_index].value) == tree_index)
+			tree[parent_index].value ^= 1;
+
+		tree_index = parent_index;
+
+//		if (debug_mmu_flag)
+//			printf("    Flipped bit at tree_index: %d\n", tree_index);
+
+	} while (tree_index != LAST_NODE_NUM);
+}
+
+int jupiterMMU::Get_PLRU_Entry(void)
+
+{
+	int tree_index;
+
+	/* Traverse until we hit a leaf node */
+
+	for (tree_index = LAST_NODE_NUM; tree_index >= TLB_ENTRIES_NUM;)
+		tree_index = tree[tree_index].child + tree[tree_index].value;
+
+	
+	if (debug_plru_flag)
+		printf("    jupiterMMU::Get_PLRU_Entry(): tree_index: %d, tlb_index: %d\n", tree_index, remap_tree_index_to_tlb_index[tree_index]);
+
+	Reference_PLRU_Entry(tree_index);
+
+	return tree_index;
+}
+
+void jupiterMMU::Init_PLRU(void) 
+{
+	int tlb_index, tree_index;
+
+	/* Initialize the tree. */
+
+	Build_PLRU_Tree();
+
+	/* Allocate all of the TLB entries to build the remap tables */
+
+	for (tlb_index=0; tlb_index<TLB_ENTRIES_NUM; tlb_index++) {
+
+		tree_index = Get_PLRU_Entry();
+
+		printf("remapped tree_index %d to tlb_index %d\n", tree_index, tlb_index);
+
+		remap_tlb_index_to_tree_index[tlb_index] = tree_index;
+		remap_tree_index_to_tlb_index[tree_index] = tlb_index;
+	}
+
+	/* Reinitialize the tree for use. */
+	Build_PLRU_Tree();
+}
+
+#endif
+
+/*************************************
+* End pseudo-LRU code
+*************************************/
 /*************************************
 * Start translation read/write methods
 *************************************/
@@ -1145,7 +1329,7 @@ bus::status jupiterMMU::translate_address(host_int_4 vaddr, host_int_4 &paddr, i
 	/* Select either data TLB or instruction TLB depending on access type */
 	tlb = execute_bit ? insn_TLB : data_TLB;
 
-	for (matches=i=0; i<TLB_ENTRIES; i++) {
+	for (matches=i=0; i<TLB_ENTRIES_NUM; i++) {
 
 		if (!TLB_ENTRY_VALID_BIT(tlb, i))
 			continue;
@@ -1161,6 +1345,11 @@ bus::status jupiterMMU::translate_address(host_int_4 vaddr, host_int_4 &paddr, i
 				printf("** FAIL **\n");
 				abort();
 			}
+
+#ifdef CHECK_TLB_INDEX
+			if (!execute_bit)
+				Reference_PLRU_Entry(remap_tlb_index_to_tree_index[i]);
+#endif
 
 			switch (PAGE_MASK) {
 
@@ -1486,9 +1675,10 @@ bus::status jupiterMMU::TLB_write(host_int_4 address, little_int_4 data, int ins
 
 bus::status jupiterMMU::TLB_write(host_int_4 address, little_int_8 data, int insn_flag) throw ()
 {
+	int index;
 	TLB_ENTRY *tlb;
 
-	if (address >= TLB_ENTRIES) {
+	if (address >= TLB_ENTRIES_NUM) {
 		printf(insn_flag ? "Tried to write to invalid insn TLB entry %d" : "Tried to write to invalid data TLB entry %d", address);
 		printf("Rerun sidrefcompare with -d flag to enable debug output\n");
 		printf("** FAIL **\n");
@@ -1521,14 +1711,30 @@ bus::status jupiterMMU::TLB_write(host_int_4 address, big_int_4 data, int insn_f
 
 bus::status jupiterMMU::TLB_write(host_int_4 address, big_int_8 data, int insn_flag) throw ()
 {
+	int tree_index, tlb_index;
 	TLB_ENTRY *tlb;
 
-	if (address >= TLB_ENTRIES) {
+	if (address >= TLB_ENTRIES_NUM) {
 		printf(insn_flag ? "Tried to write to invalid insn TLB entry %d" : "Tried to write to invalid data TLB entry %d", address);
 		printf("Rerun sidrefcompare with -d flag to enable debug output\n");
 		printf("** FAIL **\n");
 		abort();
 	}
+
+#ifdef CHECK_TLB_INDEX
+	if (!insn_flag) {
+
+		tree_index = Get_PLRU_Entry();
+		tlb_index  = remap_tree_index_to_tlb_index[tree_index];
+
+		printf("Get_PLRU_Entry() SID loaded tlb_index %d (tree_index %d), RTL loaded tlb_index: %d (tree_index %d)\n",
+			tlb_index, tree_index, (int)address, remap_tlb_index_to_tree_index[(int)address]);
+
+		if (tlb_index != (int)address)
+			printf("**** TLB reload index mispredict\n");
+
+	}
+#endif
 
 	tlb = insn_flag ? insn_TLB : data_TLB;
 
@@ -1558,7 +1764,7 @@ bus::status jupiterMMU::TLB_read(host_int_4 address, little_int_8 &data, int ins
 {
 	TLB_ENTRY *tlb;
 
-	if (address >= TLB_ENTRIES) {
+	if (address >= TLB_ENTRIES_NUM) {
 		printf(insn_flag ? "Tried to read from invalid insn TLB entry %d" : "Tried to read from invalid data TLB entry %d", address);
 		printf("Rerun sidrefcompare with -d flag to enable debug output\n");
 		printf("** FAIL **\n");
@@ -1593,7 +1799,7 @@ bus::status jupiterMMU::TLB_read(host_int_4 address, big_int_8 &data, int insn_f
 {
 	TLB_ENTRY *tlb;
 
-	if (address >= TLB_ENTRIES) {
+	if (address >= TLB_ENTRIES_NUM) {
 		printf(insn_flag ? "Tried to read from invalid insn TLB entry %d" : "Tried to read from invalid data TLB entry %d", address);
 		printf("Rerun sidrefcompare with -d flag to enable debug output\n");
 		printf("** FAIL **\n");
