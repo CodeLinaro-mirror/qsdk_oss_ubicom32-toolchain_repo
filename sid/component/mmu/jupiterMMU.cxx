@@ -1685,6 +1685,12 @@ bus::status jupiterMMU::TLB_write(host_int_4 address, little_int_8 data, int ins
 		abort();
 	}
 
+	/* If the page size is 16k, then we clear the LSB of the VPN (bit 34).
+	   The hardware implementation does this for speed to avoid an extra gate when comparing VPNs. */
+
+	if (PAGE_MASK == 3)
+		data = data & ~(1LL << 34);		// Stupid host_int_64 does not support &=
+
 	tlb = insn_flag ? insn_TLB : data_TLB;
 
 	tlb[address] = data;
@@ -1735,6 +1741,12 @@ bus::status jupiterMMU::TLB_write(host_int_4 address, big_int_8 data, int insn_f
 
 	}
 #endif
+
+	/* If the page size is 16k, then we clear the LSB of the VPN (bit 34).
+	   The hardware implementation does this for speed to avoid an extra gate when comparing VPNs. */
+
+	if (PAGE_MASK == 3)
+		data = data & ~(1LL << 34);		// Stupid host_int_64 does not support &=
 
 	tlb = insn_flag ? insn_TLB : data_TLB;
 
