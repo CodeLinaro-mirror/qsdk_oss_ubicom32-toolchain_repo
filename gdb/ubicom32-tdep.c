@@ -2098,11 +2098,11 @@ struct ubicom32_reg ubicom32v3_regs[] = {
   /* Stack pointer.  */
   { "sp", UBICOM32_SP_REGNUM, 4, &builtin_type_int32, UBICOM32_SP_REGADDR, 0 },
   /* High 16 bits of multiply accumulator.  */
-  { "mac_hi", 24, 4, &builtin_type_int32, 0xa0, REG_HIDESOME },
+  { "mac_hi", 24, 4, &builtin_type_int32, 0xa0, 0 },
   /* Low 32 bits of multiply accumulator.  */
-  { "mac_lo", 25, 4, &builtin_type_int32, 0xa4, REG_HIDESOME },
+  { "mac_lo", 25, 4, &builtin_type_int32, 0xa4, 0 },
   /* Rounded and clipped S16.15 image of multiply accumulator.  */
-  { "mac_rc16", 26, 4, &builtin_type_int32, 0xa8, REG_HIDESOME | REG_RDONLY },
+  { "mac_rc16", 26, 4, &builtin_type_int32, 0xa8, REG_RDONLY },
   /* 3rd source operand.  */
   { "source_3", 27, 4, &builtin_type_uint32, 0xac, 0 },
   /* Current thread's execution count. */
@@ -2271,11 +2271,11 @@ struct ubicom32_reg ubicom32v3_ver4_regs[] = {
   /* Stack pointer.  */
   { "sp", UBICOM32_SP_REGNUM, 4, &builtin_type_int32, UBICOM32_SP_REGADDR, 0 },
   /* High 16 bits of multiply accumulator.  */
-  { "mac_hi", 24, 4, &builtin_type_int32, 0xa0, REG_HIDESOME },
+  { "mac_hi", 24, 4, &builtin_type_int32, 0xa0, 0 },
   /* Low 32 bits of multiply accumulator.  */
-  { "mac_lo", 25, 4, &builtin_type_int32, 0xa4, REG_HIDESOME },
+  { "mac_lo", 25, 4, &builtin_type_int32, 0xa4, 0 },
   /* Rounded and clipped S16.15 image of multiply accumulator.  */
-  { "mac_rc16", 26, 4, &builtin_type_int32, 0xa8, REG_HIDESOME | REG_RDONLY },
+  { "mac_rc16", 26, 4, &builtin_type_int32, 0xa8, REG_RDONLY },
   /* 3rd source operand.  */
   { "source_3", 27, 4, &builtin_type_uint32, 0xac, 0 },
   /* Current thread's execution count. */
