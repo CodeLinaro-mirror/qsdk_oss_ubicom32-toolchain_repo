@@ -80,6 +80,8 @@
 ** DTLB  = Data TLB
 ** ITLB  = Instruction TLB
 ** PTE   = Process Table Entry
+** PPN   = Physical Page Number
+** VPN   = Virtual Page Number
 */
 
 //#define CHECK_TLB_INDEX
@@ -234,6 +236,29 @@
 /*************************************
 * End ASID access macros 
 *************************************/
+/*************************************
+* Start PTEC access macros 
+*************************************/
+
+#define PTEC_ENABLED		(MMU_register[0] & (1 << 4))
+
+#define ATAG_BASE		((MMU_register[0x8 >> 2] >> 7) & ((1 << 25) - 1))
+#define ENTRY_BASE		((MMU_register[0xc >> 2] >> 7) & ((1 << 25) - 1))
+
+/* This is the equivalent of "ENTRYO_BITS" in the manual, but renamed to be less confusing */
+
+#define PTEC_ENTRIES_LOG2	((MMU_register[0x4 >> 2] >> 16) & ((1 << 5) - 1))
+
+#define PTEC_ENTRIES_NUM 	(1 << PTEC_ENTRIES_LOG2)
+
+#define PTEC_TAG0(value)	((value >> 26) & ((1 <<  6) - 1))
+#define PTEC_ASID0(value)	((value >> 16) & ((1 << 10) - 1))
+#define PTEC_TAG1(value)	((value >> 10) & ((1 <<  6) - 1))
+#define PTEC_ASID1(value)	((value >>  0) & ((1 << 10) - 1))
+
+/*************************************
+* End PTEC access macros 
+*************************************/
 
 #include "config.h"
 #include "tconfig.h"
@@ -339,6 +364,9 @@ class jupiterMMU:
 		bus::status read(host_int_4 address, big_int_2 &data, int insn_flag) throw();
 		bus::status read(host_int_4 address, big_int_4 &data, int insn_flag) throw();
 		bus::status read(host_int_4 address, big_int_8 &data, int insn_flag) throw();
+
+		long long int reformat_PTEC_to_TLB(int tag, int entry, int index);
+		void check_PTEC(TLB_ENTRY *tlb, host_int_4 address, long long int data);
 
 		bus::status TLB_write(host_int_4 address, little_int_1 data, int insn_flag) throw();
 		bus::status TLB_write(host_int_4 address, little_int_2 data, int insn_flag) throw();
@@ -1014,6 +1042,7 @@ class jupiterMMU:
 
 		/* Main address translation routine */
 		int protection_check(TLB_ENTRY *tlb, int index, int read_bit, int write_bit, int execute_bit);
+		int select_ASID(host_int_4 vaddr, int &asid);
 		bus::status translate_address(host_int_4 vaddr, host_int_4 &paddr, int read_bit, int write_bit, int execute_bit);
 		void snoop_write(host_int_4 vaddr, host_int_4 data);
 
@@ -1256,33 +1285,14 @@ int jupiterMMU::protection_check(TLB_ENTRY *tlb, int index, int read_bit, int wr
 	return 1;
 }
 
-bus::status jupiterMMU::translate_address(host_int_4 vaddr, host_int_4 &paddr, int read_bit, int write_bit, int execute_bit)
+int jupiterMMU::select_ASID(host_int_4 vaddr, int &asid)
 
 {
-	int upper_vaddr_bits, asid, i, matches;
-	TLB_ENTRY *tlb;
-
-	if (!enabled_flag || !TRANSLATED_ADDRESS(vaddr)) {
-		paddr = vaddr;
-		return bus::ok;
-	}
-
-	/* Determine which ASID matches the virtual address. */
-
-	upper_vaddr_bits = (vaddr >> 28) & 0x0f;
+	int upper_vaddr_bits, matches;
 
 	matches = 0;
 
-	if (debug_mmu_flag) {
-		printf("translating vaddr: %x, R: %d, W: %d, X: %d\n", (int)vaddr, read_bit, write_bit, execute_bit);
-		printf("upper_vaddr_bits: %d\n", upper_vaddr_bits);
-		printf("CMP_0_EN: %d, ASID_MASK0: %x, ASID_CMP0: %x, ASID0: %x\n", CMP_0_EN(current_thread_num), ASID_MASK0(current_thread_num),
-			ASID_CMP0(current_thread_num), ASID0(current_thread_num));
-		printf("CMP_1_EN: %d, ASID_MASK1: %x, ASID_CMP1: %x, ASID1: %x\n", CMP_1_EN(current_thread_num), ASID_MASK1(current_thread_num),
-			ASID_CMP1(current_thread_num), ASID1(current_thread_num));
-		printf("CMP_2_EN: %d, ASID_MASK2: %x, ASID_CMP2: %x, ASID2; %x\n", CMP_2_EN(current_thread_num), ASID_MASK2(current_thread_num),
-			ASID_CMP2(current_thread_num), ASID2(current_thread_num));
-	}
+	upper_vaddr_bits = (vaddr >> 28) & 0x0f;
 
 	if (CMP_0_EN(current_thread_num)) {
 		if ((upper_vaddr_bits & ASID_MASK0(current_thread_num)) == ASID_CMP0(current_thread_num)) {
@@ -1305,8 +1315,36 @@ bus::status jupiterMMU::translate_address(host_int_4 vaddr, host_int_4 &paddr, i
 		}
 	}
 
-	if (debug_mmu_flag)
-		printf("matched ASID: 0x%x\n", asid);
+	return matches;
+}
+
+bus::status jupiterMMU::translate_address(host_int_4 vaddr, host_int_4 &paddr, int read_bit, int write_bit, int execute_bit)
+
+{
+	int upper_vaddr_bits, asid, i, matches;
+	TLB_ENTRY *tlb;
+
+	if (!enabled_flag || !TRANSLATED_ADDRESS(vaddr)) {
+		paddr = vaddr;
+		return bus::ok;
+	}
+
+	/* Determine which ASID matches the virtual address. */
+
+	upper_vaddr_bits = (vaddr >> 28) & 0x0f;
+
+	if (debug_mmu_flag) {
+		printf("Start of translation: vaddr: %x, R: %d, W: %d, X: %d\n", (int)vaddr, read_bit, write_bit, execute_bit);
+		printf("upper_vaddr_bits: %d\n", upper_vaddr_bits);
+		printf("CMP_0_EN: %d, ASID_MASK0: %x, ASID_CMP0: %x, ASID0: %x\n", CMP_0_EN(current_thread_num), ASID_MASK0(current_thread_num),
+			ASID_CMP0(current_thread_num), ASID0(current_thread_num));
+		printf("CMP_1_EN: %d, ASID_MASK1: %x, ASID_CMP1: %x, ASID1: %x\n", CMP_1_EN(current_thread_num), ASID_MASK1(current_thread_num),
+			ASID_CMP1(current_thread_num), ASID1(current_thread_num));
+		printf("CMP_2_EN: %d, ASID_MASK2: %x, ASID_CMP2: %x, ASID2; %x\n", CMP_2_EN(current_thread_num), ASID_MASK2(current_thread_num),
+			ASID_CMP2(current_thread_num), ASID2(current_thread_num));
+	}
+
+	matches = select_ASID(vaddr, asid);
 
 	/* Ensure that an ASID matched the virtual address */
 
@@ -1322,9 +1360,17 @@ bus::status jupiterMMU::translate_address(host_int_4 vaddr, host_int_4 &paddr, i
 		abort();
 	}
 
+	if (debug_mmu_flag)
+		printf("matched ASID: 0x%x\n", asid);
+
 	/* Now that we have a valid ASID, we can search through the TLB entries to find one which matches. */
 
 	upper_vaddr_bits = vaddr >> 13;
+
+	/* The upper_vaddr_bits is always the highest 13 bits, so the LSB must be cleared in 16k page mode. */
+
+	if (PAGE_MASK == 3)
+		upper_vaddr_bits &= ~1;
 
 	/* Select either data TLB or instruction TLB depending on access type */
 	tlb = execute_bit ? insn_TLB : data_TLB;
@@ -1334,48 +1380,68 @@ bus::status jupiterMMU::translate_address(host_int_4 vaddr, host_int_4 &paddr, i
 		if (!TLB_ENTRY_VALID_BIT(tlb, i))
 			continue;
 
+		if (debug_mmu_flag)
+			printf("checking ");
+
 		debug_TLB_entry(tlb, execute_bit, i);
 
-		if ((TLB_ENTRY_ASID(tlb, i) == asid) && (TLB_ENTRY_VPN(tlb, i) == upper_vaddr_bits)) {
+		if (TLB_ENTRY_ASID(tlb, i) != asid) {
 
-			if (!protection_check(tlb, i, read_bit, write_bit, execute_bit)) {
-				printf("MMU protection violation\n");
-				printf("Should never happen; probably bug in trace file or sidrefcompare\n");
-				printf("Rerun sidrefcompare with -d flag to enable debug output\n");
-				printf("** FAIL **\n");
-				abort();
-			}
+			if (debug_mmu_flag)
+				printf("...this TLB entry does not match (reason: TLB ASID: %x != ASID: %x)\n", TLB_ENTRY_ASID(tlb, i), asid);
+
+			continue;
+
+		} else if (TLB_ENTRY_VPN(tlb, i) != upper_vaddr_bits) {
+
+			if (debug_mmu_flag)
+				printf("...this TLB entry does not match (reason: TLB VPN: %x != VPN: %x)\n", TLB_ENTRY_VPN(tlb, i), upper_vaddr_bits);
+
+			continue;
+
+		} else {
+
+			if (debug_mmu_flag)
+				printf("...this TLB entry matches ASID & VPN\n");
+		}
+
+		if (!protection_check(tlb, i, read_bit, write_bit, execute_bit)) {
+			printf("MMU protection violation\n");
+			printf("Should never happen; probably bug in trace file or sidrefcompare\n");
+			printf("Rerun sidrefcompare with -d flag to enable debug output\n");
+			printf("** FAIL **\n");
+			abort();
+		}
 
 #ifdef CHECK_TLB_INDEX
-			if (!execute_bit)
-				Reference_PLRU_Entry(remap_tlb_index_to_tree_index[i]);
+		if (!execute_bit)
+			Reference_PLRU_Entry(remap_tlb_index_to_tree_index[i]);
 #endif
 
-			switch (PAGE_MASK) {
+		switch (PAGE_MASK) {
 
-				case 1:
+			case 1:
 
-					/* The TLB_ENTRY_PPN is always 19 bits regardless of the page size.
-					   For 8k mode, we need to OR in the lower 13 bits of the virtual address. */
+				/* The TLB_ENTRY_PPN is always 19 bits regardless of the page size.
+				   For 8k mode, we need to OR in the lower 13 bits of the virtual address. */
 
-					paddr = (TLB_ENTRY_PPN(tlb, i) << 13) | (vaddr & ((1 << 13) - 1));
-					matches++;
-					break;
+				paddr = (TLB_ENTRY_PPN(tlb, i) << 13) | (vaddr & ((1 << 13) - 1));
+				matches++;
+				break;
 
-				case 3:
+			case 3:
 
-					/* The TLB_ENTRY_PPN is always 19 bits regardless of the page size.
-					   For 16k mode, we need to OR in the lower 14 bits of the virtual address. */
+				/* The TLB_ENTRY_PPN is always 19 bits regardless of the page size.
+				   For 16k mode, we need to OR in the lower 14 bits of the virtual address. */
 
-					paddr = (TLB_ENTRY_PPN(tlb, i) << 13) | (vaddr & ((1 << 14) - 1));
-					matches++;
-					break;
+				paddr = (TLB_ENTRY_PPN(tlb, i) << 13) | (vaddr & ((1 << 14) - 1));
+				matches++;
+				break;
 
-				default:
+			default:
 
-					/* Page size is reserved (Jupiter manual section 9.1.16) */
-					assert(0);
-			}
+				/* Page size is reserved (Jupiter manual section 9.1.16) */
+				assert(0);
 		}
 	}
 
@@ -1402,7 +1468,7 @@ bus::status jupiterMMU::translate_address(host_int_4 vaddr, host_int_4 &paddr, i
 	}
 
 	if (debug_mmu_flag)
-		printf("vaddr: %x => paddr: %x\n", vaddr, paddr);
+		printf("End of translation; vaddr: %x => paddr: %x\n", vaddr, paddr);
 
 	return bus::ok;
 }
@@ -1673,9 +1739,115 @@ bus::status jupiterMMU::TLB_write(host_int_4 address, little_int_4 data, int ins
 	return bus::unmapped;
 }
 
+/*
+** long long int jupiterMMU::reformat_PTEC_to_TLB(int tag, int entry, int index);
+**
+** Reformat the PTEC entry into TLB format so it can be easily compared against the TLB.
+*/
+
+long long int jupiterMMU::reformat_PTEC_to_TLB(int tag, int entry, int index)
+
+{
+	long long int perms, ppn, asid, vpn, tlb;
+	long long int vpn_index_bits, vpn_tag_bits, vpn_entry_bits;
+
+	perms = tag & ((1 << 5) - 1);
+	ppn   = (entry >> 12) & ((1 << 20) - 1);
+	asid  = ((long long int)tag & ((1 << 10) - 1)) << 33;
+
+	/* VPN = (7 bits from the PTEC entry (rtag)) + (6 bits from the PTEC_TAG (tag)) + (PTEC_ENTRIES_LOG2 bits from the PTEC index) */
+
+	vpn_index_bits  = (asid ^ index) & ((1 << PTEC_ENTRIES_LOG2) - 1);	/* VPN bits from the PTEC index */
+	vpn_tag_bits    = (tag >> 10) & ((1 << 6) - 1);			/* VPN bits from the PTEC tag */
+	vpn_entry_bits  = (entry >> 5) & ((1 << 7) - 1);		/* VPN bits from the PTEC entry */
+
+	vpn = (((vpn_entry_bits << 6) | vpn_tag_bits) << PTEC_ENTRIES_LOG2) | vpn_index_bits;
+
+	tlb = (vpn << 34) | (asid << 24) | (ppn << 5) | perms;
+
+	return tlb;
+}
+
+void jupiterMMU::check_PTEC(TLB_ENTRY *tlb, host_int_4 address, long long int data)
+
+{
+	int vpn, vaddr, asid, matches, tag;
+	int ptec_index, ptec_tag, ptec_atag, ptec_value, ptec_tag0, ptec_asid0, ptec_tag1, ptec_asid1;
+	int ptec_way0_tag, ptec_way1_tag, ptec_way0_entry, ptec_way1_entry;
+	long long int ptec_way0, ptec_way1;
+
+	if (debug_mmu_flag)
+		printf("jupiterMMU: check_PTEC called\n");
+
+	/* Determine the ASID of the TLB entry */
+
+	vpn = TLB_ENTRY_VPN(tlb, address);
+	vaddr = vpn << 13;
+
+	matches = select_ASID(vaddr, asid);
+
+	if (!matches) {
+		printf("No matching PTEC entry found for TLB value: %llx\n", data);
+		printf("Rerun sidrefcompare with -d flag to enable debug output\n");
+		printf("** FAIL **\n");
+		abort();
+	} else if (matches > 1) {
+		printf("%d matching PTEC entries found for TLB value: %llx\n", matches, data);
+		printf("Rerun sidrefcompare with -d flag to enable debug output\n");
+		printf("** FAIL **\n");
+		abort();
+	}
+
+	/* Load the PTEC entry which matches the TLB entry */
+
+	ptec_index = (asid ^ vpn) & ((1 << PTEC_ENTRIES_LOG2) - 1);
+
+	ptec_tag = ((int *)ATAG_BASE)[ptec_index];
+
+	ptec_way0_tag = (ptec_tag >> 16) & ((1 << 16) - 1);
+	ptec_way1_tag = ptec_tag & ((1 << 16) - 1);
+
+	ptec_way0_entry = ((int *)ENTRY_BASE)[ptec_index];
+	ptec_way1_entry = ((int *)ENTRY_BASE)[ptec_index + (1 << PTEC_ENTRIES_LOG2)];
+
+	ptec_way0 = reformat_PTEC_to_TLB(ptec_way0_tag, ptec_way0_entry, ptec_index);
+	ptec_way1 = reformat_PTEC_to_TLB(ptec_way0_tag, ptec_way0_entry, ptec_index);
+
+	matches = 0;
+
+	if (ptec_way0 == data)
+		matches++;
+
+	if (ptec_way1 == data)
+		matches++;
+
+	if (!matches) {
+		printf("TLB load does not match PTEC entry\n");
+		printf("TLB value: %llx\n", data);
+		printf("    ASID: %x, VPN: %x, PPN: %x, R: %d, W: %d, X: %d, S: %d, V: %d\n",
+			TLB_ENTRY_ASID(tlb, address), TLB_ENTRY_VPN(tlb, address), TLB_ENTRY_PPN(tlb, address),
+			TLB_ENTRY_READ_BIT(tlb, address), TLB_ENTRY_WRITE_BIT(tlb, address), TLB_ENTRY_EXECUTE_BIT(tlb, address), TLB_ENTRY_VALID_BIT(tlb, address));
+		printf("PTEC way0 value (in TLB format): %llx\n", ptec_way0);
+		printf("PTEC way1 value (in TLB format): %llx\n", ptec_way1);
+		printf("Rerun sidrefcompare with -d flag to enable debug output\n");
+		printf("** FAIL **\n");
+		abort();
+	} else {
+		printf("Both PTEC tags matched TLB entry - this is illegal\n");
+		printf("    ASID: %x, VPN: %x, PPN: %x, R: %d, W: %d, X: %d, S: %d, V: %d\n",
+			TLB_ENTRY_ASID(tlb, address), TLB_ENTRY_VPN(tlb, address), TLB_ENTRY_PPN(tlb, address),
+			TLB_ENTRY_READ_BIT(tlb, address), TLB_ENTRY_WRITE_BIT(tlb, address), TLB_ENTRY_EXECUTE_BIT(tlb, address), TLB_ENTRY_VALID_BIT(tlb, address));
+		printf("PTEC way0 value (in TLB format): %llx\n", ptec_way0);
+		printf("PTEC way1 value (in TLB format): %llx\n", ptec_way1);
+		printf("Rerun sidrefcompare with -d flag to enable debug output\n");
+		printf("** FAIL **\n");
+		abort();
+	}
+}
+
 bus::status jupiterMMU::TLB_write(host_int_4 address, little_int_8 data, int insn_flag) throw ()
 {
-	int index;
+	int i, index, ptec_entries_num, asid;
 	TLB_ENTRY *tlb;
 
 	if (address >= TLB_ENTRIES_NUM) {
@@ -1694,6 +1866,11 @@ bus::status jupiterMMU::TLB_write(host_int_4 address, little_int_8 data, int ins
 	tlb = insn_flag ? insn_TLB : data_TLB;
 
 	tlb[address] = data;
+
+#ifdef CHECK_PTEC
+	if (PTEC_ENABLED)
+		check_PTEC(tlb, address, (long long int)data);
+#endif
 
 	debug_TLB_entry(tlb, insn_flag, address);
 
@@ -1718,6 +1895,7 @@ bus::status jupiterMMU::TLB_write(host_int_4 address, big_int_4 data, int insn_f
 bus::status jupiterMMU::TLB_write(host_int_4 address, big_int_8 data, int insn_flag) throw ()
 {
 	int tree_index, tlb_index;
+	long long int temp;
 	TLB_ENTRY *tlb;
 
 	if (address >= TLB_ENTRIES_NUM) {
@@ -1751,6 +1929,11 @@ bus::status jupiterMMU::TLB_write(host_int_4 address, big_int_8 data, int insn_f
 	tlb = insn_flag ? insn_TLB : data_TLB;
 
 	tlb[address] = data;
+
+#ifdef CHECK_PTEC
+	if (PTEC_ENABLED)
+		check_PTEC(tlb, address, (long long int)data);
+#endif
 
 	debug_TLB_entry(tlb, insn_flag, address);
 
