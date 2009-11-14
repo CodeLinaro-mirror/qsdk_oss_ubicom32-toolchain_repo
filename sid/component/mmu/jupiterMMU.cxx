@@ -330,6 +330,7 @@ int debug_plru_flag = 1;
 
 typedef long long int TLB_ENTRY;
 
+extern int running_flag;
 int debug_mmu_flag = 0;
 
 class jupiterMMU:
@@ -1508,54 +1509,95 @@ void jupiterMMU::snoop_write(host_int_4 vaddr, host_int_4 data)
 bus::status jupiterMMU::write(host_int_4 address, little_int_1 data, int insn_flag) throw ()
 {
 	host_int_4 paddr;
+	bus::status retval;
 
 	snoop_write(address, data);
 
 	if (translate_address(address, paddr, 0, 1, insn_flag) == bus::unmapped)
 		return bus::unmapped;
 
-	return downstream_bus->write(paddr, data);
+	retval = downstream_bus->write(paddr, data);
+
+	if (retval == bus::unmapped && running_flag) {
+		printf("jupiterMMU: CPU attempted to write %x to unmapped address %x!\n", (int)data, (int)address);
+		printf("Rerun sidrefcompare with -d flag to enable debug output\n");
+		printf("** FAIL **\n");
+		abort();
+	}
+
+	return retval;
 }
 
 bus::status jupiterMMU::write(host_int_4 address, little_int_2 data, int insn_flag) throw ()
 {
 	host_int_4 paddr;
+	bus::status retval;
 
 	snoop_write(address, data);
 
 	if (translate_address(address, paddr, 0, 1, insn_flag) == bus::unmapped)
 		return bus::unmapped;
 
-	return downstream_bus->write(paddr, data);
+	retval = downstream_bus->write(paddr, data);
+
+	if (retval == bus::unmapped && running_flag) {
+		printf("jupiterMMU: CPU attempted to write %x to unmapped address %x!\n", (int)data, (int)address);
+		printf("Rerun sidrefcompare with -d flag to enable debug output\n");
+		printf("** FAIL **\n");
+		abort();
+	}
+
+	return retval;
 }
 
 bus::status jupiterMMU::write(host_int_4 address, little_int_4 data, int insn_flag) throw ()
 {
 	host_int_4 paddr;
+	bus::status retval;
 
 	snoop_write(address, data);
 
 	if (translate_address(address, paddr, 0, 1, insn_flag) == bus::unmapped)
 		return bus::unmapped;
 
-	return downstream_bus->write(paddr, data);
+	retval = downstream_bus->write(paddr, data);
+
+	if (retval == bus::unmapped && running_flag) {
+		printf("jupiterMMU: CPU attempted to write %x to unmapped address %x!\n", (int)data, (int)address);
+		printf("Rerun sidrefcompare with -d flag to enable debug output\n");
+		printf("** FAIL **\n");
+		abort();
+	}
+
+	return retval;
 }
 
 bus::status jupiterMMU::write(host_int_4 address, little_int_8 data, int insn_flag) throw ()
 {
 	host_int_4 paddr;
+	bus::status retval;
 
 	snoop_write(address, data);
 
 	if (translate_address(address, paddr, 0, 1, insn_flag) == bus::unmapped)
 		return bus::unmapped;
 
-	return downstream_bus->write(paddr, data);
+	retval = downstream_bus->write(paddr, data);
+
+	if (retval == bus::unmapped && running_flag) {
+		printf("jupiterMMU: CPU attempted to write %x to unmapped address %x!\n", (int)data, (int)address);
+		printf("Rerun sidrefcompare with -d flag to enable debug output\n");
+		printf("** FAIL **\n");
+		abort();
+	}
+
+	return retval;
 }
 
 bus::status jupiterMMU::write(host_int_4 address, big_int_1 data, int insn_flag) throw ()
 {
 	host_int_4 paddr;
+	bus::status retval;
 
 	snoop_write(address, data);
 
@@ -1565,12 +1607,22 @@ bus::status jupiterMMU::write(host_int_4 address, big_int_1 data, int insn_flag)
 	if (debug_mmu_flag)
 		printf("jupiterMMU: write address: %08x = %02x\n", paddr, (int)data);
 
-	return downstream_bus->write(paddr, data);
+	retval = downstream_bus->write(paddr, data);
+
+	if (retval == bus::unmapped && running_flag) {
+		printf("jupiterMMU: CPU attempted to write %x to unmapped address %x!\n", (int)data, (int)address);
+		printf("Rerun sidrefcompare with -d flag to enable debug output\n");
+		printf("** FAIL **\n");
+		abort();
+	}
+
+	return retval;
 }
 
 bus::status jupiterMMU::write(host_int_4 address, big_int_2 data, int insn_flag) throw ()
 {
 	host_int_4 paddr;
+	bus::status retval;
 
 	snoop_write(address, data);
 
@@ -1580,12 +1632,22 @@ bus::status jupiterMMU::write(host_int_4 address, big_int_2 data, int insn_flag)
 	if (debug_mmu_flag)
 		printf("jupiterMMU: write address: %08x = %04x\n", paddr, (int)data);
 
-	return downstream_bus->write(paddr, data);
+	retval = downstream_bus->write(paddr, data);
+
+	if (retval == bus::unmapped && running_flag) {
+		printf("jupiterMMU: CPU attempted to write %x to unmapped address %x!\n", (int)data, (int)address);
+		printf("Rerun sidrefcompare with -d flag to enable debug output\n");
+		printf("** FAIL **\n");
+		abort();
+	}
+
+	return retval;
 }
 
 bus::status jupiterMMU::write(host_int_4 address, big_int_4 data, int insn_flag) throw ()
 {
 	host_int_4 paddr;
+	bus::status retval;
 
 	snoop_write(address, data);
 
@@ -1595,12 +1657,22 @@ bus::status jupiterMMU::write(host_int_4 address, big_int_4 data, int insn_flag)
 	if (debug_mmu_flag)
 		printf("jupiterMMU: write address: %08x = %08x\n", paddr, (int)data);
 
-	return downstream_bus->write(paddr, data);
+	retval = downstream_bus->write(paddr, data);
+
+	if (retval == bus::unmapped && running_flag) {
+		printf("jupiterMMU: CPU attempted to write %x to unmapped address %x!\n", (int)data, (int)address);
+		printf("Rerun sidrefcompare with -d flag to enable debug output\n");
+		printf("** FAIL **\n");
+		abort();
+	}
+
+	return retval;
 }
 
 bus::status jupiterMMU::write(host_int_4 address, big_int_8 data, int insn_flag) throw ()
 {
 	host_int_4 paddr;
+	bus::status retval;
 
 	snoop_write(address, data);
 
@@ -1610,111 +1682,200 @@ bus::status jupiterMMU::write(host_int_4 address, big_int_8 data, int insn_flag)
 	if (debug_mmu_flag)
 		printf("jupiterMMU: write address: %08x = %08llx\n", paddr, (long long int)data);
 
-	return downstream_bus->write(paddr, data);
+	retval = downstream_bus->write(paddr, data);
+
+	if (retval == bus::unmapped && running_flag) {
+		printf("jupiterMMU: CPU attempted to write %x to unmapped address %x!\n", (int)data, (int)address);
+		printf("Rerun sidrefcompare with -d flag to enable debug output\n");
+		printf("** FAIL **\n");
+		abort();
+	}
+
+	return retval;
 }
 
 bus::status jupiterMMU::read(host_int_4 address, little_int_1 &data, int insn_flag) throw()
 {
 	host_int_4 paddr;
+	bus::status retval;
 
 	if (translate_address(address, paddr, 1, 0, insn_flag) == bus::unmapped)
 		return bus::unmapped;
 
-	return downstream_bus->read(paddr, data);
+	retval = downstream_bus->read(paddr, data);
+
+	if (retval == bus::unmapped && running_flag) {
+		printf("jupiterMMU: CPU attempted to read from unmapped address %x!\n", (int)address);
+		printf("Rerun sidrefcompare with -d flag to enable debug output\n");
+		printf("** FAIL **\n");
+		abort();
+	}
+
+	if (debug_mmu_flag)
+		printf("jupiterMMU: read address %08x = %02x\n", paddr, (int)data);
+
+	return retval;
 }
 
 bus::status jupiterMMU::read(host_int_4 address, little_int_2 &data, int insn_flag) throw()
 {
 	host_int_4 paddr;
+	bus::status retval;
 
 	if (translate_address(address, paddr, 1, 0, insn_flag) == bus::unmapped)
 		return bus::unmapped;
 
-	return downstream_bus->read(paddr, data);
+	retval = downstream_bus->read(paddr, data);
+
+	if (retval == bus::unmapped && running_flag) {
+		printf("jupiterMMU: CPU attempted to read from unmapped address %x!\n", (int)address);
+		printf("Rerun sidrefcompare with -d flag to enable debug output\n");
+		printf("** FAIL **\n");
+		abort();
+	}
+
+	if (debug_mmu_flag)
+		printf("jupiterMMU: read address %08x = %02x\n", paddr, (int)data);
+
+	return retval;
 }
 
 bus::status jupiterMMU::read(host_int_4 address, little_int_4 &data, int insn_flag) throw()
 {
 	host_int_4 paddr;
+	bus::status retval;
 
 	if (translate_address(address, paddr, 1, 0, insn_flag) == bus::unmapped)
 		return bus::unmapped;
 
-	return downstream_bus->read(paddr, data);
+	retval = downstream_bus->read(paddr, data);
+
+	if (retval == bus::unmapped && running_flag) {
+		printf("jupiterMMU: CPU attempted to read from unmapped address %x!\n", (int)address);
+		printf("Rerun sidrefcompare with -d flag to enable debug output\n");
+		printf("** FAIL **\n");
+		abort();
+	}
+
+	if (debug_mmu_flag)
+		printf("jupiterMMU: read address %08x = %02x\n", paddr, (int)data);
+
+	return retval;
 }
 
 bus::status jupiterMMU::read(host_int_4 address, little_int_8 &data, int insn_flag) throw()
 {
 	host_int_4 paddr;
+	bus::status retval;
 
 	if (translate_address(address, paddr, 1, 0, insn_flag) == bus::unmapped)
 		return bus::unmapped;
 
-	return downstream_bus->read(paddr, data);
-}
+	retval = downstream_bus->read(paddr, data);
 
-bus::status jupiterMMU::read(host_int_4 address, big_int_1 &data, int insn_flag) throw()
-{
-	bus::status temp;
-	host_int_4 paddr;
-
-	if (translate_address(address, paddr, 1, 0, insn_flag) == bus::unmapped)
-		return bus::unmapped;
-
-	temp = downstream_bus->read(paddr, data);
+	if (retval == bus::unmapped && running_flag) {
+		printf("jupiterMMU: CPU attempted to read from unmapped address %x!\n", (int)address);
+		printf("Rerun sidrefcompare with -d flag to enable debug output\n");
+		printf("** FAIL **\n");
+		abort();
+	}
 
 	if (debug_mmu_flag)
 		printf("jupiterMMU: read address %08x = %02x\n", paddr, (int)data);
 
-	return temp;
+	return retval;
+}
+
+bus::status jupiterMMU::read(host_int_4 address, big_int_1 &data, int insn_flag) throw()
+{
+	host_int_4 paddr;
+	bus::status retval;
+
+	if (translate_address(address, paddr, 1, 0, insn_flag) == bus::unmapped)
+		return bus::unmapped;
+
+	retval = downstream_bus->read(paddr, data);
+
+	if (retval == bus::unmapped && running_flag) {
+		printf("jupiterMMU: CPU attempted to read from unmapped address %x!\n", (int)address);
+		printf("Rerun sidrefcompare with -d flag to enable debug output\n");
+		printf("** FAIL **\n");
+		abort();
+	}
+
+	if (debug_mmu_flag)
+		printf("jupiterMMU: read address %08x = %02x\n", paddr, (int)data);
+
+	return retval;
 }
 
 bus::status jupiterMMU::read(host_int_4 address, big_int_2 &data, int insn_flag) throw()
 {
-	bus::status temp;
 	host_int_4 paddr;
+	bus::status retval;
 
 	if (translate_address(address, paddr, 1, 0, insn_flag) == bus::unmapped)
 		return bus::unmapped;
 
-	temp = downstream_bus->read(paddr, data);
+	retval = downstream_bus->read(paddr, data);
+
+	if (retval == bus::unmapped && running_flag) {
+		printf("jupiterMMU: CPU attempted to read from unmapped address %x!\n", (int)address);
+		printf("Rerun sidrefcompare with -d flag to enable debug output\n");
+		printf("** FAIL **\n");
+		abort();
+	}
 
 	if (debug_mmu_flag)
-		printf("jupiterMMU: read address %08x = %04x\n", paddr, (int)data);
+		printf("jupiterMMU: read address %08x = %02x\n", paddr, (int)data);
 
-	return temp;
+	return retval;
 }
 
 bus::status jupiterMMU::read(host_int_4 address, big_int_4 &data, int insn_flag) throw()
 {
-	bus::status temp;
 	host_int_4 paddr;
+	bus::status retval;
 
 	if (translate_address(address, paddr, 1, 0, insn_flag) == bus::unmapped)
 		return bus::unmapped;
 
-	temp = downstream_bus->read(paddr, data);
+	retval = downstream_bus->read(paddr, data);
+
+	if (retval == bus::unmapped && running_flag) {
+		printf("jupiterMMU: CPU attempted to read from unmapped address %x!\n", (int)address);
+		printf("Rerun sidrefcompare with -d flag to enable debug output\n");
+		printf("** FAIL **\n");
+		abort();
+	}
 
 	if (debug_mmu_flag)
-		printf("jupiterMMU: read address %08x = %08x\n", paddr, (int)data);
+		printf("jupiterMMU: read address %08x = %02x\n", paddr, (int)data);
 
-	return temp;
+	return retval;
 }
 
 bus::status jupiterMMU::read(host_int_4 address, big_int_8 &data, int insn_flag) throw()
 {
-	bus::status temp;
 	host_int_4 paddr;
+	bus::status retval;
 
 	if (translate_address(address, paddr, 1, 0, insn_flag) == bus::unmapped)
 		return bus::unmapped;
 
-	temp = downstream_bus->read(paddr, data);
+	retval = downstream_bus->read(paddr, data);
+
+	if (retval == bus::unmapped && running_flag) {
+		printf("jupiterMMU: CPU attempted to read from unmapped address %x!\n", (int)address);
+		printf("Rerun sidrefcompare with -d flag to enable debug output\n");
+		printf("** FAIL **\n");
+		abort();
+	}
 
 	if (debug_mmu_flag)
-		printf("jupiterMMU: read address %08x = %08llx\n", paddr, (long long int)data);
+		printf("jupiterMMU: read address %08x = %02x\n", paddr, (int)data);
 
-	return temp;
+	return retval;
 }
 
 /*************************************
