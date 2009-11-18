@@ -385,7 +385,7 @@ fi
 
 if $CONFIG_BUILD_HOST_LIBS; then
     Status "Build Support Librarys"
-    configure_and_build gmp $SRC/gmp-4.2.2/configure --prefix="$INSTALL"
+    configure_and_build gmp $SRC/gmp-4.3.1/configure --prefix="$INSTALL"
     configure_and_build mpfr $SRC/mpfr-2.3.1/configure --prefix="$INSTALL" --with-gmp="$INSTALL"
 fi
 
