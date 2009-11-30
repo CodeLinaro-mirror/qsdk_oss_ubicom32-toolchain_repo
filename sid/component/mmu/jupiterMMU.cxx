@@ -2220,12 +2220,16 @@ bus::status jupiterMMU::TLB_write(host_int_4 address, big_int_8 data, int insn_f
 
 	tlb = insn_flag ? insn_TLB : data_TLB;
 
+	printf("old TLB entry: ");
+	debug_TLB_entry(insn_flag, address, data);
+	
 	tlb[address] = data;
 
 #ifdef CHECK_TLB_VALUE
 	if (PTEC_ENABLED && check_ptec_flag)
 		Check_TLB_Value(data);
 #endif
+	printf("new TLB entry: ");
 	debug_TLB_entry(insn_flag, address, data);
 
 	return bus::ok;
@@ -2257,8 +2261,16 @@ bus::status jupiterMMU::TLB_read(host_int_4 address, little_int_8 &data, int ins
 
 	tlb = insn_flag ? insn_TLB : data_TLB;
 
+	printf("old TLB entry: ");
+	debug_TLB_entry(insn_flag, address, data);
+
 	data = tlb[address];
 
+#ifdef CHECK_TLB_VALUE
+	if (PTEC_ENABLED && check_ptec_flag)
+		Check_TLB_Value(data);
+#endif
+	printf("new TLB entry: ");
 	debug_TLB_entry(insn_flag, address, data);
 
 	return bus::ok;
