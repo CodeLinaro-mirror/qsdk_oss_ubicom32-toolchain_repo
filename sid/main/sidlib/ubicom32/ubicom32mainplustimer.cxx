@@ -34,8 +34,9 @@ ubicom32_main_plus_timer::ubicom32_main_plus_timer (const string& conf_file_name
 		this->insn_tlb_bus = this->mmu->find_bus("insn-tlb-access-port");
 		this->thread_num_bus = this->mmu->find_bus("thread-num-access-port");
 		this->privilege_level_bus = this->mmu->find_bus("privilege-level-access-port");
+		this->snoop_MMU_read_bus = this->mmu->find_bus("log-mmu-read-port");
 	} else
-		this->data_tlb_bus = this->insn_tlb_bus = this->thread_num_bus = this->privilege_level_bus;
+		this->data_tlb_bus = this->insn_tlb_bus = this->thread_num_bus = this->privilege_level_bus = snoop_MMU_read_bus = 0;
 
 	this->cpu_data_bus = cpu->find_bus ("data-bus");
 	assert (cpu_data_bus != 0);
@@ -46,8 +47,9 @@ ubicom32_main_plus_timer::ubicom32_main_plus_timer (const string& conf_file_name
 	this->cpu_insn_bus = this->has_MMU_flag ?
 		this->mmu->find_bus("insn-access-port") : cpu->find_bus ("debugger-bus");
 	assert(cpu_insn_bus != 0);
+
 	this->timer = lookup_component("ubicom32timer");
-	assert(timer !=0);
+	assert(timer != 0);
   
 	// Set the pins to be NULL;
 	this->mpt_pin = NULL;
@@ -420,6 +422,13 @@ sid::bus::status ubicom32_main_plus_timer::write_insn_TLB_entry(host_int_4 index
 	}
 
 	return this->insn_tlb_bus->write(index, (big_int_8)value);
+}
+
+sid::bus::status ubicom32_main_plus_timer::snoop_MMU_read(host_int_4 address)
+{
+	big_int_4 unused;
+
+	this->snoop_MMU_read_bus->read(address, unused);
 }
 
 sid::component::status
