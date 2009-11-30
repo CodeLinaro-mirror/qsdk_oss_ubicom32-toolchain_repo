@@ -84,8 +84,10 @@
 ** VPN   = Virtual Page Number
 */
 
-//#define CHECK_TLB_INDEX
+/* TLB value checking is currently disabled because VPN calculation is not correct
+//#define CHECK_TLB_VALUE
 
+/* General configuration macros */
 #define TRANSLATED_ADDRESS(x)		(x < 0xb0000000)
 #define MMU_REGISTER_START_ADDRESS	0xb9000e00
 #define MMU_REGISTER_END_ADDRESS	0xb9001000
@@ -105,6 +107,7 @@
 /* MMU page size - 1 = 8kbytes, 3 = 16kbytes */
 
 #define PAGE_MASK			(MMU_register[0] & 3)
+#define RTAG_MASK			(MMU_register[4 >> 2] & ((1 << 7) - 1))
 
 /*************************************
 * End MMU configuration macros 
@@ -135,7 +138,7 @@
 ** vpn    virtual page number    19 bits       bits 52:34
 ** asid   address space ID       10 bits       bits 33:24
 ** ppn    physical page number   19 bits       bits 23:5
-** r      read persmission        1 bit        bit  4 
+** r      read permission         1 bit        bit  4 
 ** w      write permission        1 bit        bit  3 
 ** x      execute permission      1 bit        bit  2 
 ** s      supervisor permission   1 bit        bit  1
@@ -157,29 +160,29 @@
 */
 
 /* The upper 19 bits of the virtual page of the TLB entry (19 bits) */
-#define TLB_ENTRY_VPN(tlb, index)		((int)(tlb[index] >> 34) & 0x7ffff)
+#define TLB_ENTRY_VPN(tlb_value)		((int)(tlb_value >> 34) & 0x7ffff)
 
 /* The ASID of the TLB entry (10 bits) */
-#define TLB_ENTRY_ASID(tlb, index)		((int)(tlb[index] >> 24) & 0x3ff)
+#define TLB_ENTRY_ASID(tlb_value)		((int)(tlb_value >> 24) & 0x3ff)
 
 /* The physical page page number of the TLB entry (20 bits) */
-#define TLB_ENTRY_PPN(tlb, index)		((int)(tlb[index] >> 5) & 0x7ffff)
+#define TLB_ENTRY_PPN(tlb_value)		((int)(tlb_value >> 5) & 0x7ffff)
 
 /* The read permission bit for the TLB entry (1 bit)*/
-#define TLB_ENTRY_READ_BIT(tlb, index)		((int)(tlb[index] >> 4) & 1)
+#define TLB_ENTRY_READ_BIT(tlb_value)		((int)(tlb_value >> 4) & 1)
 
 /* The write permission bit for the TLB entry (1 bit) */
-#define TLB_ENTRY_WRITE_BIT(tlb, index)		((int)(tlb[index] >> 3) & 1)
+#define TLB_ENTRY_WRITE_BIT(tlb_value)		((int)(tlb_value >> 3) & 1)
 
 /* The execute permission bit for the TLB entry (1 bit) */
-#define TLB_ENTRY_EXECUTE_BIT(tlb, index)	((int)(tlb[index] >> 2) & 1)
+#define TLB_ENTRY_EXECUTE_BIT(tlb_value)	((int)(tlb_value >> 2) & 1)
 
 /* The supervisor permission bit for the TLB entry (1 bit) */
 /* 0 = supervisor mode, 1 = user mode - this is the way the hardware works! */
-#define TLB_ENTRY_SUPERVISOR_BIT(tlb, index)	((int)(tlb[index] >> 1) & 1)
+#define TLB_ENTRY_SUPERVISOR_BIT(tlb_value)	((int)(tlb_value >> 1) & 1)
 
 /* The valid bit for the TLB entry (1 bit) */
-#define TLB_ENTRY_VALID_BIT(tlb, index)		((int)(tlb[index] >> 0) & 1)
+#define TLB_ENTRY_VALID_BIT(tlb_value)		((int)(tlb_value >> 0) & 1)
 
 /*************************************
 * End TLB entry macros 
@@ -242,8 +245,8 @@
 
 #define PTEC_ENABLED		(MMU_register[0] & (1 << 4))
 
-#define ATAG_BASE		((MMU_register[0x8 >> 2] >> 7) & ((1 << 25) - 1))
-#define ENTRY_BASE		((MMU_register[0xc >> 2] >> 7) & ((1 << 25) - 1))
+#define ATAG_BASE		(MMU_register[0x8 >> 2] & (((1 << 25) - 1) << 7))
+#define ENTRY_BASE		(MMU_register[0xc >> 2] & (((1 << 25) - 1) << 7))
 
 /* This is the equivalent of "ENTRYO_BITS" in the manual, but renamed to be less confusing */
 
@@ -251,13 +254,39 @@
 
 #define PTEC_ENTRIES_NUM 	(1 << PTEC_ENTRIES_LOG2)
 
-#define PTEC_TAG0(value)	((value >> 26) & ((1 <<  6) - 1))
-#define PTEC_ASID0(value)	((value >> 16) & ((1 << 10) - 1))
-#define PTEC_TAG1(value)	((value >> 10) & ((1 <<  6) - 1))
-#define PTEC_ASID1(value)	((value >>  0) & ((1 << 10) - 1))
+#define EXTRACT_BITS_FROM_INT32(value, right_shift, bits_num)		(((unsigned int)value >> right_shift) & ((1 << bits_num) - 1))
+
+#define PTEC_TAG0(atag_value)	EXTRACT_BITS_FROM_INT32(atag_value, 26,  6)
+#define PTEC_TAG1(atag_value)	EXTRACT_BITS_FROM_INT32(atag_value, 10,  6)
+#define PTEC_ASID0(atag_value)	EXTRACT_BITS_FROM_INT32(atag_value, 16, 10)
+#define PTEC_ASID1(atag_value)	EXTRACT_BITS_FROM_INT32(atag_value,  0, 10)
+
+typedef enum {
+
+	EXPECTING_PTEC_ATAG_READ,
+	EXPECTING_PTEC_WAY0_OR_WAY1_READ,
+	EXPECTING_PTEC_WAY1_READ,
+	EXPECTING_PTEC_WAY1_OR_ATAG_READ
+
+} MMU_PTEC_STATE;
 
 /*************************************
 * End PTEC access macros 
+*************************************/
+/*************************************
+* Start MMU read buffer definitions
+*************************************/
+
+#define MMU_READ_BUFFER_ENTRIES 32
+
+typedef struct {
+
+	int paddr, value;
+
+} MMU_READ_BUFFER_ENTRY;
+
+/*************************************
+* Start MMU read buffer definitions
 *************************************/
 
 #include "config.h"
@@ -316,22 +345,20 @@ using sidutil::tokenize;
 #include <vector>
 #include <string>
 
-#ifdef CHECK_TLB_INDEX
-typedef struct {
-
-	int value;			/* Decision value; either 0 or 1 */
-	int parent;			/* Index of parent node */
-	int child;			/* Index of left child; index of right child is +1 */
-
-} TREE_NODE;
-
-int debug_plru_flag = 1;
-#endif
-
 typedef long long int TLB_ENTRY;
+
+/* These globals are ugly kludges because it's so difficult to communicate to the MMU from sidrefcompare */
 
 extern int running_flag;
 int debug_mmu_flag = 0;
+int check_ptec_flag = 1;
+
+static void jupiterMMU_abort()
+{
+	printf("Rerun sidrefcompare with -d flag to enable debug output\n");
+	printf("** FAIL **\n");
+	abort();
+}
 
 class jupiterMMU:
 
@@ -366,8 +393,8 @@ class jupiterMMU:
 		bus::status read(host_int_4 address, big_int_4 &data, int insn_flag) throw();
 		bus::status read(host_int_4 address, big_int_8 &data, int insn_flag) throw();
 
-		long long int reformat_PTEC_to_TLB(int tag, int entry, int index);
-		void check_PTEC(TLB_ENTRY *tlb, host_int_4 address, long long int data);
+		long long int reformat_PTEC_to_TLB_format(int tag, int entry, int index);
+		void check_TLB_load_against_PTEC(TLB_ENTRY *tlb, host_int_4 address, long long int data);
 
 		bus::status TLB_write(host_int_4 address, little_int_1 data, int insn_flag) throw();
 		bus::status TLB_write(host_int_4 address, little_int_2 data, int insn_flag) throw();
@@ -386,6 +413,8 @@ class jupiterMMU:
 		bus::status TLB_read(host_int_4 address, big_int_2 &data, int insn_flag) throw();
 		bus::status TLB_read(host_int_4 address, big_int_4 &data, int insn_flag) throw();
 		bus::status TLB_read(host_int_4 address, big_int_8 &data, int insn_flag) throw();
+
+		bus::status snoop_MMU_read(int address) throw();
 
 	private:
 
@@ -669,9 +698,7 @@ class jupiterMMU:
 
 					if (data >= HW_THREADS_NUM) {
 						printf("Tried to set illegal thread number %d (max thread num is %d)\n", (int)data, HW_THREADS_NUM-1);
-						printf("Rerun sidrefcompare with -d flag to enable debug output\n");
-						printf("** FAIL **\n");
-						abort();
+						jupiterMMU_abort();
 					}
 
 					mmu->current_thread_num = data;
@@ -681,9 +708,7 @@ class jupiterMMU:
 
 					if (data >= HW_THREADS_NUM) {
 						printf("Tried to set illegal thread number %d (max thread num is %d)\n", (int)data, HW_THREADS_NUM-1);
-						printf("Rerun sidrefcompare with -d flag to enable debug output\n");
-						printf("** FAIL **\n");
-						abort();
+						jupiterMMU_abort();
 					}
 
 					mmu->current_thread_num = data;
@@ -693,9 +718,7 @@ class jupiterMMU:
 
 					if (data >= HW_THREADS_NUM) {
 						printf("Tried to set illegal thread number %d (max thread num is %d)\n", (int)data, HW_THREADS_NUM-1);
-						printf("Rerun sidrefcompare with -d flag to enable debug output\n");
-						printf("** FAIL **\n");
-						abort();
+						jupiterMMU_abort();
 					}
 
 					mmu->current_thread_num = data;
@@ -705,9 +728,7 @@ class jupiterMMU:
 
 					if (data >= HW_THREADS_NUM) {
 						printf("Tried to set illegal thread number %d (max thread num is %d)\n", (int)data, HW_THREADS_NUM-1);
-						printf("Rerun sidrefcompare with -d flag to enable debug output\n");
-						printf("** FAIL **\n");
-						abort();
+						jupiterMMU_abort();
 					}
 
 					mmu->current_thread_num = data;
@@ -717,9 +738,7 @@ class jupiterMMU:
 
 					if (data >= HW_THREADS_NUM) {
 						printf("Tried to set illegal thread number %d (max thread num is %d)\n", (int)data, HW_THREADS_NUM-1);
-						printf("Rerun sidrefcompare with -d flag to enable debug output\n");
-						printf("** FAIL **\n");
-						abort();
+						jupiterMMU_abort();
 					}
 
 					mmu->current_thread_num = data;
@@ -729,9 +748,7 @@ class jupiterMMU:
 
 					if (data >= HW_THREADS_NUM) {
 						printf("Tried to set illegal thread number %d (max thread num is %d)\n", (int)data, HW_THREADS_NUM-1);
-						printf("Rerun sidrefcompare with -d flag to enable debug output\n");
-						printf("** FAIL **\n");
-						abort();
+						jupiterMMU_abort();
 					}
 
 					mmu->current_thread_num = data;
@@ -741,9 +758,7 @@ class jupiterMMU:
 
 					if (data >= HW_THREADS_NUM) {
 						printf("Tried to set illegal thread number %d (max thread num is %d)\n", (int)data, HW_THREADS_NUM-1);
-						printf("Rerun sidrefcompare with -d flag to enable debug output\n");
-						printf("** FAIL **\n");
-						abort();
+						jupiterMMU_abort();
 					}
 
 					if (debug_mmu_flag)
@@ -756,9 +771,7 @@ class jupiterMMU:
 
 					if (data >= HW_THREADS_NUM) {
 						printf("Tried to set illegal thread number %d (max thread num is %d)\n", (int)data, HW_THREADS_NUM-1);
-						printf("Rerun sidrefcompare with -d flag to enable debug output\n");
-						printf("** FAIL **\n");
-						abort();
+						jupiterMMU_abort();
 					}
 
 					mmu->current_thread_num = data;
@@ -813,9 +826,7 @@ class jupiterMMU:
 
 					if (data & ~1) {
 						printf("Privilege level must be 0 or 1, but was set to %d\n", (int)data);
-						printf("Rerun sidrefcompare with -d flag to enable debug output\n");
-						printf("** FAIL **\n");
-						abort();
+						jupiterMMU_abort();
 					}
 
 					mmu->privilege_level = data;
@@ -825,9 +836,7 @@ class jupiterMMU:
 
 					if (data & ~1) {
 						printf("Privilege level must be 0 or 1, but was set to %d\n", (int)data);
-						printf("Rerun sidrefcompare with -d flag to enable debug output\n");
-						printf("** FAIL **\n");
-						abort();
+						jupiterMMU_abort();
 					}
 
 					mmu->privilege_level = data;
@@ -837,9 +846,7 @@ class jupiterMMU:
 
 					if (data & ~1) {
 						printf("Privilege level must be 0 or 1, but was set to %d\n", (int)data);
-						printf("Rerun sidrefcompare with -d flag to enable debug output\n");
-						printf("** FAIL **\n");
-						abort();
+						jupiterMMU_abort();
 					}
 
 					mmu->privilege_level = data;
@@ -849,9 +856,7 @@ class jupiterMMU:
 
 					if (data & ~1) {
 						printf("Privilege level must be 0 or 1, but was set to %d\n", (int)data);
-						printf("Rerun sidrefcompare with -d flag to enable debug output\n");
-						printf("** FAIL **\n");
-						abort();
+						jupiterMMU_abort();
 					}
 
 					mmu->privilege_level = data;
@@ -861,9 +866,7 @@ class jupiterMMU:
 
 					if (data & ~1) {
 						printf("Privilege level must be 0 or 1, but was set to %d\n", (int)data);
-						printf("Rerun sidrefcompare with -d flag to enable debug output\n");
-						printf("** FAIL **\n");
-						abort();
+						jupiterMMU_abort();
 					}
 
 					mmu->privilege_level = data;
@@ -873,9 +876,7 @@ class jupiterMMU:
 
 					if (data & ~1) {
 						printf("Privilege level must be 0 or 1, but was set to %d\n", (int)data);
-						printf("Rerun sidrefcompare with -d flag to enable debug output\n");
-						printf("** FAIL **\n");
-						abort();
+						jupiterMMU_abort();
 					}
 
 					mmu->privilege_level = data;
@@ -885,9 +886,7 @@ class jupiterMMU:
 
 					if (data & ~1) {
 						printf("Privilege level must be 0 or 1, but was set to %d\n", (int)data);
-						printf("Rerun sidrefcompare with -d flag to enable debug output\n");
-						printf("** FAIL **\n");
-						abort();
+						jupiterMMU_abort();
 					}
 
 					if (debug_mmu_flag)
@@ -900,9 +899,7 @@ class jupiterMMU:
 
 					if (data & ~1) {
 						printf("Privilege level must be 0 or 1, but was set to %d\n", (int)data);
-						printf("Rerun sidrefcompare with -d flag to enable debug output\n");
-						printf("** FAIL **\n");
-						abort();
+						jupiterMMU_abort();
 					}
 
 					mmu->privilege_level = data;
@@ -910,100 +907,96 @@ class jupiterMMU:
 				}
 
 				bus::status read(host_int_4 address, little_int_1 &data) throw() {
-
-					if (data & ~1) {
-						printf("Privilege level must be 0 or 1, but was set to %d\n", (int)data);
-						printf("Rerun sidrefcompare with -d flag to enable debug output\n");
-						printf("** FAIL **\n");
-						abort();
-					}
-
 					data = mmu->privilege_level;
 					return bus::ok;
 				}
 				bus::status read(host_int_4 address, little_int_2 &data) throw() {
-
-					if (data & ~1) {
-						printf("Privilege level must be 0 or 1, but was set to %d\n", (int)data);
-						printf("Rerun sidrefcompare with -d flag to enable debug output\n");
-						printf("** FAIL **\n");
-						abort();
-					}
-
 					data = mmu->privilege_level;
 					return bus::ok;
 				}
 				bus::status read(host_int_4 address, little_int_4 &data) throw() {
-
-					if (data & ~1) {
-						printf("Privilege level must be 0 or 1, but was set to %d\n", (int)data);
-						printf("Rerun sidrefcompare with -d flag to enable debug output\n");
-						printf("** FAIL **\n");
-						abort();
-					}
-
 					data = mmu->privilege_level;
 					return bus::ok;
 				}
 				bus::status read(host_int_4 address, little_int_8 &data) throw() {
-
-					if (data & ~1) {
-						printf("Privilege level must be 0 or 1, but was set to %d\n", (int)data);
-						printf("Rerun sidrefcompare with -d flag to enable debug output\n");
-						printf("** FAIL **\n");
-						abort();
-					}
-
 					data = mmu->privilege_level;
 					return bus::ok;
 				}
 				bus::status read(host_int_4 address, big_int_1 &data) throw() {
-
-					if (data & ~1) {
-						printf("Privilege level must be 0 or 1, but was set to %d\n", (int)data);
-						printf("Rerun sidrefcompare with -d flag to enable debug output\n");
-						printf("** FAIL **\n");
-						abort();
-					}
-
 					data = mmu->privilege_level;
 					return bus::ok;
 				}
 				bus::status read(host_int_4 address, big_int_2 &data) throw() {
-
-					if (data & ~1) {
-						printf("Privilege level must be 0 or 1, but was set to %d\n", (int)data);
-						printf("Rerun sidrefcompare with -d flag to enable debug output\n");
-						printf("** FAIL **\n");
-						abort();
-					}
-
 					data = mmu->privilege_level;
 					return bus::ok;
 				}
 				bus::status read(host_int_4 address, big_int_4 &data) throw() {
-
-					if (data & ~1) {
-						printf("Privilege level must be 0 or 1, but was set to %d\n", (int)data);
-						printf("Rerun sidrefcompare with -d flag to enable debug output\n");
-						printf("** FAIL **\n");
-						abort();
-					}
-
 					data = mmu->privilege_level;
 					return bus::ok;
 				}
 				bus::status read(host_int_4 address, big_int_8 &data) throw() {
-
-					if (data & ~1) {
-						printf("Privilege level must be 0 or 1, but was set to %d\n", (int)data);
-						printf("Rerun sidrefcompare with -d flag to enable debug output\n");
-						printf("** FAIL **\n");
-						abort();
-					}
-
 					data = mmu->privilege_level;
 					return bus::ok;
+				}
+		};
+
+		class snoop_MMU_read_access: public bus
+		{
+			class jupiterMMU *mmu;
+
+			public:
+
+				snoop_MMU_read_access(jupiterMMU *mmu) : mmu(mmu) { };
+
+				bus::status write(host_int_4 address, little_int_1 data) throw() {
+					return bus::unmapped;
+				}
+				bus::status write(host_int_4 address, little_int_2 data) throw() {
+					return bus::unmapped;
+				}
+				bus::status write(host_int_4 address, little_int_4 data) throw() {
+					return bus::unmapped;
+				}
+				bus::status write(host_int_4 address, little_int_8 data) throw() {
+					return bus::unmapped;
+				}
+				bus::status write(host_int_4 address, big_int_1 data) throw() {
+					return bus::unmapped;
+				}
+				bus::status write(host_int_4 address, big_int_2 data) throw() {
+					return bus::unmapped;
+				}
+				bus::status write(host_int_4 address, big_int_4 data) throw() {
+					return bus::unmapped;
+				}
+				bus::status write(host_int_4 address, big_int_8 data) throw() {
+					return bus::unmapped;
+				}
+				bus::status read(host_int_4 address, little_int_1 &data) throw() {
+					return bus::unmapped;
+				}
+				bus::status read(host_int_4 address, little_int_2 &data) throw() {
+					return bus::unmapped;
+				}
+				bus::status read(host_int_4 address, little_int_4 &data) throw() {
+					mmu->snoop_MMU_read((int)address);
+					return bus::ok;
+				}
+				bus::status read(host_int_4 address, little_int_8 &data) throw() {
+					return bus::unmapped;
+				}
+				bus::status read(host_int_4 address, big_int_1 &data) throw() {
+					return bus::unmapped;
+				}
+				bus::status read(host_int_4 address, big_int_2 &data) throw() {
+					return bus::unmapped;
+				}
+				bus::status read(host_int_4 address, big_int_4 &data) throw() {
+					mmu->snoop_MMU_read((int)address);
+					return bus::ok;
+				}
+				bus::status read(host_int_4 address, big_int_8 &data) throw() {
+					return bus::unmapped;
 				}
 		};
 
@@ -1020,6 +1013,9 @@ class jupiterMMU:
 
 		/* Backdoor bus for setting the privilege_level (supervisor bit) */	
 		privilege_level_access privilege_level_bus;
+
+		/* Backdoor bus for logging the MMU reads (to deduce the PTEC index) */	
+		snoop_MMU_read_access snoop_MMU_read_bus;
 
 		// MMU registers - see the Jupiter manual section 9.1.16
 		// for a description of the hardware registers.
@@ -1041,9 +1037,29 @@ class jupiterMMU:
 		/* The MMU must know which hardware thread is currently executing */
 		int current_thread_num;
 
+		/* The last MMU PTEC index accessed (deduced from MMU Read lines in mp.trace) */
+		int last_ptec_index;
+
+		/* The current state of the PTEC-tracking state machine */
+		MMU_PTEC_STATE mmu_ptec_state;
+
+		/* Methods for PTEC load value checking */
+		void get_PTEC_values(int way, int asid, int vpn, int &ptec_asid, int &ptec_vpn, int &vpn_mask, int &ptec_ppn,
+				int &ptec_read_bit, int &ptec_write_bit, int &ptec_execute_bit, int &ptec_supervisor_bit);
+		void Check_TLB_Value(TLB_ENTRY tlb_value);
+
+		/* Methods for MMU read ring buffer buffering */
+
+		MMU_READ_BUFFER_ENTRY MMU_read_buffer[MMU_READ_BUFFER_ENTRIES];
+		int MMU_read_buffer_index;
+
+		void add_entry_to_ring_buffer(int paddr);
+		void find_entry_in_ring_buffer(int paddr, int &value);
+
 		/* Main address translation routine */
 		int protection_check(TLB_ENTRY *tlb, int index, int read_bit, int write_bit, int execute_bit);
 		int select_ASID(host_int_4 vaddr, int &asid);
+		int find_TLB_entry(TLB_ENTRY *tlb, int asid, int upper_vaddr_bits, int read_bit, int write_bit, int execute_bit, host_int_4 &paddr);
 		bus::status translate_address(host_int_4 vaddr, host_int_4 &paddr, int read_bit, int write_bit, int execute_bit);
 		void snoop_write(host_int_4 vaddr, host_int_4 data);
 
@@ -1065,35 +1081,19 @@ class jupiterMMU:
 		// Triggerpoint support.
 		friend class self_watcher<jupiterMMU>;
 		self_watcher<jupiterMMU> triggerpoint_manager;
-
-#ifdef CHECK_TLB_INDEXX
-		TREE_NODE tree[TREE_NODES_NUM];
-
-		// pseudo-LRU data
-		int remap_tree_index_to_tlb_index[TLB_ENTRIES_NUM];
-		int remap_tlb_index_to_tree_index[TLB_ENTRIES_NUM];
-		uint64_t plru_tlb[TLB_ENTRIES_NUM];
-		int plru_hits, plru_accesses;
-
-		// pseudo-LRU code
-		void Build_PLRU_Tree(void);
-		void Dump_PLRU_Tree(void);
-		int Reference_PLRU_Entry(int tlb_index);
-		int Get_PLRU_Entry(void);
-		void Init_PLRU(void);
-		int Check_PLRU_TLB_Entries(uint64_t address);
-#endif
 };
 
 jupiterMMU::jupiterMMU()
-	: data_bus(this), insn_bus(this), data_TLB_bus(this), insn_TLB_bus(this), privilege_level_bus(this), thread_num_bus(this), downstream_bus(0), resetStatus(0),
-	  enabled_flag(false), resetPin(this, &jupiterMMU::reset), enable_pin(this, &jupiterMMU::enable), triggerpoint_manager(this)
+	: data_bus(this), insn_bus(this), data_TLB_bus(this), insn_TLB_bus(this), privilege_level_bus(this), thread_num_bus(this), snoop_MMU_read_bus(this),
+	downstream_bus(0), resetStatus(0), enabled_flag(false), resetPin(this, &jupiterMMU::reset), enable_pin(this, &jupiterMMU::enable), triggerpoint_manager(this)
 {
 	/* Reset registers values current as of 10/8/2009 - TM */
 
 	memset(this->MMU_register, 0, MMU_REGISTERS_NUM * sizeof(host_int_4));
 	MMU_register[CONFIG]    = 0x000000f3;
 	MMU_register[PTEC_CFG0] = 0x00005000;
+
+	mmu_ptec_state = EXPECTING_PTEC_ATAG_READ;
 
 	add_accessor("all", &downstream_bus);
 	add_attribute_virtual("state-snapshot", this, &jupiterMMU::restore_state, &jupiterMMU::save_state);
@@ -1103,159 +1103,26 @@ jupiterMMU::jupiterMMU()
 	add_bus("insn-tlb-access-port",  dynamic_cast<sid::bus *>(&insn_TLB_bus));
 	add_bus("thread-num-access-port",       dynamic_cast<sid::bus *>(&thread_num_bus));
 	add_bus("privilege-level-access-port", dynamic_cast<sid::bus *>(&privilege_level_bus));
+	add_bus("log-mmu-read-port", dynamic_cast<sid::bus *>(&snoop_MMU_read_bus));
 	add_pin("reset", &resetPin);
 	add_pin("enable", &enable_pin);
 	add_pin("halt!", &halt);
-
-#ifdef CHECK_TLB_INDEX
-	Init_PLRU();
-#endif
 }
 
-void debug_TLB_entry(TLB_ENTRY *tlb, int insn_flag, int index)
+void debug_TLB_entry(int insn_flag, int tlb_index, TLB_ENTRY tlb_value)
 
 {
-	if (debug_mmu_flag) {
+	if (!debug_mmu_flag)
+		return;
 
-		printf(insn_flag ? "insn" : "data");
+	printf(insn_flag ? "insn" : "data");
 
-		printf(" TLB entry: %d: ASID: %x, VPN: %08x, PPN: %08x, R: %d, W: %d, X: %d, S: %d, V: %d\n",
-			index, TLB_ENTRY_ASID(tlb, index), TLB_ENTRY_VPN(tlb, index) << 13, TLB_ENTRY_PPN(tlb, index) << 13,
-			TLB_ENTRY_READ_BIT(tlb, index), TLB_ENTRY_WRITE_BIT(tlb, index), TLB_ENTRY_EXECUTE_BIT(tlb, index), TLB_ENTRY_SUPERVISOR_BIT(tlb, index),
-			TLB_ENTRY_VALID_BIT(tlb, index));
-	}
+	printf(" TLB entry: %d: ASID: 0x%x, VPN: 0x%08x, PPN: 0x%08x, R: %d, W: %d, X: %d, S: %d, V: %d\n",
+		tlb_index, TLB_ENTRY_ASID(tlb_value), TLB_ENTRY_VPN(tlb_value) << 13, TLB_ENTRY_PPN(tlb_value) << 13,
+		TLB_ENTRY_READ_BIT(tlb_value), TLB_ENTRY_WRITE_BIT(tlb_value), TLB_ENTRY_EXECUTE_BIT(tlb_value),
+		TLB_ENTRY_SUPERVISOR_BIT(tlb_value), TLB_ENTRY_VALID_BIT(tlb_value));
 }
 
-/*************************************
-* Start pseudo-LRU code
-*************************************/
-
-#ifdef CHECK_TLB_INDEX
-
-void jupiterMMU::Build_PLRU_Tree(void)
-
-{
-	int i, j, tree_index, parent_index;
-
-	/* This code builds the binary tree from the bottom to the top.
-	   Build first layer first (32 nodes) then second layer (16 nodes), etc. */
-
-	memset(tree, 0, sizeof(tree));
-
-	tree_index = 0;
-
-	/* Build the layers of the tree */
-
-	for (i=TLB_ENTRIES_NUM; i; i>>=1) {
-
-		plru_tlb[i] = 0;
-
-		parent_index = (i == 1) ? 0 : (tree_index + i);
-
-		/* Build one layer of the tree */
-
-		for (j=0; j<i; j++) {
-
-			tree[tree_index].parent = parent_index;
-
-			if (!(j & 1))
-				tree[parent_index].child = tree_index;
-			else
-				parent_index++;
-
-			tree_index++;
-		}
-	}
-
-	plru_hits = plru_accesses = 0;
-}
-
-void jupiterMMU::Dump_PLRU_Tree(void)
-
-{
-	int i, j, node_index;
-
-	for (i=0; i<TREE_NODES_NUM; i++) {
-
-		printf("node %3d: value: %d, parent: %3d, left: %3d, right: %3d\n",
-			i, tree[i].value, tree[i].parent, tree[i].child, tree[i].child + 1);
-	}
-}
-
-int jupiterMMU::Reference_PLRU_Entry(int tree_index)
-
-{
-	int parent_index;
-
-	if (debug_plru_flag)
-		printf("jupiterMMU: Reference_PLRU_Entry(%d)\n", tree_index);
-
-	do {
-		parent_index = tree[tree_index].parent;
-
-		/* Section 9.1.12 Replacement algorithm
-		   ... When a(sp) entry is referenced or inserted, the values in all it's(sp) parent nodes are set to indicate the other side of the branch
-		   is now least recently used. */
-
-		if ((tree[parent_index].child + tree[parent_index].value) == tree_index)
-			tree[parent_index].value ^= 1;
-
-		tree_index = parent_index;
-
-//		if (debug_mmu_flag)
-//			printf("    Flipped bit at tree_index: %d\n", tree_index);
-
-	} while (tree_index != LAST_NODE_NUM);
-}
-
-int jupiterMMU::Get_PLRU_Entry(void)
-
-{
-	int tree_index;
-
-	/* Traverse until we hit a leaf node */
-
-	for (tree_index = LAST_NODE_NUM; tree_index >= TLB_ENTRIES_NUM;)
-		tree_index = tree[tree_index].child + tree[tree_index].value;
-
-	
-	if (debug_plru_flag)
-		printf("    jupiterMMU::Get_PLRU_Entry(): tree_index: %d, tlb_index: %d\n", tree_index, remap_tree_index_to_tlb_index[tree_index]);
-
-	Reference_PLRU_Entry(tree_index);
-
-	return tree_index;
-}
-
-void jupiterMMU::Init_PLRU(void) 
-{
-	int tlb_index, tree_index;
-
-	/* Initialize the tree. */
-
-	Build_PLRU_Tree();
-
-	/* Allocate all of the TLB entries to build the remap tables */
-
-	for (tlb_index=0; tlb_index<TLB_ENTRIES_NUM; tlb_index++) {
-
-		tree_index = Get_PLRU_Entry();
-
-		printf("remapped tree_index %d to tlb_index %d\n", tree_index, tlb_index);
-
-		remap_tlb_index_to_tree_index[tlb_index] = tree_index;
-		remap_tree_index_to_tlb_index[tree_index] = tlb_index;
-	}
-
-	/* Reinitialize the tree for use. */
-	Build_PLRU_Tree();
-}
-
-#endif
-
-/*************************************
-* End pseudo-LRU code
-*************************************/
 /*************************************
 * Start translation read/write methods
 *************************************/
@@ -1263,22 +1130,26 @@ void jupiterMMU::Init_PLRU(void)
 int jupiterMMU::protection_check(TLB_ENTRY *tlb, int index, int read_bit, int write_bit, int execute_bit)
 
 {
-	if (read_bit && !TLB_ENTRY_READ_BIT(tlb, index)) {
+	TLB_ENTRY tlb_value;
+
+	tlb_value = tlb[index];
+
+	if (read_bit && !TLB_ENTRY_READ_BIT(tlb_value)) {
 		printf("jupiterMMU: read protection violation\n");
 		return 0;
 	}
 
-	if (write_bit && !TLB_ENTRY_WRITE_BIT(tlb, index)) {
+	if (write_bit && !TLB_ENTRY_WRITE_BIT(tlb_value)) {
 		printf("jupiterMMU: write protection violation\n");
 		return 0;
 	}
 
-	if (execute_bit && !TLB_ENTRY_EXECUTE_BIT(tlb, index)) {
+	if (execute_bit && !TLB_ENTRY_EXECUTE_BIT(tlb_value)) {
 		printf("jupiterMMU: execute protection violation\n");
 		return 0;
 	}
 
-	if (privilege_level && !TLB_ENTRY_SUPERVISOR_BIT(tlb, index)) {
+	if (privilege_level && !TLB_ENTRY_SUPERVISOR_BIT(tlb_value)) {
 		printf("jupiterMMU: supervisor protection violation: CPU in user mode accessed TLB requiring supervisor mode\n");
 		return 0;
 	}
@@ -1319,52 +1190,18 @@ int jupiterMMU::select_ASID(host_int_4 vaddr, int &asid)
 	return matches;
 }
 
-bus::status jupiterMMU::translate_address(host_int_4 vaddr, host_int_4 &paddr, int read_bit, int write_bit, int execute_bit)
+/*
+** This routine requires an asid, vaddr, and permission bits, and returns the number of matches.
+** If the number of matches is 1, then the translated physical address is returned.
+*/
+
+int jupiterMMU::find_TLB_entry(TLB_ENTRY *tlb, int asid, int vaddr, int read_bit, int write_bit, int execute_bit, host_int_4 &paddr)
 
 {
-	int upper_vaddr_bits, asid, i, matches;
-	TLB_ENTRY *tlb;
+	int i, matches, upper_vaddr_bits;
+	TLB_ENTRY tlb_value;
 
-	if (!enabled_flag || !TRANSLATED_ADDRESS(vaddr)) {
-		paddr = vaddr;
-		return bus::ok;
-	}
-
-	/* Determine which ASID matches the virtual address. */
-
-	upper_vaddr_bits = (vaddr >> 28) & 0x0f;
-
-	if (debug_mmu_flag) {
-		printf("Start of translation: vaddr: %x, R: %d, W: %d, X: %d\n", (int)vaddr, read_bit, write_bit, execute_bit);
-		printf("upper_vaddr_bits: %d\n", upper_vaddr_bits);
-		printf("CMP_0_EN: %d, ASID_MASK0: %x, ASID_CMP0: %x, ASID0: %x\n", CMP_0_EN(current_thread_num), ASID_MASK0(current_thread_num),
-			ASID_CMP0(current_thread_num), ASID0(current_thread_num));
-		printf("CMP_1_EN: %d, ASID_MASK1: %x, ASID_CMP1: %x, ASID1: %x\n", CMP_1_EN(current_thread_num), ASID_MASK1(current_thread_num),
-			ASID_CMP1(current_thread_num), ASID1(current_thread_num));
-		printf("CMP_2_EN: %d, ASID_MASK2: %x, ASID_CMP2: %x, ASID2; %x\n", CMP_2_EN(current_thread_num), ASID_MASK2(current_thread_num),
-			ASID_CMP2(current_thread_num), ASID2(current_thread_num));
-	}
-
-	matches = select_ASID(vaddr, asid);
-
-	/* Ensure that an ASID matched the virtual address */
-
-	if (!matches) {
-		printf("No matching ASID found for memory access asid: %x, vaddr: %x\n", asid, vaddr);
-		printf("Rerun sidrefcompare with -d flag to enable debug output\n");
-		printf("** FAIL **\n");
-		abort();
-	} else if (matches > 1) {
-		printf("%d matching ASID found for memory access asid: %x, vaddr: %x\n", matches, asid, vaddr);
-		printf("Rerun sidrefcompare with -d flag to enable debug output\n");
-		printf("** FAIL **\n");
-		abort();
-	}
-
-	if (debug_mmu_flag)
-		printf("matched ASID: 0x%x\n", asid);
-
-	/* Now that we have a valid ASID, we can search through the TLB entries to find one which matches. */
+	/* Calculate the upper vaddr bits. */
 
 	upper_vaddr_bits = vaddr >> 13;
 
@@ -1373,30 +1210,29 @@ bus::status jupiterMMU::translate_address(host_int_4 vaddr, host_int_4 &paddr, i
 	if (PAGE_MASK == 3)
 		upper_vaddr_bits &= ~1;
 
-	/* Select either data TLB or instruction TLB depending on access type */
-	tlb = execute_bit ? insn_TLB : data_TLB;
-
 	for (matches=i=0; i<TLB_ENTRIES_NUM; i++) {
 
-		if (!TLB_ENTRY_VALID_BIT(tlb, i))
+		tlb_value = tlb[i];
+
+		if (!TLB_ENTRY_VALID_BIT(tlb_value))
 			continue;
 
 		if (debug_mmu_flag)
 			printf("checking ");
 
-		debug_TLB_entry(tlb, execute_bit, i);
+		debug_TLB_entry(execute_bit, i, tlb_value);
 
-		if (TLB_ENTRY_ASID(tlb, i) != asid) {
+		if (TLB_ENTRY_ASID(tlb_value) != asid) {
 
 			if (debug_mmu_flag)
-				printf("...this TLB entry does not match (reason: TLB ASID: %x != ASID: %x)\n", TLB_ENTRY_ASID(tlb, i), asid);
+				printf("...this TLB entry does not match (reason: TLB ASID: 0x%x != ASID: 0x%x)\n", TLB_ENTRY_ASID(tlb_value), asid);
 
 			continue;
 
-		} else if (TLB_ENTRY_VPN(tlb, i) != upper_vaddr_bits) {
+		} else if (TLB_ENTRY_VPN(tlb_value) != upper_vaddr_bits) {
 
 			if (debug_mmu_flag)
-				printf("...this TLB entry does not match (reason: TLB VPN: %x != VPN: %x)\n", TLB_ENTRY_VPN(tlb, i), upper_vaddr_bits);
+				printf("...this TLB entry does not match (reason: TLB VPN: 0x%x != VPN: 0x%x)\n", TLB_ENTRY_VPN(tlb_value), upper_vaddr_bits);
 
 			continue;
 
@@ -1409,15 +1245,8 @@ bus::status jupiterMMU::translate_address(host_int_4 vaddr, host_int_4 &paddr, i
 		if (!protection_check(tlb, i, read_bit, write_bit, execute_bit)) {
 			printf("MMU protection violation\n");
 			printf("Should never happen; probably bug in trace file or sidrefcompare\n");
-			printf("Rerun sidrefcompare with -d flag to enable debug output\n");
-			printf("** FAIL **\n");
-			abort();
+			jupiterMMU_abort();
 		}
-
-#ifdef CHECK_TLB_INDEX
-		if (!execute_bit)
-			Reference_PLRU_Entry(remap_tlb_index_to_tree_index[i]);
-#endif
 
 		switch (PAGE_MASK) {
 
@@ -1426,7 +1255,7 @@ bus::status jupiterMMU::translate_address(host_int_4 vaddr, host_int_4 &paddr, i
 				/* The TLB_ENTRY_PPN is always 19 bits regardless of the page size.
 				   For 8k mode, we need to OR in the lower 13 bits of the virtual address. */
 
-				paddr = (TLB_ENTRY_PPN(tlb, i) << 13) | (vaddr & ((1 << 13) - 1));
+				paddr = (TLB_ENTRY_PPN(tlb_value) << 13) | (vaddr & ((1 << 13) - 1));
 				matches++;
 				break;
 
@@ -1435,7 +1264,7 @@ bus::status jupiterMMU::translate_address(host_int_4 vaddr, host_int_4 &paddr, i
 				/* The TLB_ENTRY_PPN is always 19 bits regardless of the page size.
 				   For 16k mode, we need to OR in the lower 14 bits of the virtual address. */
 
-				paddr = (TLB_ENTRY_PPN(tlb, i) << 13) | (vaddr & ((1 << 14) - 1));
+				paddr = (TLB_ENTRY_PPN(tlb_value) << 13) | (vaddr & ((1 << 14) - 1));
 				matches++;
 				break;
 
@@ -1446,33 +1275,83 @@ bus::status jupiterMMU::translate_address(host_int_4 vaddr, host_int_4 &paddr, i
 		}
 	}
 
-	if (!matches) {
-		printf("No matching TLB entries found for memory access ASID: %x, vaddr: %x\n", asid, (int)vaddr);
-		printf("Should never happen; probably bug in either trace file or sidrefcompare\n");
-		printf("Rerun sidrefcompare with -d flag to enable debug output\n");
-		printf("** FAIL **\n");
-		abort();
-	} else if (matches != 1) {
-		printf("%d matching TLB entries found for memory access ASID: %x, vaddr: %x\n", matches, asid, (int)vaddr);
-		printf("Should never happen; probably bug in trace file or sidrefcompare\n");
-		printf("Rerun sidrefcompare with -d flag to enable debug output\n");
-		printf("** FAIL **\n");
-		abort();
+	return matches;
+}
+
+/*
+** This routine is the "core" of the MMU and does the main work of translating an address from a virtual address to a physical address.
+** It checks the per-thread ASID registers to find a match, then check TLB entries for an ASID/vpn match, and checks permissions.
+** If a single valid translation is found, then the address is translated.
+*/
+
+bus::status jupiterMMU::translate_address(host_int_4 vaddr, host_int_4 &paddr, int read_bit, int write_bit, int execute_bit)
+
+{
+	int upper_vaddr_bits, asid, i, matches, tlb_index;
+	TLB_ENTRY *tlb, tlb_value;
+
+	if (!enabled_flag || !TRANSLATED_ADDRESS(vaddr)) {
+		paddr = vaddr;
+		return bus::ok;
 	}
 
-	if (paddr < 0xb0000000) {
-		printf("MMU translated virtual address %x to physical address %x in unmapped space\n", (int)vaddr, (int)paddr);
-		printf("Should never happen; probably bug in testcase or sidrefcompare\n");
-		printf("Rerun sidrefcompare with -d flag to enable debug output\n");
-		printf("** FAIL **\n");
-		abort();
+	/* Determine which ASID matches the virtual address. */
+
+	upper_vaddr_bits = (vaddr >> 28) & 0x0f;
+
+	if (debug_mmu_flag) {
+		printf("Start of translation: vaddr: 0x%08x, R: %d, W: %d, X: %d\n", (int)vaddr, read_bit, write_bit, execute_bit);
+		printf("upper_vaddr_bits: 0x%x\n", upper_vaddr_bits);
+		printf("CMP_0_EN: %d, ASID_MASK0: 0x%x, ASID_CMP0: 0x%x, ASID0: 0x%x\n", CMP_0_EN(current_thread_num), ASID_MASK0(current_thread_num),
+			ASID_CMP0(current_thread_num), ASID0(current_thread_num));
+		printf("CMP_1_EN: %d, ASID_MASK1: 0x%x, ASID_CMP1: 0x%x, ASID1: 0x%x\n", CMP_1_EN(current_thread_num), ASID_MASK1(current_thread_num),
+			ASID_CMP1(current_thread_num), ASID1(current_thread_num));
+		printf("CMP_2_EN: %d, ASID_MASK2: 0x%x, ASID_CMP2: 0x%x, ASID2; 0x%x\n", CMP_2_EN(current_thread_num), ASID_MASK2(current_thread_num),
+			ASID_CMP2(current_thread_num), ASID2(current_thread_num));
+	}
+
+	matches = select_ASID(vaddr, asid);
+
+	/* Ensure that an ASID matched the virtual address */
+
+	if (!matches) {
+		printf("No matching ASID found for memory access ASID: 0x%x, vaddr: 0x%08x\n", asid, vaddr);
+		jupiterMMU_abort();
+	} else if (matches > 1) {
+		printf("%d matching ASID found for memory access ASID: 0x%x, vaddr: 0x%08x\n", matches, asid, vaddr);
+		jupiterMMU_abort();
 	}
 
 	if (debug_mmu_flag)
-		printf("End of translation; vaddr: %x => paddr: %x\n", vaddr, paddr);
+		printf("matched ASID: 0x%x\n", asid);
+
+	/* Select either data TLB or instruction TLB depending on access type */
+
+	tlb = execute_bit ? insn_TLB : data_TLB;
+
+	/* Check if there is a matching TLB entry for this access. */
+
+	matches = find_TLB_entry(tlb, asid, vaddr, read_bit, write_bit, execute_bit, paddr);
+
+	if (matches != 1) {
+		printf("%d matching TLB entries found for memory access ASID: 0x%x, vaddr: 0x%08x\n", matches, asid, (int)vaddr);
+		printf("Should never happen; probably bug in trace file or sidrefcompare\n");
+		jupiterMMU_abort();
+	} else if (paddr < 0xb0000000) {
+		printf("MMU translated vaddr 0x%08x to paddr 0x%08x (virtual address translated to another virtual address)\n", (int)vaddr, (int)paddr);
+		printf("Should never happen; probably bug in testcase or sidrefcompare\n");
+		jupiterMMU_abort();
+	}
+
+	if (debug_mmu_flag)
+		printf("End of translation; vaddr: 0x%08x => paddr: 0x%08x\n", vaddr, paddr);
 
 	return bus::ok;
 }
+
+/*
+** This routine "snoops" (checks) all the addresses which are written through the MMU.
+*/
 
 void jupiterMMU::snoop_write(host_int_4 vaddr, host_int_4 data)
 {
@@ -1491,10 +1370,14 @@ void jupiterMMU::snoop_write(host_int_4 vaddr, host_int_4 data)
 
 			case INSERTW1:
 
+				/* If the CPU writes to INSERTW1, it is loading TLB entries manually, so disable PTEC checking. */
+
+				if (check_ptec_flag) {
+					printf("jupiterMMU: write to INSERTW1 detected; automatically disabling PTEC checking\n");
+					check_ptec_flag = 0;
+				}
+
 				break;
-
-
-
 		}
 	}
 }
@@ -1519,10 +1402,9 @@ bus::status jupiterMMU::write(host_int_4 address, little_int_1 data, int insn_fl
 	retval = downstream_bus->write(paddr, data);
 
 	if (retval == bus::unmapped && running_flag) {
-		printf("jupiterMMU: CPU attempted to write %x to unmapped address %x!\n", (int)data, (int)address);
-		printf("Rerun sidrefcompare with -d flag to enable debug output\n");
-		printf("** FAIL **\n");
-		abort();
+		printf("jupiterMMU: CPU wrote 0x%02x to address 0x%08x which is not mapped to a device!\n", (int)data, (int)address);
+		printf("Possible bug in either test code or the SID configuration file.\n");
+		jupiterMMU_abort();
 	}
 
 	return retval;
@@ -1541,10 +1423,9 @@ bus::status jupiterMMU::write(host_int_4 address, little_int_2 data, int insn_fl
 	retval = downstream_bus->write(paddr, data);
 
 	if (retval == bus::unmapped && running_flag) {
-		printf("jupiterMMU: CPU attempted to write %x to unmapped address %x!\n", (int)data, (int)address);
-		printf("Rerun sidrefcompare with -d flag to enable debug output\n");
-		printf("** FAIL **\n");
-		abort();
+		printf("jupiterMMU: CPU wrote 0x%04x to address 0x%08x which is not mapped to a device!\n", (int)data, (int)address);
+		printf("Possible bug in either test code or the SID configuration file.\n");
+		jupiterMMU_abort();
 	}
 
 	return retval;
@@ -1563,10 +1444,9 @@ bus::status jupiterMMU::write(host_int_4 address, little_int_4 data, int insn_fl
 	retval = downstream_bus->write(paddr, data);
 
 	if (retval == bus::unmapped && running_flag) {
-		printf("jupiterMMU: CPU attempted to write %x to unmapped address %x!\n", (int)data, (int)address);
-		printf("Rerun sidrefcompare with -d flag to enable debug output\n");
-		printf("** FAIL **\n");
-		abort();
+		printf("jupiterMMU: CPU wrote 0x%08x to address 0x%08x which is not mapped to a device!\n", (int)data, (int)address);
+		printf("Possible bug in either test code or the SID configuration file.\n");
+		jupiterMMU_abort();
 	}
 
 	return retval;
@@ -1585,10 +1465,9 @@ bus::status jupiterMMU::write(host_int_4 address, little_int_8 data, int insn_fl
 	retval = downstream_bus->write(paddr, data);
 
 	if (retval == bus::unmapped && running_flag) {
-		printf("jupiterMMU: CPU attempted to write %x to unmapped address %x!\n", (int)data, (int)address);
-		printf("Rerun sidrefcompare with -d flag to enable debug output\n");
-		printf("** FAIL **\n");
-		abort();
+		printf("jupiterMMU: CPU wrote 0x%016llx to address %x which is not mapped to a device!\n", (long long int)data, (int)address);
+		printf("Possible bug in either test code or the SID configuration file.\n");
+		jupiterMMU_abort();
 	}
 
 	return retval;
@@ -1605,15 +1484,14 @@ bus::status jupiterMMU::write(host_int_4 address, big_int_1 data, int insn_flag)
 		return bus::unmapped;
 
 	if (debug_mmu_flag)
-		printf("jupiterMMU: write address: %08x = %02x\n", paddr, (int)data);
+		printf("jupiterMMU: write address: 0x%08x = 0x%02x\n", paddr, (int)data);
 
 	retval = downstream_bus->write(paddr, data);
 
 	if (retval == bus::unmapped && running_flag) {
-		printf("jupiterMMU: CPU attempted to write %x to unmapped address %x!\n", (int)data, (int)address);
-		printf("Rerun sidrefcompare with -d flag to enable debug output\n");
-		printf("** FAIL **\n");
-		abort();
+		printf("jupiterMMU: CPU wrote 0x%02x to address 0x%08x which is not mapped to a device!\n", (int)data, (int)address);
+		printf("Possible bug in either test code or the SID configuration file.\n");
+		jupiterMMU_abort();
 	}
 
 	return retval;
@@ -1630,15 +1508,14 @@ bus::status jupiterMMU::write(host_int_4 address, big_int_2 data, int insn_flag)
 		return bus::unmapped;
 
 	if (debug_mmu_flag)
-		printf("jupiterMMU: write address: %08x = %04x\n", paddr, (int)data);
+		printf("jupiterMMU: write address: 0x%08x = 0x%04x\n", paddr, (int)data);
 
 	retval = downstream_bus->write(paddr, data);
 
 	if (retval == bus::unmapped && running_flag) {
-		printf("jupiterMMU: CPU attempted to write %x to unmapped address %x!\n", (int)data, (int)address);
-		printf("Rerun sidrefcompare with -d flag to enable debug output\n");
-		printf("** FAIL **\n");
-		abort();
+		printf("jupiterMMU: CPU wrote 0x%04x to address 0x%08x which is not mapped to a device!\n", (int)data, (int)address);
+		printf("Possible bug in either test code or the SID configuration file.\n");
+		jupiterMMU_abort();
 	}
 
 	return retval;
@@ -1655,15 +1532,14 @@ bus::status jupiterMMU::write(host_int_4 address, big_int_4 data, int insn_flag)
 		return bus::unmapped;
 
 	if (debug_mmu_flag)
-		printf("jupiterMMU: write address: %08x = %08x\n", paddr, (int)data);
+		printf("jupiterMMU: write address: 0x%08x = 0x%08x\n", paddr, (int)data);
 
 	retval = downstream_bus->write(paddr, data);
 
 	if (retval == bus::unmapped && running_flag) {
-		printf("jupiterMMU: CPU attempted to write %x to unmapped address %x!\n", (int)data, (int)address);
-		printf("Rerun sidrefcompare with -d flag to enable debug output\n");
-		printf("** FAIL **\n");
-		abort();
+		printf("jupiterMMU: CPU wrote 0x%08x to address 0x%08x which is not mapped to a device!\n", (int)data, (int)address);
+		printf("Possible bug in either test code or the SID configuration file.\n");
+		jupiterMMU_abort();
 	}
 
 	return retval;
@@ -1680,15 +1556,14 @@ bus::status jupiterMMU::write(host_int_4 address, big_int_8 data, int insn_flag)
 		return bus::unmapped;
 
 	if (debug_mmu_flag)
-		printf("jupiterMMU: write address: %08x = %08llx\n", paddr, (long long int)data);
+		printf("jupiterMMU: write address: 0x%08x = 0x%08llx\n", paddr, (long long int)data);
 
 	retval = downstream_bus->write(paddr, data);
 
 	if (retval == bus::unmapped && running_flag) {
-		printf("jupiterMMU: CPU attempted to write %x to unmapped address %x!\n", (int)data, (int)address);
-		printf("Rerun sidrefcompare with -d flag to enable debug output\n");
-		printf("** FAIL **\n");
-		abort();
+		printf("jupiterMMU: CPU wrote 0x%016x to address 0x%08x which is not mapped to a device!\n", (long long int)data, (int)address);
+		printf("Possible bug in either test code or the SID configuration file.\n");
+		jupiterMMU_abort();
 	}
 
 	return retval;
@@ -1705,14 +1580,13 @@ bus::status jupiterMMU::read(host_int_4 address, little_int_1 &data, int insn_fl
 	retval = downstream_bus->read(paddr, data);
 
 	if (retval == bus::unmapped && running_flag) {
-		printf("jupiterMMU: CPU attempted to read from unmapped address %x!\n", (int)address);
-		printf("Rerun sidrefcompare with -d flag to enable debug output\n");
-		printf("** FAIL **\n");
-		abort();
+		printf("jupiterMMU: CPU read from address 0x%08x which is not mapped to a device!\n", (int)address);
+		printf("Possible bug in either test code or the SID configuration file.\n");
+		jupiterMMU_abort();
 	}
 
 	if (debug_mmu_flag)
-		printf("jupiterMMU: read address %08x = %02x\n", paddr, (int)data);
+		printf("jupiterMMU: read address 0x%08x = 0x%02x\n", paddr, (int)data);
 
 	return retval;
 }
@@ -1728,14 +1602,13 @@ bus::status jupiterMMU::read(host_int_4 address, little_int_2 &data, int insn_fl
 	retval = downstream_bus->read(paddr, data);
 
 	if (retval == bus::unmapped && running_flag) {
-		printf("jupiterMMU: CPU attempted to read from unmapped address %x!\n", (int)address);
-		printf("Rerun sidrefcompare with -d flag to enable debug output\n");
-		printf("** FAIL **\n");
-		abort();
+		printf("jupiterMMU: CPU read from address 0x%08x which is not mapped to a device!\n", (int)address);
+		printf("Possible bug in either test code or the SID configuration file.\n");
+		jupiterMMU_abort();
 	}
 
 	if (debug_mmu_flag)
-		printf("jupiterMMU: read address %08x = %02x\n", paddr, (int)data);
+		printf("jupiterMMU: read address 0x%08x = 0x%04x\n", paddr, (int)data);
 
 	return retval;
 }
@@ -1751,14 +1624,13 @@ bus::status jupiterMMU::read(host_int_4 address, little_int_4 &data, int insn_fl
 	retval = downstream_bus->read(paddr, data);
 
 	if (retval == bus::unmapped && running_flag) {
-		printf("jupiterMMU: CPU attempted to read from unmapped address %x!\n", (int)address);
-		printf("Rerun sidrefcompare with -d flag to enable debug output\n");
-		printf("** FAIL **\n");
-		abort();
+		printf("jupiterMMU: CPU read from address %x which is not mapped to a device!\n", (int)address);
+		printf("Possible bug in either test code or the SID configuration file.\n");
+		jupiterMMU_abort();
 	}
 
 	if (debug_mmu_flag)
-		printf("jupiterMMU: read address %08x = %02x\n", paddr, (int)data);
+		printf("jupiterMMU: read address 0x%08x = 0x%08x\n", paddr, (int)data);
 
 	return retval;
 }
@@ -1774,14 +1646,13 @@ bus::status jupiterMMU::read(host_int_4 address, little_int_8 &data, int insn_fl
 	retval = downstream_bus->read(paddr, data);
 
 	if (retval == bus::unmapped && running_flag) {
-		printf("jupiterMMU: CPU attempted to read from unmapped address %x!\n", (int)address);
-		printf("Rerun sidrefcompare with -d flag to enable debug output\n");
-		printf("** FAIL **\n");
-		abort();
+		printf("jupiterMMU: CPU read from address 0x%08x which is not mapped to a device!\n", (int)address);
+		printf("Possible bug in either test code or the SID configuration file.\n");
+		jupiterMMU_abort();
 	}
 
 	if (debug_mmu_flag)
-		printf("jupiterMMU: read address %08x = %02x\n", paddr, (int)data);
+		printf("jupiterMMU: read address 0x%08x = 0x%016x\n", paddr, (long long int)data);
 
 	return retval;
 }
@@ -1797,14 +1668,13 @@ bus::status jupiterMMU::read(host_int_4 address, big_int_1 &data, int insn_flag)
 	retval = downstream_bus->read(paddr, data);
 
 	if (retval == bus::unmapped && running_flag) {
-		printf("jupiterMMU: CPU attempted to read from unmapped address %x!\n", (int)address);
-		printf("Rerun sidrefcompare with -d flag to enable debug output\n");
-		printf("** FAIL **\n");
-		abort();
+		printf("jupiterMMU: CPU read from address 0x%08x which is not mapped to a device!\n", (int)address);
+		printf("Possible bug in either test code or the SID configuration file.\n");
+		jupiterMMU_abort();
 	}
 
 	if (debug_mmu_flag)
-		printf("jupiterMMU: read address %08x = %02x\n", paddr, (int)data);
+		printf("jupiterMMU: read address 0x%08x = 0x%02x\n", paddr, (int)data);
 
 	return retval;
 }
@@ -1820,14 +1690,13 @@ bus::status jupiterMMU::read(host_int_4 address, big_int_2 &data, int insn_flag)
 	retval = downstream_bus->read(paddr, data);
 
 	if (retval == bus::unmapped && running_flag) {
-		printf("jupiterMMU: CPU attempted to read from unmapped address %x!\n", (int)address);
-		printf("Rerun sidrefcompare with -d flag to enable debug output\n");
-		printf("** FAIL **\n");
-		abort();
+		printf("jupiterMMU: CPU read from address 0x%08x which is not mapped to a device!\n", (int)address);
+		printf("Possible bug in either test code or the SID configuration file.\n");
+		jupiterMMU_abort();
 	}
 
 	if (debug_mmu_flag)
-		printf("jupiterMMU: read address %08x = %02x\n", paddr, (int)data);
+		printf("jupiterMMU: read address 0x%08x = 0x%04x\n", paddr, (int)data);
 
 	return retval;
 }
@@ -1843,14 +1712,13 @@ bus::status jupiterMMU::read(host_int_4 address, big_int_4 &data, int insn_flag)
 	retval = downstream_bus->read(paddr, data);
 
 	if (retval == bus::unmapped && running_flag) {
-		printf("jupiterMMU: CPU attempted to read from unmapped address %x!\n", (int)address);
-		printf("Rerun sidrefcompare with -d flag to enable debug output\n");
-		printf("** FAIL **\n");
-		abort();
+		printf("jupiterMMU: CPU read from address 0x%08x which is not mapped to a device!\n", (int)address);
+		printf("Possible bug in either test code or the SID configuration file.\n");
+		jupiterMMU_abort();
 	}
 
 	if (debug_mmu_flag)
-		printf("jupiterMMU: read address %08x = %02x\n", paddr, (int)data);
+		printf("jupiterMMU: read address 0x%08x = 0x%08x\n", paddr, (int)data);
 
 	return retval;
 }
@@ -1863,23 +1731,411 @@ bus::status jupiterMMU::read(host_int_4 address, big_int_8 &data, int insn_flag)
 	if (translate_address(address, paddr, 1, 0, insn_flag) == bus::unmapped)
 		return bus::unmapped;
 
-	retval = downstream_bus->read(paddr, data);
+	retval = downstream_bus->read(paddr, data); 
 
 	if (retval == bus::unmapped && running_flag) {
-		printf("jupiterMMU: CPU attempted to read from unmapped address %x!\n", (int)address);
-		printf("Rerun sidrefcompare with -d flag to enable debug output\n");
-		printf("** FAIL **\n");
-		abort();
+		printf("jupiterMMU: CPU read from address 0x%08x which is not mapped to a device!\n", (int)address);
+		printf("Possible bug in either test code or the SID configuration file.\n");
+		jupiterMMU_abort();
 	}
 
 	if (debug_mmu_flag)
-		printf("jupiterMMU: read address %08x = %02x\n", paddr, (int)data);
+		printf("jupiterMMU: read address 0x%08x = 0x%016x\n", paddr, (long long int)data);
 
 	return retval;
 }
 
 /*************************************
 * End read/write memory methods
+*************************************/
+/*************************************
+* Start MMU read buffering code
+*************************************/
+
+/*
+** These routines buffer the data when the "MMU read" occurs. This is required because the jupiterMMU code checks the TLB value
+** on a TLB update, and the PTEC value could have been modified between the MMU Read and the TLB Update lines.
+*/
+
+void jupiterMMU::add_entry_to_ring_buffer(int paddr)
+{
+	big_int_4 data;
+	bus::status retval;
+
+	retval = downstream_bus->read(paddr, data);
+
+	if (retval != bus::ok) {
+		printf("Error: couldn't read paddr 0x%08x in jupiterMMU::add_entry_to_ring_buffer()\n");
+		jupiterMMU_abort();
+	}
+
+	MMU_read_buffer[MMU_read_buffer_index].paddr = paddr;
+	MMU_read_buffer[MMU_read_buffer_index].value = (int)data;
+
+	if (debug_mmu_flag)
+		printf("MMU read (paddr: 0x%08x, value: 0x%08x) stored at index %d in ring buffer\n", paddr, (int)data, MMU_read_buffer_index);
+
+	MMU_read_buffer_index = (++MMU_read_buffer_index) & (MMU_READ_BUFFER_ENTRIES - 1);
+}
+
+void jupiterMMU::find_entry_in_ring_buffer(int paddr, int &value)
+{
+	int i, temp_index;
+	bus::status retval;
+	big_int_4 data;
+
+	temp_index = (MMU_read_buffer_index - 1) & (MMU_READ_BUFFER_ENTRIES - 1);
+
+	for (i=0; i<MMU_READ_BUFFER_ENTRIES; i++) {
+
+		if (MMU_read_buffer[temp_index].paddr == paddr) {
+
+			value = MMU_read_buffer[temp_index].value;
+
+			retval = downstream_bus->read(paddr, data);
+
+			if (retval != bus::ok) {
+				printf("Error: couldn't read paddr 0x%08x in jupiterMMU::find_entry_in_ring_buffer()\n");
+				jupiterMMU_abort();
+			}
+
+			if (value != data) {
+				printf("Note: PTEC data (atag or entry) was modified between \"MMU Read\" and \"TLB Update\" lines\n");
+				printf("      paddr: 0x%08x: value at MMU read: 0x%08x, value at TLB Update: 0x%08x\n", paddr, value, (int)data);
+			}
+
+			if (debug_mmu_flag)
+				printf("previous MMU Read found in ring buffer at index %d\n", temp_index);
+
+			return;
+		}
+
+		temp_index = --temp_index & (MMU_READ_BUFFER_ENTRIES - 1);
+	}
+
+	printf("PTEC address (0x%08x) accessed by jupiterMMU does not match previous MMU Reads in trace file\n", paddr);
+	jupiterMMU_abort();
+}
+
+/*************************************
+* End MMU read buffering code
+*************************************/
+/*************************************
+* Start check PTEC check code
+*************************************/
+
+/*
+** The PTEC checking code herein performs two primary functions:
+**
+** o Performs a sanity check on the order of MMU read accesses.
+**   It ensures the MMU reads the atag, way0, and way1 arrays in the correct order.
+**
+** o It keeps track of the current PTEC index accesse by the MMU for later use by other routines.
+**/
+
+char *print_MMU_PTEC_state(MMU_PTEC_STATE mmu_ptec_state)
+
+{
+	switch (mmu_ptec_state) {
+
+		case EXPECTING_PTEC_ATAG_READ:
+
+			return "PTEC atag read";
+			break;
+
+		case EXPECTING_PTEC_WAY0_OR_WAY1_READ:
+
+			return "PTEC entry way0 or way 1 read";
+			break;
+
+		case EXPECTING_PTEC_WAY1_READ:
+
+			return "PTEC way 1 read";
+			break;
+
+		case EXPECTING_PTEC_WAY1_OR_ATAG_READ:
+
+			return "PTEC way 1 or atag read";
+			break;
+	}
+}
+
+bus::status jupiterMMU::snoop_MMU_read(int address) throw()
+{
+	int ptec_index, ptec_size;
+
+	add_entry_to_ring_buffer(address);
+
+	ptec_size = 1 << (PTEC_ENTRIES_LOG2 + 2);
+
+	/* Check if the MMU read is an atag read */
+
+	if ((address >= ATAG_BASE) && (address < (ATAG_BASE + ptec_size))) {
+
+		ptec_index  = (address - ENTRY_BASE) >> 2;
+		ptec_index &= ((1 << PTEC_ENTRIES_LOG2) - 1);
+		last_ptec_index = ptec_index;
+
+		if (debug_mmu_flag)
+			printf("jupiterMMU: MMU read PTEC atag at index: 0x%x\n", ptec_index);
+
+		if ((mmu_ptec_state != EXPECTING_PTEC_ATAG_READ) && (mmu_ptec_state != EXPECTING_PTEC_WAY1_OR_ATAG_READ)) {
+			printf("jupiterMMU: Unexpected PTEC atag read; was expecting a %s\n", print_MMU_PTEC_state(mmu_ptec_state));
+			printf("Possible bug in either sidrefcompare or trace file, or test may require PTEC checking disabled (-p option)\n");
+			jupiterMMU_abort();
+		}
+
+		mmu_ptec_state = EXPECTING_PTEC_WAY0_OR_WAY1_READ;
+	}
+
+	/* Check if the MMU read is an entry way 0 read */
+
+	if ((address >= ENTRY_BASE) && (address < (ENTRY_BASE + ptec_size))) {
+		ptec_index  = (address - ENTRY_BASE) >> 2;
+		ptec_index &= ((1 << PTEC_ENTRIES_LOG2) - 1);
+
+		if (debug_mmu_flag)
+			printf("Note: MMU read PTEC entry way 0 at index: 0x%x\n", ptec_index);
+		
+		if (mmu_ptec_state != EXPECTING_PTEC_WAY0_OR_WAY1_READ) {
+			printf("jupiterMMU: Unexpected PTEC way 0 read; was expecting a %s\n", print_MMU_PTEC_state(mmu_ptec_state));
+			printf("Possible bug in either sidrefcompare or trace file, or test may require PTEC checking disabled (-p option)\n");
+			jupiterMMU_abort();
+		}
+
+		if (ptec_index != last_ptec_index) {
+			printf("jupiterMMU: PTEC way 0 read index (0x%x) does not match previous PTEC atag read index (0x%x)\n", ptec_index, last_ptec_index);
+			jupiterMMU_abort();
+		}
+
+		mmu_ptec_state = EXPECTING_PTEC_WAY1_OR_ATAG_READ;
+	}
+
+	/* Check if the MMU read is an entry way 1 read */
+
+	if ((address >= (ENTRY_BASE + ptec_size)) && (address < (ENTRY_BASE + (ptec_size * 2)))) {
+		ptec_index  = (address - ENTRY_BASE) >> 2;
+		ptec_index &= ((1 << PTEC_ENTRIES_LOG2) - 1);
+
+		if (debug_mmu_flag)
+			printf("Note: MMU read PTEC entry way 1 at index: 0x%x\n", ptec_index);
+
+		if ((mmu_ptec_state != EXPECTING_PTEC_WAY0_OR_WAY1_READ) && (mmu_ptec_state != EXPECTING_PTEC_WAY1_OR_ATAG_READ)) {
+			printf("jupiterMMU: Unexpected PTEC way 1 read; was expecting a %s\n", print_MMU_PTEC_state(mmu_ptec_state));
+			printf("Possible bug in either sidrefcompare or trace file, or test may require PTEC checking disabled (-p option)\n");
+			jupiterMMU_abort();
+		}
+
+		if (ptec_index != last_ptec_index) {
+			printf("jupiterMMU: PTEC way 1 read index (0x%x) does not match previous PTEC atag read index (0x%x)\n", ptec_index, last_ptec_index);
+			jupiterMMU_abort();
+		}
+
+		mmu_ptec_state = EXPECTING_PTEC_ATAG_READ;
+	}
+}
+
+void jupiterMMU::get_PTEC_values(int way, int asid, int vpn, int &ptec_asid, int &ptec_vpn, int &vpn_mask, int &ptec_ppn,
+				 int &ptec_read_bit, int &ptec_write_bit, int &ptec_execute_bit, int &ptec_supervisor_bit)
+
+{
+	int vpn_bits, asid_shifts, page_shift, ptec_index, atag_paddr, entry_paddr, ptec_atag, ptec_entry, calc_vpn;
+	big_int_4 value;
+
+	if ((way < 0) || (way > 2)) {
+		printf("internal error: get_PTEC_entry passed illegal way %d\n", way);
+		abort();
+	}
+
+	/* For 16k page mode, the VPN needs to be shifted right one because the LSB is always zero. */
+
+	asid_shifts = (PTEC_ENTRIES_LOG2 > 10) ? (PTEC_ENTRIES_LOG2 - 10) : 0;
+	page_shift = (PAGE_MASK == 3);
+
+	ptec_index = ((asid << asid_shifts) ^ (vpn >> page_shift)) & ((1 << PTEC_ENTRIES_LOG2) - 1);
+
+	if (debug_mmu_flag)
+		printf("ptec_index:0x%x = ((asid:0x%x << asid_shifts:%d) ^ (vpn:0x%x >> page_shift:%d)) & ((1 << PTEC_ENTRIES_LOG2:%d) - 1)\n",
+			ptec_index, asid, asid_shifts, vpn, page_shift, PTEC_ENTRIES_LOG2);
+
+	if (ptec_index == last_ptec_index) {
+		if (debug_mmu_flag)
+			printf("Sanity check passed; calculated PTEC index (0x%x) matches last empirically observed PTEC index (0x%x)\n", ptec_index, last_ptec_index);
+	} else {
+		printf("Note: Calculated PTEC index (0x%x) does not match last empirically observed PTEC index (0x%x)\n", ptec_index, last_ptec_index);
+		printf("      This may be caused by a delayed TLB Update and is probably harmless\n");
+	}
+
+	if (debug_mmu_flag)
+		printf("ptec_index is 0x%x\n", ptec_index);
+
+	atag_paddr = ATAG_BASE + (ptec_index << 2);
+
+#if 1
+	find_entry_in_ring_buffer(atag_paddr, ptec_atag);
+#else
+	if (downstream_bus->read(atag_paddr, value) == bus::unmapped) {
+		printf("jupiterMMU: could not read PTEC atag at address: 0x%08x\n", atag_paddr);
+		jupiterMMU_abort();
+	}
+
+	ptec_atag = (int)value;
+#endif
+	entry_paddr = ENTRY_BASE + (ptec_index << 2);
+
+	if (way) {
+		ptec_atag = EXTRACT_BITS_FROM_INT32(ptec_atag, 0, 16);
+		entry_paddr += 1 << (PTEC_ENTRIES_LOG2 + 2);
+	} else
+		ptec_atag = EXTRACT_BITS_FROM_INT32(ptec_atag, 16, 16);
+
+	if (debug_mmu_flag) 
+		printf("read way %d ptec_atag 0x%04x (from paddr 0x%08x)\n", way, ptec_atag, atag_paddr);
+
+#if 1
+	find_entry_in_ring_buffer(entry_paddr, ptec_entry);
+#else
+	if (downstream_bus->read(entry_paddr, value) == bus::unmapped) {
+		printf("jupiterMMU: could not read PTEC entry at address: 0x%08x\n", entry_paddr);
+		jupiterMMU_abort();
+	}
+
+	ptec_entry = (int)value;
+#endif
+	if (debug_mmu_flag)
+		printf("read way %d ptec_entry %08x (from paddr %08x)\n", way, ptec_entry, entry_paddr);
+
+	ptec_asid = EXTRACT_BITS_FROM_INT32(ptec_atag, 0, 10);
+
+	/* Not all the VPN bits are compared due to the RTAG_MASK, so build a compare mask for convenience. */
+
+	vpn_mask = (RTAG_MASK << 7) | ((1 << 7) - 1);
+
+	ptec_vpn = (ptec_entry >> 5) & RTAG_MASK;				/* high bits from the ptec_entry */
+	ptec_vpn = (ptec_vpn << 6) | ((ptec_atag >> 10) & ((1 << 6) - 1));	/* low bits from the ptec_atag */
+
+#if 0
+	/* ptec_index is truncated, so it doesn't have all the bits necessary to calculate the vpn */
+
+	/*
+	** ptec_index = (asid << asid_shifts) ^ (vpn >> vpn_shifts) therefore: 
+	** (vpn >> vpn_shifts) = ptec_index ^ (asid << asid_shifts) also:
+	** vpn = (ptec_index ^ (asid << asid_shifts) << vpn_shifts;
+	*/
+
+	calc_vpn = (ptec_index ^ (ptec_asid << asid_shifts)) << page_shift;
+
+	if (debug_mmu_flag)
+		printf("calc_vpn:%x = (ptec_index:%x << asid_shifts:%x) << page_shifts:%x\n", calc_vpn, ptec_index, ptec_asid, asid_shifts, page_shift);
+
+	if (calc_vpn == ptec_vpn) {
+		if (debug_mmu_flag)
+			printf("Sanity check passed; calculated VPN (%x) matches PTEC VPN (%x)\n", calc_vpn, ptec_vpn);
+	} else {
+		printf("Sanity check failed; calculated VPN (%x) does not match PTEC VPN (%x)\n", calc_vpn, ptec_vpn);
+		printf("Possible bug in either sidrefcompare or trace file, or test may require PTEC checking disabled (-p option)\n");
+		jupiterMMU_abort();
+	}
+#endif
+
+	if (debug_mmu_flag)
+		printf("ptec_vpn: 0x%x, vpn_mask: 0x%x\n", ptec_vpn, vpn_mask);
+
+	ptec_ppn = EXTRACT_BITS_FROM_INT32(ptec_entry, 12, 20) >> page_shift;
+
+	ptec_read_bit       = EXTRACT_BITS_FROM_INT32(ptec_entry, 4, 1);
+	ptec_write_bit      = EXTRACT_BITS_FROM_INT32(ptec_entry, 3, 1);
+	ptec_execute_bit    = EXTRACT_BITS_FROM_INT32(ptec_entry, 2, 1);
+	ptec_supervisor_bit = EXTRACT_BITS_FROM_INT32(ptec_entry, 1, 1);
+}
+
+void jupiterMMU::Check_TLB_Value(TLB_ENTRY tlb_value)
+
+{
+	int tlb_asid, tlb_vpn, tlb_ppn, tlb_read_bit, tlb_write_bit, tlb_execute_bit, tlb_supervisor_bit;
+	int ptec_asid, ptec_vpn, vpn_mask, ptec_ppn, ptec_read_bit, ptec_write_bit, ptec_execute_bit, ptec_supervisor_bit;
+	int match_way0, match_way1;
+
+	tlb_asid           = TLB_ENTRY_ASID(tlb_value);
+	tlb_vpn            = TLB_ENTRY_VPN(tlb_value);
+	tlb_ppn            = TLB_ENTRY_PPN(tlb_value);
+	tlb_read_bit       = TLB_ENTRY_READ_BIT(tlb_value);
+	tlb_write_bit      = TLB_ENTRY_WRITE_BIT(tlb_value);
+	tlb_execute_bit    = TLB_ENTRY_EXECUTE_BIT(tlb_value);
+	tlb_supervisor_bit = TLB_ENTRY_SUPERVISOR_BIT(tlb_value);
+
+	match_way0 = match_way1 = 1;
+
+	get_PTEC_values(0, tlb_asid, tlb_vpn, ptec_asid, ptec_vpn, vpn_mask, ptec_ppn, ptec_read_bit, ptec_write_bit, ptec_execute_bit, ptec_supervisor_bit);
+
+	if ((ptec_asid != tlb_asid) || ((ptec_vpn & vpn_mask) != (tlb_vpn & vpn_mask)) || (ptec_ppn != tlb_ppn)) {
+
+		match_way0 = 0;
+
+		if (debug_mmu_flag)
+			printf("TLB does not match PTEC way 0 translation - "
+				"RTAG_MASK: 0x%x, TLB_ASID: 0x%x, TLB_VPN: 0x%x, TLB_PPN: 0x%x, WAY0_ASID: 0x%x, WAY0_VPN: 0x%x, WAY0_PPN: 0x%x\n",
+				RTAG_MASK, tlb_asid, tlb_vpn, tlb_ppn, ptec_asid, ptec_vpn, ptec_ppn);
+
+	}
+
+	if ((ptec_read_bit != tlb_read_bit) || (ptec_write_bit != tlb_write_bit) || (ptec_execute_bit != tlb_execute_bit) ||
+	    (ptec_supervisor_bit != tlb_supervisor_bit)) {
+
+		match_way0 = 0;
+
+		if (debug_mmu_flag)
+			printf("TLB does not match PTEC way 0 permissions: TLB: %d%d%d%d, PTEC way 0: %d%d%d%d\n",
+				tlb_read_bit, tlb_write_bit, tlb_execute_bit, tlb_supervisor_bit,
+				ptec_read_bit, ptec_write_bit, ptec_execute_bit, ptec_supervisor_bit);
+	}
+
+	if (debug_mmu_flag && match_way0)
+		printf("PTEC way 0 matched TLB\n");
+
+	get_PTEC_values(1, tlb_asid, tlb_vpn, ptec_asid, ptec_vpn, vpn_mask, ptec_ppn, ptec_read_bit, ptec_write_bit, ptec_execute_bit, ptec_supervisor_bit);
+
+	if ((ptec_asid != tlb_asid) || ((ptec_vpn & vpn_mask) != (tlb_vpn & vpn_mask)) || (ptec_ppn != tlb_ppn)) {
+
+		match_way1 = 0;
+
+		if (debug_mmu_flag)
+			printf("TLB does not match PTEC way 1 translation - "
+				"RTAG_MASK: 0x%x, TLB_ASID: 0x%x, TLB_VPN: 0x%x, TLB_PPN: 0x%x, WAY0_ASID: 0x%x, WAY0_VPN: 0x%x, WAY0_PPN: 0x%x\n",
+				RTAG_MASK, tlb_asid, tlb_vpn, tlb_ppn, ptec_asid, ptec_vpn, ptec_ppn);
+
+	}
+
+	if ((ptec_read_bit != tlb_read_bit) || (ptec_write_bit != tlb_write_bit) || (ptec_execute_bit != tlb_execute_bit) ||
+	    (ptec_supervisor_bit != tlb_supervisor_bit)) {
+
+		match_way1 = 0;
+
+		if (debug_mmu_flag)
+			printf("TLB does not match PTEC way 1 permissions: TLB: %d%d%d%d, PTEC way 0: %d%d%d%d\n",
+				tlb_read_bit, tlb_write_bit, tlb_execute_bit, tlb_supervisor_bit,
+				ptec_read_bit, ptec_write_bit, ptec_execute_bit, ptec_supervisor_bit);
+	}
+
+	if (debug_mmu_flag && match_way1)
+		printf("PTEC way 1 matched TLB\n");
+
+	if (match_way0 && match_way1) {
+
+		printf("TLB load matched both way 0 and way 1\n");
+		printf("Possible bug in either sidrefcompare, trace file, test code, or test may require PTEC checking disabled (-p option)\n");
+		jupiterMMU_abort();
+
+	} else if (!match_way0 && !match_way1) {
+
+		printf("TLB load did not match either PTEC way 0 or way 1\n");
+		printf("Possible bug in either sidrefcompare or trace file, or test may require PTEC checking disabled (-p option)\n");
+		jupiterMMU_abort();
+	}
+}
+
+/*************************************
+* End check PTEC check code
 *************************************/
 /*************************************
 * Start read/write TLB methods
@@ -1900,112 +2156,6 @@ bus::status jupiterMMU::TLB_write(host_int_4 address, little_int_4 data, int ins
 	return bus::unmapped;
 }
 
-/*
-** long long int jupiterMMU::reformat_PTEC_to_TLB(int tag, int entry, int index);
-**
-** Reformat the PTEC entry into TLB format so it can be easily compared against the TLB.
-*/
-
-long long int jupiterMMU::reformat_PTEC_to_TLB(int tag, int entry, int index)
-
-{
-	long long int perms, ppn, asid, vpn, tlb;
-	long long int vpn_index_bits, vpn_tag_bits, vpn_entry_bits;
-
-	perms = tag & ((1 << 5) - 1);
-	ppn   = (entry >> 12) & ((1 << 20) - 1);
-	asid  = ((long long int)tag & ((1 << 10) - 1)) << 33;
-
-	/* VPN = (7 bits from the PTEC entry (rtag)) + (6 bits from the PTEC_TAG (tag)) + (PTEC_ENTRIES_LOG2 bits from the PTEC index) */
-
-	vpn_index_bits  = (asid ^ index) & ((1 << PTEC_ENTRIES_LOG2) - 1);	/* VPN bits from the PTEC index */
-	vpn_tag_bits    = (tag >> 10) & ((1 << 6) - 1);			/* VPN bits from the PTEC tag */
-	vpn_entry_bits  = (entry >> 5) & ((1 << 7) - 1);		/* VPN bits from the PTEC entry */
-
-	vpn = (((vpn_entry_bits << 6) | vpn_tag_bits) << PTEC_ENTRIES_LOG2) | vpn_index_bits;
-
-	tlb = (vpn << 34) | (asid << 24) | (ppn << 5) | perms;
-
-	return tlb;
-}
-
-void jupiterMMU::check_PTEC(TLB_ENTRY *tlb, host_int_4 address, long long int data)
-
-{
-	int vpn, vaddr, asid, matches, tag;
-	int ptec_index, ptec_tag, ptec_atag, ptec_value, ptec_tag0, ptec_asid0, ptec_tag1, ptec_asid1;
-	int ptec_way0_tag, ptec_way1_tag, ptec_way0_entry, ptec_way1_entry;
-	long long int ptec_way0, ptec_way1;
-
-	if (debug_mmu_flag)
-		printf("jupiterMMU: check_PTEC called\n");
-
-	/* Determine the ASID of the TLB entry */
-
-	vpn = TLB_ENTRY_VPN(tlb, address);
-	vaddr = vpn << 13;
-
-	matches = select_ASID(vaddr, asid);
-
-	if (!matches) {
-		printf("No matching PTEC entry found for TLB value: %llx\n", data);
-		printf("Rerun sidrefcompare with -d flag to enable debug output\n");
-		printf("** FAIL **\n");
-		abort();
-	} else if (matches > 1) {
-		printf("%d matching PTEC entries found for TLB value: %llx\n", matches, data);
-		printf("Rerun sidrefcompare with -d flag to enable debug output\n");
-		printf("** FAIL **\n");
-		abort();
-	}
-
-	/* Load the PTEC entry which matches the TLB entry */
-
-	ptec_index = (asid ^ vpn) & ((1 << PTEC_ENTRIES_LOG2) - 1);
-
-	ptec_tag = ((int *)ATAG_BASE)[ptec_index];
-
-	ptec_way0_tag = (ptec_tag >> 16) & ((1 << 16) - 1);
-	ptec_way1_tag = ptec_tag & ((1 << 16) - 1);
-
-	ptec_way0_entry = ((int *)ENTRY_BASE)[ptec_index];
-	ptec_way1_entry = ((int *)ENTRY_BASE)[ptec_index + (1 << PTEC_ENTRIES_LOG2)];
-
-	ptec_way0 = reformat_PTEC_to_TLB(ptec_way0_tag, ptec_way0_entry, ptec_index);
-	ptec_way1 = reformat_PTEC_to_TLB(ptec_way0_tag, ptec_way0_entry, ptec_index);
-
-	matches = 0;
-
-	if (ptec_way0 == data)
-		matches++;
-
-	if (ptec_way1 == data)
-		matches++;
-
-	if (!matches) {
-		printf("TLB load does not match PTEC entry\n");
-		printf("TLB value: %llx\n", data);
-		printf("    ASID: %x, VPN: %x, PPN: %x, R: %d, W: %d, X: %d, S: %d, V: %d\n",
-			TLB_ENTRY_ASID(tlb, address), TLB_ENTRY_VPN(tlb, address), TLB_ENTRY_PPN(tlb, address),
-			TLB_ENTRY_READ_BIT(tlb, address), TLB_ENTRY_WRITE_BIT(tlb, address), TLB_ENTRY_EXECUTE_BIT(tlb, address), TLB_ENTRY_VALID_BIT(tlb, address));
-		printf("PTEC way0 value (in TLB format): %llx\n", ptec_way0);
-		printf("PTEC way1 value (in TLB format): %llx\n", ptec_way1);
-		printf("Rerun sidrefcompare with -d flag to enable debug output\n");
-		printf("** FAIL **\n");
-		abort();
-	} else {
-		printf("Both PTEC tags matched TLB entry - this is illegal\n");
-		printf("    ASID: %x, VPN: %x, PPN: %x, R: %d, W: %d, X: %d, S: %d, V: %d\n",
-			TLB_ENTRY_ASID(tlb, address), TLB_ENTRY_VPN(tlb, address), TLB_ENTRY_PPN(tlb, address),
-			TLB_ENTRY_READ_BIT(tlb, address), TLB_ENTRY_WRITE_BIT(tlb, address), TLB_ENTRY_EXECUTE_BIT(tlb, address), TLB_ENTRY_VALID_BIT(tlb, address));
-		printf("PTEC way0 value (in TLB format): %llx\n", ptec_way0);
-		printf("PTEC way1 value (in TLB format): %llx\n", ptec_way1);
-		printf("Rerun sidrefcompare with -d flag to enable debug output\n");
-		printf("** FAIL **\n");
-		abort();
-	}
-}
-
 bus::status jupiterMMU::TLB_write(host_int_4 address, little_int_8 data, int insn_flag) throw ()
 {
 	int i, index, ptec_entries_num, asid;
@@ -2013,9 +2163,7 @@ bus::status jupiterMMU::TLB_write(host_int_4 address, little_int_8 data, int ins
 
 	if (address >= TLB_ENTRIES_NUM) {
 		printf(insn_flag ? "Tried to write to invalid insn TLB entry %d" : "Tried to write to invalid data TLB entry %d", address);
-		printf("Rerun sidrefcompare with -d flag to enable debug output\n");
-		printf("** FAIL **\n");
-		abort();
+		jupiterMMU_abort();
 	}
 
 	/* If the page size is 16k, then we clear the LSB of the VPN (bit 34).
@@ -2028,12 +2176,11 @@ bus::status jupiterMMU::TLB_write(host_int_4 address, little_int_8 data, int ins
 
 	tlb[address] = data;
 
-#ifdef CHECK_PTEC
-	if (PTEC_ENABLED)
-		check_PTEC(tlb, address, (long long int)data);
+#ifdef CHECK_TLB_VALUE
+	if (PTEC_ENABLED && check_ptec_flag)
+		Check_TLB_Value(data);
 #endif
-
-	debug_TLB_entry(tlb, insn_flag, address);
+	debug_TLB_entry(insn_flag, address, data);
 
 	return bus::ok;
 }
@@ -2061,25 +2208,8 @@ bus::status jupiterMMU::TLB_write(host_int_4 address, big_int_8 data, int insn_f
 
 	if (address >= TLB_ENTRIES_NUM) {
 		printf(insn_flag ? "Tried to write to invalid insn TLB entry %d" : "Tried to write to invalid data TLB entry %d", address);
-		printf("Rerun sidrefcompare with -d flag to enable debug output\n");
-		printf("** FAIL **\n");
-		abort();
+		jupiterMMU_abort();
 	}
-
-#ifdef CHECK_TLB_INDEX
-	if (!insn_flag) {
-
-		tree_index = Get_PLRU_Entry();
-		tlb_index  = remap_tree_index_to_tlb_index[tree_index];
-
-		printf("Get_PLRU_Entry() SID loaded tlb_index %d (tree_index %d), RTL loaded tlb_index: %d (tree_index %d)\n",
-			tlb_index, tree_index, (int)address, remap_tlb_index_to_tree_index[(int)address]);
-
-		if (tlb_index != (int)address)
-			printf("**** TLB reload index mispredict\n");
-
-	}
-#endif
 
 	/* If the page size is 16k, then we clear the LSB of the VPN (bit 34).
 	   The hardware implementation does this for speed to avoid an extra gate when comparing VPNs. */
@@ -2091,12 +2221,11 @@ bus::status jupiterMMU::TLB_write(host_int_4 address, big_int_8 data, int insn_f
 
 	tlb[address] = data;
 
-#ifdef CHECK_PTEC
-	if (PTEC_ENABLED)
-		check_PTEC(tlb, address, (long long int)data);
+#ifdef CHECK_TLB_VALUE
+	if (PTEC_ENABLED && check_ptec_flag)
+		Check_TLB_Value(data);
 #endif
-
-	debug_TLB_entry(tlb, insn_flag, address);
+	debug_TLB_entry(insn_flag, address, data);
 
 	return bus::ok;
 }
@@ -2122,16 +2251,14 @@ bus::status jupiterMMU::TLB_read(host_int_4 address, little_int_8 &data, int ins
 
 	if (address >= TLB_ENTRIES_NUM) {
 		printf(insn_flag ? "Tried to read from invalid insn TLB entry %d" : "Tried to read from invalid data TLB entry %d", address);
-		printf("Rerun sidrefcompare with -d flag to enable debug output\n");
-		printf("** FAIL **\n");
-		abort();
+		jupiterMMU_abort();
 	}
 
 	tlb = insn_flag ? insn_TLB : data_TLB;
 
 	data = tlb[address];
 
-	debug_TLB_entry(tlb, insn_flag, address);
+	debug_TLB_entry(insn_flag, address, data);
 
 	return bus::ok;
 }
@@ -2157,16 +2284,14 @@ bus::status jupiterMMU::TLB_read(host_int_4 address, big_int_8 &data, int insn_f
 
 	if (address >= TLB_ENTRIES_NUM) {
 		printf(insn_flag ? "Tried to read from invalid insn TLB entry %d" : "Tried to read from invalid data TLB entry %d", address);
-		printf("Rerun sidrefcompare with -d flag to enable debug output\n");
-		printf("** FAIL **\n");
-		abort();
+		jupiterMMU_abort();
 	}
 
 	tlb = insn_flag ? insn_TLB : data_TLB;
 
 	data = tlb[address];
 
-	debug_TLB_entry(tlb, insn_flag, address);
+	debug_TLB_entry(insn_flag, address, data);
 
 	return bus::ok;
 }
