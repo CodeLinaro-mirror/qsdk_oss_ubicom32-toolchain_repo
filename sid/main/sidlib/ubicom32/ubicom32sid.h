@@ -398,6 +398,7 @@ namespace sidlib
     
     sid::bus::status set_MMU_thread_num(host_int_4 value);
     sid::bus::status set_MMU_privilege_level(host_int_4 value);
+    sid::bus::status snoop_MMU_read(host_int_4 value);
 
     sid::bus::status read_data_TLB_entry(host_int_4 index, host_int_8 &value);
     sid::bus::status write_data_TLB_entry(host_int_4 index, host_int_8 value);
@@ -435,6 +436,7 @@ namespace sidlib
     sid::bus *cpu_data_bus, *cpu_insn_bus;
     sid::bus *data_tlb_bus, *insn_tlb_bus;
     sid::bus *thread_num_bus, *privilege_level_bus;
+    sid::bus *snoop_MMU_read_bus;
 
   };
 }
