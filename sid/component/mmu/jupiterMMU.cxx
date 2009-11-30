@@ -264,7 +264,7 @@
 typedef enum {
 
 	EXPECTING_PTEC_ATAG_READ,
-	EXPECTING_PTEC_WAY0_OR_WAY1_READ,
+	EXPECTING_PTEC_ATAG_OR_WAY0_OR_WAY1_READ,
 	EXPECTING_PTEC_WAY1_READ,
 	EXPECTING_PTEC_WAY1_OR_ATAG_READ
 
@@ -1059,7 +1059,7 @@ class jupiterMMU:
 		/* Main address translation routine */
 		int protection_check(TLB_ENTRY *tlb, int index, int read_bit, int write_bit, int execute_bit);
 		int select_ASID(host_int_4 vaddr, int &asid);
-		int find_TLB_entry(TLB_ENTRY *tlb, int asid, int upper_vaddr_bits, int read_bit, int write_bit, int execute_bit, host_int_4 &paddr);
+		int find_TLB_entry(TLB_ENTRY *tlb, int asid, unsigned int upper_vaddr_bits, int read_bit, int write_bit, int execute_bit, host_int_4 &paddr);
 		bus::status translate_address(host_int_4 vaddr, host_int_4 &paddr, int read_bit, int write_bit, int execute_bit);
 		void snoop_write(host_int_4 vaddr, host_int_4 data);
 
@@ -1195,7 +1195,7 @@ int jupiterMMU::select_ASID(host_int_4 vaddr, int &asid)
 ** If the number of matches is 1, then the translated physical address is returned.
 */
 
-int jupiterMMU::find_TLB_entry(TLB_ENTRY *tlb, int asid, int vaddr, int read_bit, int write_bit, int execute_bit, host_int_4 &paddr)
+int jupiterMMU::find_TLB_entry(TLB_ENTRY *tlb, int asid, unsigned int vaddr, int read_bit, int write_bit, int execute_bit, host_int_4 &paddr)
 
 {
 	int i, matches, upper_vaddr_bits;
@@ -1843,9 +1843,9 @@ char *print_MMU_PTEC_state(MMU_PTEC_STATE mmu_ptec_state)
 			return "PTEC atag read";
 			break;
 
-		case EXPECTING_PTEC_WAY0_OR_WAY1_READ:
+		case EXPECTING_PTEC_ATAG_OR_WAY0_OR_WAY1_READ:
 
-			return "PTEC entry way0 or way 1 read";
+			return "PTEC atag or entry way0 or entry way 1 read";
 			break;
 
 		case EXPECTING_PTEC_WAY1_READ:
@@ -1879,13 +1879,14 @@ bus::status jupiterMMU::snoop_MMU_read(int address) throw()
 		if (debug_mmu_flag)
 			printf("jupiterMMU: MMU read PTEC atag at index: 0x%x\n", ptec_index);
 
-		if ((mmu_ptec_state != EXPECTING_PTEC_ATAG_READ) && (mmu_ptec_state != EXPECTING_PTEC_WAY1_OR_ATAG_READ)) {
+		if ((mmu_ptec_state != EXPECTING_PTEC_ATAG_READ) && (mmu_ptec_state != EXPECTING_PTEC_ATAG_OR_WAY0_OR_WAY1_READ) &&
+		    (mmu_ptec_state != EXPECTING_PTEC_WAY1_OR_ATAG_READ)) {
 			printf("jupiterMMU: Unexpected PTEC atag read; was expecting a %s\n", print_MMU_PTEC_state(mmu_ptec_state));
 			printf("Possible bug in either sidrefcompare or trace file, or test may require PTEC checking disabled (-p option)\n");
 			jupiterMMU_abort();
 		}
 
-		mmu_ptec_state = EXPECTING_PTEC_WAY0_OR_WAY1_READ;
+		mmu_ptec_state = EXPECTING_PTEC_ATAG_OR_WAY0_OR_WAY1_READ;
 	}
 
 	/* Check if the MMU read is an entry way 0 read */
@@ -1897,7 +1898,7 @@ bus::status jupiterMMU::snoop_MMU_read(int address) throw()
 		if (debug_mmu_flag)
 			printf("Note: MMU read PTEC entry way 0 at index: 0x%x\n", ptec_index);
 		
-		if (mmu_ptec_state != EXPECTING_PTEC_WAY0_OR_WAY1_READ) {
+		if (mmu_ptec_state != EXPECTING_PTEC_ATAG_OR_WAY0_OR_WAY1_READ) {
 			printf("jupiterMMU: Unexpected PTEC way 0 read; was expecting a %s\n", print_MMU_PTEC_state(mmu_ptec_state));
 			printf("Possible bug in either sidrefcompare or trace file, or test may require PTEC checking disabled (-p option)\n");
 			jupiterMMU_abort();
@@ -1920,7 +1921,7 @@ bus::status jupiterMMU::snoop_MMU_read(int address) throw()
 		if (debug_mmu_flag)
 			printf("Note: MMU read PTEC entry way 1 at index: 0x%x\n", ptec_index);
 
-		if ((mmu_ptec_state != EXPECTING_PTEC_WAY0_OR_WAY1_READ) && (mmu_ptec_state != EXPECTING_PTEC_WAY1_OR_ATAG_READ)) {
+		if ((mmu_ptec_state != EXPECTING_PTEC_ATAG_OR_WAY0_OR_WAY1_READ) && (mmu_ptec_state != EXPECTING_PTEC_WAY1_OR_ATAG_READ)) {
 			printf("jupiterMMU: Unexpected PTEC way 1 read; was expecting a %s\n", print_MMU_PTEC_state(mmu_ptec_state));
 			printf("Possible bug in either sidrefcompare or trace file, or test may require PTEC checking disabled (-p option)\n");
 			jupiterMMU_abort();
