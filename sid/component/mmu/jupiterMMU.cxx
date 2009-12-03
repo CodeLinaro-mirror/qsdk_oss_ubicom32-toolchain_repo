@@ -2118,13 +2118,13 @@ void jupiterMMU::Check_TLB_Value(TLB_ENTRY tlb_value)
 	if (match_way0 && match_way1) {
 
 		printf("TLB load matched both way 0 and way 1\n");
-		printf("Possible bug in either test code, sidrefcompare, trace file, or test may require PTEC checking disabled (-p option)\n");
+		printf("Possible bug in either test code, sidrefcompare, trace file, or test may require TLB value checking disabled (-t option)\n");
 		jupiterMMU_abort();
 
 	} else if (!match_way0 && !match_way1) {
 
 		printf("TLB load did not match either PTEC way 0 or way 1\n");
-		printf("Possible bug in either sidrefcompare or trace file, or test may require PTEC checking disabled (-p option)\n");
+		printf("Possible bug in either sidrefcompare or trace file, or test may require TLB value checking disabled (-t option)\n");
 		jupiterMMU_abort();
 	}
 }
