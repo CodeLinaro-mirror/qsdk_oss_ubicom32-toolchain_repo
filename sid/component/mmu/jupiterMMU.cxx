@@ -2182,7 +2182,8 @@ bus::status jupiterMMU::TLB_write(host_int_4 address, little_int_8 data, int ins
 	}
 
 #ifdef CHECK_TLB_VALUE
-	if (PTEC_ENABLED && check_ptec_flag)
+	/* If the value is zero, then it's a TLB invalidate, so don't check it. */
+	if (PTEC_ENABLED && check_ptec_flag && value)
 		Check_TLB_Value(data);
 #endif
  
@@ -2236,7 +2237,8 @@ bus::status jupiterMMU::TLB_write(host_int_4 address, big_int_8 data, int insn_f
 	}
 
 #if 1
-	if (PTEC_ENABLED && check_ptec_flag)
+	/* If the value is zero, then it's a TLB invalidate, so don't check it. */
+	if (PTEC_ENABLED && check_ptec_flag && data)
 		Check_TLB_Value(data);
 #endif
 
@@ -2274,7 +2276,8 @@ bus::status jupiterMMU::TLB_read(host_int_4 address, little_int_8 &data, int ins
 	debug_TLB_entry(insn_flag, address, data);
 
 #if 1
-	if (PTEC_ENABLED && check_ptec_flag)
+	/* If the value is zero, then it's a TLB invalidate, so don't check it. */
+	if (PTEC_ENABLED && check_ptec_flag && data)
 		Check_TLB_Value(data);
 #endif
 
@@ -2310,6 +2313,12 @@ bus::status jupiterMMU::TLB_read(host_int_4 address, big_int_8 &data, int insn_f
 	data = tlb[address];
 
 	debug_TLB_entry(insn_flag, address, data);
+
+#if 1
+	/* If the value is zero, then it's a TLB invalidate, so don't check it. */
+	if (PTEC_ENABLED && check_ptec_flag && data)
+		Check_TLB_Value(data);
+#endif
 
 	return bus::ok;
 }
