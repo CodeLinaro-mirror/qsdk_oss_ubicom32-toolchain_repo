@@ -3014,6 +3014,374 @@ ubicom32v3_erase_flash (char *args, int from_tty)
   return;
 }
 
+static bfd *usercore_obfd = NULL;
+static char *usercore_note_data = NULL;
+static int usercore_note_size = 0;
+static char usercore_filename[100];
+static struct cleanup *usercore_old_chain;
+static asection *usercore_note_sec = NULL;
+
+struct mem_info {
+  CORE_ADDR start;
+  CORE_ADDR length;
+  asection *mem_sec;
+};
+
+static struct mem_info *m_info = NULL;
+static int current_mem_info_index = 0;
+static int max_mem_info = 0;
+
+static void
+create_user_coredump (char *args, int from_tty)
+{
+  char *arg;
+  char **argv;
+  int argcnt, i;
+  CORE_ADDR arg_start_addr = 0;
+  CORE_ADDR arg_end_addr = 0;
+  CORE_ADDR core_name = 0;
+  CORE_ADDR length = 0;
+  const struct bfd_arch_info *bfdarch = gdbarch_bfd_arch_info(current_gdbarch);
+
+  char filename[100];
+  char buffer[80];		/* Program name */
+  char buffer1[80];		/* Program args */
+  char psinfo[124];		/* PS info structure. */
+  int current_eflags = elf_elfheader(exec_bfd)->e_flags;
+
+  /*
+   * We want the core to be fdpic.
+   */
+  current_eflags |= 0x40000000;
+
+  printf("Current e-flags = 0x%08x\n", current_eflags);
+
+  if (args == NULL)
+    error (_("Usage: create-user-coredump Name srart_args end_args\n"));
+
+  dont_repeat ();
+
+  argv = buildargv (args);
+  make_cleanup_freeargv (argv);
+
+  if (argv == NULL)
+    nomem (0);
+
+  /*
+   * Find how many arguments were passed to us.
+   */
+  for (arg = argv[0], argcnt = 0; arg != NULL; arg = argv[++argcnt])
+    {
+    }
+
+  if (argcnt != 3)
+    error ("Usage: create-user-coredump Name srart_args end_args\n");
+
+  for (arg = argv[0], argcnt = 0; arg != NULL; arg = argv[++argcnt])
+    {
+      /* Process the argument. */
+      if (argcnt == 0)
+	{
+	  /* The first argument is the name of the file. This is 16 byte array in the core. */
+	  core_name = parse_and_eval_address (arg);
+	  
+	  /* Read 16 bytes from the core info buffer. */
+	  if(target_read_memory(core_name, (gdb_byte *)buffer, 16)) {
+	    error("Target read bombed\n");
+	  }
+
+	  sprintf(usercore_filename, "%s%d", buffer, getpid());
+	}
+      else if (argcnt == 1)
+	{
+	  /* The second argument is start of the argument list. */
+	  arg_start_addr = parse_and_eval_address (arg);
+	}
+      else if (argcnt == 2)
+	{
+	  /* The third argument is end of the argument list. */
+	  arg_end_addr = parse_and_eval_address (arg);
+	  length = arg_end_addr - arg_start_addr;
+
+	  if (length > 80) {
+	    length = 80;
+	  }
+
+	  /*
+	   * Read the args into the buffer.
+	   */
+	  if(target_read_memory(arg_start_addr, (gdb_byte *)buffer1, length)) {
+	    error("Target read bombed\n");
+	  }
+
+	  for (i = 0; i < length; i++)
+	    if (buffer1[i] == 0)
+	      buffer1[i] = ' ';
+	  if (length == 80) {
+	    buffer1[79] = 0;
+	  } else {
+	    buffer1[length] = 0;
+	  }
+	}
+    }
+  /* Open the output file.  */
+  usercore_obfd = bfd_openw (usercore_filename, gnutarget);
+  if (!usercore_obfd)
+    error (_("Failed to open '%s' for output."), usercore_filename);
+
+  /* Need a cleanup that will close the file (FIXME: delete it?).  */
+  //usercore_old_chain = make_cleanup_bfd_close (usercore_obfd);
+
+  bfd_set_format (usercore_obfd, bfd_core);
+  bfd_set_arch_mach (usercore_obfd, bfdarch->arch, bfdarch->mach);
+
+  elf_elfheader(usercore_obfd)->e_flags = current_eflags;
+
+  /*
+   * Create the psinfo buffer. Psinfo is 128 bytes long. The f_name is at offset 28
+   * args is at offset 44.
+   */
+  memset(psinfo, 0, 124);
+  memcpy(&psinfo[28], buffer, 16);
+  memcpy(&psinfo[44], buffer1, 80);
+
+  /* Write the note into the note buffer. */
+  usercore_note_data = elfcore_write_note(usercore_obfd, usercore_note_data, &usercore_note_size, "CORE", NT_PRPSINFO, psinfo, 124);
+
+  printf("Creating core file %s for %s args %s\n", usercore_filename, buffer, buffer1);
+}
+
+/*
+ * Functiont to close and write out an open core file.
+ *    Arguments: None
+ */
+static void
+close_user_coredump (char *args, int from_tty)
+{
+  int i;
+  char *buffer;
+
+  /* Record phdrs for section-to-segment mapping.  */
+  bfd_map_over_sections (usercore_obfd, make_output_phdrs, NULL);
+
+  if (usercore_note_data != NULL && usercore_note_size != 0) {
+    /*
+     * Before we do anything get the note section established and put away into to core and zero its pointers.
+     */
+    if (!bfd_set_section_contents (usercore_obfd, usercore_note_sec, usercore_note_data, 0, usercore_note_size))
+      warning (_("writing note section (%s)"), bfd_errmsg (bfd_get_error ()));
+    
+    usercore_note_data = NULL;
+    usercore_note_size = 0;
+  }
+
+  /* malloc a 1 Meg buffer to move the data through */
+  buffer = malloc(0x100000);
+
+  for (i=0; i< current_mem_info_index; i++) {
+    CORE_ADDR start_ptr = m_info[i].start;
+    int length = m_info[i].length;
+    int offset = 0;
+    int transfer_length = 0x100000;
+    while (length) {
+      if (transfer_length > length) {
+	transfer_length = length;
+      }
+
+      /*
+       * Read in the data.
+       */
+      if(target_read_memory(start_ptr, (gdb_byte *)buffer, transfer_length)) {
+	error("Target read bombed\n");
+      }
+
+      /* write out the data. */
+      if (!bfd_set_section_contents (usercore_obfd, m_info[i].mem_sec, buffer, offset, transfer_length))
+	warning (_("writing memory section (%s)"), bfd_errmsg (bfd_get_error ()));
+      
+      offset += transfer_length;
+      start_ptr += transfer_length;
+      length -= transfer_length;
+    }
+  }
+  free(buffer);
+
+  usercore_old_chain = make_cleanup_bfd_close (usercore_obfd); 
+  usercore_obfd = NULL;
+  do_cleanups (usercore_old_chain);
+}
+
+/*
+ * Functiont to add memory information to core file.
+ *    Arguments: start_ptr, length
+ */
+static void
+user_coredump_add_mem (char *args, int from_tty)
+{
+  char *arg;
+  char **argv;
+  int argcnt, i;
+  CORE_ADDR start_ptr = 0;
+  CORE_ADDR length = 0;
+  struct mem_info *minfo;
+
+  asection *mem_sec = NULL;
+  char *buffer;
+  int buffer_size = 0x100000;
+  int transfer_length = 0x100000;
+  int offset = 0;
+  flagword flags = SEC_ALLOC | SEC_HAS_CONTENTS | SEC_READONLY;
+
+  if (args == NULL)
+    error (_("Usage: user-coredump-add-mem start_ptr length\n"));
+
+  dont_repeat ();
+
+  argv = buildargv (args);
+  make_cleanup_freeargv (argv);
+
+  if (argv == NULL)
+    nomem (0);
+
+  /*
+   * Find how many arguments were passed to us.
+   */
+  for (arg = argv[0], argcnt = 0; arg != NULL; arg = argv[++argcnt])
+    {
+    }
+
+  if (argcnt != 2)
+    error (_("Usage: user-coredump-add-mem start_ptr length\n"));
+
+  start_ptr = parse_and_eval_address (argv[0]);
+  length = parse_and_eval_address (argv[1]);
+
+  if (m_info == NULL) {
+    /* Create the note section.  */
+    if (usercore_note_data != NULL && usercore_note_size != 0)
+      {
+	usercore_note_sec = bfd_make_section_anyway_with_flags (usercore_obfd, "note0",
+								SEC_HAS_CONTENTS
+								| SEC_READONLY
+								| SEC_ALLOC);
+	if (usercore_note_sec == NULL)
+	  error (_("Failed to create 'note' section for corefile: %s"),
+		 bfd_errmsg (bfd_get_error ()));
+	
+	bfd_set_section_vma (usercore_obfd, usercore_note_sec, 0);
+	bfd_set_section_alignment (usercore_obfd, usercore_note_sec, 0);
+	bfd_set_section_size (usercore_obfd, usercore_note_sec, usercore_note_size);
+      }
+
+    /*
+     * Allocate 100 m_info entries, set the max and set the index to zero.
+     */
+    m_info = malloc(sizeof(struct mem_info)*200);
+    max_mem_info = 200;
+    current_mem_info_index = 0;
+  } else if (current_mem_info_index == max_mem_info) {
+    /*
+     * We have used up all allocations. Need to realloc another 100 entries.
+     */
+    max_mem_info += 100;
+    m_info = realloc(m_info, sizeof(struct mem_info) * max_mem_info);
+  }
+
+  /*
+   * Grab an entry.
+   */
+  minfo = &m_info[current_mem_info_index++];
+  minfo->start = start_ptr;
+  minfo->length = length;
+  mem_sec = bfd_make_section_anyway_with_flags (usercore_obfd, "load", flags);
+  if (mem_sec == NULL)
+    {
+      warning (_("Couldn't make core segment: %s"),
+	       bfd_errmsg (bfd_get_error ()));
+      return ;
+    }
+  
+  bfd_set_section_size (usercore_obfd, mem_sec, length);
+  bfd_set_section_vma (usercore_obfd, mem_sec, start_ptr);
+  bfd_section_lma (usercore_obfd, mem_sec) = 0; /* ??? bfd_set_section_lma?  */
+
+  minfo->mem_sec = mem_sec;
+}
+ 
+
+/*
+ * Functiont to add register information to core file.
+ *    Arguments: pid_ptr, pt_regs_ptr, loadmap_ptr, sizeof_pt_regs.
+ */
+static void
+user_coredump_add_reg (char *args, int from_tty)
+{
+  char *arg;
+  char **argv;
+  int argcnt, i;
+  CORE_ADDR pid_ptr = 0;
+  CORE_ADDR pt_regs_ptr = 0;
+  CORE_ADDR loadmap_ptr = 0;
+  CORE_ADDR pt_reg_size = 0;
+
+  char pr_status[252];
+
+  if (args == NULL)
+    error (_("Usage: user-coredump-add-reg pid_ptr pt_regs_ptr loadmap_ptr sizeof pt_regs\n"));
+
+  dont_repeat ();
+
+  argv = buildargv (args);
+  make_cleanup_freeargv (argv);
+
+  if (argv == NULL)
+    nomem (0);
+
+  /*
+   * Find how many arguments were passed to us.
+   */
+  for (arg = argv[0], argcnt = 0; arg != NULL; arg = argv[++argcnt])
+    {
+    }
+
+  if (argcnt != 4)
+    error (_("Usage: user-coredump-add-reg pid_ptr pt_regs_ptr loadmap_ptr sizeof pt_regs\n"));
+
+  /*
+   * The register info is a 252 byte structure. cursig is at offset 12. We don't care. PID is at offset 24.
+   * pt_regs is at offset 72. Loadmap is right after pt_regs.
+   */
+
+  pid_ptr = parse_and_eval_address (argv[0]);
+  pt_regs_ptr = parse_and_eval_address (argv[1]);
+  loadmap_ptr = parse_and_eval_address (argv[2]);
+  pt_reg_size = parse_and_eval_address (argv[3]);
+
+  memset(pr_status, 0, 252);
+
+  /*
+   * Copy pid information.
+   */
+  if(target_read_memory(pid_ptr, (gdb_byte *)&pr_status[24], 4)) {
+    error("Target read bombed\n");
+  }
+
+  if(target_read_memory(pt_regs_ptr, (gdb_byte *)&pr_status[72], pt_reg_size)) {
+    error("Target read bombed\n");
+  }
+
+  if(target_read_memory(loadmap_ptr, (gdb_byte *)&pr_status[72 + pt_reg_size], 8)) {
+    error("Target read bombed\n");
+  }
+
+  /*
+   * Add it to the notes section.
+   */
+  usercore_note_data = elfcore_write_note(usercore_obfd, usercore_note_data, &usercore_note_size, "CORE", NT_PRSTATUS, pr_status, 252);
+
+  printf("Added data from pid 0x%08lx pt_regs 0x%08lx lmap 0x%08lx reg size %d\n", pid_ptr, pt_regs_ptr, loadmap_ptr, pt_reg_size);
+}
+
 /* ubicom32v3_add_module_file.  */
 static void
 ubicom32v3_add_module_file (char *args, int from_tty)
@@ -4046,6 +4414,14 @@ _initialize_ubicom32v3 (void)
 	   "Used to load symbols from a loadable module.");
   add_com ("erase-flash", class_obscure, ubicom32v3_erase_flash,
 	   "Used to erase flash. Usage erase-flash start_addr length");
+  add_com ("create-user-coredump", class_obscure, create_user_coredump,
+	   "Start of creation of a user core dump. Usage: create-user-coredump Name srart_args end_args");
+  add_com ("user-coredump-add-mem", class_obscure, user_coredump_add_mem,
+	   "Adding memory information to user coredumps. Usage: user-coredump-add-mem: start_ptr length\n");
+  add_com ("user-coredump-add-reg", class_obscure, user_coredump_add_reg,
+	   "Adding register information to user coredumps. Usage: user-coredump-add-reg: pid_ptr pt_regs_ptr loadmap_ptr sizeof pt_regs");
+  add_com ("close-user-coredump", class_obscure, close_user_coredump,
+	   "Close and write out an open user coredump. Usage: close-user-coredump\n");
   add_com ("ubicom32v3coredump", class_obscure, ubicom32v3_core_dump,
 	   "Used to create a core dump of the machine state.\n\
 Usage:\n\
