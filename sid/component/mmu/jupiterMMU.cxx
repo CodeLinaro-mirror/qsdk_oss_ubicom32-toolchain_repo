@@ -1091,8 +1091,8 @@ jupiterMMU::jupiterMMU()
 	/* Reset registers values current as of 10/8/2009 - TM */
 
 	memset(this->MMU_register, 0, MMU_REGISTERS_NUM * sizeof(host_int_4));
-	MMU_register[CONFIG]    = 0x000000f3;
-	MMU_register[PTEC_CFG0] = 0x00005000;
+	MMU_register[CONFIG]    = 0x00000f03;
+	MMU_register[PTEC_CFG0] = 0x00050000;
 
 	mmu_ptec_state = EXPECTING_PTEC_ATAG_READ;
 
