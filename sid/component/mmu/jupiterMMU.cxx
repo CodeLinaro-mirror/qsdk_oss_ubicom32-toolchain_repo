@@ -9,7 +9,7 @@
 ** This code was originally derived from the armRemap.cxx file, but has been
 ** extensively modified.
 **
-** The MMU has six buses:
+** The MMU has seven buses:
 **
 ** data-access-port		(used by the CPU for data access)
 ** insn-access-port		(used by the CPU for instruction access)
@@ -42,19 +42,27 @@
 **    immediately after a branch which is taken) affect the state of the
 **    pseudo-LRU algorithm.
 **
-**    Therefore, the TLB replacement policy cannot be properly implemented
-**    unless the trace file provides a complete list of addresses which are
-**    translated by the TLB in the correct order.
-**    MMU implemention.
+**    The TLB accesses are contained in a separate trace file and 
+**    there is a separate utility (rpcheck) which implements the TLB 
+**    replacement policy and runs in lockstep with the trace file.
 **
-**    Currently, this problem is worked around by relying on the trace file
-**    to provide the TLB reload information.
+**    Therefore, the TLB replacement policy is not implemented in this file.
 **
 ** 2) Hardware TLB miss handler and PTEC
 **
-**    Again, the TLB reload information is supplied by the RTL trace file
-**    so it is not necessary to simulate the hardware TLB miss handler
-**    or the PTEC.
+**    This file does not implement the TLB miss handler, but it does check
+**    the behavior of the hardware MMU.
+**
+**    Specifically, we monitor:
+**
+**    1) The "MMU Read" lines in the trace file to see which OCM memory
+**       locations are accessed by the MMU, and
+**
+**    2) The "TLB Update" lines in the trace files to see which values
+**       are loaded into the TLB entries. The values which are loaded into
+**       each TLB entry are checked by checking the PTEC way 0 and way 1
+**       entries which were accessed to verify the TLB value was generated
+**       correctly.
 **
 ** 3) MMU exception queue
 **
@@ -85,9 +93,6 @@
 ** VPN   = Virtual Page Number
 */
 
-/* TLB value checking is currently disabled because VPN calculation is not correct
-#define CHECK_TLB_VALUE
-
 /* General configuration macros */
 #define TRANSLATED_ADDRESS(x)		(x < 0xb0000000)
 #define MMU_REGISTER_START_ADDRESS	0xb9000e00
@@ -112,16 +117,6 @@
 
 /*************************************
 * End MMU configuration macros 
-*************************************/
-/*************************************
-* Start pseudo-LRU configuration macros 
-*************************************/
-
-#define TREE_NODES_NUM	((TLB_ENTRIES_NUM * 2) - 1)
-#define LAST_NODE_NUM	(TREE_NODES_NUM - 1)
-
-/*************************************
-* End pseudo-LRU configuration macros 
 *************************************/
 /*************************************
 * Start TLB entry macros 
@@ -1371,10 +1366,10 @@ void jupiterMMU::snoop_write(host_int_4 vaddr, host_int_4 data)
 
 			case INSERTW1:
 
-				/* If the CPU writes to INSERTW1, it is loading TLB entries manually, so disable PTEC checking. */
+				/* If the CPU writes to INSERTW1, it is loading TLB entries manually, so disable TLB value checking. */
 
 				if (check_ptec_flag) {
-					printf("jupiterMMU: write to INSERTW1 detected; automatically disabling PTEC checking\n");
+					printf("jupiterMMU: write to INSERTW1 detected; automatically disabling TLB value checking\n");
 					check_ptec_flag = 0;
 				}
 
@@ -1779,6 +1774,11 @@ void jupiterMMU::add_entry_to_ring_buffer(int paddr)
 	MMU_read_buffer_index = (++MMU_read_buffer_index) & (MMU_READ_BUFFER_ENTRIES - 1);
 }
 
+/*
+** Given a paddr, this routine searches through the ring buffer of previously processed "MMU Read" lines, and returns the value which
+** was previously read by the MMU from this paddr.
+*/
+
 int jupiterMMU::find_entry_in_ring_buffer(int paddr, int &value)
 {
 	int i, temp_index;
@@ -1815,7 +1815,8 @@ int jupiterMMU::find_entry_in_ring_buffer(int paddr, int &value)
 	}
 
 	if (debug_mmu_flag)
-		printf("    Note: PTEC address (0x%08x) was never read by hardware MMU (does not match previous %d MMU Reads in trace file)\n", paddr, MMU_READ_BUFFER_ENTRIES);
+		printf("    Note: PTEC address (0x%08x) was never read by hardware MMU (does not match previous %d MMU Reads in trace file)\n",
+			paddr, MMU_READ_BUFFER_ENTRIES);
 
 	return 0;
 }
@@ -1835,6 +1836,10 @@ int jupiterMMU::find_entry_in_ring_buffer(int paddr, int &value)
 **
 ** o It keeps track of the current PTEC index accesse by the MMU for later use by other routines.
 **/
+
+/*
+** Print the current state of the MMU state machine.
+*/
 
 char *print_MMU_PTEC_state(MMU_PTEC_STATE mmu_ptec_state)
 
@@ -1862,6 +1867,11 @@ char *print_MMU_PTEC_state(MMU_PTEC_STATE mmu_ptec_state)
 			break;
 	}
 }
+
+/*
+** When an "MMU Read" line is processed in sidrefcompare, this function is called. It decodes the access
+** (determines whether it's an atag, way 0, or way 1 access) and advances the state machine which tracks the MMU state.
+**/
 
 bus::status jupiterMMU::snoop_MMU_read(int address) throw()
 {
@@ -1939,6 +1949,10 @@ bus::status jupiterMMU::snoop_MMU_read(int address) throw()
 	}
 }
 
+/*
+** Given a way, ASID, and VPN, this routine reads the PTEC and returns the attributes of the PTEC entry.
+*/
+
 int jupiterMMU::get_PTEC_values(int way, int asid, int vpn, int &ptec_asid, int &ptec_vpn, int &vpn_mask, int &ptec_ppn,
 				 int &ptec_read_bit, int &ptec_write_bit, int &ptec_execute_bit, int &ptec_supervisor_bit)
 
@@ -1954,6 +1968,12 @@ int jupiterMMU::get_PTEC_values(int way, int asid, int vpn, int &ptec_asid, int 
 
 	if (debug_mmu_flag)
 		printf("Checking way %d...\n", way);
+
+	/*
+	** This section of code calculates the PTEC index from the ASID and VPN and checks it against the previous MMU accesses.
+	** Sometimes this check fails because the TLB Update occurs late, and the MMU Read for the next TLB Update has already occured.
+	** Therfore, we only print a note when this check fails instead of aborting.
+	*/
 
 	/* For 16k page mode, the VPN needs to be shifted right one because the LSB is always zero. */
 
@@ -1973,6 +1993,10 @@ int jupiterMMU::get_PTEC_values(int way, int asid, int vpn, int &ptec_asid, int 
 		printf("    Note: Calculated PTEC index (0x%x) does not match last empirically observed PTEC index (0x%x)\n", ptec_index, last_ptec_index);
 		printf("          This may be caused by a delayed TLB Update and is probably harmless\n");
 	}
+
+	/* 
+	** This section of code reads the PTEC atag and entry bits for the specified way.
+	*/
 
 	atag_paddr = ATAG_BASE + (ptec_index << 2);
 
@@ -1996,6 +2020,10 @@ int jupiterMMU::get_PTEC_values(int way, int asid, int vpn, int &ptec_asid, int 
 	if (!find_entry_in_ring_buffer(entry_paddr, ptec_entry))
 		return 0;
 
+	/*
+	** This section of code actually extracts all the attributes from the previously-read PTEC values.
+	*/
+
 	ptec_asid = EXTRACT_BITS_FROM_INT32(ptec_atag, 0, 10);
 
 	/* Not all the VPN bits are compared due to the RTAG_MASK, so build a compare mask for convenience. */
@@ -2008,17 +2036,23 @@ int jupiterMMU::get_PTEC_values(int way, int asid, int vpn, int &ptec_asid, int 
 	vpn_atag_bits  = ((ptec_atag >> 10) & ((1 << 6) - 1)) << PTEC_ENTRIES_LOG2;	/* low bits from the ptec_atag */
 	vpn_index_bits = (ptec_index ^ (ptec_asid << asid_shifts)) << page_shift;
 
-	/* Remove the LSB in 16k page mode */
+	/* In 16k page mode, the VPN is shifted right one bit before building the tag and rtag (because the LSB is always zero).
+	   Therefore, when we rebuild the VPN from the tag and rtag in 16k page mode, the VPN needs to be shifted left one bit. */
 
 	if (PAGE_MASK == 3) {
 		vpn_entry_bits <<= 1;
 		vpn_atag_bits  <<= 1;
 	}
 
+	/* Build the final VPN from the partial bits from the entry, atag, and PTEC index bits */
+
 	ptec_vpn = vpn_entry_bits | vpn_atag_bits | vpn_index_bits;
 
+	/* Extract all the other attributes from the PTEC. */
+
 	if (debug_mmu_flag)
-		printf("    ptec_vpn:0x%x = vpn_entry_bits:0x%x | vpn_atag_bits:0x%x | vpn_index_bits:0x%x\n", ptec_vpn, vpn_entry_bits, vpn_atag_bits, vpn_index_bits);
+		printf("    ptec_vpn:0x%x = vpn_entry_bits:0x%x | vpn_atag_bits:0x%x | vpn_index_bits:0x%x\n",
+			ptec_vpn, vpn_entry_bits, vpn_atag_bits, vpn_index_bits);
 
 	ptec_ppn = EXTRACT_BITS_FROM_INT32(ptec_entry, 12, 20) >> page_shift;
 
@@ -2029,6 +2063,10 @@ int jupiterMMU::get_PTEC_values(int way, int asid, int vpn, int &ptec_asid, int 
 
 	return 1;
 }
+
+/*
+** When a value is loaded into a TLB entry, this routine is called to check the value against the PTEC.
+*/
 
 void jupiterMMU::Check_TLB_Value(TLB_ENTRY tlb_value)
 
@@ -2047,7 +2085,8 @@ void jupiterMMU::Check_TLB_Value(TLB_ENTRY tlb_value)
 
 	match_way0 = match_way1 = 1;
 
-	read_flag = get_PTEC_values(0, tlb_asid, tlb_vpn, ptec_asid, ptec_vpn, vpn_mask, ptec_ppn, ptec_read_bit, ptec_write_bit, ptec_execute_bit, ptec_supervisor_bit);
+	read_flag = get_PTEC_values(0, tlb_asid, tlb_vpn, ptec_asid, ptec_vpn, vpn_mask, ptec_ppn, ptec_read_bit, ptec_write_bit,
+				    ptec_execute_bit, ptec_supervisor_bit);
 
 	if (read_flag) {
 
@@ -2081,7 +2120,8 @@ void jupiterMMU::Check_TLB_Value(TLB_ENTRY tlb_value)
 	if (debug_mmu_flag && match_way0)
 		printf("    TLB load matched PTEC way 0\n");
 
-	read_flag = get_PTEC_values(1, tlb_asid, tlb_vpn, ptec_asid, ptec_vpn, vpn_mask, ptec_ppn, ptec_read_bit, ptec_write_bit, ptec_execute_bit, ptec_supervisor_bit);
+	read_flag = get_PTEC_values(1, tlb_asid, tlb_vpn, ptec_asid, ptec_vpn, vpn_mask, ptec_ppn, ptec_read_bit, ptec_write_bit,
+				    ptec_execute_bit, ptec_supervisor_bit);
 
 	if (read_flag) {
 
@@ -2181,11 +2221,10 @@ bus::status jupiterMMU::TLB_write(host_int_4 address, little_int_8 data, int ins
 		debug_TLB_entry(insn_flag, address, tlb[address]);
 	}
 
-#ifdef CHECK_TLB_VALUE
 	/* If the value is zero, then it's a TLB invalidate, so don't check it. */
-	if (PTEC_ENABLED && check_ptec_flag && value)
+
+	if (PTEC_ENABLED && check_ptec_flag && data)
 		Check_TLB_Value(data);
-#endif
  
 	return bus::ok;
 }
@@ -2236,11 +2275,10 @@ bus::status jupiterMMU::TLB_write(host_int_4 address, big_int_8 data, int insn_f
 		debug_TLB_entry(insn_flag, address, tlb[address]);
 	}
 
-#if 1
 	/* If the value is zero, then it's a TLB invalidate, so don't check it. */
+
 	if (PTEC_ENABLED && check_ptec_flag && data)
 		Check_TLB_Value(data);
-#endif
 
 	return bus::ok;
 }
@@ -2275,11 +2313,10 @@ bus::status jupiterMMU::TLB_read(host_int_4 address, little_int_8 &data, int ins
 
 	debug_TLB_entry(insn_flag, address, data);
 
-#if 1
 	/* If the value is zero, then it's a TLB invalidate, so don't check it. */
+
 	if (PTEC_ENABLED && check_ptec_flag && data)
 		Check_TLB_Value(data);
-#endif
 
 	return bus::ok;
 }
@@ -2314,11 +2351,10 @@ bus::status jupiterMMU::TLB_read(host_int_4 address, big_int_8 &data, int insn_f
 
 	debug_TLB_entry(insn_flag, address, data);
 
-#if 1
 	/* If the value is zero, then it's a TLB invalidate, so don't check it. */
+
 	if (PTEC_ENABLED && check_ptec_flag && data)
 		Check_TLB_Value(data);
-#endif
 
 	return bus::ok;
 }
