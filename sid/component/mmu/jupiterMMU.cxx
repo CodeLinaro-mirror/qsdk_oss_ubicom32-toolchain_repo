@@ -56,13 +56,14 @@
 **    Specifically, we monitor:
 **
 **    1) The "MMU Read" lines in the trace file to see which OCM memory
-**       locations are accessed by the MMU, and
+**       locations are accessed by the MMU. The info from these lines is
+**       stored in a TLB preload buffer.
 **
 **    2) The "TLB Update" lines in the trace files to see which values
 **       are loaded into the TLB entries. The values which are loaded into
-**       each TLB entry are checked by checking the PTEC way 0 and way 1
-**       entries which were accessed to verify the TLB value was generated
-**       correctly.
+**       each TLB entry are checked by calculating the attributes of the
+**       PTEC way 0 and way 1 entries and ensuring the TLB attributes matches
+**       one of the two entries.
 **
 ** 3) MMU exception queue
 **
@@ -78,7 +79,23 @@
 **
 ** Basically, we assume there is never a TLB miss because the RTL trace file
 ** should have information to preload the TLB entry before the instruction
-** which uses the TLB entry is executed.
+** which uses the TLB entry is executed. If a TLB miss does actually occur,
+** this is treated as an error and an error message is printed and abort()
+** is called.
+**
+** NOTE NOTE NOTE NOTE NOTE NOTE NOTE NOTE NOTE NOTE NOTE NOTE NOTE NOTE NOTE
+**
+** The primary purpose of this code is twofold:
+**
+** 1) Implement the hardware MMU algorithms in a straightforward and
+**    easily-debuggable format
+** 
+** 2) Provide a large amount of useful debugging information (when enabled)
+**    to facilitate debugging of hardware features
+**
+** Therefore this code is NOT designed for speed.
+**
+** NOTE NOTE NOTE NOTE NOTE NOTE NOTE NOTE NOTE NOTE NOTE NOTE NOTE NOTE NOTE
 **
 ** Common abbreviations used in this file:
 **
@@ -114,6 +131,8 @@
 
 #define PAGE_MASK			(MMU_register[0] & 3)
 #define RTAG_MASK			(MMU_register[4 >> 2] & ((1 << 7) - 1))
+
+#define IS_OCM_ADDRESS(x) ((x >= 0xbffc0000) && (x < 0xc0000000))
 
 /*************************************
 * End MMU configuration macros 
@@ -1364,6 +1383,24 @@ void jupiterMMU::snoop_write(host_int_4 vaddr, host_int_4 data)
 
 		switch (offset) {
 
+			case PTEC_CFG0:
+	
+				printf("jupiterMMU: ATAG_BASE set to value 0x%x\n", ATAG_BASE);
+
+				if (!IS_OCM_ADDRESS(ATAG_BASE)) 
+					printf("jupiterMMU: Warning - ATAG_BASE is set outside of OCM\n");
+
+				break;
+
+			case PTEC_CFG1:
+	
+				printf("jupiterMMU: ENTRY_BASE set to value 0x%x\n", ENTRY_BASE);
+
+				if (!IS_OCM_ADDRESS(ENTRY_BASE))
+					printf("jupiterMMU: Warning - ENTRY_BASE is set outside of OCM\n");
+
+				break;
+
 			case INSERTW1:
 
 				/* If the CPU writes to INSERTW1, it is loading TLB entries manually, so disable TLB value checking. */
@@ -2001,7 +2038,7 @@ int jupiterMMU::get_PTEC_values(int way, int asid, int vpn, int &ptec_asid, int 
 	atag_paddr = ATAG_BASE + (ptec_index << 2);
 
 	if (debug_mmu_flag)
-		printf("    Reading PTEC ATAG from paddr 0x%08x\n", way, atag_paddr);
+		printf("    Reading PTEC ATAG from paddr 0x%08x (ATAG_BASE:0x%x, ptec_index:0x%x)\n", atag_paddr, ATAG_BASE, ptec_index);
 
 	if (!find_entry_in_ring_buffer(atag_paddr, ptec_atag))
 		return 0;
@@ -2015,7 +2052,7 @@ int jupiterMMU::get_PTEC_values(int way, int asid, int vpn, int &ptec_asid, int 
 		ptec_atag = EXTRACT_BITS_FROM_INT32(ptec_atag, 16, 16);
 
 	if (debug_mmu_flag)
-		printf("    Reading PTEC way %d from paddr %08x\n", way, entry_paddr);
+		printf("    Reading PTEC way %d from paddr %08x (ENTRY_BASE:0x%x, ptec_index:0x%x)\n", way, entry_paddr, ENTRY_BASE, ptec_index);
 
 	if (!find_entry_in_ring_buffer(entry_paddr, ptec_entry))
 		return 0;
