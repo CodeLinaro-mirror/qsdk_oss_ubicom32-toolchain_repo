@@ -4499,6 +4499,31 @@ ubicom32bf_cpu::add_and_saturate(SI upper, SI s1, SI s2, SI src3)
 }
 
 void
+ubicom32bf_cpu::side_effect (USI d_field)
+{
+  USI address_mode = (d_field >> 8) & 0x7;
+  if (address_mode == 2) {
+    /*
+     * post/pre increment mode. Need to record which address register and how much is the increment.
+     */
+    USI areg_index = (d_field >> 5) & 0x7;
+    SI increment = (d_field & 0xf);
+    if (increment >> 3) {
+      /*
+       * Negative increment.
+       */
+      increment |= 0xfffffff0;
+    }
+
+    /*
+     * Scale the increment.
+     */
+    increment *= 4;
+    this->hardware.h_ar_inc[areg_index] = increment;
+    this->hardware.h_ar_inc_flag = 1;
+  }
+}
+void
 ubicom32bf_cpu::finish_multiply ()
 {
   HI rounded_hi = get_h_mac_hi ();

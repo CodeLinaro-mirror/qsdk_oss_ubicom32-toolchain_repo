@@ -3330,13 +3330,15 @@
 ;     ()
 ;)
 ;               (c-call VOID "flush" d-4))
+;               (nop))
+
 (dni (flush)
      ("flush d")
      ((MACH ubicom32_ver5))
      ("flush ${d-4}")
      (+ OP_X0 OPX0_FLUSH d-4 (f-s1 0))
      (sequence ()
-               (nop))
+               (c-call VOID "side_effect" x-d))
      ()
 )
 
@@ -3346,7 +3348,7 @@
      ("sync ${d-4}")
      (+ OP_X0 OPX0_SYNC d-4 (f-s1 0))
      (sequence ()
-               (nop))
+               (c-call VOID "side_effect" x-d))
      ()
 )
 
@@ -3356,7 +3358,7 @@
      ("prefetch ${d-4}")
      (+ OP_X0 OPX0_PREFETCH d-4 (f-s1 0))
      (sequence ()
-               (nop))
+               (c-call VOID "side_effect" x-d))
      ()
 )
 

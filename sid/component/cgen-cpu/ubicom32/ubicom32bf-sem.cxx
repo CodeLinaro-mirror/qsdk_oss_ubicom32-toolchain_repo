@@ -24785,14 +24785,14 @@ current_cpu->SETMEMSI (pc, tmp_Atmp, TRUNCSISI (opval));
 sem_status
 ubicom32_sem_prefetch_d_direct (ubicom32bf_cpu* current_cpu, ubicom32_scache* sem)
 {
-#define FLD(f) abuf->fields.fmt_empty.f
+#define FLD(f) abuf->fields.sfmt_prefetch_d_direct.f
   sem_status status = SEM_STATUS_NORMAL;
   ubicom32_scache* abuf = sem;
   PCADDR pc = abuf->addr;
   PCADDR npc = pc + 4;
 
 {
-((void) 0); /*nop*/
+current_cpu->side_effect (FLD (f_d));
 }
 
   current_cpu->done_insn (npc, status);
@@ -24805,14 +24805,14 @@ ubicom32_sem_prefetch_d_direct (ubicom32bf_cpu* current_cpu, ubicom32_scache* se
 sem_status
 ubicom32_sem_prefetch_d_immediate_4 (ubicom32bf_cpu* current_cpu, ubicom32_scache* sem)
 {
-#define FLD(f) abuf->fields.fmt_empty.f
+#define FLD(f) abuf->fields.sfmt_prefetch_d_direct.f
   sem_status status = SEM_STATUS_NORMAL;
   ubicom32_scache* abuf = sem;
   PCADDR pc = abuf->addr;
   PCADDR npc = pc + 4;
 
 {
-((void) 0); /*nop*/
+current_cpu->side_effect (FLD (f_d));
 }
 
   current_cpu->done_insn (npc, status);
@@ -24825,14 +24825,14 @@ ubicom32_sem_prefetch_d_immediate_4 (ubicom32bf_cpu* current_cpu, ubicom32_scach
 sem_status
 ubicom32_sem_prefetch_d_indirect_with_index_4 (ubicom32bf_cpu* current_cpu, ubicom32_scache* sem)
 {
-#define FLD(f) abuf->fields.fmt_empty.f
+#define FLD(f) abuf->fields.sfmt_prefetch_d_direct.f
   sem_status status = SEM_STATUS_NORMAL;
   ubicom32_scache* abuf = sem;
   PCADDR pc = abuf->addr;
   PCADDR npc = pc + 4;
 
 {
-((void) 0); /*nop*/
+current_cpu->side_effect (FLD (f_d));
 }
 
   current_cpu->done_insn (npc, status);
@@ -24845,14 +24845,14 @@ ubicom32_sem_prefetch_d_indirect_with_index_4 (ubicom32bf_cpu* current_cpu, ubic
 sem_status
 ubicom32_sem_prefetch_d_indirect_with_offset_4 (ubicom32bf_cpu* current_cpu, ubicom32_scache* sem)
 {
-#define FLD(f) abuf->fields.fmt_empty.f
+#define FLD(f) abuf->fields.sfmt_prefetch_d_direct.f
   sem_status status = SEM_STATUS_NORMAL;
   ubicom32_scache* abuf = sem;
   PCADDR pc = abuf->addr;
   PCADDR npc = pc + 4;
 
 {
-((void) 0); /*nop*/
+current_cpu->side_effect (FLD (f_d));
 }
 
   current_cpu->done_insn (npc, status);
@@ -24865,14 +24865,14 @@ ubicom32_sem_prefetch_d_indirect_with_offset_4 (ubicom32bf_cpu* current_cpu, ubi
 sem_status
 ubicom32_sem_prefetch_d_indirect_4 (ubicom32bf_cpu* current_cpu, ubicom32_scache* sem)
 {
-#define FLD(f) abuf->fields.fmt_empty.f
+#define FLD(f) abuf->fields.sfmt_prefetch_d_direct.f
   sem_status status = SEM_STATUS_NORMAL;
   ubicom32_scache* abuf = sem;
   PCADDR pc = abuf->addr;
   PCADDR npc = pc + 4;
 
 {
-((void) 0); /*nop*/
+current_cpu->side_effect (FLD (f_d));
 }
 
   current_cpu->done_insn (npc, status);
@@ -24885,14 +24885,14 @@ ubicom32_sem_prefetch_d_indirect_4 (ubicom32bf_cpu* current_cpu, ubicom32_scache
 sem_status
 ubicom32_sem_prefetch_d_indirect_with_post_increment_4 (ubicom32bf_cpu* current_cpu, ubicom32_scache* sem)
 {
-#define FLD(f) abuf->fields.fmt_empty.f
+#define FLD(f) abuf->fields.sfmt_prefetch_d_direct.f
   sem_status status = SEM_STATUS_NORMAL;
   ubicom32_scache* abuf = sem;
   PCADDR pc = abuf->addr;
   PCADDR npc = pc + 4;
 
 {
-((void) 0); /*nop*/
+current_cpu->side_effect (FLD (f_d));
 }
 
   current_cpu->done_insn (npc, status);
@@ -24905,14 +24905,14 @@ ubicom32_sem_prefetch_d_indirect_with_post_increment_4 (ubicom32bf_cpu* current_
 sem_status
 ubicom32_sem_prefetch_d_indirect_with_pre_increment_4 (ubicom32bf_cpu* current_cpu, ubicom32_scache* sem)
 {
-#define FLD(f) abuf->fields.fmt_empty.f
+#define FLD(f) abuf->fields.sfmt_prefetch_d_direct.f
   sem_status status = SEM_STATUS_NORMAL;
   ubicom32_scache* abuf = sem;
   PCADDR pc = abuf->addr;
   PCADDR npc = pc + 4;
 
 {
-((void) 0); /*nop*/
+current_cpu->side_effect (FLD (f_d));
 }
 
   current_cpu->done_insn (npc, status);
@@ -24925,14 +24925,14 @@ ubicom32_sem_prefetch_d_indirect_with_pre_increment_4 (ubicom32bf_cpu* current_c
 sem_status
 ubicom32_sem_sync_d_direct (ubicom32bf_cpu* current_cpu, ubicom32_scache* sem)
 {
-#define FLD(f) abuf->fields.fmt_empty.f
+#define FLD(f) abuf->fields.sfmt_prefetch_d_direct.f
   sem_status status = SEM_STATUS_NORMAL;
   ubicom32_scache* abuf = sem;
   PCADDR pc = abuf->addr;
   PCADDR npc = pc + 4;
 
 {
-((void) 0); /*nop*/
+current_cpu->side_effect (FLD (f_d));
 }
 
   current_cpu->done_insn (npc, status);
@@ -24945,14 +24945,14 @@ ubicom32_sem_sync_d_direct (ubicom32bf_cpu* current_cpu, ubicom32_scache* sem)
 sem_status
 ubicom32_sem_sync_d_immediate_4 (ubicom32bf_cpu* current_cpu, ubicom32_scache* sem)
 {
-#define FLD(f) abuf->fields.fmt_empty.f
+#define FLD(f) abuf->fields.sfmt_prefetch_d_direct.f
   sem_status status = SEM_STATUS_NORMAL;
   ubicom32_scache* abuf = sem;
   PCADDR pc = abuf->addr;
   PCADDR npc = pc + 4;
 
 {
-((void) 0); /*nop*/
+current_cpu->side_effect (FLD (f_d));
 }
 
   current_cpu->done_insn (npc, status);
@@ -24965,14 +24965,14 @@ ubicom32_sem_sync_d_immediate_4 (ubicom32bf_cpu* current_cpu, ubicom32_scache* s
 sem_status
 ubicom32_sem_sync_d_indirect_with_index_4 (ubicom32bf_cpu* current_cpu, ubicom32_scache* sem)
 {
-#define FLD(f) abuf->fields.fmt_empty.f
+#define FLD(f) abuf->fields.sfmt_prefetch_d_direct.f
   sem_status status = SEM_STATUS_NORMAL;
   ubicom32_scache* abuf = sem;
   PCADDR pc = abuf->addr;
   PCADDR npc = pc + 4;
 
 {
-((void) 0); /*nop*/
+current_cpu->side_effect (FLD (f_d));
 }
 
   current_cpu->done_insn (npc, status);
@@ -24985,14 +24985,14 @@ ubicom32_sem_sync_d_indirect_with_index_4 (ubicom32bf_cpu* current_cpu, ubicom32
 sem_status
 ubicom32_sem_sync_d_indirect_with_offset_4 (ubicom32bf_cpu* current_cpu, ubicom32_scache* sem)
 {
-#define FLD(f) abuf->fields.fmt_empty.f
+#define FLD(f) abuf->fields.sfmt_prefetch_d_direct.f
   sem_status status = SEM_STATUS_NORMAL;
   ubicom32_scache* abuf = sem;
   PCADDR pc = abuf->addr;
   PCADDR npc = pc + 4;
 
 {
-((void) 0); /*nop*/
+current_cpu->side_effect (FLD (f_d));
 }
 
   current_cpu->done_insn (npc, status);
@@ -25005,14 +25005,14 @@ ubicom32_sem_sync_d_indirect_with_offset_4 (ubicom32bf_cpu* current_cpu, ubicom3
 sem_status
 ubicom32_sem_sync_d_indirect_4 (ubicom32bf_cpu* current_cpu, ubicom32_scache* sem)
 {
-#define FLD(f) abuf->fields.fmt_empty.f
+#define FLD(f) abuf->fields.sfmt_prefetch_d_direct.f
   sem_status status = SEM_STATUS_NORMAL;
   ubicom32_scache* abuf = sem;
   PCADDR pc = abuf->addr;
   PCADDR npc = pc + 4;
 
 {
-((void) 0); /*nop*/
+current_cpu->side_effect (FLD (f_d));
 }
 
   current_cpu->done_insn (npc, status);
@@ -25025,14 +25025,14 @@ ubicom32_sem_sync_d_indirect_4 (ubicom32bf_cpu* current_cpu, ubicom32_scache* se
 sem_status
 ubicom32_sem_sync_d_indirect_with_post_increment_4 (ubicom32bf_cpu* current_cpu, ubicom32_scache* sem)
 {
-#define FLD(f) abuf->fields.fmt_empty.f
+#define FLD(f) abuf->fields.sfmt_prefetch_d_direct.f
   sem_status status = SEM_STATUS_NORMAL;
   ubicom32_scache* abuf = sem;
   PCADDR pc = abuf->addr;
   PCADDR npc = pc + 4;
 
 {
-((void) 0); /*nop*/
+current_cpu->side_effect (FLD (f_d));
 }
 
   current_cpu->done_insn (npc, status);
@@ -25045,14 +25045,14 @@ ubicom32_sem_sync_d_indirect_with_post_increment_4 (ubicom32bf_cpu* current_cpu,
 sem_status
 ubicom32_sem_sync_d_indirect_with_pre_increment_4 (ubicom32bf_cpu* current_cpu, ubicom32_scache* sem)
 {
-#define FLD(f) abuf->fields.fmt_empty.f
+#define FLD(f) abuf->fields.sfmt_prefetch_d_direct.f
   sem_status status = SEM_STATUS_NORMAL;
   ubicom32_scache* abuf = sem;
   PCADDR pc = abuf->addr;
   PCADDR npc = pc + 4;
 
 {
-((void) 0); /*nop*/
+current_cpu->side_effect (FLD (f_d));
 }
 
   current_cpu->done_insn (npc, status);
@@ -25065,14 +25065,14 @@ ubicom32_sem_sync_d_indirect_with_pre_increment_4 (ubicom32bf_cpu* current_cpu, 
 sem_status
 ubicom32_sem_flush_d_direct (ubicom32bf_cpu* current_cpu, ubicom32_scache* sem)
 {
-#define FLD(f) abuf->fields.fmt_empty.f
+#define FLD(f) abuf->fields.sfmt_prefetch_d_direct.f
   sem_status status = SEM_STATUS_NORMAL;
   ubicom32_scache* abuf = sem;
   PCADDR pc = abuf->addr;
   PCADDR npc = pc + 4;
 
 {
-((void) 0); /*nop*/
+current_cpu->side_effect (FLD (f_d));
 }
 
   current_cpu->done_insn (npc, status);
@@ -25085,14 +25085,14 @@ ubicom32_sem_flush_d_direct (ubicom32bf_cpu* current_cpu, ubicom32_scache* sem)
 sem_status
 ubicom32_sem_flush_d_immediate_4 (ubicom32bf_cpu* current_cpu, ubicom32_scache* sem)
 {
-#define FLD(f) abuf->fields.fmt_empty.f
+#define FLD(f) abuf->fields.sfmt_prefetch_d_direct.f
   sem_status status = SEM_STATUS_NORMAL;
   ubicom32_scache* abuf = sem;
   PCADDR pc = abuf->addr;
   PCADDR npc = pc + 4;
 
 {
-((void) 0); /*nop*/
+current_cpu->side_effect (FLD (f_d));
 }
 
   current_cpu->done_insn (npc, status);
@@ -25105,14 +25105,14 @@ ubicom32_sem_flush_d_immediate_4 (ubicom32bf_cpu* current_cpu, ubicom32_scache* 
 sem_status
 ubicom32_sem_flush_d_indirect_with_index_4 (ubicom32bf_cpu* current_cpu, ubicom32_scache* sem)
 {
-#define FLD(f) abuf->fields.fmt_empty.f
+#define FLD(f) abuf->fields.sfmt_prefetch_d_direct.f
   sem_status status = SEM_STATUS_NORMAL;
   ubicom32_scache* abuf = sem;
   PCADDR pc = abuf->addr;
   PCADDR npc = pc + 4;
 
 {
-((void) 0); /*nop*/
+current_cpu->side_effect (FLD (f_d));
 }
 
   current_cpu->done_insn (npc, status);
@@ -25125,14 +25125,14 @@ ubicom32_sem_flush_d_indirect_with_index_4 (ubicom32bf_cpu* current_cpu, ubicom3
 sem_status
 ubicom32_sem_flush_d_indirect_with_offset_4 (ubicom32bf_cpu* current_cpu, ubicom32_scache* sem)
 {
-#define FLD(f) abuf->fields.fmt_empty.f
+#define FLD(f) abuf->fields.sfmt_prefetch_d_direct.f
   sem_status status = SEM_STATUS_NORMAL;
   ubicom32_scache* abuf = sem;
   PCADDR pc = abuf->addr;
   PCADDR npc = pc + 4;
 
 {
-((void) 0); /*nop*/
+current_cpu->side_effect (FLD (f_d));
 }
 
   current_cpu->done_insn (npc, status);
@@ -25145,14 +25145,14 @@ ubicom32_sem_flush_d_indirect_with_offset_4 (ubicom32bf_cpu* current_cpu, ubicom
 sem_status
 ubicom32_sem_flush_d_indirect_4 (ubicom32bf_cpu* current_cpu, ubicom32_scache* sem)
 {
-#define FLD(f) abuf->fields.fmt_empty.f
+#define FLD(f) abuf->fields.sfmt_prefetch_d_direct.f
   sem_status status = SEM_STATUS_NORMAL;
   ubicom32_scache* abuf = sem;
   PCADDR pc = abuf->addr;
   PCADDR npc = pc + 4;
 
 {
-((void) 0); /*nop*/
+current_cpu->side_effect (FLD (f_d));
 }
 
   current_cpu->done_insn (npc, status);
@@ -25165,14 +25165,14 @@ ubicom32_sem_flush_d_indirect_4 (ubicom32bf_cpu* current_cpu, ubicom32_scache* s
 sem_status
 ubicom32_sem_flush_d_indirect_with_post_increment_4 (ubicom32bf_cpu* current_cpu, ubicom32_scache* sem)
 {
-#define FLD(f) abuf->fields.fmt_empty.f
+#define FLD(f) abuf->fields.sfmt_prefetch_d_direct.f
   sem_status status = SEM_STATUS_NORMAL;
   ubicom32_scache* abuf = sem;
   PCADDR pc = abuf->addr;
   PCADDR npc = pc + 4;
 
 {
-((void) 0); /*nop*/
+current_cpu->side_effect (FLD (f_d));
 }
 
   current_cpu->done_insn (npc, status);
@@ -25185,14 +25185,14 @@ ubicom32_sem_flush_d_indirect_with_post_increment_4 (ubicom32bf_cpu* current_cpu
 sem_status
 ubicom32_sem_flush_d_indirect_with_pre_increment_4 (ubicom32bf_cpu* current_cpu, ubicom32_scache* sem)
 {
-#define FLD(f) abuf->fields.fmt_empty.f
+#define FLD(f) abuf->fields.sfmt_prefetch_d_direct.f
   sem_status status = SEM_STATUS_NORMAL;
   ubicom32_scache* abuf = sem;
   PCADDR pc = abuf->addr;
   PCADDR npc = pc + 4;
 
 {
-((void) 0); /*nop*/
+current_cpu->side_effect (FLD (f_d));
 }
 
   current_cpu->done_insn (npc, status);

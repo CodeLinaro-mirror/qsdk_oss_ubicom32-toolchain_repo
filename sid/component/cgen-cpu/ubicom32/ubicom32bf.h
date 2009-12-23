@@ -723,6 +723,7 @@ namespace ubicom32bf
       virtual host_int_4 get_pc () { return (host_int_4)this->get_h_pc ();}
       int  check_mask (UINT flag_type, UINT cc);
       void finish_multiply ();
+      void side_effect(USI d_field);
       SI finish_lshift_2(SI tmp_result, USI tmp_uresult);
       UHI pixel_convert(SI truncate, SI data);
       USI pixel_blend(SI truncate, SI data, SI s2, SI src3);

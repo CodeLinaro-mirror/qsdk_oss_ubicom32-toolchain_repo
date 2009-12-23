@@ -815,6 +815,9 @@ union ubicom32_sem_fields {
     int empty;
   } fmt_empty;
   struct { /*  */
+    UINT f_d;
+  } sfmt_prefetch_d_direct;
+  struct { /*  */
     UINT f_FPD32;
     UINT f_FPS1_reg64;
   } sfmt_fl2s_data;
