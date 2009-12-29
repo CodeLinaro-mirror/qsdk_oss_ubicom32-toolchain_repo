@@ -263,11 +263,11 @@
 #define ATAG_BASE		(MMU_register[0x8 >> 2] & (((1 << 25) - 1) << 7))
 #define ENTRY_BASE		(MMU_register[0xc >> 2] & (((1 << 25) - 1) << 7))
 
-/* This is the equivalent of "ENTRYO_BITS" in the manual, but renamed to be less confusing */
+/* This is the equivalent of "ENTRY_BITS" in the manual, but renamed to be less confusing */
 
 #define PTEC_ENTRIES_LOG2	((MMU_register[0x4 >> 2] >> 16) & ((1 << 5) - 1))
 
-#define PTEC_ENTRIES_NUM 	(1 << PTEC_ENTRIES_LOG2)
+#define PTEC_ENTRIES_MASK 	((1 << PTEC_ENTRIES_LOG2) - 1)
 
 #define EXTRACT_BITS_FROM_INT32(value, right_shift, bits_num)		(((unsigned int)value >> right_shift) & ((1 << bits_num) - 1))
 
@@ -1015,6 +1015,8 @@ class jupiterMMU:
 				}
 		};
 
+		void debug_TLB_entry(int insn_flag, int tlb_index, TLB_ENTRY tlb_value);
+
 		/* Buses for incoming instruction fetch/data access to virtual addresses */
 		data_access data_bus;
 		insn_access insn_bus;
@@ -1124,16 +1126,23 @@ jupiterMMU::jupiterMMU()
 	add_pin("halt!", &halt);
 }
 
-void debug_TLB_entry(int insn_flag, int tlb_index, TLB_ENTRY tlb_value)
+void jupiterMMU::debug_TLB_entry(int insn_flag, int tlb_index, TLB_ENTRY tlb_value)
 
 {
+	int page_shifts, vaddr, paddr;
+
 	if (!debug_mmu_flag)
 		return;
 
+	page_shifts = (PAGE_MASK == 3) ? 14 : 13;
+
+	vaddr = TLB_ENTRY_VPN(tlb_value) << page_shifts;
+	paddr = TLB_ENTRY_PPN(tlb_value) << page_shifts;
+
 	printf(insn_flag ? "insn" : "data");
 
-	printf(" TLB entry: %d: ASID: 0x%03x, VPN: 0x%08x, PPN: 0x%08x, R: %d, W: %d, X: %d, S: %d, V: %d\n",
-		tlb_index, TLB_ENTRY_ASID(tlb_value), TLB_ENTRY_VPN(tlb_value) << 13, TLB_ENTRY_PPN(tlb_value) << 13,
+	printf(" TLB entry: %d: ASID: 0x%03x, VPN: 0x%05x (vaddr: 0x%08x), PPN: 0x%05x (paddr: 0x%08x), R: %d, W: %d, X: %d, S: %d, V: %d\n",
+		tlb_index, TLB_ENTRY_ASID(tlb_value), TLB_ENTRY_VPN(tlb_value), vaddr, TLB_ENTRY_PPN(tlb_value), paddr,
 		TLB_ENTRY_READ_BIT(tlb_value), TLB_ENTRY_WRITE_BIT(tlb_value), TLB_ENTRY_EXECUTE_BIT(tlb_value),
 		TLB_ENTRY_SUPERVISOR_BIT(tlb_value), TLB_ENTRY_VALID_BIT(tlb_value));
 }
@@ -1843,7 +1852,7 @@ int jupiterMMU::find_entry_in_ring_buffer(int paddr, int &value)
 			}
 
 			if (debug_mmu_flag)
-				printf("    Previous MMU Read (0x%x = 0x%x) found in ring buffer at index %d\n", paddr, value, temp_index);
+				printf("        Previous MMU Read (0x%x = 0x%x) found in ring buffer at index %d\n", paddr, value, temp_index);
 
 			return 1;
 		}
@@ -1852,7 +1861,7 @@ int jupiterMMU::find_entry_in_ring_buffer(int paddr, int &value)
 	}
 
 	if (debug_mmu_flag)
-		printf("    Note: PTEC address (0x%08x) was never read by hardware MMU (does not match previous %d MMU Reads in trace file)\n",
+		printf("        Note: PTEC address (0x%08x) was never read by hardware MMU (does not match previous %d MMU Reads in trace file)\n",
 			paddr, MMU_READ_BUFFER_ENTRIES);
 
 	return 0;
@@ -1923,7 +1932,7 @@ bus::status jupiterMMU::snoop_MMU_read(int address) throw()
 	if ((address >= ATAG_BASE) && (address < (ATAG_BASE + ptec_size))) {
 
 		ptec_index  = (address - ENTRY_BASE) >> 2;
-		ptec_index &= ((1 << PTEC_ENTRIES_LOG2) - 1);
+		ptec_index &= PTEC_ENTRIES_MASK;
 		last_ptec_index = ptec_index;
 
 		if (debug_mmu_flag)
@@ -1943,7 +1952,7 @@ bus::status jupiterMMU::snoop_MMU_read(int address) throw()
 
 	if ((address >= ENTRY_BASE) && (address < (ENTRY_BASE + ptec_size))) {
 		ptec_index  = (address - ENTRY_BASE) >> 2;
-		ptec_index &= ((1 << PTEC_ENTRIES_LOG2) - 1);
+		ptec_index &= PTEC_ENTRIES_MASK;
 
 		if (debug_mmu_flag)
 			printf("    Note: MMU read is PTEC entry way 0 at index: 0x%x\n", ptec_index);
@@ -1966,7 +1975,7 @@ bus::status jupiterMMU::snoop_MMU_read(int address) throw()
 
 	if ((address >= (ENTRY_BASE + ptec_size)) && (address < (ENTRY_BASE + (ptec_size * 2)))) {
 		ptec_index  = (address - ENTRY_BASE) >> 2;
-		ptec_index &= ((1 << PTEC_ENTRIES_LOG2) - 1);
+		ptec_index &= PTEC_ENTRIES_MASK;
 
 		if (debug_mmu_flag)
 			printf("    Note: MMU read is PTEC entry way 1 at index: 0x%x\n", ptec_index);
@@ -1995,7 +2004,7 @@ int jupiterMMU::get_PTEC_values(int way, int asid, int vpn, int &ptec_asid, int 
 
 {
 	int vpn_bits, asid_shifts, page_shift, ptec_index, atag_paddr, entry_paddr, ptec_atag, ptec_entry, calc_vpn;
-	int vpn_atag_bits, vpn_entry_bits, vpn_index_bits;
+	int vpn_atag_bits, vpn_entry_bits, vpn_index_bits, extra_page_shifts;
 	big_int_4 value;
 
 	if ((way < 0) || (way > 2)) {
@@ -2017,7 +2026,7 @@ int jupiterMMU::get_PTEC_values(int way, int asid, int vpn, int &ptec_asid, int 
 	asid_shifts = (PTEC_ENTRIES_LOG2 > 10) ? (PTEC_ENTRIES_LOG2 - 10) : 0;
 	page_shift = (PAGE_MASK == 3);
 
-	ptec_index = ((asid << asid_shifts) ^ (vpn >> page_shift)) & ((1 << PTEC_ENTRIES_LOG2) - 1);
+	ptec_index = ((asid << asid_shifts) ^ (vpn >> page_shift)) & PTEC_ENTRIES_MASK;
 
 	if (debug_mmu_flag)
 		printf("    ptec_index:0x%x = ((asid:0x%x << asid_shifts:%d) ^ (vpn:0x%x >> page_shift:%d)) & ((1 << PTEC_ENTRIES_LOG2:%d) - 1)\n",
@@ -2063,33 +2072,47 @@ int jupiterMMU::get_PTEC_values(int way, int asid, int vpn, int &ptec_asid, int 
 
 	ptec_asid = EXTRACT_BITS_FROM_INT32(ptec_atag, 0, 10);
 
-	/* Not all the VPN bits are compared due to the RTAG_MASK, so build a compare mask for convenience. */
+	/* Not all the VPN bits are compared due to the RTAG_MASK, so build a compare mask for convenience.
+	   Compare all the index and tag bits, but only compare the rtag bits using the RTAG_MASK. */
 
-	/* VPN from the PTEC: | 7 bits from rtag | 6 bits from the ptec atag | PTEC_ENTRIES_LOG2 bits | */
+	vpn_mask = (RTAG_MASK << (PTEC_ENTRIES_LOG2 + 6)) | ((1 << (PTEC_ENTRIES_LOG2 + 6)) - 1);
 
-	vpn_mask = (RTAG_MASK << 7) | ((1 << 7) - 1);
-
-	vpn_entry_bits = ((ptec_entry >> 5) & RTAG_MASK) << (PTEC_ENTRIES_LOG2 + 6);	/* high bits from the ptec_entry */
-	vpn_atag_bits  = ((ptec_atag >> 10) & ((1 << 6) - 1)) << PTEC_ENTRIES_LOG2;	/* low bits from the ptec_atag */
-	vpn_index_bits = (ptec_index ^ (ptec_asid << asid_shifts)) << page_shift;
-
+	/* VPN from the PTEC: | RTAG_MASK bits from rtag | 6 bits from the ptec atag | PTEC_ENTRIES_LOG2 bits | */
+	
 	/* In 16k page mode, the VPN is shifted right one bit before building the tag and rtag (because the LSB is always zero).
 	   Therefore, when we rebuild the VPN from the tag and rtag in 16k page mode, the VPN needs to be shifted left one bit. */
 
-	if (PAGE_MASK == 3) {
-		vpn_entry_bits <<= 1;
-		vpn_atag_bits  <<= 1;
-	}
+	extra_page_shifts = (PAGE_MASK == 3);
+
+	vpn_entry_bits = ((ptec_entry >> 5) & RTAG_MASK) << (PTEC_ENTRIES_LOG2 + 6 + extra_page_shifts);	/* high bits from the ptec_entry */
+	vpn_atag_bits  = ((ptec_atag >> 10) & ((1 << 6) - 1)) << (PTEC_ENTRIES_LOG2 + extra_page_shifts);	/* low bits from the ptec_atag */
+	vpn_index_bits = ((ptec_index ^ (ptec_asid << asid_shifts)) & PTEC_ENTRIES_MASK) << page_shift;
 
 	/* Build the final VPN from the partial bits from the entry, atag, and PTEC index bits */
 
 	ptec_vpn = vpn_entry_bits | vpn_atag_bits | vpn_index_bits;
 
-	/* Extract all the other attributes from the PTEC. */
+	if (debug_mmu_flag) {
 
-	if (debug_mmu_flag)
-		printf("    ptec_vpn:0x%x = vpn_entry_bits:0x%x | vpn_atag_bits:0x%x | vpn_index_bits:0x%x\n",
+		printf("    vpn_mask:0x%x = (RTAG_MASK:0x%x << (PTEC_ENTRIES_LOG2:%d + 6)) | ((1 << (PTEC_ENTRIES_LOG2:%d + 6)) - 1)\n",
+			vpn_mask, RTAG_MASK, PTEC_ENTRIES_LOG2, PTEC_ENTRIES_LOG2);
+
+		printf("    ptec_vpn:0x%x = vpn_entry_bits:0x%x | vpn_atag_bits:0x%x | vpn_index_bits:0x%x, calculated as:\n",
 			ptec_vpn, vpn_entry_bits, vpn_atag_bits, vpn_index_bits);
+
+		printf("        extra_page_shifts:%d = (PAGE_MASK:%d == 3)\n", extra_page_shifts, PAGE_MASK);
+
+		printf("        vpn_entry_bits:0x%x = ((ptec_entry:0x%x >> 5) & RTAG_MASK:0x%x) << (PTEC_ENTRIES_LOG2:%d + 6 + extra_page_shifts:%d)\n",
+			vpn_entry_bits, ptec_entry, RTAG_MASK, PTEC_ENTRIES_LOG2, extra_page_shifts);
+
+		printf("        vpn_atag_bits:0x%x = ((ptec_atag:0x%x >> 10) & ((1 << 6) - 1)) << (PTEC_ENTRIES_LOG2:0x%x + extra_page_shifts:%d)\n",
+			vpn_atag_bits, ptec_atag, PTEC_ENTRIES_LOG2, extra_page_shifts);
+
+		printf("        vpn_index_bits:0x%x = ((ptec_index:0x%x ^ (ptec_asid:0x%x << asid_shifts:%d)) & PTEC_ENTRIES_MASK:0x%x) << page_shift:%d\n",
+			vpn_index_bits, ptec_index, ptec_asid, asid_shifts, PTEC_ENTRIES_MASK, page_shift);
+	}
+
+	/* Extract all the other attributes from the PTEC. */
 
 	ptec_ppn = EXTRACT_BITS_FROM_INT32(ptec_entry, 12, 20) >> page_shift;
 
@@ -2189,8 +2212,6 @@ void jupiterMMU::Check_TLB_Value(TLB_ENTRY tlb_value)
 			printf("    Aborted way 1 check; hardware MMU never read PTEC way 1\n");
 	}
 
-	if (debug_mmu_flag)
-		printf("    TLB load matched PTEC way %d\n", match_way1);
 
 	if (match_way0 && match_way1) {
 
@@ -2203,7 +2224,10 @@ void jupiterMMU::Check_TLB_Value(TLB_ENTRY tlb_value)
 		printf("TLB load did not match either PTEC way 0 or way 1\n");
 		printf("Possible bug in either sidrefcompare or trace file, or test may require TLB value checking disabled (-t option)\n");
 		jupiterMMU_abort();
-	}
+
+	} else if (debug_mmu_flag)
+
+		printf("    TLB load matched PTEC way %d\n", match_way1);
 }
 
 /*************************************
