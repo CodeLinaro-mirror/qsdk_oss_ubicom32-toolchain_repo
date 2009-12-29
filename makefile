@@ -5,18 +5,18 @@
 #
 
 DIR=$(shell pwd)
-INSTALL ?= $(DIR)/install
+TOOLS_INSTALL_DIR ?= $(DIR)/install
 BUILD := $(DIR)/build
 
 all:
 	mkdir -p $(BUILD); \
 	cd $(BUILD); \
-	$(DIR)/build_all -c $(DIR)/../uClibc -k $(DIR)/../linux-2.6.x $(INSTALL)
+	$(DIR)/build_all -c $(DIR)/../uClibc -k $(DIR)/../linux-2.6.x $(TOOLS_INSTALL_DIR)
 
 clean:
 	echo Removing  $(BUILD)
 	-rm -rf $(BUILD)
 
 realclean: clean
-	echo Removing  $(INSTALL)
-	-rm -rf $(INSTALL)
+	echo Removing  $(TOOLS_INSTALL_DIR)
+	-rm -rf $(TOOLS_INSTALL_DIR)
