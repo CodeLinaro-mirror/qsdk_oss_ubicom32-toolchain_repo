@@ -685,42 +685,23 @@ extern enum reg_class const ubicom32_regclass_map[FIRST_PSEUDO_REGISTER];
    can be determined that the value won't be modified, it need not make a copy;
    otherwise a copy must be made.  */
 
-/* A C type for declaring a variable that is used as the first argument of
-   `FUNCTION_ARG' and other related values.  For some target machines, the type
-   `int' suffices and can hold the number of bytes of argument so far.
-
-   There is no need to record in `CUMULATIVE_ARGS' anything about the arguments
-   that have been passed on the stack.  The compiler has other variables to
-   keep track of that.  For target machines on which all arguments are passed
-   on the stack, there is no need to store anything in `CUMULATIVE_ARGS';
-   however, the data structure must exist and should not be empty, so use
-   `int'.  */
-struct cum_arg
+/* Define a data type for recording info about an argument list
+   during the scan of that argument list.  This data type should
+   hold all necessary information about the function itself
+   and about the args processed so far, enough to enable macros
+   such as FUNCTION_ARG to determine where the next arg should go.  */
+typedef struct ubicom32_args
 {
   int nbytes;
   int reg;
   int stdarg;
-};
-#define CUMULATIVE_ARGS struct cum_arg
+} CUMULATIVE_ARGS;
 
-/* A C statement (sans semicolon) for initializing the variable CUM for the
-   state at the beginning of the argument list.  The variable has type
-   `CUMULATIVE_ARGS'.  The value of FNTYPE is the tree node for the data type
-   of the function which will receive the args, or 0 if the args are to a
-   compiler support library function.  The value of INDIRECT is nonzero when
-   processing an indirect call, for example a call through a function pointer.
-   The value of INDIRECT is zero for a call to an explicitly named function, a
-   library function call, or when `INIT_CUMULATIVE_ARGS' is used to find
-   arguments for the function being compiled.
-
-   When processing a call to a compiler support library function, LIBNAME
-   identifies which one.  It is a `symbol_ref' rtx which contains the name of
-   the function, as a string.  LIBNAME is 0 when an ordinary C function call is
-   being processed.  Thus, each time this macro is called, either LIBNAME or
-   FNTYPE is nonzero, but never both of them at once.  */
-
-#define INIT_CUMULATIVE_ARGS(CUM,FNTYPE,LIBNAME,INDIRECT, NAMED_ARGS)	\
- init_cumulative_args (&(CUM), FNTYPE, LIBNAME, INDIRECT);
+/* Initialize a variable CUM of type CUMULATIVE_ARGS
+   for a call to a function whose data type is FNTYPE.
+   For a library call, FNTYPE is 0.  */
+#define INIT_CUMULATIVE_ARGS(CUM, FNTYPE, LIBNAME, FNDECL, N_NAMED_ARGS) \
+  ubicom32_init_cumulative_args (&(CUM), (FNTYPE), (LIBNAME));
 
 /* A C statement (sans semicolon) to update the summarizer variable CUM to
    advance past an argument in the argument list.  The values MODE, TYPE and
@@ -912,6 +893,19 @@ struct cum_arg
 #define HAVE_PRE_MODIFY_DISP 1
 #define HAVE_POST_MODIFY_DISP 1
 
+/* Even though we do support a full set of pre/post inc/dec addressing
+   we really don't want to use these when we do memcpy() or memset()
+   operations since they cause problems with fwprop1 and offset-based
+   addressing works fine in the vast majority of cases.  */
+#define USE_LOAD_POST_INCREMENT(mode) 0
+#define USE_LOAD_POST_DECREMENT(mode) 0
+#define USE_LOAD_PRE_INCREMENT(mode) 0
+#define USE_LOAD_PRE_DECREMENT(mode) 0
+#define USE_STORE_POST_INCREMENT(mode) 0
+#define USE_STORE_POST_DECREMENT(mode) 0
+#define USE_STORE_PRE_INCREMENT(mode) 0
+#define USE_STORE_PRE_DECREMENT(mode) 0
+
 /* A C expression that is 1 if the RTX X is a constant which is a valid
    address.  On most machines, this can be defined as `CONSTANT_P (X)',
    but a few machines are more restrictive in which constant addresses
@@ -1071,8 +1065,9 @@ struct cum_arg
   ubicom32_legitimate_constant_p ((X))
 
 /* Moves between registers are pretty-much single instructions for
-   Ubicom32.  We make this the default "2" that gcc likes.  */
-#define REGISTER_MOVE_COST(MODE, FROM, TO) 2
+   Ubicom32.  */
+#define REGISTER_MOVE_COST(MODE, CLASS1, CLASS2) \
+  ubicom32_register_move_cost ((MODE), (CLASS1), (CLASS2))
 
 /* This is a little bit of magic from the S390 port that wins 2% on code
    size when building the Linux kernel!  Unfortunately while it wins on
@@ -1084,7 +1079,8 @@ struct cum_arg
 /* Moves between registers and memory are more expensive than between
    registers because we have caches and write buffers that slow things
    down!  */
-#define MEMORY_MOVE_COST(MODE, CLASS, IN) 2
+#define MEMORY_MOVE_COST(MODE, CLASS, IN) \
+  ubicom32_memory_move_cost ((MODE), (CLASS), (IN))
 
 /* A fall-through branch is very low cost but anything that changes the PC
    incurs a major pipeline hazard.  We don't make the full extent of this
@@ -1113,7 +1109,8 @@ struct cum_arg
 
    If you don't define this, a reasonable default is used.  */
 /* According to expr.c, a value of around 6 should minimize code size.  */
-#define MOVE_RATIO(SPEED) 6
+#define MOVE_RATIO(SPEED) ((SPEED) ? 16 : 6)
+#define CLEAR_RATIO(SPEED) ((SPEED) ? 16 : 6)
 
 /* We're much better off calling a constant function address with the
    Ubicom32 architecture because we have an opcode for doing so.  Don't

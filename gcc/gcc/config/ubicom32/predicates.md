@@ -100,16 +100,23 @@
 })
 
 (define_predicate "ubicom32_fdpic_got_offset_operand"
-  (match_code "unspec")
+  (match_code "const")
 {
+  rtx xu;
+
   if (! TARGET_FDPIC)
     return false;
 
-  if (GET_CODE (op) != UNSPEC)
+  if (GET_CODE (op) != CONST)
     return false;
 
-  if (XINT (op, 1) != UNSPEC_FDPIC_GOT
-      && XINT (op, 1) != UNSPEC_FDPIC_GOT_FUNCDESC)
+  xu = XEXP (op, 0);
+
+  if (GET_CODE (xu) != UNSPEC)
+    return false;
+
+  if (XINT (xu, 1) != UNSPEC_FDPIC_GOT
+      && XINT (xu, 1) != UNSPEC_FDPIC_GOT_FUNCDESC)
     return false;
 
   return true;
