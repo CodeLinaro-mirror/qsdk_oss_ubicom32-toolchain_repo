@@ -8,9 +8,7 @@ CROSS_LIBGCC1 =
 # CROSS_LIBGCC1 = libgcc1-asm.a
 
 LIB2FUNCS_EXTRA = \
-	$(srcdir)/config/udivmodsi4.c \
-	$(srcdir)/config/divmod.c \
-	$(srcdir)/config/udivmod.c
+	$(srcdir)/config/ubicom32/divmod.c
 
 # If any special flags are necessary when building libgcc2 put them here.
 #

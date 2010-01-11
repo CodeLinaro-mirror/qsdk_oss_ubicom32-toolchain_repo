@@ -52,10 +52,7 @@ extern int ubicom32_shiftable_const_int (int);
 #endif /* RTX_CODE */
 
 #ifdef TREE_CODE
-extern void init_cumulative_args (CUMULATIVE_ARGS *cum,
-				  tree fntype,
-				  struct rtx_def *libname,
-				  int indirect);
+extern void ubicom32_init_cumulative_args (CUMULATIVE_ARGS *, tree, rtx);
 extern struct rtx_def *function_arg (CUMULATIVE_ARGS *,
 				     enum machine_mode, tree, int);
 extern struct rtx_def *function_incoming_arg (CUMULATIVE_ARGS *,
@@ -67,18 +64,18 @@ extern struct rtx_def *ubicom32_va_arg (tree, tree);
 extern int ubicom32_reg_parm_stack_space (tree);
 #endif /* TREE_CODE */
 
-extern struct rtx_def * ubicom32_builtin_saveregs (void);
 extern void asm_file_start (FILE *);
 extern void ubicom32_expand_prologue (void);
 extern void ubicom32_expand_epilogue (void);
 extern int ubicom32_initial_elimination_offset (int, int);
 extern int ubicom32_regno_ok_for_base_p (int, int);
 extern bool ubicom32_hard_regno_mode_ok (unsigned int, enum machine_mode);
-extern int ubicom32_can_use_return_insn_p (void);
 extern rtx ubicom32_return_addr_rtx (int, rtx);
 extern void ubicom32_optimization_options (int, int);
 extern void ubicom32_override_options (void);
 extern bool ubicom32_match_cc_mode (rtx, enum machine_mode);
-
-extern int ubicom32_reorg_completed;
+extern int ubicom32_register_move_cost (enum machine_mode, enum reg_class,
+					enum reg_class);
+extern int ubicom32_memory_move_cost (enum machine_mode, enum reg_class, int);
+extern int ubicom32_address_dep_p (rtx, rtx);
 

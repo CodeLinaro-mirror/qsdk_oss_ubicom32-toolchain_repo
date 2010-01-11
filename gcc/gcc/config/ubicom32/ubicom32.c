@@ -53,7 +53,6 @@
 #include "optabs.h"
 
 static tree ubicom32_handle_fndecl_attribute (tree *, tree, tree, int, bool *);
-static void ubicom32_layout_frame (void);
 static void ubicom32_function_prologue (FILE *, HOST_WIDE_INT);
 static void ubicom32_function_epilogue (FILE *, HOST_WIDE_INT);
 static bool ubicom32_rtx_costs (rtx, int, int, int *, bool speed);
@@ -65,17 +64,14 @@ static int ubicom32_naked_function_p (void);
 static void ubicom32_machine_dependent_reorg (void);
 static bool ubicom32_assemble_integer (rtx, unsigned int, int);
 static void ubicom32_asm_init_sections (void);
-static int ubicom32_arg_partial_bytes (CUMULATIVE_ARGS *, enum machine_mode,tree, 
+static int ubicom32_arg_partial_bytes (CUMULATIVE_ARGS *, enum machine_mode, tree, 
 				       bool);
-static bool ubicom32_pass_by_reference (CUMULATIVE_ARGS *ca ATTRIBUTE_UNUSED,
-					enum machine_mode mode, const_tree type,
-					bool named ATTRIBUTE_UNUSED);
-static bool ubicom32_callee_copies (CUMULATIVE_ARGS *ca ATTRIBUTE_UNUSED,
-				    enum machine_mode mode, const_tree type,
-				    bool named ATTRIBUTE_UNUSED);
+static bool ubicom32_pass_by_reference (CUMULATIVE_ARGS *, enum machine_mode,
+					const_tree, bool);
+static bool ubicom32_callee_copies (CUMULATIVE_ARGS *, enum machine_mode mode,
+				    const_tree type, bool);
 
-static bool ubicom32_return_in_memory (const_tree type, 
-				       const_tree fntype ATTRIBUTE_UNUSED);
+static bool ubicom32_return_in_memory (const_tree, const_tree);
 static bool ubicom32_is_base_reg (rtx, int);
 static void ubicom32_init_builtins (void);
 static rtx ubicom32_expand_builtin (tree, rtx, rtx, enum machine_mode, int);
@@ -158,9 +154,11 @@ const struct attribute_spec ubicom32_attribute_table[] =
 
 struct gcc_target targetm = TARGET_INITIALIZER;
 
-static char save_regs[FIRST_PSEUDO_REGISTER];
-static int nregs;
-static int frame_size;
+static int prologue_epilogue_type;
+static char save_regs_order[FIRST_PSEUDO_REGISTER];
+static int save_regs;
+static int save_regs_size;
+
 int ubicom32_stack_size = 0;	/* size of allocated stack (including frame) */
 int ubicom32_can_use_calli_to_ret;
 
@@ -172,9 +170,6 @@ int ubicom32_can_use_calli_to_ret;
    must report the mode of the memory reference from PRINT_OPERAND to
    PRINT_OPERAND_ADDRESS.  */
 enum machine_mode output_memory_reference_mode;
-
-/* Flag for some split insns from the ubicom32.md.  */
-int ubicom32_reorg_completed;
 
 enum reg_class const ubicom32_regclass_map[FIRST_PSEUDO_REGISTER] =
 {
@@ -283,6 +278,8 @@ ubicom32_optimization_options (int level ATTRIBUTE_UNUSED,
   /* We have problems where DSE at the RTL level misses partial stores
      to the stack.  For now we disable it to avoid this.  */
   flag_dse = 0;
+
+//  flag_rename_registers = 1;
 }
 
 /* Print operand X using operand code CODE to assembly language output file
@@ -433,11 +430,36 @@ ubicom32_print_operand (FILE *file, rtx x, int code)
 
 	case CONST_INT:
 	case SYMBOL_REF:
-	case CONST:
 	case LABEL_REF:
 	case CODE_LABEL:
 	case LO_SUM:
 	  ubicom32_print_operand_address (file, x);
+	  break;
+
+	case CONST:
+	  if (GET_CODE (XEXP (x, 0)) != UNSPEC)
+	    ubicom32_print_operand_address (file, x);
+	  else
+	    {
+	      rtx xu = XEXP (x, 0);
+	      switch (XINT (xu, 1))
+		{
+		case UNSPEC_FDPIC_GOT:
+		  fprintf (file, "#%%got_lo(");
+		  ubicom32_print_operand_address (file, XVECEXP (xu, 0, 0));
+		  fprintf (file, ")");
+		  break;
+
+		case UNSPEC_FDPIC_GOT_FUNCDESC:
+		  fprintf (file, "#%%got_funcdesc_lo(");
+		  ubicom32_print_operand_address (file, XVECEXP (xu, 0, 0));
+		  fprintf (file, ")");
+		  break;
+
+		default:
+		  abort ();
+		}
+	    }
 	  break;
 
 	case HIGH:
@@ -445,26 +467,6 @@ ubicom32_print_operand (FILE *file, rtx x, int code)
 	  ubicom32_print_operand_address (file, XEXP (x, 0));
 	  fprintf (file, ")");
 	  break;
-
-	case UNSPEC:
-	  switch (XINT (x, 1))
-	    {
-	    case UNSPEC_FDPIC_GOT:
-	      fprintf (file, "#%%got_lo(");
-	      ubicom32_print_operand_address (file, XVECEXP (x, 0, 0));
-	      fprintf (file, ")");
-	      break;
-
-	    case UNSPEC_FDPIC_GOT_FUNCDESC:
-	      fprintf (file, "#%%got_funcdesc_lo(");
-	      ubicom32_print_operand_address (file, XVECEXP (x, 0, 0));
-	      fprintf (file, ")");
-	      break;
-
-	    default:
-	      abort ();
-	    }
-          break;
 
 	default:
 	  abort ();
@@ -803,37 +805,18 @@ ubicom32_cc_modes_compatible (enum machine_mode m1, enum machine_mode m2)
 }
 
 static rtx
-ubicom32_legitimize_fdpic_address_symbol (rtx orig, rtx reg, rtx fdpic_reg)
+ubicom32_legitimize_fdpic_address_symbol (rtx orig, rtx reg)
 {
-  int unspec;
-  rtx got_offs;
-  rtx got_offs_scaled;
-  rtx plus_scaled;
-  rtx tmp;
-  rtx new_rtx;
+  rtx fdpic_reg;
 
-  gcc_assert (reg != 0);
-
-  if (GET_CODE (orig) == SYMBOL_REF
-      && SYMBOL_REF_FUNCTION_P (orig))
-    unspec = UNSPEC_FDPIC_GOT_FUNCDESC;
-  else
-    unspec = UNSPEC_FDPIC_GOT;
-
-  got_offs = gen_reg_rtx (SImode);
-  tmp = gen_rtx_UNSPEC (Pmode, gen_rtvec (1, orig), unspec);
-  emit_move_insn (got_offs, tmp);
-
-  got_offs_scaled = gen_rtx_MULT (SImode, got_offs, GEN_INT (4));
-  plus_scaled = gen_rtx_PLUS (Pmode, fdpic_reg, got_offs_scaled);
-  new_rtx = gen_const_mem (Pmode, plus_scaled);
-  emit_move_insn (reg, new_rtx);
+  fdpic_reg = get_hard_reg_initial_val (SImode, FDPIC_REGNUM);
+  emit_insn (gen_movsi_fdpic_desc(reg, orig, fdpic_reg));
 
   return reg;
 }
 
 static rtx
-ubicom32_legitimize_fdpic_address (rtx orig, rtx reg, rtx fdpic_reg)
+ubicom32_legitimize_fdpic_address (rtx orig, rtx reg)
 {
   rtx addr = orig;
   rtx new_rtx = orig;
@@ -848,7 +831,7 @@ ubicom32_legitimize_fdpic_address (rtx orig, rtx reg, rtx fdpic_reg)
 	  gcc_assert (GET_CODE (addr) == PLUS);
 	}
 
-      base = ubicom32_legitimize_fdpic_address_symbol (XEXP (addr, 0), reg, fdpic_reg);
+      base = ubicom32_legitimize_fdpic_address_symbol (XEXP (addr, 0), reg);
       return gen_rtx_PLUS (Pmode, base, XEXP (addr, 1));
     }
 
@@ -869,16 +852,14 @@ ubicom32_expand_movsi (rtx *operands)
       if (TARGET_FDPIC)
 	{
 	  rtx tmp;
-	  rtx fdpic_reg;
 
 	  gcc_assert (can_create_pseudo_p ());
 	  tmp = gen_reg_rtx (Pmode);
-	  fdpic_reg = get_hard_reg_initial_val (SImode, FDPIC_REGNUM);
 	  if (GET_CODE (operands[1]) == SYMBOL_REF
 	      || GET_CODE (operands[1]) == LABEL_REF)
-	    operands[1] = ubicom32_legitimize_fdpic_address_symbol (operands[1], tmp, fdpic_reg);
+	    operands[1] = ubicom32_legitimize_fdpic_address_symbol (operands[1], tmp);
 	  else
-	    operands[1] = ubicom32_legitimize_fdpic_address (operands[1], tmp, fdpic_reg);
+	    operands[1] = ubicom32_legitimize_fdpic_address (operands[1], tmp);
 	}
       else
 	{
@@ -1175,177 +1156,381 @@ ubicom32_emit_move_const_int (rtx dest, rtx imm)
   output_asm_insn ("move.4\t%0, (sp)4++", xoperands);
 }
 
-/* Stack layout. Prologue/Epilogue.  */
-
-static int save_regs_size;
-
 static void 
-ubicom32_layout_frame (void)
+ubicom32_layout_prologue_frame (int adj)
 {
-  int regno;
+  rtx insn;
+  char already_saved[FIRST_PSEUDO_REGISTER];
+  int i;
+  int nregs = 0;
   
-  memset ((char *) &save_regs[0], 0, sizeof (save_regs));
-  nregs = 0;
-  frame_size = get_frame_size ();
+  memset (already_saved, 0, sizeof (already_saved));
+  already_saved[LINK_REGNO] = 1;
+  already_saved[FRAME_POINTER_REGNUM] = 1;
+  for (i = 0; i < FIRST_PSEUDO_REGISTER; i++)
+    if (call_used_regs[i]
+	|| fixed_regs[i]
+	|| ! df_regs_ever_live_p (i))
+      already_saved[i] = 1;
 
-  if (frame_pointer_needed || df_regs_ever_live_p (FRAME_POINTER_REGNUM))
-    {
-      save_regs[FRAME_POINTER_REGNUM] = 1;
-      ++nregs;
-    }
+  memset (save_regs_order, 0, sizeof (save_regs_order));
 
   if (current_function_is_leaf && ! df_regs_ever_live_p (LINK_REGNO))
     ubicom32_can_use_calli_to_ret = 1;
   else
     {
       ubicom32_can_use_calli_to_ret = 0;
-      save_regs[LINK_REGNO] = 1;
-      ++nregs;
+      save_regs_order[nregs] = LINK_REGNO;
+      nregs++;
     }
+
+  if (frame_pointer_needed || df_regs_ever_live_p (FRAME_POINTER_REGNUM))
+    {
+      save_regs_order[nregs] = FRAME_POINTER_REGNUM;
+      nregs++;
+    }
+
+  push_topmost_sequence ();
+
+  /* Walk the function to see the order in which registers are set.
+     Our ideal save order will match this so that instruction
+     scheduling has the most chance to be useful.  */
+  for (insn = get_insns (); insn; insn = NEXT_INSN (insn))
+    {
+      rtx pat;
+
+      if (!INSN_P (insn))
+	continue;
+
+      pat = PATTERN (insn);
+      if (GET_CODE (pat) == SET)
+	{
+	  rtx dest = SET_DEST (pat);
+	  if (REG_P (dest))
+	    {
+	      int dreg = REGNO (dest);
+	      if (dreg < FIRST_PSEUDO_REGISTER
+		  && ! already_saved[dreg])
+		{
+		  save_regs_order[nregs] = dreg;
+		  nregs++;
+		  already_saved[dreg] = 1;
+		}
+	    }
+	}
+      else if (GET_CODE (pat) == PARALLEL)
+	{
+	  int v;
+
+	  for (v = 0; v < XVECLEN (pat, 0); v++)
+	    {
+	      rtx sub_pat = XVECEXP (pat, 0, v);
+	      if (GET_CODE (sub_pat) == SET)
+		{
+		  rtx dest = SET_DEST (sub_pat);
+		  if (REG_P (dest))
+		    {
+		      int dreg = REGNO (dest);
+		      if (dreg < FIRST_PSEUDO_REGISTER
+			  && ! already_saved[dreg])
+			{
+			  save_regs_order[nregs] = dreg;
+			  nregs++;
+			  already_saved[dreg] = 1;
+			}
+		    }
+		}
+	    }
+	}
+    }
+
+  pop_topmost_sequence ();
 
   /* Figure out which register(s) needs to be saved.  */
-  for (regno = 0; regno <= LAST_ADDRESS_REGNUM; regno++)
-	if (df_regs_ever_live_p(regno)
-	&& ! call_used_regs[regno]
-	&& ! fixed_regs[regno]
-	&& ! save_regs[regno])
-    {
-      save_regs[regno] = 1;
-      ++nregs;
-    }
+  for (i = 0; i <= LAST_ADDRESS_REGNUM; i++)
+    if (! already_saved[i])
+      {
+	save_regs_order[nregs] = i;
+	nregs++;
+      }
 
   save_regs_size = 4 * nregs;
+  save_regs = nregs;
+
+  if (save_regs)
+    {
+      if (adj + save_regs_size <= 28)
+	prologue_epilogue_type = 1;
+      else if (adj > 24)
+	prologue_epilogue_type = 2;
+      else
+	prologue_epilogue_type = 3;
+    }
+ }
+
+static void
+ubicom32_expand_prologue_1 (int adj)
+{
+  rtx addr;
+  rtx mem;
+  rtx reg;
+  rtx x;
+  int i;
+
+  addr = gen_rtx_PRE_MODIFY (Pmode,
+			     stack_pointer_rtx,
+			     plus_constant (stack_pointer_rtx, -(adj + save_regs_size)));
+  mem = gen_rtx_MEM (SImode, addr);
+  reg = gen_rtx_REG (SImode, save_regs_order[0]);
+  x = emit_move_insn (mem, reg);
+  RTX_FRAME_RELATED_P (x) = 1;      
+
+  for (i = 1; i < save_regs; i++)
+    {
+      mem = gen_rtx_MEM (SImode,
+			 gen_rtx_PLUS (Pmode,
+				       stack_pointer_rtx,
+				       GEN_INT (i * 4)));
+      reg = gen_rtx_REG (SImode, save_regs_order[i]);
+      x = emit_move_insn (mem, reg);
+      RTX_FRAME_RELATED_P (x) = 1;
+    }
 }
 
 static void
-ubicom32_emit_add_movsi (int regno, int adj)
+ubicom32_expand_prologue_2 (int adj)
 {
   rtx x;
-  rtx reg = gen_rtx_REG (SImode, regno);
+  int i;
 
-  adj += 4;
-  if (adj > 8 * 4) 
+  x = gen_addsi3 (stack_pointer_rtx,
+		  stack_pointer_rtx,
+		  GEN_INT (-(adj + save_regs_size)));
+  x = emit_insn (x);
+  RTX_FRAME_RELATED_P (x) = 1;
+
+  for (i = 0; i < save_regs; i++)
     {
-      x = emit_insn (gen_addsi3 (stack_pointer_rtx, stack_pointer_rtx,
-				 GEN_INT (-adj)));
+      rtx mem;
+      rtx reg;
+
+      mem = gen_rtx_MEM (SImode,
+			 gen_rtx_PLUS (Pmode,
+				       stack_pointer_rtx,
+				       GEN_INT (i * 4)));
+      reg = gen_rtx_REG (SImode, save_regs_order[i]);
+      x = emit_move_insn (mem, reg);
       RTX_FRAME_RELATED_P (x) = 1;
-      x = emit_move_insn (gen_rtx_MEM (SImode, stack_pointer_rtx), reg);
     }
-  else
-    {
-      rtx addr = gen_rtx_PRE_MODIFY (Pmode, stack_pointer_rtx,
-				     gen_rtx_PLUS (Pmode, stack_pointer_rtx,
-						   GEN_INT (-adj)));
-      x = emit_move_insn (gen_rtx_MEM (SImode, addr), reg);
-    }
+}
+
+static void
+ubicom32_expand_prologue_3 (int adj)
+{
+  rtx addr;
+  rtx mem;
+  rtx reg;
+  rtx x;
+  int i;
+
+  addr = gen_rtx_PRE_MODIFY (Pmode,
+			     stack_pointer_rtx,
+			     gen_rtx_PLUS (Pmode,
+					   stack_pointer_rtx,
+					   GEN_INT (-(adj + 4))));
+  mem = gen_rtx_MEM (SImode, addr);
+  reg = gen_rtx_REG (SImode, save_regs_order[0]);
+  x = emit_move_insn (mem, reg);
   RTX_FRAME_RELATED_P (x) = 1;      
+
+  for (i = 1; i < save_regs; i++)
+    {
+      mem = gen_rtx_MEM (SImode,
+			 gen_rtx_PRE_DEC (Pmode, stack_pointer_rtx));
+      reg = gen_rtx_REG (SImode, save_regs_order[i]);
+      x = emit_move_insn (mem, reg);
+      RTX_FRAME_RELATED_P (x) = 1;
+    }
 }
 
 void
 ubicom32_expand_prologue (void)
 {
   rtx x;
-  int regno;
   int outgoing_args_size = crtl->outgoing_args_size;
   int adj;
 
+  /* For naked functions we don't emit any prologue.  */
   if (ubicom32_naked_function_p ())
     return;
 
-  ubicom32_builtin_saveregs ();
-  
-  ubicom32_layout_frame ();
-  adj = (outgoing_args_size + get_frame_size () + save_regs_size
-	 + crtl->args.pretend_args_size);
-  
-  if (!adj)
-    ;
-  else if (outgoing_args_size + save_regs_size < 508
-	   && get_frame_size () + save_regs_size > 508)
+  /* Reserve space for the stack frame for the local function.  */  
+  adj = get_frame_size () + crtl->args.pretend_args_size;
+
+  ubicom32_layout_prologue_frame (adj);
+
+  /* If we have a function using stdargs then flush the argument
+     registers to the stack.  */
+  if (cfun->stdarg)
+    { 
+      int regno;
+      for (regno = UBICOM32_FUNCTION_ARG_REGS - 1; regno >= 0; --regno)
+	{
+	  rtx mem;
+
+	  mem = gen_rtx_MEM (SImode,
+			     gen_rtx_PRE_DEC (Pmode, stack_pointer_rtx));
+	  x = emit_move_insn (mem, gen_rtx_REG (SImode, regno));
+	  RTX_FRAME_RELATED_P (x) = 1;
+	}
+    }
+
+  if (save_regs)
     {
-      int i = 0;
-      x = gen_addsi3 (stack_pointer_rtx, stack_pointer_rtx,
-		      GEN_INT (-adj));
+      switch (prologue_epilogue_type)
+	{
+	case 1:
+	  ubicom32_expand_prologue_1 (adj);
+	  break;
+
+	case 2:
+	  ubicom32_expand_prologue_2 (adj);
+	  break;
+
+	case 3:
+	  ubicom32_expand_prologue_3 (adj);
+	  break;
+
+	default:
+	  gcc_assert(false);
+	}
+
+      adj = 0;
+    }
+   
+  if (adj + outgoing_args_size)
+    {
+      x = gen_addsi3 (stack_pointer_rtx,
+		      stack_pointer_rtx,
+		      GEN_INT (-(outgoing_args_size + adj)));
       x = emit_insn (x);
       RTX_FRAME_RELATED_P (x) = 1;
-
-      for (regno = LAST_ADDRESS_REGNUM; regno >= 0; --regno)
-	if (save_regs[regno] && regno != LINK_REGNO)
-	  {
-	    x = gen_rtx_MEM (SImode,
-			     gen_rtx_PLUS (Pmode,
-					   stack_pointer_rtx,
-					   GEN_INT (i * 4 + outgoing_args_size)));
-	    x = emit_move_insn (x, gen_rtx_REG (SImode, regno));
-	    RTX_FRAME_RELATED_P (x) = 1;
-	    ++i;
-	  }
-      if (save_regs[LINK_REGNO])
-	{
-	  x = gen_rtx_MEM (SImode,
-			   gen_rtx_PLUS (Pmode,
-					 stack_pointer_rtx,
-					 GEN_INT (i * 4 + outgoing_args_size)));
-	  x = emit_move_insn (x, gen_rtx_REG (SImode, LINK_REGNO));
-	  RTX_FRAME_RELATED_P (x) = 1;
-	}
-    }
-  else
-    {
-      int regno;
-      int adj = get_frame_size () + crtl->args.pretend_args_size;
-      int i = 0;
-
-      if (save_regs[LINK_REGNO])
-	{
-	  ubicom32_emit_add_movsi (LINK_REGNO, adj);
-	  ++i;
-	}
-      
-      for (regno = 0; regno <= LAST_ADDRESS_REGNUM; ++regno)
-	if (save_regs[regno] && regno != LINK_REGNO)
-	  {
-	    if (i)
-	      {
-		rtx mem = gen_rtx_MEM (SImode,
-				       gen_rtx_PRE_DEC (Pmode,
-							stack_pointer_rtx));
-		x = emit_move_insn (mem, gen_rtx_REG (SImode, regno));
-		RTX_FRAME_RELATED_P (x) = 1;
-	      }
-	    else
-	      ubicom32_emit_add_movsi (regno, adj);
-	    ++i;
-	  }
-      
-      if (outgoing_args_size || (!i && adj))
-	{
-	  x = gen_addsi3 (stack_pointer_rtx, stack_pointer_rtx,
-			  GEN_INT (-outgoing_args_size - (i ? 0 : adj)));
-	  x = emit_insn (x);
-	  RTX_FRAME_RELATED_P (x) = 1;
-	}
     }
 
+  /* If we're using a frame pointer then generate it now.  */
   if (frame_pointer_needed)
     {
       int fp_adj = save_regs_size + outgoing_args_size;
-      x = gen_addsi3 (frame_pointer_rtx, stack_pointer_rtx,
+      x = gen_addsi3 (frame_pointer_rtx,
+		      stack_pointer_rtx,
 		      GEN_INT (fp_adj));
       x = emit_insn (x);
       RTX_FRAME_RELATED_P (x) = 1;
     }
 }
 
+static bool
+ubicom32_expand_epilogue_1 (int adj)
+{
+  int i;
+  int regno;
+  rtx reg;
+  rtx addr;
+  rtx mem;
+
+  for (i = save_regs - 1; i >= 1; i--)
+    {
+      reg = gen_rtx_REG (SImode, save_regs_order[i]);
+      mem = gen_rtx_MEM (SImode,
+			 gen_rtx_PLUS (Pmode,
+				       stack_pointer_rtx,
+				       GEN_INT (i * 4)));
+      emit_move_insn (reg, mem);
+    }
+
+  regno = save_regs_order[0];
+  addr = gen_rtx_POST_MODIFY (Pmode,
+			      stack_pointer_rtx,
+			      plus_constant (stack_pointer_rtx, adj + save_regs_size));
+  mem = gen_rtx_MEM (SImode, addr);
+
+  if (regno == LINK_REGNO && ! cfun->stdarg)
+    {
+      emit_jump_insn (gen_return_internal (mem));
+      return true;
+    }
+
+  emit_move_insn (gen_rtx_REG (SImode, regno), mem);
+  return false;
+}
+
+static bool
+ubicom32_expand_epilogue_2 (int adj)
+{
+  int i;
+  rtx x;
+
+  for (i = save_regs - 1; i >= 0; i--)
+    {
+      rtx reg;
+      rtx mem;
+
+      reg = gen_rtx_REG (SImode, save_regs_order[i]);
+      mem = gen_rtx_MEM (SImode,
+			 gen_rtx_PLUS (Pmode,
+				       stack_pointer_rtx,
+				       GEN_INT (i * 4)));
+      emit_move_insn (reg, mem);
+    }
+
+  x = gen_addsi3 (stack_pointer_rtx,
+		  stack_pointer_rtx,
+		  GEN_INT (adj + save_regs_size));
+  emit_insn (x);
+  return false;
+}
+
+static bool
+ubicom32_expand_epilogue_3 (int adj)
+{
+  int i;
+  int regno;
+  rtx reg;
+  rtx addr;
+  rtx mem;
+
+  for (i = save_regs - 1; i >= 1; i--)
+    {
+      reg = gen_rtx_REG (SImode, save_regs_order[i]);
+      mem = gen_rtx_MEM (SImode, gen_rtx_POST_INC (Pmode, stack_pointer_rtx));
+      emit_move_insn (reg, mem);
+    }
+
+  regno = save_regs_order[0];
+  addr = gen_rtx_POST_MODIFY (Pmode,
+			      stack_pointer_rtx,
+			      plus_constant (stack_pointer_rtx, adj + 4));
+  mem = gen_rtx_MEM (SImode, addr);
+
+  if (regno == LINK_REGNO && ! cfun->stdarg)
+    {
+      emit_jump_insn (gen_return_internal (mem));
+      return true;
+    }
+
+  emit_move_insn (gen_rtx_REG (SImode, regno), mem);
+  return false;
+}
+
 void
 ubicom32_expand_epilogue (void)
 {
   rtx x;
-  int regno;
   int outgoing_args_size = crtl->outgoing_args_size;
   int adj;
-  int i;
 
+  /* For naked functions we simply emit a return.
+     Do we even need to do this?  */
   if (ubicom32_naked_function_p ())
     {
       emit_jump_insn (gen_return_internal (gen_rtx_REG (SImode,
@@ -1353,85 +1538,63 @@ ubicom32_expand_epilogue (void)
       return;
     }
 
+  /* If we've been using alloca then we need to adjust the stack
+     pointer.  We have a frame pointer in these cases so we simply
+     use that as the base and add an offset the size of the register
+     save area.  */
   if (cfun->calls_alloca)
     {
-      x = gen_addsi3 (stack_pointer_rtx, frame_pointer_rtx,
+      x = gen_addsi3 (stack_pointer_rtx,
+		      frame_pointer_rtx,
 		      GEN_INT (-save_regs_size));
       emit_insn (x);
+
+      /* We've gone past the outgoing args area now.  */
       outgoing_args_size = 0;
     }
   
+  /* If we have an area reserved for outgoing args then offset past
+     that too.  */
   if (outgoing_args_size)
     {
-      x = gen_addsi3 (stack_pointer_rtx, stack_pointer_rtx,
+      x = gen_addsi3 (stack_pointer_rtx,
+		      stack_pointer_rtx,
 		      GEN_INT (outgoing_args_size));
       emit_insn (x);
     }
 
-  i = 0;
-  for (regno = LAST_ADDRESS_REGNUM; regno >= 0; --regno)
-    if (save_regs[regno] && regno != LINK_REGNO)
-      {
-	x = gen_rtx_MEM (SImode, gen_rtx_POST_INC (Pmode, stack_pointer_rtx));
-	emit_move_insn (gen_rtx_REG (SImode, regno), x);
-	++i;
-      }
-
   /* Do we have to adjust the stack after we've finished restoring regs?  */
   adj = get_frame_size() + crtl->args.pretend_args_size;
-  if (cfun->stdarg)
-    adj += UBICOM32_FUNCTION_ARG_REGS * UNITS_PER_WORD;
- 
-#if 0
-  if (crtl->calls_eh_return && 0)
+  if (save_regs)
     {
-      if (save_regs[LINK_REGNO])
-        {
-          x = gen_rtx_MEM (SImode, gen_rtx_POST_INC (Pmode, stack_pointer_rtx));
-          emit_move_insn (gen_rtx_REG (SImode, LINK_REGNO), x);
-        }
-
-      if (adj)
-        {
-          x = gen_addsi3 (stack_pointer_rtx, stack_pointer_rtx,
-			  GEN_INT (adj));
-          x = emit_insn (x);
-        }
-
-      /* Perform the additional bump for __throw.  */
-      emit_insn (gen_addsi3 (stack_pointer_rtx, stack_pointer_rtx,
-			     EH_RETURN_STACKADJ_RTX));
-      emit_jump_insn (gen_eh_return_internal ());
-      return;
-    }
-#endif
-
-  if (save_regs[LINK_REGNO])
-    {
-      if (adj >= 4 && adj <= (6 * 4))
-        {
-	  x = GEN_INT (adj + 4);
-          emit_jump_insn (gen_return_from_post_modify_sp (x));
-	  return;
-        }
-
-      if (adj == 0)
+      switch (prologue_epilogue_type)
 	{
-          x = gen_rtx_MEM (SImode, gen_rtx_POST_INC (Pmode, stack_pointer_rtx));
-          emit_jump_insn (gen_return_internal (x));
-          return;
+	case 1:
+	  if (ubicom32_expand_epilogue_1 (adj))
+	    return;
+	  break;
+
+	case 2:
+	  if (ubicom32_expand_epilogue_2 (adj))
+	    return;
+	  break;
+
+	case 3:
+	  if (ubicom32_expand_epilogue_3 (adj))
+	    return;
+	  break;
 	}
 
-      x = gen_rtx_MEM (SImode, gen_rtx_POST_INC (Pmode, stack_pointer_rtx));
-      emit_move_insn (gen_rtx_REG (SImode, LINK_REGNO), x);
+      adj = 0;
     }
+
+  if (cfun->stdarg)
+    adj += (UBICOM32_FUNCTION_ARG_REGS * UNITS_PER_WORD);
 
   if (adj)
     {
-      x = gen_addsi3 (stack_pointer_rtx, stack_pointer_rtx,
-		      GEN_INT (adj));
+      x = gen_addsi3 (stack_pointer_rtx, stack_pointer_rtx, GEN_INT (adj));
       x = emit_insn (x);
-      adj = 0;
     }
 
   /* Given that we've just done all the hard work here we may as well use
@@ -1445,10 +1608,10 @@ ubicom32_expand_call_fdpic (rtx *operands)
 {
   rtx c;
   rtx addr;
-  rtx fdpic_reg = get_hard_reg_initial_val (SImode, FDPIC_REGNUM);
-
+  rtx fdpic_reg;
+  
+  fdpic_reg = get_hard_reg_initial_val (SImode, FDPIC_REGNUM);
   addr = XEXP (operands[0], 0);
-
   c = gen_call_fdpic (addr, operands[1], fdpic_reg);
   emit_call_insn (c);
 }
@@ -1458,10 +1621,10 @@ ubicom32_expand_call_value_fdpic (rtx *operands)
 {
   rtx c;
   rtx addr;
-  rtx fdpic_reg = get_hard_reg_initial_val (SImode, FDPIC_REGNUM);
-
+  rtx fdpic_reg;
+  
+  fdpic_reg = get_hard_reg_initial_val (SImode, FDPIC_REGNUM);
   addr = XEXP (operands[1], 0);
-
   c = gen_call_value_fdpic (operands[0], addr, operands[2], fdpic_reg);
   emit_call_insn (c);
 }
@@ -1491,40 +1654,37 @@ ubicom32_expand_eh_return (rtx *operands)
 int
 ubicom32_initial_elimination_offset (int from, int to)
 {
-  ubicom32_layout_frame ();
+  int i;
+  int nregs = 0;
+  
+  if (! current_function_is_leaf || df_regs_ever_live_p (LINK_REGNO))
+    nregs++;
+
+  if (frame_pointer_needed || df_regs_ever_live_p (FRAME_POINTER_REGNUM))
+    nregs++;
+
+  /* Figure out which register(s) needs to be saved.  */
+  for (i = 0; i <= LAST_ADDRESS_REGNUM; i++)
+    if (df_regs_ever_live_p (i)
+	&& ! call_used_regs[i]
+	&& ! fixed_regs[i]
+	&& i != LINK_REGNO
+	&& i != FRAME_POINTER_REGNUM)
+      nregs++;
+
   if (from == FRAME_POINTER_REGNUM && to == STACK_POINTER_REGNUM)
-    return save_regs_size + crtl->outgoing_args_size;
+    return (4 * nregs)
+	   + crtl->outgoing_args_size;
 
   if (from == ARG_POINTER_REGNUM && to == FRAME_POINTER_REGNUM)
-    return get_frame_size ()/* + save_regs_size */;
+    return get_frame_size ();
 
   if (from == ARG_POINTER_REGNUM && to == STACK_POINTER_REGNUM)
     return get_frame_size ()
-	   + crtl->outgoing_args_size
-	   + save_regs_size;
+	   + (4 * nregs)
+	   + crtl->outgoing_args_size;
 
   return 0;
-}
-
-/* Return 1 if it is appropriate to emit `ret' instructions in the
-   body of a function.  Do this only if the epilogue is simple, needing a
-   couple of insns.  Prior to reloading, we can't tell how many registers
-   must be saved, so return 0 then.  Return 0 if there is no frame
-   marker to de-allocate.
-
-   If NON_SAVING_SETJMP is defined and true, then it is not possible
-   for the epilogue to be simple, so return 0.  This is a special case
-   since NON_SAVING_SETJMP will not cause regs_ever_live to change
-   until final, but jump_optimize may need to know sooner if a
-   `return' is OK.  */
-
-int
-ubicom32_can_use_return_insn_p (void)
-{
-  if (! reload_completed || frame_pointer_needed)
-    return 0;
-
-  return 1;
 }
 
 /* Attributes and CC handling.  */
@@ -1567,6 +1727,42 @@ ubicom32_handle_fndecl_attribute (tree *node, tree name,
 enum reg_class
 ubicom32_preferred_reload_class (rtx x, enum reg_class class)
 {
+  /* If we're targetting FD-PIC then if we find an attempt to reload the
+     FD-PIC GOT pointer we have a strong preference for putting it back
+     in the FDPIC_REGNUM!  */
+  if (TARGET_FDPIC)
+    {
+      rtx fdpic_reg;
+      fdpic_reg = has_hard_reg_initial_val (SImode, FDPIC_REGNUM);
+
+      if (fdpic_reg
+	  && rtx_equal_p (x, fdpic_reg))
+	{
+	  if (reg_class_subset_p (FDPIC_REG, class))
+	    return FDPIC_REG;
+	}
+    }
+
+  /* GOT-based references are handled as UNSPECs inside CONSTs.  We want to
+     see descriptors in ALL_ADDRESS_REGS where possible and GOT indicies in
+     a DATA_REGS register.  We really don't want either to spill to the stack
+     if we can help it.  */
+  if (GET_CODE (x) == CONST)
+    {
+      rtx xu = XEXP (x, 0);
+      if (GET_CODE (xu) == UNSPEC)
+	{
+	  if (XINT (xu, 1) == UNSPEC_FDPIC_GOT
+	      || XINT (xu, 1) == UNSPEC_FDPIC_GOT_FUNCDESC)
+	    return DATA_REGS;
+	}
+
+      if (reg_class_subset_p (ALL_ADDRESS_REGS, class))
+	return ALL_ADDRESS_REGS;
+
+      return NO_REGS;
+    }
+
   /* If a symbolic constant, HIGH or a PLUS is reloaded,
      it is most likely being used as an address, so
      prefer ADDRESS_REGS.  If 'class' is not a superset
@@ -1574,8 +1770,7 @@ ubicom32_preferred_reload_class (rtx x, enum reg_class class)
   if (GET_CODE (x) == PLUS
       || GET_CODE (x) == HIGH
       || GET_CODE (x) == LABEL_REF
-      || GET_CODE (x) == SYMBOL_REF
-      || GET_CODE (x) == CONST)
+      || GET_CODE (x) == SYMBOL_REF)
     {
       if (reg_class_subset_p (ALL_ADDRESS_REGS, class))
 	return ALL_ADDRESS_REGS;
@@ -1600,26 +1795,6 @@ ubicom32_reg_parm_stack_space (tree fndecl)
     return UBICOM32_FUNCTION_ARG_REGS * UNITS_PER_WORD;
 
   return 0;
-}
-
-/* Flush the argument registers to the stack for a stdarg function;
-   return the new argument pointer.  */
-
-rtx
-ubicom32_builtin_saveregs (void)
-{
-  int regno;
-  
-  if (! cfun->stdarg)
-    return 0;
-  
-  for (regno = UBICOM32_FUNCTION_ARG_REGS - 1; regno >= 0; --regno)
-    emit_move_insn (gen_rtx_MEM (SImode,
-				 gen_rtx_PRE_DEC (SImode,
-						  stack_pointer_rtx)),
-		    gen_rtx_REG (SImode, regno));
-  
-  return stack_pointer_rtx;
 }
 
 void
@@ -1664,7 +1839,8 @@ ubicom32_va_arg (tree valist, tree type)
   addr_rtx = expand_expr (addr, NULL, Pmode, EXPAND_NORMAL);
 
   if (size < UNITS_PER_WORD)
-    emit_insn (gen_addsi3 (addr_rtx, addr_rtx,
+    emit_insn (gen_addsi3 (addr_rtx,
+			   addr_rtx,
 			   GEN_INT (UNITS_PER_WORD - size)));
 
   if (indirect)
@@ -1678,8 +1854,7 @@ ubicom32_va_arg (tree valist, tree type)
 }
 
 void
-init_cumulative_args (CUMULATIVE_ARGS *cum, tree fntype, rtx libname,
-		      int indirect ATTRIBUTE_UNUSED)
+ubicom32_init_cumulative_args (CUMULATIVE_ARGS *cum, tree fntype, rtx libname)
 {
   cum->nbytes = 0;
 
@@ -1757,7 +1932,7 @@ ubicom32_arg_partial_bytes (CUMULATIVE_ARGS *cum, enum machine_mode mode,
       return 0;
 
   /* number of bytes left in registers */
-  diff = nregs*UNITS_PER_WORD - cum->nbytes;
+  diff = nregs * UNITS_PER_WORD - cum->nbytes;
 
   /* regs all used up */
   if (diff <= 0)
@@ -2352,9 +2527,21 @@ ubicom32_rtx_costs (rtx x, int code, int outer_code, int *total,
       return true;
 
     case CONST:
+      if (GET_CODE (x) == UNSPEC)
+	*total = COSTS_N_INSNS (1);
+      else
+	*total = 0;
+      return true;
+
     case SYMBOL_REF:
-    case MEM:
       *total = 0;
+      return true;
+
+    case MEM:
+      if (mode == DImode)
+	*total = COSTS_N_INSNS (2 + 1);
+      else
+        *total = COSTS_N_INSNS (1 + 1);
       return true;
 
     case IF_THEN_ELSE:
@@ -2376,7 +2563,6 @@ ubicom32_rtx_costs (rtx x, int code, int outer_code, int *total,
     case NEG:
     case NOT:
     case SIGN_EXTEND:
-    case ZERO_EXTEND:
     case ZERO_EXTRACT:
       if (outer_code == SET)
 	{
@@ -2385,6 +2571,10 @@ ubicom32_rtx_costs (rtx x, int code, int outer_code, int *total,
 	  else
 	    *total = COSTS_N_INSNS (1);
 	}
+      return true;
+
+    case ZERO_EXTEND:
+      *total = COSTS_N_INSNS (1);
       return true;
 
     case COMPARE:
@@ -2431,12 +2621,6 @@ ubicom32_rtx_costs (rtx x, int code, int outer_code, int *total,
 	}
       return true;
 
-    case UNSPEC:
-      if (XINT (x, 1) == UNSPEC_FDPIC_GOT
-	  || XINT (x, 1) == UNSPEC_FDPIC_GOT_FUNCDESC)
-	*total = 0;
-      return true;
-
     default:
       return false;
     }
@@ -2481,7 +2665,6 @@ static void
 ubicom32_function_epilogue (FILE *file ATTRIBUTE_UNUSED,
 			    HOST_WIDE_INT size ATTRIBUTE_UNUSED)
 {
-  ubicom32_reorg_completed = 0;  
 }
 
 static void
@@ -2501,7 +2684,6 @@ ubicom32_machine_dependent_reorg (void)
 	purge_all_dead_edges ();
     }
 #endif
-  ubicom32_reorg_completed = 1;
 }
 
 void
@@ -2875,6 +3057,183 @@ ubicom32_shiftable_const_int (int i)
 
   if (i >= -128 && i <= 127)
     return shift;
+
+  return 0;
+}
+
+/* Return the cost of moving data of mode M between a
+   register and memory.  A value of 2 is the default; this cost is
+   relative to those in `REGISTER_MOVE_COST'.  */
+int
+ubicom32_memory_move_cost (enum machine_mode mode, enum reg_class regclass,
+			   int in)
+{
+  if (mode == DImode)
+    return COSTS_N_INSNS (2 + 1);
+
+  return COSTS_N_INSNS (1 + 1);
+}
+
+/* Return the cost of moving data from a register in class CLASS1 to
+   one in class CLASS2.
+
+   It is not required that the cost always equal 2 when FROM is the same as TO;
+   on some machines it is expensive to move between registers if they are not
+   general registers.  */
+
+int
+ubicom32_register_move_cost (enum machine_mode mode, enum reg_class class1,
+			     enum reg_class class2)
+{
+  return 2;
+}
+
+/* Return attribute type of insn.  */
+
+static enum attr_type
+ubicom32_safe_attr_type (rtx insn)
+{
+  if (recog_memoized (insn) >= 0)
+    return get_attr_type (insn);
+  else
+    return TYPE_OTHER;
+}
+
+/* Returns true if register REGNO is used for forming
+   a memory address in expression X.  */
+
+static bool
+ubicom32_reg_used_in_mem_of_rtx_p (int regno, rtx x)
+{
+  enum rtx_code code = GET_CODE (x);
+  int i, j;
+  const char *fmt;
+
+  if (code == SET
+      && GET_CODE (SET_DEST (x)) == PC)
+    {
+      if (refers_to_regno_p (regno, regno + 1, SET_SRC (x), 0))
+	return true;
+    }
+  else if (code == MEM)
+    {
+      if (refers_to_regno_p (regno, regno + 1, XEXP (x, 0), 0))
+	return true;
+    }
+
+  fmt = GET_RTX_FORMAT (code);
+  for (i = GET_RTX_LENGTH (code) - 1; i >= 0; i--)
+    {
+      if (fmt[i] == 'e'
+	  && ubicom32_reg_used_in_mem_of_rtx_p (regno, XEXP (x, i)))
+	return true;
+
+      else if (fmt[i] == 'E')
+	for (j = 0; j < XVECLEN (x, i); j++)
+	  if (ubicom32_reg_used_in_mem_of_rtx_p (regno, XVECEXP (x, i, j)))
+	    return true;
+    }
+  return false;
+}
+
+/* Returns true if expression DEP_RTX sets an address register
+   used by instruction INSN to address memory.  */
+
+static bool
+ubicom32_addr_generation_dependency_p (rtx dep_rtx, rtx insn)
+{
+  rtx i_rtx;
+  rtx target;
+  int regno;
+
+  i_rtx = PATTERN (insn);
+
+  if (GET_CODE (dep_rtx) != SET)
+    return false;
+
+  target = SET_DEST (dep_rtx);
+
+  if (GET_CODE (target) == STRICT_LOW_PART)
+    target = XEXP (target, 0);
+
+  while (GET_CODE (target) == SUBREG)
+    target = SUBREG_REG (target);
+
+  if (! REG_P (target))
+    return false;
+
+  regno = REGNO (target);
+
+  /* If our REG is CC then we don't have an address generation
+     dependency.  */
+  if (regno == CC_REGNUM)
+    return false;
+
+  /* If we have an LEA-like instruction then we want to try
+     and ensure the source elements are defined sufficiently
+     early.  */
+  if (ubicom32_safe_attr_type (insn) == TYPE_LEA)
+    {
+      gcc_assert (GET_CODE (i_rtx) == SET);
+      return refers_to_regno_p (regno, regno + 1, SET_SRC (i_rtx), 0);
+    }
+
+  /* If we have an RET-like instruction then we want to try
+     and ensure the source elements are defined sufficiently
+     early.  */
+  if (ubicom32_safe_attr_type (insn) == TYPE_RET)
+    return refers_to_regno_p (regno, regno + 1, i_rtx, 0);
+
+  /* If we have a move into an address register then we also
+     want to avoid any hazards that might occur in a bypass.  */
+  if (GET_CODE (i_rtx) == SET
+      && ubicom32_address_register_operand (SET_DEST (i_rtx), VOIDmode)
+      && REG_P (SET_SRC (i_rtx))
+      && REGNO (SET_SRC (i_rtx)) == regno)
+    return true;
+
+  return ubicom32_reg_used_in_mem_of_rtx_p (regno, i_rtx);
+}
+
+/* Return 1, if dep_insn sets register used in insn in the agen unit.  */
+
+int
+ubicom32_address_dep_p (rtx dep_insn, rtx insn)
+{
+  rtx dep_rtx;
+
+  /* If we have an LEA-like instruction as the one on which we
+     potentially depend then we're safe.  There's a bypass that means
+     this can't be the cause of an address hazard.  */
+  if (ubicom32_safe_attr_type (dep_insn) == TYPE_LEA)
+    return 0;
+
+  dep_rtx = PATTERN (dep_insn);
+
+  /* Is the instruction on which we potentially depend a register to
+     register move into an address register?  If it is then we use an
+     instruction that has a bypass and so there's no address hazard.  */
+  if (GET_CODE (dep_rtx) == SET
+      && ubicom32_address_register_operand (SET_DEST (dep_rtx), VOIDmode)
+      && REG_P (SET_SRC (dep_rtx)))
+    return 0;
+
+  /* Is the instruction on which we might depend a simple set?  If yes
+     then see if we have a dependency.  */
+  if (GET_CODE (dep_rtx) == SET
+      && ubicom32_addr_generation_dependency_p (dep_rtx, insn))
+    return 1;
+
+  /* If the instruction is a PARALLEL then check all of the parts for
+     possible address generation dependencies.  */
+  if (GET_CODE (dep_rtx) == PARALLEL)
+    {
+      int i;
+
+      for (i = 0; i < XVECLEN (dep_rtx, 0); i++)
+	if (ubicom32_addr_generation_dependency_p (XVECEXP (dep_rtx, 0, i), insn))
+	  return 1;
+    }
 
   return 0;
 }
