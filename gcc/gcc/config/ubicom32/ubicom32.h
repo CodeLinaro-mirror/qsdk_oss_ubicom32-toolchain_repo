@@ -53,11 +53,6 @@ extern int ubicom32_v3;
 /* Nonzero if this chip supports the Ubicom32 v4 ISA.  */
 extern int ubicom32_v4;
 
-extern int ubicom32_stack_size;
-
-/* Flag for whether we can use calli instead of ret in returns.  */
-extern int ubicom32_can_use_calli_to_ret;
-
 /* This macro is a C statement to print on `stderr' a string describing the
    particular machine description choice.  Every machine description should
    define `TARGET_VERSION'. */
