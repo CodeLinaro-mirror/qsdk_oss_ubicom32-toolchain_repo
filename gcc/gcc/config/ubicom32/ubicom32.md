@@ -802,6 +802,7 @@
      got_offs_scaled = gen_rtx_MULT (SImode, operands[3], GEN_INT (4));
      plus_scaled = gen_rtx_PLUS (Pmode, operands[2], got_offs_scaled);
      operands[5] = gen_const_mem (Pmode, plus_scaled);
+     set_mem_alias_set (operands[5], ubicom32_GOT_alias_set ());
    }")
 
 ; Combiner-generated 32-bit move with the zero flag set accordingly.
@@ -818,33 +819,33 @@
    add.4\\t%1, #0, %0")
 
 ; If we have the movsi_ccwzn pattern above and we're loading an address
-; register from a data register that was preceded by move into that data
+; register from a data register that was preceded by a move into that data
 ; register then change the order of the loads so that we load the
 ; address register in the first instruction to improve the chances of
 ; avoiding an An hazard.
 ;
-;(define_peephole2
-;  [(set (match_operand:SI 0 "ubicom32_data_register_operand" "")
-;	(match_operand:SI 1 "nonimmediate_operand" ""))
-;   (parallel
-;     [(set (match_operand 2 "ubicom32_cc_register_operand" "")
-;	   (match_operator 3 "ubicom32_compare_operator"
-;	     [(match_dup 0)
-;	      (const_int 0)]))
-;      (set (match_operand 4 "ubicom32_address_register_operand" "")
-;	   (match_dup 0))])]
-;  "(peep2_reg_dead_p (2, operands[0])
-;    && (GET_MODE (operands[2]) == CCWZNmode
-;	|| GET_MODE (operands[2]) == CCWZmode))"
-;  [(set (match_dup 4)
-;	(match_dup 1))
-;   (parallel
-;     [(set (match_dup 2)
-;	   (match_op_dup 3
-;	     [(match_dup 4)
-;	      (const_int 0)]))
-;      (clobber (match_dup 0))])]
-;   "")
+(define_peephole2
+  [(set (match_operand:SI 0 "ubicom32_data_register_operand" "")
+	(match_operand:SI 1 "nonimmediate_operand" ""))
+   (parallel
+     [(set (match_operand 2 "ubicom32_cc_register_operand" "")
+	   (match_operator 3 "ubicom32_compare_operator"
+	     [(match_dup 0)
+	      (const_int 0)]))
+      (set (match_operand 4 "ubicom32_address_register_operand" "")
+	   (match_dup 0))])]
+  "(peep2_reg_dead_p (2, operands[0])
+    && (GET_MODE (operands[2]) == CCWZNmode
+	|| GET_MODE (operands[2]) == CCWZmode))"
+  [(set (match_dup 4)
+	(match_dup 1))
+   (parallel
+     [(set (match_dup 2)
+	   (match_op_dup 3
+	     [(match_dup 4)
+	      (const_int 0)]))
+      (clobber (match_dup 0))])]
+   "")
 
 ; Combiner-generated 32-bit move with all flags set accordingly.
 ;
@@ -3377,30 +3378,6 @@
 ; without marking A5 as being clobbered and this in turn avoids saves
 ; and returns in a number of cases.
 ;
-;(define_insn_and_split "call_fdpic"
-;  [(call (mem:QI (match_operand:SI 0 "ubicom32_call_address_operand" "a,S"))
-;	 (match_operand:SI 1 "general_operand"			     "g,g"))
-;   (use (match_operand:SI 2 "ubicom32_fdpic_operand"		     "Z,Z"))]
-;  "TARGET_FDPIC"
-;  "#"
-;  ""
-;  [(parallel
-;     [(call (mem:QI (match_dup 0))
-;	    (match_dup 1))
-;      (use (match_dup 2))
-;      (clobber (reg:SI LINK_REGNO))])]
-;  "")
-
-;(define_insn "call_fdpic_clobber"
-;  [(call (mem:QI (match_operand:SI 0 "ubicom32_call_address_operand" "a,S"))
-;	 (match_operand:SI 1 "general_operand"			     "g,g"))
-;   (use (match_operand:SI 2 "ubicom32_fdpic_operand"		     "Z,Z"))
-;   (clobber (reg:SI LINK_REGNO))]
-;  "TARGET_FDPIC"
-;  "@
-;   move.4\\ta5, 0(%0)\;move.4\\t%2, 4(%0)\;calli\\ta5, 0(a5)
-;   call\\ta5, %C0")
-
 (define_insn_and_split "call_fdpic"
   [(call (mem:QI (match_operand:SI 0 "ubicom32_call_address_operand" "a,S"))
 	 (match_operand:SI 1 "general_operand"			     "g,g"))
@@ -3424,15 +3401,17 @@
 	 rtx addr_rtx;
 	 rtx got_rtx;
 
-	 addr_rtx = gen_rtx_MEM (Pmode, operands[0]);
 	 operands[3] = gen_reg_rtx (SImode);
+	 addr_rtx = gen_const_mem (Pmode, operands[0]);
+	 set_mem_alias_set (addr_rtx, ubicom32_GOT_alias_set ());
 	 emit_move_insn (operands[3], addr_rtx);
 
-	 got_rtx = gen_rtx_MEM (Pmode,
-				gen_rtx_PLUS (Pmode,
-					      operands[0],
-					      GEN_INT (4)));
 	 operands[4] = gen_reg_rtx (SImode);
+	 got_rtx = gen_const_mem (Pmode,
+				  gen_rtx_PLUS (Pmode,
+						operands[0],
+						GEN_INT (4)));
+	 set_mem_alias_set (got_rtx, ubicom32_GOT_alias_set ());
 	 emit_move_insn (operands[4], got_rtx);
        }
    }")
@@ -3541,15 +3520,17 @@
 	 rtx addr_rtx;
 	 rtx got_rtx;
 
-	 addr_rtx = gen_rtx_MEM (Pmode, operands[1]);
 	 operands[4] = gen_reg_rtx (SImode);
+	 addr_rtx = gen_const_mem (Pmode, operands[1]);
+	 set_mem_alias_set (addr_rtx, ubicom32_GOT_alias_set ());
 	 emit_move_insn (operands[4], addr_rtx);
 
-	 got_rtx = gen_rtx_MEM (Pmode,
-				gen_rtx_PLUS (Pmode,
-					      operands[1],
-					      GEN_INT (4)));
 	 operands[5] = gen_reg_rtx (SImode);
+	 got_rtx = gen_const_mem (Pmode,
+				  gen_rtx_PLUS (Pmode,
+						operands[1],
+						GEN_INT (4)));
+	 set_mem_alias_set (got_rtx, ubicom32_GOT_alias_set ());
 	 emit_move_insn (operands[5], got_rtx);
        }
    }")
