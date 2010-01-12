@@ -13712,7 +13712,7 @@ current_cpu->finish_multiply ();
 } else {
 {
   {
-    USI opval = ADDSI (TRUNCDISI (tmp_result), current_cpu->h_mac_lo_get ());
+    USI opval = ADDSI (TRUNCDISI (tmp_result), current_cpu->h_acc1_lo_get ());
     current_cpu->h_acc1_lo_set (opval);
     if (UNLIKELY(current_cpu->trace_result_p))
       current_cpu->trace_stream << "acc1-lo" << ":=0x" << hex << opval << dec << "  ";
@@ -13769,7 +13769,7 @@ current_cpu->finish_multiply ();
 } else {
 {
   {
-    USI opval = ADDSI (TRUNCDISI (tmp_result), current_cpu->h_mac_lo_get ());
+    USI opval = ADDSI (TRUNCDISI (tmp_result), current_cpu->h_acc1_lo_get ());
     current_cpu->h_acc1_lo_set (opval);
     if (UNLIKELY(current_cpu->trace_result_p))
       current_cpu->trace_stream << "acc1-lo" << ":=0x" << hex << opval << dec << "  ";
@@ -13826,7 +13826,7 @@ current_cpu->finish_multiply ();
 } else {
 {
   {
-    USI opval = ADDSI (TRUNCDISI (tmp_result), current_cpu->h_mac_lo_get ());
+    USI opval = ADDSI (TRUNCDISI (tmp_result), current_cpu->h_acc1_lo_get ());
     current_cpu->h_acc1_lo_set (opval);
     if (UNLIKELY(current_cpu->trace_result_p))
       current_cpu->trace_stream << "acc1-lo" << ":=0x" << hex << opval << dec << "  ";
@@ -13883,7 +13883,7 @@ current_cpu->finish_multiply ();
 } else {
 {
   {
-    USI opval = ADDSI (TRUNCDISI (tmp_result), current_cpu->h_mac_lo_get ());
+    USI opval = ADDSI (TRUNCDISI (tmp_result), current_cpu->h_acc1_lo_get ());
     current_cpu->h_acc1_lo_set (opval);
     if (UNLIKELY(current_cpu->trace_result_p))
       current_cpu->trace_stream << "acc1-lo" << ":=0x" << hex << opval << dec << "  ";
@@ -13940,7 +13940,7 @@ current_cpu->finish_multiply ();
 } else {
 {
   {
-    USI opval = ADDSI (TRUNCDISI (tmp_result), current_cpu->h_mac_lo_get ());
+    USI opval = ADDSI (TRUNCDISI (tmp_result), current_cpu->h_acc1_lo_get ());
     current_cpu->h_acc1_lo_set (opval);
     if (UNLIKELY(current_cpu->trace_result_p))
       current_cpu->trace_stream << "acc1-lo" << ":=0x" << hex << opval << dec << "  ";
@@ -13997,7 +13997,7 @@ current_cpu->finish_multiply ();
 } else {
 {
   {
-    USI opval = ADDSI (TRUNCDISI (tmp_result), current_cpu->h_mac_lo_get ());
+    USI opval = ADDSI (TRUNCDISI (tmp_result), current_cpu->h_acc1_lo_get ());
     current_cpu->h_acc1_lo_set (opval);
     if (UNLIKELY(current_cpu->trace_result_p))
       current_cpu->trace_stream << "acc1-lo" << ":=0x" << hex << opval << dec << "  ";
@@ -14058,7 +14058,7 @@ current_cpu->finish_multiply ();
 } else {
 {
   {
-    USI opval = ADDSI (TRUNCDISI (tmp_result), current_cpu->h_mac_lo_get ());
+    USI opval = ADDSI (TRUNCDISI (tmp_result), current_cpu->h_acc1_lo_get ());
     current_cpu->h_acc1_lo_set (opval);
     if (UNLIKELY(current_cpu->trace_result_p))
       current_cpu->trace_stream << "acc1-lo" << ":=0x" << hex << opval << dec << "  ";
@@ -14115,7 +14115,7 @@ current_cpu->finish_multiply ();
 } else {
 {
   {
-    USI opval = ADDSI (TRUNCDISI (tmp_result), current_cpu->h_mac_lo_get ());
+    USI opval = ADDSI (TRUNCDISI (tmp_result), current_cpu->h_acc1_lo_get ());
     current_cpu->h_acc1_lo_set (opval);
     if (UNLIKELY(current_cpu->trace_result_p))
       current_cpu->trace_stream << "acc1-lo" << ":=0x" << hex << opval << dec << "  ";
@@ -14172,7 +14172,7 @@ current_cpu->finish_multiply ();
 } else {
 {
   {
-    USI opval = ADDSI (TRUNCDISI (tmp_result), current_cpu->h_mac_lo_get ());
+    USI opval = ADDSI (TRUNCDISI (tmp_result), current_cpu->h_acc1_lo_get ());
     current_cpu->h_acc1_lo_set (opval);
     if (UNLIKELY(current_cpu->trace_result_p))
       current_cpu->trace_stream << "acc1-lo" << ":=0x" << hex << opval << dec << "  ";
@@ -14229,7 +14229,7 @@ current_cpu->finish_multiply ();
 } else {
 {
   {
-    USI opval = ADDSI (TRUNCDISI (tmp_result), current_cpu->h_mac_lo_get ());
+    USI opval = ADDSI (TRUNCDISI (tmp_result), current_cpu->h_acc1_lo_get ());
     current_cpu->h_acc1_lo_set (opval);
     if (UNLIKELY(current_cpu->trace_result_p))
       current_cpu->trace_stream << "acc1-lo" << ":=0x" << hex << opval << dec << "  ";
@@ -14286,7 +14286,7 @@ current_cpu->finish_multiply ();
 } else {
 {
   {
-    USI opval = ADDSI (TRUNCDISI (tmp_result), current_cpu->h_mac_lo_get ());
+    USI opval = ADDSI (TRUNCDISI (tmp_result), current_cpu->h_acc1_lo_get ());
     current_cpu->h_acc1_lo_set (opval);
     if (UNLIKELY(current_cpu->trace_result_p))
       current_cpu->trace_stream << "acc1-lo" << ":=0x" << hex << opval << dec << "  ";
@@ -14343,7 +14343,7 @@ current_cpu->finish_multiply ();
 } else {
 {
   {
-    USI opval = ADDSI (TRUNCDISI (tmp_result), current_cpu->h_mac_lo_get ());
+    USI opval = ADDSI (TRUNCDISI (tmp_result), current_cpu->h_acc1_lo_get ());
     current_cpu->h_acc1_lo_set (opval);
     if (UNLIKELY(current_cpu->trace_result_p))
       current_cpu->trace_stream << "acc1-lo" << ":=0x" << hex << opval << dec << "  ";
@@ -14400,7 +14400,7 @@ current_cpu->finish_multiply ();
 } else {
 {
   {
-    USI opval = ADDSI (TRUNCDISI (tmp_result), current_cpu->h_mac_lo_get ());
+    USI opval = ADDSI (TRUNCDISI (tmp_result), current_cpu->h_acc1_lo_get ());
     current_cpu->h_acc1_lo_set (opval);
     if (UNLIKELY(current_cpu->trace_result_p))
       current_cpu->trace_stream << "acc1-lo" << ":=0x" << hex << opval << dec << "  ";
@@ -14461,7 +14461,7 @@ current_cpu->finish_multiply ();
 } else {
 {
   {
-    USI opval = ADDSI (TRUNCDISI (tmp_result), current_cpu->h_mac_lo_get ());
+    USI opval = ADDSI (TRUNCDISI (tmp_result), current_cpu->h_acc1_lo_get ());
     current_cpu->h_acc1_lo_set (opval);
     if (UNLIKELY(current_cpu->trace_result_p))
       current_cpu->trace_stream << "acc1-lo" << ":=0x" << hex << opval << dec << "  ";
@@ -14518,7 +14518,7 @@ current_cpu->finish_multiply ();
 } else {
 {
   {
-    USI opval = ADDSI (TRUNCDISI (tmp_result), current_cpu->h_mac_lo_get ());
+    USI opval = ADDSI (TRUNCDISI (tmp_result), current_cpu->h_acc1_lo_get ());
     current_cpu->h_acc1_lo_set (opval);
     if (UNLIKELY(current_cpu->trace_result_p))
       current_cpu->trace_stream << "acc1-lo" << ":=0x" << hex << opval << dec << "  ";
@@ -14575,7 +14575,7 @@ current_cpu->finish_multiply ();
 } else {
 {
   {
-    USI opval = ADDSI (TRUNCDISI (tmp_result), current_cpu->h_mac_lo_get ());
+    USI opval = ADDSI (TRUNCDISI (tmp_result), current_cpu->h_acc1_lo_get ());
     current_cpu->h_acc1_lo_set (opval);
     if (UNLIKELY(current_cpu->trace_result_p))
       current_cpu->trace_stream << "acc1-lo" << ":=0x" << hex << opval << dec << "  ";
@@ -14632,7 +14632,7 @@ current_cpu->finish_multiply ();
 } else {
 {
   {
-    USI opval = ADDSI (TRUNCDISI (tmp_result), current_cpu->h_mac_lo_get ());
+    USI opval = ADDSI (TRUNCDISI (tmp_result), current_cpu->h_acc1_lo_get ());
     current_cpu->h_acc1_lo_set (opval);
     if (UNLIKELY(current_cpu->trace_result_p))
       current_cpu->trace_stream << "acc1-lo" << ":=0x" << hex << opval << dec << "  ";
@@ -14689,7 +14689,7 @@ current_cpu->finish_multiply ();
 } else {
 {
   {
-    USI opval = ADDSI (TRUNCDISI (tmp_result), current_cpu->h_mac_lo_get ());
+    USI opval = ADDSI (TRUNCDISI (tmp_result), current_cpu->h_acc1_lo_get ());
     current_cpu->h_acc1_lo_set (opval);
     if (UNLIKELY(current_cpu->trace_result_p))
       current_cpu->trace_stream << "acc1-lo" << ":=0x" << hex << opval << dec << "  ";
@@ -14746,7 +14746,7 @@ current_cpu->finish_multiply ();
 } else {
 {
   {
-    USI opval = ADDSI (TRUNCDISI (tmp_result), current_cpu->h_mac_lo_get ());
+    USI opval = ADDSI (TRUNCDISI (tmp_result), current_cpu->h_acc1_lo_get ());
     current_cpu->h_acc1_lo_set (opval);
     if (UNLIKELY(current_cpu->trace_result_p))
       current_cpu->trace_stream << "acc1-lo" << ":=0x" << hex << opval << dec << "  ";
@@ -14803,7 +14803,7 @@ current_cpu->finish_multiply ();
 } else {
 {
   {
-    USI opval = ADDSI (TRUNCDISI (tmp_result), current_cpu->h_mac_lo_get ());
+    USI opval = ADDSI (TRUNCDISI (tmp_result), current_cpu->h_acc1_lo_get ());
     current_cpu->h_acc1_lo_set (opval);
     if (UNLIKELY(current_cpu->trace_result_p))
       current_cpu->trace_stream << "acc1-lo" << ":=0x" << hex << opval << dec << "  ";
@@ -14864,7 +14864,7 @@ current_cpu->finish_multiply ();
 } else {
 {
   {
-    USI opval = ADDSI (TRUNCDISI (tmp_result), current_cpu->h_mac_lo_get ());
+    USI opval = ADDSI (TRUNCDISI (tmp_result), current_cpu->h_acc1_lo_get ());
     current_cpu->h_acc1_lo_set (opval);
     if (UNLIKELY(current_cpu->trace_result_p))
       current_cpu->trace_stream << "acc1-lo" << ":=0x" << hex << opval << dec << "  ";
@@ -18863,7 +18863,7 @@ current_cpu->finish_multiply ();
 } else {
 {
   {
-    USI opval = ADDSI (TRUNCDISI (tmp_result), current_cpu->h_mac_lo_get ());
+    USI opval = ADDSI (TRUNCDISI (tmp_result), current_cpu->h_acc1_lo_get ());
     current_cpu->h_acc1_lo_set (opval);
     if (UNLIKELY(current_cpu->trace_result_p))
       current_cpu->trace_stream << "acc1-lo" << ":=0x" << hex << opval << dec << "  ";
@@ -18920,7 +18920,7 @@ current_cpu->finish_multiply ();
 } else {
 {
   {
-    USI opval = ADDSI (TRUNCDISI (tmp_result), current_cpu->h_mac_lo_get ());
+    USI opval = ADDSI (TRUNCDISI (tmp_result), current_cpu->h_acc1_lo_get ());
     current_cpu->h_acc1_lo_set (opval);
     if (UNLIKELY(current_cpu->trace_result_p))
       current_cpu->trace_stream << "acc1-lo" << ":=0x" << hex << opval << dec << "  ";
@@ -18977,7 +18977,7 @@ current_cpu->finish_multiply ();
 } else {
 {
   {
-    USI opval = ADDSI (TRUNCDISI (tmp_result), current_cpu->h_mac_lo_get ());
+    USI opval = ADDSI (TRUNCDISI (tmp_result), current_cpu->h_acc1_lo_get ());
     current_cpu->h_acc1_lo_set (opval);
     if (UNLIKELY(current_cpu->trace_result_p))
       current_cpu->trace_stream << "acc1-lo" << ":=0x" << hex << opval << dec << "  ";
@@ -19034,7 +19034,7 @@ current_cpu->finish_multiply ();
 } else {
 {
   {
-    USI opval = ADDSI (TRUNCDISI (tmp_result), current_cpu->h_mac_lo_get ());
+    USI opval = ADDSI (TRUNCDISI (tmp_result), current_cpu->h_acc1_lo_get ());
     current_cpu->h_acc1_lo_set (opval);
     if (UNLIKELY(current_cpu->trace_result_p))
       current_cpu->trace_stream << "acc1-lo" << ":=0x" << hex << opval << dec << "  ";
@@ -19091,7 +19091,7 @@ current_cpu->finish_multiply ();
 } else {
 {
   {
-    USI opval = ADDSI (TRUNCDISI (tmp_result), current_cpu->h_mac_lo_get ());
+    USI opval = ADDSI (TRUNCDISI (tmp_result), current_cpu->h_acc1_lo_get ());
     current_cpu->h_acc1_lo_set (opval);
     if (UNLIKELY(current_cpu->trace_result_p))
       current_cpu->trace_stream << "acc1-lo" << ":=0x" << hex << opval << dec << "  ";
@@ -19148,7 +19148,7 @@ current_cpu->finish_multiply ();
 } else {
 {
   {
-    USI opval = ADDSI (TRUNCDISI (tmp_result), current_cpu->h_mac_lo_get ());
+    USI opval = ADDSI (TRUNCDISI (tmp_result), current_cpu->h_acc1_lo_get ());
     current_cpu->h_acc1_lo_set (opval);
     if (UNLIKELY(current_cpu->trace_result_p))
       current_cpu->trace_stream << "acc1-lo" << ":=0x" << hex << opval << dec << "  ";
@@ -19209,7 +19209,7 @@ current_cpu->finish_multiply ();
 } else {
 {
   {
-    USI opval = ADDSI (TRUNCDISI (tmp_result), current_cpu->h_mac_lo_get ());
+    USI opval = ADDSI (TRUNCDISI (tmp_result), current_cpu->h_acc1_lo_get ());
     current_cpu->h_acc1_lo_set (opval);
     if (UNLIKELY(current_cpu->trace_result_p))
       current_cpu->trace_stream << "acc1-lo" << ":=0x" << hex << opval << dec << "  ";
@@ -19266,7 +19266,7 @@ current_cpu->finish_multiply ();
 } else {
 {
   {
-    USI opval = ADDSI (TRUNCDISI (tmp_result), current_cpu->h_mac_lo_get ());
+    USI opval = ADDSI (TRUNCDISI (tmp_result), current_cpu->h_acc1_lo_get ());
     current_cpu->h_acc1_lo_set (opval);
     if (UNLIKELY(current_cpu->trace_result_p))
       current_cpu->trace_stream << "acc1-lo" << ":=0x" << hex << opval << dec << "  ";
@@ -19323,7 +19323,7 @@ current_cpu->finish_multiply ();
 } else {
 {
   {
-    USI opval = ADDSI (TRUNCDISI (tmp_result), current_cpu->h_mac_lo_get ());
+    USI opval = ADDSI (TRUNCDISI (tmp_result), current_cpu->h_acc1_lo_get ());
     current_cpu->h_acc1_lo_set (opval);
     if (UNLIKELY(current_cpu->trace_result_p))
       current_cpu->trace_stream << "acc1-lo" << ":=0x" << hex << opval << dec << "  ";
@@ -19380,7 +19380,7 @@ current_cpu->finish_multiply ();
 } else {
 {
   {
-    USI opval = ADDSI (TRUNCDISI (tmp_result), current_cpu->h_mac_lo_get ());
+    USI opval = ADDSI (TRUNCDISI (tmp_result), current_cpu->h_acc1_lo_get ());
     current_cpu->h_acc1_lo_set (opval);
     if (UNLIKELY(current_cpu->trace_result_p))
       current_cpu->trace_stream << "acc1-lo" << ":=0x" << hex << opval << dec << "  ";
@@ -19437,7 +19437,7 @@ current_cpu->finish_multiply ();
 } else {
 {
   {
-    USI opval = ADDSI (TRUNCDISI (tmp_result), current_cpu->h_mac_lo_get ());
+    USI opval = ADDSI (TRUNCDISI (tmp_result), current_cpu->h_acc1_lo_get ());
     current_cpu->h_acc1_lo_set (opval);
     if (UNLIKELY(current_cpu->trace_result_p))
       current_cpu->trace_stream << "acc1-lo" << ":=0x" << hex << opval << dec << "  ";
@@ -19494,7 +19494,7 @@ current_cpu->finish_multiply ();
 } else {
 {
   {
-    USI opval = ADDSI (TRUNCDISI (tmp_result), current_cpu->h_mac_lo_get ());
+    USI opval = ADDSI (TRUNCDISI (tmp_result), current_cpu->h_acc1_lo_get ());
     current_cpu->h_acc1_lo_set (opval);
     if (UNLIKELY(current_cpu->trace_result_p))
       current_cpu->trace_stream << "acc1-lo" << ":=0x" << hex << opval << dec << "  ";
@@ -19551,7 +19551,7 @@ current_cpu->finish_multiply ();
 } else {
 {
   {
-    USI opval = ADDSI (TRUNCDISI (tmp_result), current_cpu->h_mac_lo_get ());
+    USI opval = ADDSI (TRUNCDISI (tmp_result), current_cpu->h_acc1_lo_get ());
     current_cpu->h_acc1_lo_set (opval);
     if (UNLIKELY(current_cpu->trace_result_p))
       current_cpu->trace_stream << "acc1-lo" << ":=0x" << hex << opval << dec << "  ";
@@ -19612,7 +19612,7 @@ current_cpu->finish_multiply ();
 } else {
 {
   {
-    USI opval = ADDSI (TRUNCDISI (tmp_result), current_cpu->h_mac_lo_get ());
+    USI opval = ADDSI (TRUNCDISI (tmp_result), current_cpu->h_acc1_lo_get ());
     current_cpu->h_acc1_lo_set (opval);
     if (UNLIKELY(current_cpu->trace_result_p))
       current_cpu->trace_stream << "acc1-lo" << ":=0x" << hex << opval << dec << "  ";
@@ -19669,7 +19669,7 @@ current_cpu->finish_multiply ();
 } else {
 {
   {
-    USI opval = ADDSI (TRUNCDISI (tmp_result), current_cpu->h_mac_lo_get ());
+    USI opval = ADDSI (TRUNCDISI (tmp_result), current_cpu->h_acc1_lo_get ());
     current_cpu->h_acc1_lo_set (opval);
     if (UNLIKELY(current_cpu->trace_result_p))
       current_cpu->trace_stream << "acc1-lo" << ":=0x" << hex << opval << dec << "  ";
@@ -19726,7 +19726,7 @@ current_cpu->finish_multiply ();
 } else {
 {
   {
-    USI opval = ADDSI (TRUNCDISI (tmp_result), current_cpu->h_mac_lo_get ());
+    USI opval = ADDSI (TRUNCDISI (tmp_result), current_cpu->h_acc1_lo_get ());
     current_cpu->h_acc1_lo_set (opval);
     if (UNLIKELY(current_cpu->trace_result_p))
       current_cpu->trace_stream << "acc1-lo" << ":=0x" << hex << opval << dec << "  ";
@@ -19783,7 +19783,7 @@ current_cpu->finish_multiply ();
 } else {
 {
   {
-    USI opval = ADDSI (TRUNCDISI (tmp_result), current_cpu->h_mac_lo_get ());
+    USI opval = ADDSI (TRUNCDISI (tmp_result), current_cpu->h_acc1_lo_get ());
     current_cpu->h_acc1_lo_set (opval);
     if (UNLIKELY(current_cpu->trace_result_p))
       current_cpu->trace_stream << "acc1-lo" << ":=0x" << hex << opval << dec << "  ";
@@ -19840,7 +19840,7 @@ current_cpu->finish_multiply ();
 } else {
 {
   {
-    USI opval = ADDSI (TRUNCDISI (tmp_result), current_cpu->h_mac_lo_get ());
+    USI opval = ADDSI (TRUNCDISI (tmp_result), current_cpu->h_acc1_lo_get ());
     current_cpu->h_acc1_lo_set (opval);
     if (UNLIKELY(current_cpu->trace_result_p))
       current_cpu->trace_stream << "acc1-lo" << ":=0x" << hex << opval << dec << "  ";
@@ -19897,7 +19897,7 @@ current_cpu->finish_multiply ();
 } else {
 {
   {
-    USI opval = ADDSI (TRUNCDISI (tmp_result), current_cpu->h_mac_lo_get ());
+    USI opval = ADDSI (TRUNCDISI (tmp_result), current_cpu->h_acc1_lo_get ());
     current_cpu->h_acc1_lo_set (opval);
     if (UNLIKELY(current_cpu->trace_result_p))
       current_cpu->trace_stream << "acc1-lo" << ":=0x" << hex << opval << dec << "  ";
@@ -19954,7 +19954,7 @@ current_cpu->finish_multiply ();
 } else {
 {
   {
-    USI opval = ADDSI (TRUNCDISI (tmp_result), current_cpu->h_mac_lo_get ());
+    USI opval = ADDSI (TRUNCDISI (tmp_result), current_cpu->h_acc1_lo_get ());
     current_cpu->h_acc1_lo_set (opval);
     if (UNLIKELY(current_cpu->trace_result_p))
       current_cpu->trace_stream << "acc1-lo" << ":=0x" << hex << opval << dec << "  ";
@@ -20015,7 +20015,7 @@ current_cpu->finish_multiply ();
 } else {
 {
   {
-    USI opval = ADDSI (TRUNCDISI (tmp_result), current_cpu->h_mac_lo_get ());
+    USI opval = ADDSI (TRUNCDISI (tmp_result), current_cpu->h_acc1_lo_get ());
     current_cpu->h_acc1_lo_set (opval);
     if (UNLIKELY(current_cpu->trace_result_p))
       current_cpu->trace_stream << "acc1-lo" << ":=0x" << hex << opval << dec << "  ";

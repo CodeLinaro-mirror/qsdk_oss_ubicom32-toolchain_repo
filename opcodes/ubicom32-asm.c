@@ -367,9 +367,10 @@ struct ubicom32_cgen_data_space_map ubicom32_cgen_data_space_map_jupiter[] = {
 	{ 0x164,        "mt_min_delay_en", RW, },
 	{ 0x164,        "mt_min_del_en", RW, },
 	{ 0x168,        "mt_break_set", WO, },
-	/* 0x16c - 0x16f reserved */
+	{ 0x16c,        "mt_fp_flush", WO, },
 	{ 0x170,        "dcapt", RW, },
-	/* 0x174 - 0x17b reserved */
+	{ 0x174,	"mt_fp_blocked", RO, },
+	{ 0x178,	"mt_fp_blocked_set", WO},
 	{ 0x17c,        "mt_dbg_active_clr", WO, },
 	{ 0x180,        "scratchpad0", RW, },
 	{ 0x184,        "scratchpad1", RW, },
