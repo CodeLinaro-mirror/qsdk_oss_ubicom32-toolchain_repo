@@ -78,4 +78,5 @@ extern int ubicom32_register_move_cost (enum machine_mode, enum reg_class,
 					enum reg_class);
 extern int ubicom32_memory_move_cost (enum machine_mode, enum reg_class, int);
 extern int ubicom32_address_dep_p (rtx, rtx);
+extern alias_set_type ubicom32_GOT_alias_set (void);
 

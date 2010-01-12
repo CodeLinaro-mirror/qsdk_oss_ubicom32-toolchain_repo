@@ -3171,9 +3171,16 @@ ubicom32_addr_generation_dependency_p (rtx dep_rtx, rtx insn)
 
   /* If we have an RET-like instruction then we want to try
      and ensure the source elements are defined sufficiently
-     early.  */
+     early.  Note that if we're building for FD-PIC then we
+     want to ignore the "use" of the FD-PIC reg as that doesn't
+     have an address generation dependency.  */
   if (ubicom32_safe_attr_type (insn) == TYPE_RET)
-    return refers_to_regno_p (regno, regno + 1, i_rtx, 0);
+    {
+      if (TARGET_FDPIC && regno == FDPIC_REGNUM)
+	return false;
+
+      return refers_to_regno_p (regno, regno + 1, i_rtx, 0);
+    }
 
   /* If we have a move into an address register then we also
      want to avoid any hazards that might occur in a bypass.  */
@@ -3227,5 +3234,16 @@ ubicom32_address_dep_p (rtx dep_insn, rtx insn)
     }
 
   return 0;
+}
+
+/* Return a unique alias set for the GOT.  */
+
+alias_set_type
+ubicom32_GOT_alias_set (void)
+{
+  static alias_set_type set = -1;
+  if (set == -1)
+    set = new_alias_set ();
+  return set;
 }
 
