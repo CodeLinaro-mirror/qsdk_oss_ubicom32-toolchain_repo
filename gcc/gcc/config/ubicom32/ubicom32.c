@@ -159,9 +159,6 @@ static char save_regs_order[FIRST_PSEUDO_REGISTER];
 static int save_regs;
 static int save_regs_size;
 
-int ubicom32_stack_size = 0;	/* size of allocated stack (including frame) */
-int ubicom32_can_use_calli_to_ret;
-
 #define STACK_UNIT_BOUNDARY (STACK_BOUNDARY / BITS_PER_UNIT)
 #define ROUND_CALL_BLOCK_SIZE(BYTES) \
   (((BYTES) + (STACK_UNIT_BOUNDARY - 1)) & ~(STACK_UNIT_BOUNDARY - 1))
@@ -1175,11 +1172,8 @@ ubicom32_layout_prologue_frame (int adj)
 
   memset (save_regs_order, 0, sizeof (save_regs_order));
 
-  if (current_function_is_leaf && ! df_regs_ever_live_p (LINK_REGNO))
-    ubicom32_can_use_calli_to_ret = 1;
-  else
+  if ((! current_function_is_leaf) || df_regs_ever_live_p (LINK_REGNO))
     {
-      ubicom32_can_use_calli_to_ret = 0;
       save_regs_order[nregs] = LINK_REGNO;
       nregs++;
     }
@@ -1280,17 +1274,17 @@ ubicom32_expand_prologue_1 (int adj)
   addr = gen_rtx_PRE_MODIFY (Pmode,
 			     stack_pointer_rtx,
 			     plus_constant (stack_pointer_rtx, -(adj + save_regs_size)));
-  mem = gen_rtx_MEM (SImode, addr);
+  mem = gen_frame_mem (SImode, addr);
   reg = gen_rtx_REG (SImode, save_regs_order[0]);
   x = emit_move_insn (mem, reg);
   RTX_FRAME_RELATED_P (x) = 1;      
 
   for (i = 1; i < save_regs; i++)
     {
-      mem = gen_rtx_MEM (SImode,
-			 gen_rtx_PLUS (Pmode,
-				       stack_pointer_rtx,
-				       GEN_INT (i * 4)));
+      mem = gen_frame_mem (SImode,
+			   gen_rtx_PLUS (Pmode,
+					 stack_pointer_rtx,
+					 GEN_INT (i * 4)));
       reg = gen_rtx_REG (SImode, save_regs_order[i]);
       x = emit_move_insn (mem, reg);
       RTX_FRAME_RELATED_P (x) = 1;
@@ -1314,10 +1308,10 @@ ubicom32_expand_prologue_2 (int adj)
       rtx mem;
       rtx reg;
 
-      mem = gen_rtx_MEM (SImode,
-			 gen_rtx_PLUS (Pmode,
-				       stack_pointer_rtx,
-				       GEN_INT (i * 4)));
+      mem = gen_frame_mem (SImode,
+			   gen_rtx_PLUS (Pmode,
+					 stack_pointer_rtx,
+					 GEN_INT (i * 4)));
       reg = gen_rtx_REG (SImode, save_regs_order[i]);
       x = emit_move_insn (mem, reg);
       RTX_FRAME_RELATED_P (x) = 1;
@@ -1338,15 +1332,15 @@ ubicom32_expand_prologue_3 (int adj)
 			     gen_rtx_PLUS (Pmode,
 					   stack_pointer_rtx,
 					   GEN_INT (-(adj + 4))));
-  mem = gen_rtx_MEM (SImode, addr);
+  mem = gen_frame_mem (SImode, addr);
   reg = gen_rtx_REG (SImode, save_regs_order[0]);
   x = emit_move_insn (mem, reg);
   RTX_FRAME_RELATED_P (x) = 1;      
 
   for (i = 1; i < save_regs; i++)
     {
-      mem = gen_rtx_MEM (SImode,
-			 gen_rtx_PRE_DEC (Pmode, stack_pointer_rtx));
+      mem = gen_frame_mem (SImode,
+			   gen_rtx_PRE_DEC (Pmode, stack_pointer_rtx));
       reg = gen_rtx_REG (SImode, save_regs_order[i]);
       x = emit_move_insn (mem, reg);
       RTX_FRAME_RELATED_P (x) = 1;
@@ -1441,10 +1435,10 @@ ubicom32_expand_epilogue_1 (int adj)
   for (i = save_regs - 1; i >= 1; i--)
     {
       reg = gen_rtx_REG (SImode, save_regs_order[i]);
-      mem = gen_rtx_MEM (SImode,
-			 gen_rtx_PLUS (Pmode,
-				       stack_pointer_rtx,
-				       GEN_INT (i * 4)));
+      mem = gen_frame_mem (SImode,
+			   gen_rtx_PLUS (Pmode,
+					 stack_pointer_rtx,
+					 GEN_INT (i * 4)));
       emit_move_insn (reg, mem);
     }
 
@@ -1452,7 +1446,7 @@ ubicom32_expand_epilogue_1 (int adj)
   addr = gen_rtx_POST_MODIFY (Pmode,
 			      stack_pointer_rtx,
 			      plus_constant (stack_pointer_rtx, adj + save_regs_size));
-  mem = gen_rtx_MEM (SImode, addr);
+  mem = gen_frame_mem (SImode, addr);
 
   if (regno == LINK_REGNO && ! cfun->stdarg)
     {
@@ -1476,10 +1470,10 @@ ubicom32_expand_epilogue_2 (int adj)
       rtx mem;
 
       reg = gen_rtx_REG (SImode, save_regs_order[i]);
-      mem = gen_rtx_MEM (SImode,
-			 gen_rtx_PLUS (Pmode,
-				       stack_pointer_rtx,
-				       GEN_INT (i * 4)));
+      mem = gen_frame_mem (SImode,
+			   gen_rtx_PLUS (Pmode,
+					 stack_pointer_rtx,
+					 GEN_INT (i * 4)));
       emit_move_insn (reg, mem);
     }
 
@@ -1502,7 +1496,7 @@ ubicom32_expand_epilogue_3 (int adj)
   for (i = save_regs - 1; i >= 1; i--)
     {
       reg = gen_rtx_REG (SImode, save_regs_order[i]);
-      mem = gen_rtx_MEM (SImode, gen_rtx_POST_INC (Pmode, stack_pointer_rtx));
+      mem = gen_frame_mem (SImode, gen_rtx_POST_INC (Pmode, stack_pointer_rtx));
       emit_move_insn (reg, mem);
     }
 
@@ -1510,7 +1504,7 @@ ubicom32_expand_epilogue_3 (int adj)
   addr = gen_rtx_POST_MODIFY (Pmode,
 			      stack_pointer_rtx,
 			      plus_constant (stack_pointer_rtx, adj + 4));
-  mem = gen_rtx_MEM (SImode, addr);
+  mem = gen_frame_mem (SImode, addr);
 
   if (regno == LINK_REGNO && ! cfun->stdarg)
     {
@@ -1597,9 +1591,6 @@ ubicom32_expand_epilogue (void)
       x = emit_insn (x);
     }
 
-  /* Given that we've just done all the hard work here we may as well use
-     a calli to return.  */
-  ubicom32_can_use_calli_to_ret = 1;
   emit_jump_insn (gen_return_internal (gen_rtx_REG (SImode, LINK_REGNO)));
 }
 
