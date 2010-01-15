@@ -292,7 +292,12 @@ typedef enum {
 * Start MMU read buffer definitions
 *************************************/
 
-#define MMU_READ_BUFFER_ENTRIES 32
+/* When the CPU starts large number of threads before the DDR controller has initialized, the CPU
+   will generate a large number of consecutive MMU reads (empiricaly observed over 90).
+   The maximum theoretical number of consecutive MMU reads is 32 * 2 * 3 = 192, and the next
+   larger power of two is 256. */
+
+#define MMU_READ_BUFFER_ENTRIES 256
 
 typedef struct {
 
