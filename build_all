@@ -423,6 +423,7 @@ if $CONFIG_BUILD_UCLINUX_TOOLCHAIN; then
     if $CONFIG_BUILD_UCLINUX_UCLIBC; then
 	UCLIBC_CFLAGS="-g -O2"
 	build_and_install_uClibc "" ""
+	build_and_install_uClibc march-ubicom32v5 -march=ubicom32v5
 	build_and_install_uClibc march-ubicom32v4 -march=ubicom32v4
 	build_and_install_uClibc march-ubicom32v3 -march=ubicom32v3
 
@@ -479,6 +480,7 @@ if $CONFIG_BUILD_LINUX_TOOLCHAIN; then
 	cp -v "$UCLIBC_SRC/utils/ldconfig.host" "$INSTALL/bin/$TARGET-ldconfig" \
 	    || error_and_exit "Error Copying $TARGET-ldconfig"
 
+	build_and_install_uClibc march-ubicom32v5 -march=ubicom32v5
 	build_and_install_uClibc march-ubicom32v4 -march=ubicom32v4
 	build_and_install_uClibc march-ubicom32v3 -march=ubicom32v3
 
