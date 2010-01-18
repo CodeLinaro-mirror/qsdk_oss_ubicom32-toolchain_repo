@@ -2858,6 +2858,100 @@ ubicom32v3_frame_chain_valid (struct frame_info *fi)
   return 1;
 }
 
+#define UBICOM32V5_FLASH_START	0xb0000000
+#define UBICOM32V5_MAPPED_SPACE_END UBICOM32V5_FLASH_START
+#define UBICOM32V5_FLASH_END		0xb0ffffff
+#define UBICOM32V5_OCM_START	0xbffc0000
+#define UBICOM32V5_OCM_END	0xbfffffff
+#define UBICOM32V5_DDR_START	0xc0000000
+#define UBICOM32V5_DDR_END	0xcffffffc
+
+static int
+ubicom32v5_frame_chain_valid (struct frame_info *fi)
+{
+  int line;
+  int offset;
+  int unmapped;
+  char *filename = NULL;
+  char *name = NULL;
+  CORE_ADDR pc = frame_pc_unwind(fi);
+  CORE_ADDR sp = frame_sp_unwind(fi);
+
+  if (ubicom32_tdep_debug >= DEBUG_FRAME)
+    fprintf_unfiltered (gdb_stdlog, "ubicom32v5_frame_chain_valid pc = 0x%x sp = 0x%x\n", (unsigned int)pc, (unsigned int)sp);
+
+  if(pc < UBICOM32V5_MAPPED_SPACE_END)
+    {
+      /* pc is in mapped space. We will deal with it another day. */
+      printf_unfiltered("PC Address 0x%08x in mapped space. No support for it yet.\n", pc);
+      return 0;
+    }
+
+  if(sp < UBICOM32V5_MAPPED_SPACE_END)
+    {
+      /* sp is in mapped space. We will deal with it another day. */
+      printf_unfiltered("SP Address 0x%08x in mapped space. No support for it yet.\n", sp);
+      return 0;
+    }
+
+  if((UBICOM32V5_FLASH_END < pc) && (pc < UBICOM32V5_OCM_START))
+    {
+      /* pc is in some invalid zone */
+      return 0;
+    }
+
+  /* check if the pc is valid at all */
+  if (!build_address_symbolic (pc, 0, &name, &offset, &filename, &line, &unmapped))
+    {
+      /* we got a hit */
+      if(name)
+	{
+	  if(strstr(name, UBICOM32V3_MAIN_STRING))
+	    {
+	      /* it is present */
+	      return 0;
+	    }
+	  else if(strstr(name, UBICOM32V3_MAIN_STRING2))
+	    {
+	      /* it is present */
+	      return 0;
+	    }
+	  else if(strstr(name, UBICOM32V3_MAIN_STRING3))
+	    {
+	      /* it is present */
+	      return 0;
+	    }
+	  else if(strcmp(name, UBICOM32V3_POSIX_STRING)==0)
+	    {
+	      /* it is present */
+	      return 0;
+	    }
+	  else if(strcmp(name, UBICOM32V3_LINUX_STRING)==0)
+	    {
+	      /* it is present */
+	      return 0;
+	    }
+	  else if(strcmp(name, UBICOM32V3_START_KERNEL_STRING)==0)
+	    {
+	      /* it is present */
+	      return 0;
+	    }
+	  else if(strcmp(name, UBICOM32V3_LINUX_INITRAMFS_STRING)==0)
+	    {
+	      /* it is present */
+	      return 0;
+	    }
+	  else if(strcmp(name, UBICOM32V3_LINUX_DO_IRQ_STRING)==0)
+	    {
+	      /* it is present */
+	      return 0;
+	    }
+	}
+    }
+
+  return 1;
+}
+
 static int
 ubicom32_posix_frame_chain_valid (struct frame_info *fi)
 {
@@ -3331,7 +3425,7 @@ struct ubicom32_machine machines[] = {
   { ubicom32_uclinux_regs, NUM_UBICOM32_UCLINUX_REGS, NULL, {NULL, {0, 0}},
     ubicom32_uclinux_arch_init, ubicom32_posix_frame_chain_valid,
     UBICOM32_UCLINUX_PC_REGNUM, UBICOM32V3_SP_REGNUM }, /* ubicom32 uclinux entry */
-  { ubicom32v3_ver5_regs, NUM_UBICOM32V3_VER5_REGS, NULL, {NULL, {0, 0}}, ubicom32v3_ver5_arch_init, ubicom32v3_frame_chain_valid, UBICOM32V5_PC_REGNUM, UBICOM32V3_SP_REGNUM} /* ubicom32 jupiter entry */
+  { ubicom32v3_ver5_regs, NUM_UBICOM32V3_VER5_REGS, NULL, {NULL, {0, 0}}, ubicom32v3_ver5_arch_init, ubicom32v5_frame_chain_valid, UBICOM32V5_PC_REGNUM, UBICOM32V3_SP_REGNUM} /* ubicom32 jupiter entry */
 };
 
 
