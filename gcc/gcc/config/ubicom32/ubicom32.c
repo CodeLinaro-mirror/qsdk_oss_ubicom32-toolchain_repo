@@ -191,7 +191,7 @@ enum reg_class const ubicom32_regclass_map[FIRST_PSEUDO_REGISTER] =
   ADDRESS_REGS, 
   ADDRESS_REGS, 
   ADDRESS_REGS, 
-  ADDRESS_REGS, 
+  LINK_REG, 
   ADDRESS_REGS, 
   ADDRESS_REGS, 
   ACC_REGS,
@@ -1130,6 +1130,7 @@ ubicom32_emit_move_const_int (rtx dest, rtx imm)
     }
 
   if ((REGNO_REG_CLASS (REGNO (xoperands[0])) == ADDRESS_REGS
+       || REGNO_REG_CLASS (REGNO (xoperands[0])) == LINK_REG
        || REGNO_REG_CLASS (REGNO (xoperands[0])) == FDPIC_REG)
       && ((INTVAL (xoperands[1]) & 0x80000000) == 0))
     {
@@ -1592,32 +1593,6 @@ ubicom32_expand_epilogue (void)
     }
 
   emit_jump_insn (gen_return_internal (gen_rtx_REG (SImode, LINK_REGNO)));
-}
-
-void
-ubicom32_expand_call_fdpic (rtx *operands)
-{
-  rtx c;
-  rtx addr;
-  rtx fdpic_reg;
-  
-  fdpic_reg = get_hard_reg_initial_val (SImode, FDPIC_REGNUM);
-  addr = XEXP (operands[0], 0);
-  c = gen_call_fdpic (addr, operands[1], fdpic_reg);
-  emit_call_insn (c);
-}
-
-void
-ubicom32_expand_call_value_fdpic (rtx *operands)
-{
-  rtx c;
-  rtx addr;
-  rtx fdpic_reg;
-  
-  fdpic_reg = get_hard_reg_initial_val (SImode, FDPIC_REGNUM);
-  addr = XEXP (operands[1], 0);
-  c = gen_call_value_fdpic (operands[0], addr, operands[2], fdpic_reg);
-  emit_call_insn (c);
 }
 
 void

@@ -34,6 +34,12 @@
 (define_register_constraint "Z" "FDPIC_REG"
   "The FD-PIC GOT pointer: A0.")
 
+(define_register_constraint "z" "LINK_REG"
+  "The link register: A5.")
+
+(define_register_constraint "W" "ADDRESS_REGS"
+  "An An register.")
+
 (define_constraint "I"
   "An 8-bit signed constant value."
   (and (match_code "const_int")

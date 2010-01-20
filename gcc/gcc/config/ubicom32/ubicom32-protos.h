@@ -44,8 +44,6 @@ extern void ubicom32_canonicalize_comparison (enum rtx_code *code, rtx *op0, rtx
 extern int ubicom32_mode_dependent_address_p (rtx);
 extern void ubicom32_output_cond_jump (rtx, rtx, rtx);
 extern void ubicom32_expand_eh_return (rtx *);
-extern void ubicom32_expand_call_fdpic (rtx *);
-extern void ubicom32_expand_call_value_fdpic (rtx *);
 extern enum machine_mode ubicom32_select_cc_mode (RTX_CODE, rtx, rtx);
 extern rtx ubicom32_gen_compare_reg (RTX_CODE, rtx, rtx);
 extern int ubicom32_shiftable_const_int (int);

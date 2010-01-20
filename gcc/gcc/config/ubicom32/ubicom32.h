@@ -371,6 +371,7 @@ enum reg_class
   NO_REGS,
   DATA_REGS,
   FDPIC_REG,
+  LINK_REG,
   ADDRESS_REGS,
   ALL_ADDRESS_REGS,
   ACC_LO_REGS,
@@ -395,6 +396,7 @@ enum reg_class
   "NO_REGS",			\
   "DATA_REGS",			\
   "FDPIC_REG",			\
+  "LINK_REG",			\
   "ADDRESS_REGS",		\
   "ALL_ADDRESS_REGS",		\
   "ACC_LO_REGS",		\
@@ -423,6 +425,7 @@ enum reg_class
   {0x00000000, 0x00000000},	/* No regs */			\
   {0x0000ffff, 0x00000000},	/* DATA_REGS */			\
   {0x00010000, 0x00000000},	/* FDPIC_REG */			\
+  {0x00200000, 0x00000000},	/* LINK_REG */			\
   {0x20fe0000, 0x00000000},	/* ADDRESS_REGS */		\
   {0x20ff0000, 0x00000000},	/* ALL_ADDRESS_REGS */		\
   {0x0a000000, 0x00000000},	/* ACC_LO_REGS */		\
