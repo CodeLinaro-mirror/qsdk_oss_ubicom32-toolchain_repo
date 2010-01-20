@@ -787,8 +787,6 @@
      rtx got_offs_scaled;
      rtx plus_scaled;
 
-//     operands[6] = gen_rtx_REG (SImode, FDPIC_REGNO);
-
      if (GET_CODE (operands[1]) == SYMBOL_REF
 	 && SYMBOL_REF_FUNCTION_P (operands[1]))
        unspec = UNSPEC_FDPIC_GOT_FUNCDESC;
