@@ -770,9 +770,9 @@
 ; that we later split as necessary.
 ;
 (define_insn_and_split "movsi_fdpic_desc"
-  [(set (match_operand:SI 0 "nonimmediate_operand"	       "=rm")
+  [(set (match_operand:SI 0 "nonimmediate_operand"			"=rm")
 	(unspec:SI [(match_operand:SI 1 "" "")
-		    (match_operand:SI 2 "ubicom32_fdpic_operand" "Z")]
+		    (match_operand:SI 2 "ubicom32_fdpic_register_operand" "Z")]
 		   UNSPEC_FDPIC_DESC))]
   "TARGET_FDPIC"
   "#"
@@ -787,7 +787,7 @@
      rtx got_offs_scaled;
      rtx plus_scaled;
 
-     operands[6] = gen_rtx_REG (SImode, FDPIC_REGNO);
+//     operands[6] = gen_rtx_REG (SImode, FDPIC_REGNO);
 
      if (GET_CODE (operands[1]) == SYMBOL_REF
 	 && SYMBOL_REF_FUNCTION_P (operands[1]))
@@ -1620,6 +1620,114 @@
 	  (const_int 0)))]
   ""
   "btst\\t%0, %1")
+
+; We would really like to do this if possible because it's about a 0.1%
+; saving potentially.  Unfortunately doing this via a peephole2 as is
+; done here isn't safe because we don't know the alignment of our address
+; register that we want to use.  We should probably implement this as
+; a special pass in the machine-dependent reorg instead!
+;
+; If we have a zero-extended load from memory of a .1 or .2 and then use
+; the result to test a bit we can replace it with a btst of a .4 memory
+; location but with an adjustment to the bit number.
+;
+;(define_peephole2
+;  [(set (match_operand:SI 0 "register_operand" "")
+;	(zero_extend:SI (match_operand 1 "memory_operand" "")))
+;   (set (reg:CCWZ CC_REGNO)
+;	(compare:CCWZ
+;	  (zero_extract:SI
+;	    (match_dup 0)
+;	    (const_int 1)
+;	    (match_operand:SI 2 "const_int_operand" ""))
+;	  (const_int 0)))]
+;  "(peep2_reg_dead_p (2, operands[0])
+;    && (REG_P (XEXP (operands[1], 0))
+;	|| (GET_CODE (XEXP (operands[1], 0)) == PLUS
+;	    && REG_P (XEXP (XEXP (operands[1], 0), 0))
+;	    && CONST_INT_P (XEXP (XEXP (operands[1], 0), 1)))))"
+;  [(set (reg:CCWZ CC_REGNO)
+;	(compare:CCWZ
+;	  (zero_extract:SI
+;	    (match_dup 3)
+;	    (const_int 1)
+;	    (match_dup 4))
+;	  (const_int 0)))]
+;  "{
+;     rtx addr;
+;     int offs = 0;
+;     int adjust;
+;
+;     addr = XEXP (operands[1], 0);
+;     if (GET_CODE (addr) == PLUS)
+;       {
+;	 offs = INTVAL (XEXP (addr, 1));
+;	 addr = XEXP (addr, 0);
+;       }
+;
+;     if (GET_MODE (operands[1]) == QImode)
+;       adjust = (3 - (offs & 3)) * 8;
+;     else
+;       adjust = (2 - (offs & 3)) * 8;
+;
+;     operands[3] = gen_rtx_MEM (SImode, plus_constant (addr, offs & (~3)));
+;     operands[4] = GEN_INT (INTVAL (operands[2]) + adjust);
+;   }")
+
+; We would really like to do this if possible because it's about a 0.1%
+; saving potentially.  Unfortunately doing this via a peephole2 as is
+; done here isn't safe because we don't know the alignment of our address
+; register that we want to use.  We should probably implement this as
+; a special pass in the machine-dependent reorg instead!
+;
+; If we have a sign-extended load from memory of a .1 or .2 and then use
+; the result to test a bit we can replace it with a btst of a .4 memory
+; location but with an adjustment to the bit number.
+;
+;(define_peephole2
+;  [(parallel
+;     [(set (match_operand:SI 0 "register_operand" "")
+;	   (sign_extend:SI (match_operand 1 "memory_operand" "")))
+;      (clobber (reg:CC CC_REGNO))])
+;   (set (reg:CCWZ CC_REGNO)
+;	(compare:CCWZ
+;	  (zero_extract:SI
+;	    (match_dup 0)
+;	    (const_int 1)
+;	    (match_operand:SI 2 "const_int_operand" ""))
+;	  (const_int 0)))]
+;  "(peep2_reg_dead_p (2, operands[0])
+;    && (REG_P (XEXP (operands[1], 0))
+;	|| (GET_CODE (XEXP (operands[1], 0)) == PLUS
+;	    && REG_P (XEXP (XEXP (operands[1], 0), 0))
+;	    && CONST_INT_P (XEXP (XEXP (operands[1], 0), 1)))))"
+;  [(set (reg:CCWZ CC_REGNO)
+;	(compare:CCWZ
+;	  (zero_extract:SI
+;	    (match_dup 3)
+;	    (const_int 1)
+;	    (match_dup 4))
+;	  (const_int 0)))]
+;  "{
+;     rtx addr;
+;     int offs = 0;
+;     int adjust;
+;
+;     addr = XEXP (operands[1], 0);
+;     if (GET_CODE (addr) == PLUS)
+;       {
+;	 offs = INTVAL (XEXP (addr, 1));
+;	 addr = XEXP (addr, 0);
+;       }
+;
+;     if (GET_MODE (operands[1]) == QImode)
+;       adjust = (3 - (offs & 3)) * 8;
+;     else
+;       adjust = (2 - (offs & 3)) * 8;
+;
+;     operands[3] = gen_rtx_MEM (SImode, plus_constant (addr, offs & (~3)));
+;     operands[4] = GEN_INT (INTVAL (operands[2]) + adjust);
+;   }")
 
 (define_insn "bfextu_ccwz_null"
   [(set (reg:CCWZ CC_REGNO)
@@ -3320,231 +3428,186 @@
 ; Call subroutine with no return value.
 ;
 (define_expand "call"
-  [(call (match_operand:QI 0 "general_operand" "")
-	 (match_operand:SI 1 "general_operand" ""))]
+  [(use (match_operand:QI 0 "" ""))
+   (use (match_operand 1 "" ""))
+   (use (match_operand 2 "" ""))]
   ""
   "{
+     rtx addr;
+
+     addr = XEXP (operands[0], 0);
+
      if (TARGET_FDPIC)
        {
-	 ubicom32_expand_call_fdpic (operands);
+	 rtx fdpic_reg;
+
+	 if (GET_CODE (addr) == SYMBOL_REF)
+	   fdpic_reg = get_hard_reg_initial_val (SImode, FDPIC_REGNUM);
+	 else
+	   {
+	     rtx new_addr_rtx;
+	     rtx addr_rtx;
+	     rtx got_rtx;
+	     rtx new_got_rtx;
+
+	     new_addr_rtx = gen_reg_rtx (SImode);
+	     addr_rtx = gen_const_mem (Pmode, addr);
+	     set_mem_alias_set (addr_rtx, ubicom32_GOT_alias_set ());
+	     emit_move_insn (new_addr_rtx, addr_rtx);
+
+	     new_got_rtx = gen_reg_rtx (SImode);
+	     got_rtx = gen_const_mem (Pmode,
+				      gen_rtx_PLUS (Pmode,
+						    addr,
+						    GEN_INT (4)));
+	     set_mem_alias_set (got_rtx, ubicom32_GOT_alias_set ());
+	     emit_move_insn (new_got_rtx, got_rtx);
+
+	     addr = new_addr_rtx;
+	     fdpic_reg = new_got_rtx;
+	   }
+
+	 emit_call_insn (gen_call_fdpic (addr, operands[1], fdpic_reg));
 	 DONE;
        }
 
-     if (! ubicom32_call_address_operand (XEXP (operands[0], 0), VOIDmode))
-       XEXP (operands[0], 0) = force_reg (SImode, XEXP (operands[0], 0));
-   }")
+     if (! ubicom32_call_address_operand (addr, VOIDmode))
+       addr = force_reg (Pmode, addr);
 
-; We expand to a simple form that doesn't clobber the link register and
-; then split to a form that does.  This allows the RTL optimizers that
-; run before the splitter to have the opportunity to eliminate the call
-; without marking A5 as being clobbered and this in turn avoids saves
-; and returns in a number of cases.
-;
-(define_insn_and_split "call_1"
-  [(call (mem:QI (match_operand:SI 0 "ubicom32_call_address_operand" "a,S"))
-	 (match_operand:SI 1 "general_operand"			     "g,g"))]
-  "! TARGET_FDPIC"
-  "#"
-  ""
-  [(parallel
-     [(call (mem:QI (match_dup 0))
-	    (match_dup 1))
-      (clobber (reg:SI LINK_REGNO))])]
-  "")
+     if (TARGET_FASTCALL)
+       {
+	 emit_call_insn (gen_call_fast (addr, operands[1]));
+	 DONE;
+       }
+
+     emit_call_insn (gen_call_slow (addr, operands[1]));
+     DONE;
+   }")
 
 (define_insn "call_slow"
   [(call (mem:QI (match_operand:SI 0 "ubicom32_call_address_operand" "a,S"))
 	 (match_operand:SI 1 "general_operand"			     "g,g"))
-   (clobber (reg:SI LINK_REGNO))]
+   (clobber (match_scratch:SI 2					    "=z,z"))]
   "(! TARGET_FDPIC && ! TARGET_FASTCALL)"
   "@
-   calli\\ta5, 0(%0)
-   moveai\\ta5, #%%hi(%C0)\;calli\\ta5, %%lo(%C0)(a5)"
+   calli\\t%2, 0(%0)
+   moveai\\t%2, #%%hi(%C0)\;calli\\t%2, %%lo(%C0)(%2)"
   [(set_attr "type" "ret,ret")])
 
 (define_insn "call_fast"
   [(call (mem:QI (match_operand:SI 0 "ubicom32_call_address_operand" "a,S"))
 	 (match_operand:SI 1 "general_operand"			     "g,g"))
-   (clobber (reg:SI LINK_REGNO))]
+   (clobber (match_scratch:SI 2					    "=z,z"))]
   "(! TARGET_FDPIC && TARGET_FASTCALL)"
   "@
-   calli\\ta5, 0(%0)
-   call\\ta5, %C0"
+   calli\\t%2, 0(%0)
+   call\\t%2, %C0"
   [(set_attr "type" "ret,ret")])
 
-; We expand to a simple form that doesn't clobber the link register and
-; then split to a form that does.  This allows the RTL optimizers that
-; run before the splitter to have the opportunity to eliminate the call
-; without marking A5 as being clobbered and this in turn avoids saves
-; and returns in a number of cases.
-;
-(define_insn_and_split "call_fdpic"
-  [(call (mem:QI (match_operand:SI 0 "ubicom32_call_address_operand" "a,S"))
+(define_insn "call_fdpic"
+  [(call (mem:QI (match_operand:SI 0 "ubicom32_call_address_operand" "W,S"))
 	 (match_operand:SI 1 "general_operand"			     "g,g"))
-   (use (match_operand:SI 2 "ubicom32_fdpic_operand"		     "Z,Z"))]
-  "TARGET_FDPIC"
-  "#"
-  ""
-  [(parallel
-     [(call (mem:QI (match_dup 3))
-	    (match_dup 1))
-      (use (match_dup 4))
-      (clobber (reg:SI LINK_REGNO))])]
-  "{
-     if (GET_CODE (operands[0]) == SYMBOL_REF)
-       {
-         operands[3] = copy_rtx (operands[0]);
-	 operands[4] = copy_rtx (operands[2]);
-       }
-     else
-       {
-	 rtx addr_rtx;
-	 rtx got_rtx;
-
-	 operands[3] = gen_reg_rtx (SImode);
-	 addr_rtx = gen_const_mem (Pmode, operands[0]);
-	 set_mem_alias_set (addr_rtx, ubicom32_GOT_alias_set ());
-	 emit_move_insn (operands[3], addr_rtx);
-
-	 operands[4] = gen_reg_rtx (SImode);
-	 got_rtx = gen_const_mem (Pmode,
-				  gen_rtx_PLUS (Pmode,
-						operands[0],
-						GEN_INT (4)));
-	 set_mem_alias_set (got_rtx, ubicom32_GOT_alias_set ());
-	 emit_move_insn (operands[4], got_rtx);
-       }
-   }")
-
-(define_insn "call_fdpic_clobber"
-  [(call (mem:QI (match_operand:SI 0 "ubicom32_call_address_operand" "a,S"))
-	 (match_operand:SI 1 "general_operand"			     "g,g"))
-   (use (match_operand:SI 2 "ubicom32_fdpic_operand"		     "Z,Z"))
-   (clobber (reg:SI LINK_REGNO))]
+   (use (match_operand:SI 2 "ubicom32_fdpic_register_operand"	     "Z,Z"))
+   (clobber (match_scratch:SI 3					    "=z,z"))]
   "TARGET_FDPIC"
   "@
-   calli\\ta5, 0(%0)
-   call\\ta5, %C0"
+   calli\\t%3, 0(%0)
+   call\\t%3, %C0"
   [(set_attr "type" "ret,ret")])
 
 ; Call subroutine, returning value in operand 0
 ; (which must be a hard register).
 ;
 (define_expand "call_value"
-  [(set (match_operand 0 "" "")
-	(call (match_operand:QI 1 "general_operand" "")
-	      (match_operand:SI 2 "general_operand" "")))]
+  [(use (match_operand 0 "" ""))
+   (use (match_operand:QI 1 "" ""))
+   (use (match_operand 2 "" ""))
+   (use (match_operand 3 "" ""))]
   ""
   "{
+     rtx addr;
+
+     addr = XEXP (operands[1], 0);
+
      if (TARGET_FDPIC)
        {
-	 ubicom32_expand_call_value_fdpic (operands);
+	 rtx fdpic_reg;
+  
+	 if (GET_CODE (addr) == SYMBOL_REF)
+	   fdpic_reg = get_hard_reg_initial_val (SImode, FDPIC_REGNUM);
+	 else
+	   {
+	     rtx new_addr_rtx;
+	     rtx addr_rtx;
+	     rtx got_rtx;
+	     rtx new_got_rtx;
+
+	     new_addr_rtx = gen_reg_rtx (SImode);
+	     addr_rtx = gen_const_mem (Pmode, addr);
+	     set_mem_alias_set (addr_rtx, ubicom32_GOT_alias_set ());
+	     emit_move_insn (new_addr_rtx, addr_rtx);
+
+	     new_got_rtx = gen_reg_rtx (SImode);
+	     got_rtx = gen_const_mem (Pmode,
+				      gen_rtx_PLUS (Pmode,
+						    addr,
+						    GEN_INT (4)));
+	     set_mem_alias_set (got_rtx, ubicom32_GOT_alias_set ());
+	     emit_move_insn (new_got_rtx, got_rtx);
+
+	     addr = new_addr_rtx;
+	     fdpic_reg = new_got_rtx;
+	   }
+
+	 emit_call_insn (gen_call_value_fdpic (operands[0], addr, operands[2], fdpic_reg));
 	 DONE;
        }
 
-     if (! ubicom32_call_address_operand (XEXP (operands[1], 0), VOIDmode))
-       XEXP (operands[1], 0) = force_reg (SImode, XEXP (operands[1], 0));
-   }")
+     if (! ubicom32_call_address_operand (addr, VOIDmode))
+       addr = force_reg (Pmode, addr);
 
-; We expand to a simple form that doesn't clobber the link register and
-; then split to a form that does.  This allows the RTL optimizers that
-; run before the splitter to have the opportunity to eliminate the call
-; without marking A5 as being clobbered and this in turn avoids saves
-; and returns in a number of cases.
-;
-(define_insn_and_split "call_value_1"
-  [(set (match_operand 0 "register_operand"				 "=r,r")
-	(call (mem:QI (match_operand:SI 1 "ubicom32_call_address_operand" "a,S"))
-	      (match_operand:SI 2 "general_operand"			  "g,g")))]
-  "! TARGET_FDPIC"
-  "#"
-  ""
-  [(parallel
-     [(set (match_dup 0)
-	   (call (mem:QI (match_dup 1))
-		 (match_dup 2)))
-      (clobber (reg:SI LINK_REGNO))])]
-  "")
+     if (TARGET_FASTCALL)
+       {
+	 emit_call_insn (gen_call_value_fast (operands[0], addr, operands[2]));
+	 DONE;
+       }
+
+     emit_call_insn (gen_call_value_slow (operands[0], addr, operands[2]));
+     DONE;
+   }")
 
 (define_insn "call_value_slow"
   [(set (match_operand 0 "register_operand"				 "=r,r")
 	(call (mem:QI (match_operand:SI 1 "ubicom32_call_address_operand" "a,S"))
 	      (match_operand:SI 2 "general_operand"			  "g,g")))
-   (clobber (reg:SI LINK_REGNO))]
+   (clobber (match_scratch:SI 3						 "=z,z"))]
   "(! TARGET_FDPIC && ! TARGET_FASTCALL)"
   "@
-   calli\\ta5, 0(%1)
-   moveai\\ta5, #%%hi(%C1)\;calli\\ta5, %%lo(%C1)(a5)"
+   calli\\t%3, 0(%1)
+   moveai\\t%3, #%%hi(%C1)\;calli\\t%3, %%lo(%C1)(%3)"
   [(set_attr "type" "ret,ret")])
 
 (define_insn "call_value_fast"
   [(set (match_operand 0 "register_operand"				 "=r,r")
 	(call (mem:QI (match_operand:SI 1 "ubicom32_call_address_operand" "a,S"))
 	      (match_operand:SI 2 "general_operand"			  "g,g")))
-   (clobber (reg:SI LINK_REGNO))]
+   (clobber (match_scratch:SI 3						 "=z,z"))]
   "(! TARGET_FDPIC && TARGET_FASTCALL)"
   "@
-   calli\\ta5, 0(%1)
-   call\\ta5, %C1"
+   calli\\t%3, 0(%1)
+   call\\t%3, %C1"
   [(set_attr "type" "ret,ret")])
 
-; We expand to a simple form that doesn't clobber the link register and
-; then split to a form that does.  This allows the RTL optimizers that
-; run before the splitter to have the opportunity to eliminate the call
-; without marking A5 as being clobbered and this in turn avoids saves
-; and returns in a number of cases.
-;
-
-(define_insn_and_split "call_value_fdpic"
+(define_insn "call_value_fdpic"
   [(set (match_operand 0 "register_operand"				 "=r,r")
-	(call (mem:QI (match_operand:SI 1 "ubicom32_call_address_operand" "a,S"))
+	(call (mem:QI (match_operand:SI 1 "ubicom32_call_address_operand" "W,S"))
 	      (match_operand:SI 2 "general_operand"			  "g,g")))
-   (use (match_operand:SI 3 "ubicom32_fdpic_operand"			  "Z,Z"))]
-  "TARGET_FDPIC"
-  "#"
-  ""
-  [(parallel
-     [(set (match_dup 0)
-	   (call (mem:QI (match_dup 4))
-		 (match_dup 2)))
-      (use (match_dup 5))
-      (clobber (reg:SI LINK_REGNO))])]
-  "{
-     if (GET_CODE (operands[1]) == SYMBOL_REF)
-       {
-         operands[4] = copy_rtx (operands[1]);
-	 operands[5] = copy_rtx (operands[3]);
-       }
-     else
-       {
-	 rtx addr_rtx;
-	 rtx got_rtx;
-
-	 operands[4] = gen_reg_rtx (SImode);
-	 addr_rtx = gen_const_mem (Pmode, operands[1]);
-	 set_mem_alias_set (addr_rtx, ubicom32_GOT_alias_set ());
-	 emit_move_insn (operands[4], addr_rtx);
-
-	 operands[5] = gen_reg_rtx (SImode);
-	 got_rtx = gen_const_mem (Pmode,
-				  gen_rtx_PLUS (Pmode,
-						operands[1],
-						GEN_INT (4)));
-	 set_mem_alias_set (got_rtx, ubicom32_GOT_alias_set ());
-	 emit_move_insn (operands[5], got_rtx);
-       }
-   }")
-
-(define_insn "call_value_fdpic_clobber"
-  [(set (match_operand 0 "register_operand"				 "=r,r")
-	(call (mem:QI (match_operand:SI 1 "ubicom32_call_address_operand" "a,S"))
-	      (match_operand:SI 2 "general_operand"			  "g,g")))
-   (use (match_operand:SI 3 "ubicom32_fdpic_operand"			  "Z,Z"))
-   (clobber (reg:SI LINK_REGNO))]
+   (use (match_operand:SI 3 "ubicom32_fdpic_register_operand"		  "Z,Z"))
+   (clobber (match_scratch:SI 4						 "=z,z"))]
   "TARGET_FDPIC"
   "@
-   calli\\ta5, 0(%1)
-   call\\ta5, %C1"
+   calli\\t%4, 0(%1)
+   call\\t%4, %C1"
   [(set_attr "type" "ret,ret")])
 
 (define_expand "untyped_call"
@@ -3555,8 +3618,10 @@
   ""
   "{
      int i;
+     rtx link_reg;
 
-     emit_call_insn (gen_call (operands[0], const0_rtx));
+     link_reg = gen_reg_rtx (Pmode);
+     emit_call_insn (gen_call (operands[0], const0_rtx, link_reg));
 
      for (i = 0; i < XVECLEN (operands[2], 0); i++)
        {

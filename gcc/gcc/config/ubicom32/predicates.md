@@ -81,22 +81,25 @@
 
 ;; Return true if operand is the uClinux FD-PIC register.
 
-(define_predicate "ubicom32_fdpic_operand"
+(define_predicate "ubicom32_fdpic_register_operand"
   (match_code "reg")
 {
+  unsigned int regno;
+
   if (! TARGET_FDPIC)
     return false;
 
   if (!REG_P (op))
     return false;
 
+  regno = REGNO (op);
+
   if (GET_MODE (op) != mode && mode != VOIDmode)
     return false;
 
-  if (REGNO (op) != FDPIC_REGNUM && REGNO (op) < FIRST_PSEUDO_REGISTER)
-    return false;
-
-  return true;
+  return ((regno >= FIRST_PSEUDO_REGISTER 
+	   && regno != REGNO (virtual_stack_vars_rtx))
+	  || REGNO_REG_CLASS (regno) == FDPIC_REG);
 })
 
 (define_predicate "ubicom32_fdpic_got_offset_operand"
@@ -211,6 +214,7 @@
 
   return (regno >= FIRST_PSEUDO_REGISTER 
 	  || REGNO_REG_CLASS (regno) == FDPIC_REG
+	  || REGNO_REG_CLASS (regno) == LINK_REG
 	  || REGNO_REG_CLASS (regno) == ADDRESS_REGS);
 })
 
@@ -265,6 +269,7 @@
 
   return (regno >= FIRST_PSEUDO_REGISTER 
 	  || REGNO_REG_CLASS (regno) == FDPIC_REG
+	  || REGNO_REG_CLASS (regno) == LINK_REG
 	  || REGNO_REG_CLASS (regno) == ADDRESS_REGS);
 })
 
