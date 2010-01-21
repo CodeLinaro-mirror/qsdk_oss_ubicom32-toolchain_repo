@@ -13688,13 +13688,16 @@ ubicom32_sem_dsp_macu_4_s1_direct_dsp_src2_data_reg (ubicom32bf_cpu* current_cpu
 
 {
   UDI tmp_result;
+  UDI tmp_hires;
   UDI tmp_tmp1;
   UDI tmp_tmp2;
   tmp_tmp1 = ZEXTSIDI (current_cpu->get_s1_direct_mem (FLD (f_s1_direct)));
   tmp_tmp2 = ZEXTSIDI (EXTSISI (current_cpu->h_dr_get (FLD (f_dsp_S2))));
   tmp_result = MULDI (tmp_tmp1, tmp_tmp2);
+  tmp_hires = ZEXTSIDI (TRUNCDISI (tmp_result));
 if (EQSI (FLD (f_dsp_destA), 0)) {
 {
+  tmp_hires = ADDDI (tmp_hires, ZEXTSIDI (current_cpu->h_mac_lo_get ()));
   {
     USI opval = ADDSI (TRUNCDISI (tmp_result), current_cpu->h_mac_lo_get ());
     current_cpu->h_mac_lo_set (opval);
@@ -13702,7 +13705,7 @@ if (EQSI (FLD (f_dsp_destA), 0)) {
       current_cpu->trace_stream << "mac-lo" << ":=0x" << hex << opval << dec << "  ";
   }
   {
-    SI opval = 0;
+    SI opval = TRUNCDISI (SRLDI (tmp_hires, 32));
     current_cpu->h_mac_hi_set (opval);
     if (UNLIKELY(current_cpu->trace_result_p))
       current_cpu->trace_stream << "mac-hi" << ":=0x" << hex << opval << dec << "  ";
@@ -13711,6 +13714,7 @@ current_cpu->finish_multiply ();
 }
 } else {
 {
+  tmp_hires = ADDDI (tmp_hires, ZEXTSIDI (current_cpu->h_acc1_lo_get ()));
   {
     USI opval = ADDSI (TRUNCDISI (tmp_result), current_cpu->h_acc1_lo_get ());
     current_cpu->h_acc1_lo_set (opval);
@@ -13718,7 +13722,7 @@ current_cpu->finish_multiply ();
       current_cpu->trace_stream << "acc1-lo" << ":=0x" << hex << opval << dec << "  ";
   }
   {
-    SI opval = 0;
+    SI opval = TRUNCDISI (SRLDI (tmp_hires, 32));
     current_cpu->h_acc1_hi_set (opval);
     if (UNLIKELY(current_cpu->trace_result_p))
       current_cpu->trace_stream << "acc1-hi" << ":=0x" << hex << opval << dec << "  ";
@@ -13745,13 +13749,16 @@ ubicom32_sem_dsp_macu_4_s1_immediate_dsp_src2_data_reg (ubicom32bf_cpu* current_
 
 {
   UDI tmp_result;
+  UDI tmp_hires;
   UDI tmp_tmp1;
   UDI tmp_tmp2;
   tmp_tmp1 = ZEXTSIDI (EXTSISI (FLD (f_s1_imm8)));
   tmp_tmp2 = ZEXTSIDI (EXTSISI (current_cpu->h_dr_get (FLD (f_dsp_S2))));
   tmp_result = MULDI (tmp_tmp1, tmp_tmp2);
+  tmp_hires = ZEXTSIDI (TRUNCDISI (tmp_result));
 if (EQSI (FLD (f_dsp_destA), 0)) {
 {
+  tmp_hires = ADDDI (tmp_hires, ZEXTSIDI (current_cpu->h_mac_lo_get ()));
   {
     USI opval = ADDSI (TRUNCDISI (tmp_result), current_cpu->h_mac_lo_get ());
     current_cpu->h_mac_lo_set (opval);
@@ -13759,7 +13766,7 @@ if (EQSI (FLD (f_dsp_destA), 0)) {
       current_cpu->trace_stream << "mac-lo" << ":=0x" << hex << opval << dec << "  ";
   }
   {
-    SI opval = 0;
+    SI opval = TRUNCDISI (SRLDI (tmp_hires, 32));
     current_cpu->h_mac_hi_set (opval);
     if (UNLIKELY(current_cpu->trace_result_p))
       current_cpu->trace_stream << "mac-hi" << ":=0x" << hex << opval << dec << "  ";
@@ -13768,6 +13775,7 @@ current_cpu->finish_multiply ();
 }
 } else {
 {
+  tmp_hires = ADDDI (tmp_hires, ZEXTSIDI (current_cpu->h_acc1_lo_get ()));
   {
     USI opval = ADDSI (TRUNCDISI (tmp_result), current_cpu->h_acc1_lo_get ());
     current_cpu->h_acc1_lo_set (opval);
@@ -13775,7 +13783,7 @@ current_cpu->finish_multiply ();
       current_cpu->trace_stream << "acc1-lo" << ":=0x" << hex << opval << dec << "  ";
   }
   {
-    SI opval = 0;
+    SI opval = TRUNCDISI (SRLDI (tmp_hires, 32));
     current_cpu->h_acc1_hi_set (opval);
     if (UNLIKELY(current_cpu->trace_result_p))
       current_cpu->trace_stream << "acc1-hi" << ":=0x" << hex << opval << dec << "  ";
@@ -13802,13 +13810,16 @@ ubicom32_sem_dsp_macu_4_s1_indirect_with_index_4_dsp_src2_data_reg (ubicom32bf_c
 
 {
   UDI tmp_result;
+  UDI tmp_hires;
   UDI tmp_tmp1;
   UDI tmp_tmp2;
   tmp_tmp1 = ZEXTSIDI (EXTSISI (current_cpu->GETMEMSI (pc, ADDSI (current_cpu->h_ar_get (FLD (f_s1_An)), SLLSI (current_cpu->h_s1_dr_get (FLD (f_s1_r)), SRLSI (4, 1))))));
   tmp_tmp2 = ZEXTSIDI (EXTSISI (current_cpu->h_dr_get (FLD (f_dsp_S2))));
   tmp_result = MULDI (tmp_tmp1, tmp_tmp2);
+  tmp_hires = ZEXTSIDI (TRUNCDISI (tmp_result));
 if (EQSI (FLD (f_dsp_destA), 0)) {
 {
+  tmp_hires = ADDDI (tmp_hires, ZEXTSIDI (current_cpu->h_mac_lo_get ()));
   {
     USI opval = ADDSI (TRUNCDISI (tmp_result), current_cpu->h_mac_lo_get ());
     current_cpu->h_mac_lo_set (opval);
@@ -13816,7 +13827,7 @@ if (EQSI (FLD (f_dsp_destA), 0)) {
       current_cpu->trace_stream << "mac-lo" << ":=0x" << hex << opval << dec << "  ";
   }
   {
-    SI opval = 0;
+    SI opval = TRUNCDISI (SRLDI (tmp_hires, 32));
     current_cpu->h_mac_hi_set (opval);
     if (UNLIKELY(current_cpu->trace_result_p))
       current_cpu->trace_stream << "mac-hi" << ":=0x" << hex << opval << dec << "  ";
@@ -13825,6 +13836,7 @@ current_cpu->finish_multiply ();
 }
 } else {
 {
+  tmp_hires = ADDDI (tmp_hires, ZEXTSIDI (current_cpu->h_acc1_lo_get ()));
   {
     USI opval = ADDSI (TRUNCDISI (tmp_result), current_cpu->h_acc1_lo_get ());
     current_cpu->h_acc1_lo_set (opval);
@@ -13832,7 +13844,7 @@ current_cpu->finish_multiply ();
       current_cpu->trace_stream << "acc1-lo" << ":=0x" << hex << opval << dec << "  ";
   }
   {
-    SI opval = 0;
+    SI opval = TRUNCDISI (SRLDI (tmp_hires, 32));
     current_cpu->h_acc1_hi_set (opval);
     if (UNLIKELY(current_cpu->trace_result_p))
       current_cpu->trace_stream << "acc1-hi" << ":=0x" << hex << opval << dec << "  ";
@@ -13859,13 +13871,16 @@ ubicom32_sem_dsp_macu_4_s1_indirect_with_offset_4_dsp_src2_data_reg (ubicom32bf_
 
 {
   UDI tmp_result;
+  UDI tmp_hires;
   UDI tmp_tmp1;
   UDI tmp_tmp2;
   tmp_tmp1 = ZEXTSIDI (EXTSISI (current_cpu->GETMEMSI (pc, ADDSI (current_cpu->h_ar_get (FLD (f_s1_An)), FLD (f_s1_imm7_4)))));
   tmp_tmp2 = ZEXTSIDI (EXTSISI (current_cpu->h_dr_get (FLD (f_dsp_S2))));
   tmp_result = MULDI (tmp_tmp1, tmp_tmp2);
+  tmp_hires = ZEXTSIDI (TRUNCDISI (tmp_result));
 if (EQSI (FLD (f_dsp_destA), 0)) {
 {
+  tmp_hires = ADDDI (tmp_hires, ZEXTSIDI (current_cpu->h_mac_lo_get ()));
   {
     USI opval = ADDSI (TRUNCDISI (tmp_result), current_cpu->h_mac_lo_get ());
     current_cpu->h_mac_lo_set (opval);
@@ -13873,7 +13888,7 @@ if (EQSI (FLD (f_dsp_destA), 0)) {
       current_cpu->trace_stream << "mac-lo" << ":=0x" << hex << opval << dec << "  ";
   }
   {
-    SI opval = 0;
+    SI opval = TRUNCDISI (SRLDI (tmp_hires, 32));
     current_cpu->h_mac_hi_set (opval);
     if (UNLIKELY(current_cpu->trace_result_p))
       current_cpu->trace_stream << "mac-hi" << ":=0x" << hex << opval << dec << "  ";
@@ -13882,6 +13897,7 @@ current_cpu->finish_multiply ();
 }
 } else {
 {
+  tmp_hires = ADDDI (tmp_hires, ZEXTSIDI (current_cpu->h_acc1_lo_get ()));
   {
     USI opval = ADDSI (TRUNCDISI (tmp_result), current_cpu->h_acc1_lo_get ());
     current_cpu->h_acc1_lo_set (opval);
@@ -13889,7 +13905,7 @@ current_cpu->finish_multiply ();
       current_cpu->trace_stream << "acc1-lo" << ":=0x" << hex << opval << dec << "  ";
   }
   {
-    SI opval = 0;
+    SI opval = TRUNCDISI (SRLDI (tmp_hires, 32));
     current_cpu->h_acc1_hi_set (opval);
     if (UNLIKELY(current_cpu->trace_result_p))
       current_cpu->trace_stream << "acc1-hi" << ":=0x" << hex << opval << dec << "  ";
@@ -13916,13 +13932,16 @@ ubicom32_sem_dsp_macu_4_s1_indirect_4_dsp_src2_data_reg (ubicom32bf_cpu* current
 
 {
   UDI tmp_result;
+  UDI tmp_hires;
   UDI tmp_tmp1;
   UDI tmp_tmp2;
   tmp_tmp1 = ZEXTSIDI (EXTSISI (current_cpu->GETMEMSI (pc, current_cpu->h_ar_get (FLD (f_s1_An)))));
   tmp_tmp2 = ZEXTSIDI (EXTSISI (current_cpu->h_dr_get (FLD (f_dsp_S2))));
   tmp_result = MULDI (tmp_tmp1, tmp_tmp2);
+  tmp_hires = ZEXTSIDI (TRUNCDISI (tmp_result));
 if (EQSI (FLD (f_dsp_destA), 0)) {
 {
+  tmp_hires = ADDDI (tmp_hires, ZEXTSIDI (current_cpu->h_mac_lo_get ()));
   {
     USI opval = ADDSI (TRUNCDISI (tmp_result), current_cpu->h_mac_lo_get ());
     current_cpu->h_mac_lo_set (opval);
@@ -13930,7 +13949,7 @@ if (EQSI (FLD (f_dsp_destA), 0)) {
       current_cpu->trace_stream << "mac-lo" << ":=0x" << hex << opval << dec << "  ";
   }
   {
-    SI opval = 0;
+    SI opval = TRUNCDISI (SRLDI (tmp_hires, 32));
     current_cpu->h_mac_hi_set (opval);
     if (UNLIKELY(current_cpu->trace_result_p))
       current_cpu->trace_stream << "mac-hi" << ":=0x" << hex << opval << dec << "  ";
@@ -13939,6 +13958,7 @@ current_cpu->finish_multiply ();
 }
 } else {
 {
+  tmp_hires = ADDDI (tmp_hires, ZEXTSIDI (current_cpu->h_acc1_lo_get ()));
   {
     USI opval = ADDSI (TRUNCDISI (tmp_result), current_cpu->h_acc1_lo_get ());
     current_cpu->h_acc1_lo_set (opval);
@@ -13946,7 +13966,7 @@ current_cpu->finish_multiply ();
       current_cpu->trace_stream << "acc1-lo" << ":=0x" << hex << opval << dec << "  ";
   }
   {
-    SI opval = 0;
+    SI opval = TRUNCDISI (SRLDI (tmp_hires, 32));
     current_cpu->h_acc1_hi_set (opval);
     if (UNLIKELY(current_cpu->trace_result_p))
       current_cpu->trace_stream << "acc1-hi" << ":=0x" << hex << opval << dec << "  ";
@@ -13973,13 +13993,16 @@ ubicom32_sem_dsp_macu_4_s1_indirect_with_post_increment_4_dsp_src2_data_reg (ubi
 
 {
   UDI tmp_result;
+  UDI tmp_hires;
   UDI tmp_tmp1;
   UDI tmp_tmp2;
   tmp_tmp1 = ZEXTSIDI ((current_cpu->hardware.h_ar_inc[FLD (f_s1_An)] = EXTSISI (FLD (f_s1_i4_4)), current_cpu->hardware.h_ar_inc_flag = 1, EXTSISI (current_cpu->GETMEMSI (pc, current_cpu->h_ar_get (FLD (f_s1_An))))));
   tmp_tmp2 = ZEXTSIDI (EXTSISI (current_cpu->h_dr_get (FLD (f_dsp_S2))));
   tmp_result = MULDI (tmp_tmp1, tmp_tmp2);
+  tmp_hires = ZEXTSIDI (TRUNCDISI (tmp_result));
 if (EQSI (FLD (f_dsp_destA), 0)) {
 {
+  tmp_hires = ADDDI (tmp_hires, ZEXTSIDI (current_cpu->h_mac_lo_get ()));
   {
     USI opval = ADDSI (TRUNCDISI (tmp_result), current_cpu->h_mac_lo_get ());
     current_cpu->h_mac_lo_set (opval);
@@ -13987,7 +14010,7 @@ if (EQSI (FLD (f_dsp_destA), 0)) {
       current_cpu->trace_stream << "mac-lo" << ":=0x" << hex << opval << dec << "  ";
   }
   {
-    SI opval = 0;
+    SI opval = TRUNCDISI (SRLDI (tmp_hires, 32));
     current_cpu->h_mac_hi_set (opval);
     if (UNLIKELY(current_cpu->trace_result_p))
       current_cpu->trace_stream << "mac-hi" << ":=0x" << hex << opval << dec << "  ";
@@ -13996,6 +14019,7 @@ current_cpu->finish_multiply ();
 }
 } else {
 {
+  tmp_hires = ADDDI (tmp_hires, ZEXTSIDI (current_cpu->h_acc1_lo_get ()));
   {
     USI opval = ADDSI (TRUNCDISI (tmp_result), current_cpu->h_acc1_lo_get ());
     current_cpu->h_acc1_lo_set (opval);
@@ -14003,7 +14027,7 @@ current_cpu->finish_multiply ();
       current_cpu->trace_stream << "acc1-lo" << ":=0x" << hex << opval << dec << "  ";
   }
   {
-    SI opval = 0;
+    SI opval = TRUNCDISI (SRLDI (tmp_hires, 32));
     current_cpu->h_acc1_hi_set (opval);
     if (UNLIKELY(current_cpu->trace_result_p))
       current_cpu->trace_stream << "acc1-hi" << ":=0x" << hex << opval << dec << "  ";
@@ -14030,6 +14054,7 @@ ubicom32_sem_dsp_macu_4_s1_indirect_with_pre_increment_4_dsp_src2_data_reg (ubic
 
 {
   UDI tmp_result;
+  UDI tmp_hires;
   UDI tmp_tmp1;
   UDI tmp_tmp2;
   tmp_tmp1 = ZEXTSIDI (({   SI tmp_Atmp;
@@ -14039,8 +14064,10 @@ current_cpu->hardware.h_ar_inc[FLD (f_s1_An)] = EXTSISI (FLD (f_s1_i4_4));
 ; EXTSISI (current_cpu->GETMEMSI (pc, tmp_Atmp)); }));
   tmp_tmp2 = ZEXTSIDI (EXTSISI (current_cpu->h_dr_get (FLD (f_dsp_S2))));
   tmp_result = MULDI (tmp_tmp1, tmp_tmp2);
+  tmp_hires = ZEXTSIDI (TRUNCDISI (tmp_result));
 if (EQSI (FLD (f_dsp_destA), 0)) {
 {
+  tmp_hires = ADDDI (tmp_hires, ZEXTSIDI (current_cpu->h_mac_lo_get ()));
   {
     USI opval = ADDSI (TRUNCDISI (tmp_result), current_cpu->h_mac_lo_get ());
     current_cpu->h_mac_lo_set (opval);
@@ -14048,7 +14075,7 @@ if (EQSI (FLD (f_dsp_destA), 0)) {
       current_cpu->trace_stream << "mac-lo" << ":=0x" << hex << opval << dec << "  ";
   }
   {
-    SI opval = 0;
+    SI opval = TRUNCDISI (SRLDI (tmp_hires, 32));
     current_cpu->h_mac_hi_set (opval);
     if (UNLIKELY(current_cpu->trace_result_p))
       current_cpu->trace_stream << "mac-hi" << ":=0x" << hex << opval << dec << "  ";
@@ -14057,6 +14084,7 @@ current_cpu->finish_multiply ();
 }
 } else {
 {
+  tmp_hires = ADDDI (tmp_hires, ZEXTSIDI (current_cpu->h_acc1_lo_get ()));
   {
     USI opval = ADDSI (TRUNCDISI (tmp_result), current_cpu->h_acc1_lo_get ());
     current_cpu->h_acc1_lo_set (opval);
@@ -14064,7 +14092,7 @@ current_cpu->finish_multiply ();
       current_cpu->trace_stream << "acc1-lo" << ":=0x" << hex << opval << dec << "  ";
   }
   {
-    SI opval = 0;
+    SI opval = TRUNCDISI (SRLDI (tmp_hires, 32));
     current_cpu->h_acc1_hi_set (opval);
     if (UNLIKELY(current_cpu->trace_result_p))
       current_cpu->trace_stream << "acc1-hi" << ":=0x" << hex << opval << dec << "  ";
@@ -14091,13 +14119,16 @@ ubicom32_sem_dsp_macu_4_s1_direct_dsp_src2_reg_acc_reg_mul (ubicom32bf_cpu* curr
 
 {
   UDI tmp_result;
+  UDI tmp_hires;
   UDI tmp_tmp1;
   UDI tmp_tmp2;
   tmp_tmp1 = ZEXTSIDI (current_cpu->get_s1_direct_mem (FLD (f_s1_direct)));
   tmp_tmp2 = ZEXTSIDI (EXTSISI (current_cpu->h_DSP_S2_Acc_reg_mul_get (FLD (f_dsp_S2))));
   tmp_result = MULDI (tmp_tmp1, tmp_tmp2);
+  tmp_hires = ZEXTSIDI (TRUNCDISI (tmp_result));
 if (EQSI (FLD (f_dsp_destA), 0)) {
 {
+  tmp_hires = ADDDI (tmp_hires, ZEXTSIDI (current_cpu->h_mac_lo_get ()));
   {
     USI opval = ADDSI (TRUNCDISI (tmp_result), current_cpu->h_mac_lo_get ());
     current_cpu->h_mac_lo_set (opval);
@@ -14105,7 +14136,7 @@ if (EQSI (FLD (f_dsp_destA), 0)) {
       current_cpu->trace_stream << "mac-lo" << ":=0x" << hex << opval << dec << "  ";
   }
   {
-    SI opval = 0;
+    SI opval = TRUNCDISI (SRLDI (tmp_hires, 32));
     current_cpu->h_mac_hi_set (opval);
     if (UNLIKELY(current_cpu->trace_result_p))
       current_cpu->trace_stream << "mac-hi" << ":=0x" << hex << opval << dec << "  ";
@@ -14114,6 +14145,7 @@ current_cpu->finish_multiply ();
 }
 } else {
 {
+  tmp_hires = ADDDI (tmp_hires, ZEXTSIDI (current_cpu->h_acc1_lo_get ()));
   {
     USI opval = ADDSI (TRUNCDISI (tmp_result), current_cpu->h_acc1_lo_get ());
     current_cpu->h_acc1_lo_set (opval);
@@ -14121,7 +14153,7 @@ current_cpu->finish_multiply ();
       current_cpu->trace_stream << "acc1-lo" << ":=0x" << hex << opval << dec << "  ";
   }
   {
-    SI opval = 0;
+    SI opval = TRUNCDISI (SRLDI (tmp_hires, 32));
     current_cpu->h_acc1_hi_set (opval);
     if (UNLIKELY(current_cpu->trace_result_p))
       current_cpu->trace_stream << "acc1-hi" << ":=0x" << hex << opval << dec << "  ";
@@ -14148,13 +14180,16 @@ ubicom32_sem_dsp_macu_4_s1_immediate_dsp_src2_reg_acc_reg_mul (ubicom32bf_cpu* c
 
 {
   UDI tmp_result;
+  UDI tmp_hires;
   UDI tmp_tmp1;
   UDI tmp_tmp2;
   tmp_tmp1 = ZEXTSIDI (EXTSISI (FLD (f_s1_imm8)));
   tmp_tmp2 = ZEXTSIDI (EXTSISI (current_cpu->h_DSP_S2_Acc_reg_mul_get (FLD (f_dsp_S2))));
   tmp_result = MULDI (tmp_tmp1, tmp_tmp2);
+  tmp_hires = ZEXTSIDI (TRUNCDISI (tmp_result));
 if (EQSI (FLD (f_dsp_destA), 0)) {
 {
+  tmp_hires = ADDDI (tmp_hires, ZEXTSIDI (current_cpu->h_mac_lo_get ()));
   {
     USI opval = ADDSI (TRUNCDISI (tmp_result), current_cpu->h_mac_lo_get ());
     current_cpu->h_mac_lo_set (opval);
@@ -14162,7 +14197,7 @@ if (EQSI (FLD (f_dsp_destA), 0)) {
       current_cpu->trace_stream << "mac-lo" << ":=0x" << hex << opval << dec << "  ";
   }
   {
-    SI opval = 0;
+    SI opval = TRUNCDISI (SRLDI (tmp_hires, 32));
     current_cpu->h_mac_hi_set (opval);
     if (UNLIKELY(current_cpu->trace_result_p))
       current_cpu->trace_stream << "mac-hi" << ":=0x" << hex << opval << dec << "  ";
@@ -14171,6 +14206,7 @@ current_cpu->finish_multiply ();
 }
 } else {
 {
+  tmp_hires = ADDDI (tmp_hires, ZEXTSIDI (current_cpu->h_acc1_lo_get ()));
   {
     USI opval = ADDSI (TRUNCDISI (tmp_result), current_cpu->h_acc1_lo_get ());
     current_cpu->h_acc1_lo_set (opval);
@@ -14178,7 +14214,7 @@ current_cpu->finish_multiply ();
       current_cpu->trace_stream << "acc1-lo" << ":=0x" << hex << opval << dec << "  ";
   }
   {
-    SI opval = 0;
+    SI opval = TRUNCDISI (SRLDI (tmp_hires, 32));
     current_cpu->h_acc1_hi_set (opval);
     if (UNLIKELY(current_cpu->trace_result_p))
       current_cpu->trace_stream << "acc1-hi" << ":=0x" << hex << opval << dec << "  ";
@@ -14205,13 +14241,16 @@ ubicom32_sem_dsp_macu_4_s1_indirect_with_index_4_dsp_src2_reg_acc_reg_mul (ubico
 
 {
   UDI tmp_result;
+  UDI tmp_hires;
   UDI tmp_tmp1;
   UDI tmp_tmp2;
   tmp_tmp1 = ZEXTSIDI (EXTSISI (current_cpu->GETMEMSI (pc, ADDSI (current_cpu->h_ar_get (FLD (f_s1_An)), SLLSI (current_cpu->h_s1_dr_get (FLD (f_s1_r)), SRLSI (4, 1))))));
   tmp_tmp2 = ZEXTSIDI (EXTSISI (current_cpu->h_DSP_S2_Acc_reg_mul_get (FLD (f_dsp_S2))));
   tmp_result = MULDI (tmp_tmp1, tmp_tmp2);
+  tmp_hires = ZEXTSIDI (TRUNCDISI (tmp_result));
 if (EQSI (FLD (f_dsp_destA), 0)) {
 {
+  tmp_hires = ADDDI (tmp_hires, ZEXTSIDI (current_cpu->h_mac_lo_get ()));
   {
     USI opval = ADDSI (TRUNCDISI (tmp_result), current_cpu->h_mac_lo_get ());
     current_cpu->h_mac_lo_set (opval);
@@ -14219,7 +14258,7 @@ if (EQSI (FLD (f_dsp_destA), 0)) {
       current_cpu->trace_stream << "mac-lo" << ":=0x" << hex << opval << dec << "  ";
   }
   {
-    SI opval = 0;
+    SI opval = TRUNCDISI (SRLDI (tmp_hires, 32));
     current_cpu->h_mac_hi_set (opval);
     if (UNLIKELY(current_cpu->trace_result_p))
       current_cpu->trace_stream << "mac-hi" << ":=0x" << hex << opval << dec << "  ";
@@ -14228,6 +14267,7 @@ current_cpu->finish_multiply ();
 }
 } else {
 {
+  tmp_hires = ADDDI (tmp_hires, ZEXTSIDI (current_cpu->h_acc1_lo_get ()));
   {
     USI opval = ADDSI (TRUNCDISI (tmp_result), current_cpu->h_acc1_lo_get ());
     current_cpu->h_acc1_lo_set (opval);
@@ -14235,7 +14275,7 @@ current_cpu->finish_multiply ();
       current_cpu->trace_stream << "acc1-lo" << ":=0x" << hex << opval << dec << "  ";
   }
   {
-    SI opval = 0;
+    SI opval = TRUNCDISI (SRLDI (tmp_hires, 32));
     current_cpu->h_acc1_hi_set (opval);
     if (UNLIKELY(current_cpu->trace_result_p))
       current_cpu->trace_stream << "acc1-hi" << ":=0x" << hex << opval << dec << "  ";
@@ -14262,13 +14302,16 @@ ubicom32_sem_dsp_macu_4_s1_indirect_with_offset_4_dsp_src2_reg_acc_reg_mul (ubic
 
 {
   UDI tmp_result;
+  UDI tmp_hires;
   UDI tmp_tmp1;
   UDI tmp_tmp2;
   tmp_tmp1 = ZEXTSIDI (EXTSISI (current_cpu->GETMEMSI (pc, ADDSI (current_cpu->h_ar_get (FLD (f_s1_An)), FLD (f_s1_imm7_4)))));
   tmp_tmp2 = ZEXTSIDI (EXTSISI (current_cpu->h_DSP_S2_Acc_reg_mul_get (FLD (f_dsp_S2))));
   tmp_result = MULDI (tmp_tmp1, tmp_tmp2);
+  tmp_hires = ZEXTSIDI (TRUNCDISI (tmp_result));
 if (EQSI (FLD (f_dsp_destA), 0)) {
 {
+  tmp_hires = ADDDI (tmp_hires, ZEXTSIDI (current_cpu->h_mac_lo_get ()));
   {
     USI opval = ADDSI (TRUNCDISI (tmp_result), current_cpu->h_mac_lo_get ());
     current_cpu->h_mac_lo_set (opval);
@@ -14276,7 +14319,7 @@ if (EQSI (FLD (f_dsp_destA), 0)) {
       current_cpu->trace_stream << "mac-lo" << ":=0x" << hex << opval << dec << "  ";
   }
   {
-    SI opval = 0;
+    SI opval = TRUNCDISI (SRLDI (tmp_hires, 32));
     current_cpu->h_mac_hi_set (opval);
     if (UNLIKELY(current_cpu->trace_result_p))
       current_cpu->trace_stream << "mac-hi" << ":=0x" << hex << opval << dec << "  ";
@@ -14285,6 +14328,7 @@ current_cpu->finish_multiply ();
 }
 } else {
 {
+  tmp_hires = ADDDI (tmp_hires, ZEXTSIDI (current_cpu->h_acc1_lo_get ()));
   {
     USI opval = ADDSI (TRUNCDISI (tmp_result), current_cpu->h_acc1_lo_get ());
     current_cpu->h_acc1_lo_set (opval);
@@ -14292,7 +14336,7 @@ current_cpu->finish_multiply ();
       current_cpu->trace_stream << "acc1-lo" << ":=0x" << hex << opval << dec << "  ";
   }
   {
-    SI opval = 0;
+    SI opval = TRUNCDISI (SRLDI (tmp_hires, 32));
     current_cpu->h_acc1_hi_set (opval);
     if (UNLIKELY(current_cpu->trace_result_p))
       current_cpu->trace_stream << "acc1-hi" << ":=0x" << hex << opval << dec << "  ";
@@ -14319,13 +14363,16 @@ ubicom32_sem_dsp_macu_4_s1_indirect_4_dsp_src2_reg_acc_reg_mul (ubicom32bf_cpu* 
 
 {
   UDI tmp_result;
+  UDI tmp_hires;
   UDI tmp_tmp1;
   UDI tmp_tmp2;
   tmp_tmp1 = ZEXTSIDI (EXTSISI (current_cpu->GETMEMSI (pc, current_cpu->h_ar_get (FLD (f_s1_An)))));
   tmp_tmp2 = ZEXTSIDI (EXTSISI (current_cpu->h_DSP_S2_Acc_reg_mul_get (FLD (f_dsp_S2))));
   tmp_result = MULDI (tmp_tmp1, tmp_tmp2);
+  tmp_hires = ZEXTSIDI (TRUNCDISI (tmp_result));
 if (EQSI (FLD (f_dsp_destA), 0)) {
 {
+  tmp_hires = ADDDI (tmp_hires, ZEXTSIDI (current_cpu->h_mac_lo_get ()));
   {
     USI opval = ADDSI (TRUNCDISI (tmp_result), current_cpu->h_mac_lo_get ());
     current_cpu->h_mac_lo_set (opval);
@@ -14333,7 +14380,7 @@ if (EQSI (FLD (f_dsp_destA), 0)) {
       current_cpu->trace_stream << "mac-lo" << ":=0x" << hex << opval << dec << "  ";
   }
   {
-    SI opval = 0;
+    SI opval = TRUNCDISI (SRLDI (tmp_hires, 32));
     current_cpu->h_mac_hi_set (opval);
     if (UNLIKELY(current_cpu->trace_result_p))
       current_cpu->trace_stream << "mac-hi" << ":=0x" << hex << opval << dec << "  ";
@@ -14342,6 +14389,7 @@ current_cpu->finish_multiply ();
 }
 } else {
 {
+  tmp_hires = ADDDI (tmp_hires, ZEXTSIDI (current_cpu->h_acc1_lo_get ()));
   {
     USI opval = ADDSI (TRUNCDISI (tmp_result), current_cpu->h_acc1_lo_get ());
     current_cpu->h_acc1_lo_set (opval);
@@ -14349,7 +14397,7 @@ current_cpu->finish_multiply ();
       current_cpu->trace_stream << "acc1-lo" << ":=0x" << hex << opval << dec << "  ";
   }
   {
-    SI opval = 0;
+    SI opval = TRUNCDISI (SRLDI (tmp_hires, 32));
     current_cpu->h_acc1_hi_set (opval);
     if (UNLIKELY(current_cpu->trace_result_p))
       current_cpu->trace_stream << "acc1-hi" << ":=0x" << hex << opval << dec << "  ";
@@ -14376,13 +14424,16 @@ ubicom32_sem_dsp_macu_4_s1_indirect_with_post_increment_4_dsp_src2_reg_acc_reg_m
 
 {
   UDI tmp_result;
+  UDI tmp_hires;
   UDI tmp_tmp1;
   UDI tmp_tmp2;
   tmp_tmp1 = ZEXTSIDI ((current_cpu->hardware.h_ar_inc[FLD (f_s1_An)] = EXTSISI (FLD (f_s1_i4_4)), current_cpu->hardware.h_ar_inc_flag = 1, EXTSISI (current_cpu->GETMEMSI (pc, current_cpu->h_ar_get (FLD (f_s1_An))))));
   tmp_tmp2 = ZEXTSIDI (EXTSISI (current_cpu->h_DSP_S2_Acc_reg_mul_get (FLD (f_dsp_S2))));
   tmp_result = MULDI (tmp_tmp1, tmp_tmp2);
+  tmp_hires = ZEXTSIDI (TRUNCDISI (tmp_result));
 if (EQSI (FLD (f_dsp_destA), 0)) {
 {
+  tmp_hires = ADDDI (tmp_hires, ZEXTSIDI (current_cpu->h_mac_lo_get ()));
   {
     USI opval = ADDSI (TRUNCDISI (tmp_result), current_cpu->h_mac_lo_get ());
     current_cpu->h_mac_lo_set (opval);
@@ -14390,7 +14441,7 @@ if (EQSI (FLD (f_dsp_destA), 0)) {
       current_cpu->trace_stream << "mac-lo" << ":=0x" << hex << opval << dec << "  ";
   }
   {
-    SI opval = 0;
+    SI opval = TRUNCDISI (SRLDI (tmp_hires, 32));
     current_cpu->h_mac_hi_set (opval);
     if (UNLIKELY(current_cpu->trace_result_p))
       current_cpu->trace_stream << "mac-hi" << ":=0x" << hex << opval << dec << "  ";
@@ -14399,6 +14450,7 @@ current_cpu->finish_multiply ();
 }
 } else {
 {
+  tmp_hires = ADDDI (tmp_hires, ZEXTSIDI (current_cpu->h_acc1_lo_get ()));
   {
     USI opval = ADDSI (TRUNCDISI (tmp_result), current_cpu->h_acc1_lo_get ());
     current_cpu->h_acc1_lo_set (opval);
@@ -14406,7 +14458,7 @@ current_cpu->finish_multiply ();
       current_cpu->trace_stream << "acc1-lo" << ":=0x" << hex << opval << dec << "  ";
   }
   {
-    SI opval = 0;
+    SI opval = TRUNCDISI (SRLDI (tmp_hires, 32));
     current_cpu->h_acc1_hi_set (opval);
     if (UNLIKELY(current_cpu->trace_result_p))
       current_cpu->trace_stream << "acc1-hi" << ":=0x" << hex << opval << dec << "  ";
@@ -14433,6 +14485,7 @@ ubicom32_sem_dsp_macu_4_s1_indirect_with_pre_increment_4_dsp_src2_reg_acc_reg_mu
 
 {
   UDI tmp_result;
+  UDI tmp_hires;
   UDI tmp_tmp1;
   UDI tmp_tmp2;
   tmp_tmp1 = ZEXTSIDI (({   SI tmp_Atmp;
@@ -14442,8 +14495,10 @@ current_cpu->hardware.h_ar_inc[FLD (f_s1_An)] = EXTSISI (FLD (f_s1_i4_4));
 ; EXTSISI (current_cpu->GETMEMSI (pc, tmp_Atmp)); }));
   tmp_tmp2 = ZEXTSIDI (EXTSISI (current_cpu->h_DSP_S2_Acc_reg_mul_get (FLD (f_dsp_S2))));
   tmp_result = MULDI (tmp_tmp1, tmp_tmp2);
+  tmp_hires = ZEXTSIDI (TRUNCDISI (tmp_result));
 if (EQSI (FLD (f_dsp_destA), 0)) {
 {
+  tmp_hires = ADDDI (tmp_hires, ZEXTSIDI (current_cpu->h_mac_lo_get ()));
   {
     USI opval = ADDSI (TRUNCDISI (tmp_result), current_cpu->h_mac_lo_get ());
     current_cpu->h_mac_lo_set (opval);
@@ -14451,7 +14506,7 @@ if (EQSI (FLD (f_dsp_destA), 0)) {
       current_cpu->trace_stream << "mac-lo" << ":=0x" << hex << opval << dec << "  ";
   }
   {
-    SI opval = 0;
+    SI opval = TRUNCDISI (SRLDI (tmp_hires, 32));
     current_cpu->h_mac_hi_set (opval);
     if (UNLIKELY(current_cpu->trace_result_p))
       current_cpu->trace_stream << "mac-hi" << ":=0x" << hex << opval << dec << "  ";
@@ -14460,6 +14515,7 @@ current_cpu->finish_multiply ();
 }
 } else {
 {
+  tmp_hires = ADDDI (tmp_hires, ZEXTSIDI (current_cpu->h_acc1_lo_get ()));
   {
     USI opval = ADDSI (TRUNCDISI (tmp_result), current_cpu->h_acc1_lo_get ());
     current_cpu->h_acc1_lo_set (opval);
@@ -14467,7 +14523,7 @@ current_cpu->finish_multiply ();
       current_cpu->trace_stream << "acc1-lo" << ":=0x" << hex << opval << dec << "  ";
   }
   {
-    SI opval = 0;
+    SI opval = TRUNCDISI (SRLDI (tmp_hires, 32));
     current_cpu->h_acc1_hi_set (opval);
     if (UNLIKELY(current_cpu->trace_result_p))
       current_cpu->trace_stream << "acc1-hi" << ":=0x" << hex << opval << dec << "  ";
@@ -14494,13 +14550,16 @@ ubicom32_sem_dsp_macu_4_s1_direct_dsp_imm_bit5 (ubicom32bf_cpu* current_cpu, ubi
 
 {
   UDI tmp_result;
+  UDI tmp_hires;
   UDI tmp_tmp1;
   UDI tmp_tmp2;
   tmp_tmp1 = ZEXTSIDI (current_cpu->get_s1_direct_mem (FLD (f_s1_direct)));
   tmp_tmp2 = ZEXTSIDI (ZEXTSISI (FLD (f_bit5)));
   tmp_result = MULDI (tmp_tmp1, tmp_tmp2);
+  tmp_hires = ZEXTSIDI (TRUNCDISI (tmp_result));
 if (EQSI (FLD (f_dsp_destA), 0)) {
 {
+  tmp_hires = ADDDI (tmp_hires, ZEXTSIDI (current_cpu->h_mac_lo_get ()));
   {
     USI opval = ADDSI (TRUNCDISI (tmp_result), current_cpu->h_mac_lo_get ());
     current_cpu->h_mac_lo_set (opval);
@@ -14508,7 +14567,7 @@ if (EQSI (FLD (f_dsp_destA), 0)) {
       current_cpu->trace_stream << "mac-lo" << ":=0x" << hex << opval << dec << "  ";
   }
   {
-    SI opval = 0;
+    SI opval = TRUNCDISI (SRLDI (tmp_hires, 32));
     current_cpu->h_mac_hi_set (opval);
     if (UNLIKELY(current_cpu->trace_result_p))
       current_cpu->trace_stream << "mac-hi" << ":=0x" << hex << opval << dec << "  ";
@@ -14517,6 +14576,7 @@ current_cpu->finish_multiply ();
 }
 } else {
 {
+  tmp_hires = ADDDI (tmp_hires, ZEXTSIDI (current_cpu->h_acc1_lo_get ()));
   {
     USI opval = ADDSI (TRUNCDISI (tmp_result), current_cpu->h_acc1_lo_get ());
     current_cpu->h_acc1_lo_set (opval);
@@ -14524,7 +14584,7 @@ current_cpu->finish_multiply ();
       current_cpu->trace_stream << "acc1-lo" << ":=0x" << hex << opval << dec << "  ";
   }
   {
-    SI opval = 0;
+    SI opval = TRUNCDISI (SRLDI (tmp_hires, 32));
     current_cpu->h_acc1_hi_set (opval);
     if (UNLIKELY(current_cpu->trace_result_p))
       current_cpu->trace_stream << "acc1-hi" << ":=0x" << hex << opval << dec << "  ";
@@ -14551,13 +14611,16 @@ ubicom32_sem_dsp_macu_4_s1_immediate_dsp_imm_bit5 (ubicom32bf_cpu* current_cpu, 
 
 {
   UDI tmp_result;
+  UDI tmp_hires;
   UDI tmp_tmp1;
   UDI tmp_tmp2;
   tmp_tmp1 = ZEXTSIDI (EXTSISI (FLD (f_s1_imm8)));
   tmp_tmp2 = ZEXTSIDI (ZEXTSISI (FLD (f_bit5)));
   tmp_result = MULDI (tmp_tmp1, tmp_tmp2);
+  tmp_hires = ZEXTSIDI (TRUNCDISI (tmp_result));
 if (EQSI (FLD (f_dsp_destA), 0)) {
 {
+  tmp_hires = ADDDI (tmp_hires, ZEXTSIDI (current_cpu->h_mac_lo_get ()));
   {
     USI opval = ADDSI (TRUNCDISI (tmp_result), current_cpu->h_mac_lo_get ());
     current_cpu->h_mac_lo_set (opval);
@@ -14565,7 +14628,7 @@ if (EQSI (FLD (f_dsp_destA), 0)) {
       current_cpu->trace_stream << "mac-lo" << ":=0x" << hex << opval << dec << "  ";
   }
   {
-    SI opval = 0;
+    SI opval = TRUNCDISI (SRLDI (tmp_hires, 32));
     current_cpu->h_mac_hi_set (opval);
     if (UNLIKELY(current_cpu->trace_result_p))
       current_cpu->trace_stream << "mac-hi" << ":=0x" << hex << opval << dec << "  ";
@@ -14574,6 +14637,7 @@ current_cpu->finish_multiply ();
 }
 } else {
 {
+  tmp_hires = ADDDI (tmp_hires, ZEXTSIDI (current_cpu->h_acc1_lo_get ()));
   {
     USI opval = ADDSI (TRUNCDISI (tmp_result), current_cpu->h_acc1_lo_get ());
     current_cpu->h_acc1_lo_set (opval);
@@ -14581,7 +14645,7 @@ current_cpu->finish_multiply ();
       current_cpu->trace_stream << "acc1-lo" << ":=0x" << hex << opval << dec << "  ";
   }
   {
-    SI opval = 0;
+    SI opval = TRUNCDISI (SRLDI (tmp_hires, 32));
     current_cpu->h_acc1_hi_set (opval);
     if (UNLIKELY(current_cpu->trace_result_p))
       current_cpu->trace_stream << "acc1-hi" << ":=0x" << hex << opval << dec << "  ";
@@ -14608,13 +14672,16 @@ ubicom32_sem_dsp_macu_4_s1_indirect_with_index_4_dsp_imm_bit5 (ubicom32bf_cpu* c
 
 {
   UDI tmp_result;
+  UDI tmp_hires;
   UDI tmp_tmp1;
   UDI tmp_tmp2;
   tmp_tmp1 = ZEXTSIDI (EXTSISI (current_cpu->GETMEMSI (pc, ADDSI (current_cpu->h_ar_get (FLD (f_s1_An)), SLLSI (current_cpu->h_s1_dr_get (FLD (f_s1_r)), SRLSI (4, 1))))));
   tmp_tmp2 = ZEXTSIDI (ZEXTSISI (FLD (f_bit5)));
   tmp_result = MULDI (tmp_tmp1, tmp_tmp2);
+  tmp_hires = ZEXTSIDI (TRUNCDISI (tmp_result));
 if (EQSI (FLD (f_dsp_destA), 0)) {
 {
+  tmp_hires = ADDDI (tmp_hires, ZEXTSIDI (current_cpu->h_mac_lo_get ()));
   {
     USI opval = ADDSI (TRUNCDISI (tmp_result), current_cpu->h_mac_lo_get ());
     current_cpu->h_mac_lo_set (opval);
@@ -14622,7 +14689,7 @@ if (EQSI (FLD (f_dsp_destA), 0)) {
       current_cpu->trace_stream << "mac-lo" << ":=0x" << hex << opval << dec << "  ";
   }
   {
-    SI opval = 0;
+    SI opval = TRUNCDISI (SRLDI (tmp_hires, 32));
     current_cpu->h_mac_hi_set (opval);
     if (UNLIKELY(current_cpu->trace_result_p))
       current_cpu->trace_stream << "mac-hi" << ":=0x" << hex << opval << dec << "  ";
@@ -14631,6 +14698,7 @@ current_cpu->finish_multiply ();
 }
 } else {
 {
+  tmp_hires = ADDDI (tmp_hires, ZEXTSIDI (current_cpu->h_acc1_lo_get ()));
   {
     USI opval = ADDSI (TRUNCDISI (tmp_result), current_cpu->h_acc1_lo_get ());
     current_cpu->h_acc1_lo_set (opval);
@@ -14638,7 +14706,7 @@ current_cpu->finish_multiply ();
       current_cpu->trace_stream << "acc1-lo" << ":=0x" << hex << opval << dec << "  ";
   }
   {
-    SI opval = 0;
+    SI opval = TRUNCDISI (SRLDI (tmp_hires, 32));
     current_cpu->h_acc1_hi_set (opval);
     if (UNLIKELY(current_cpu->trace_result_p))
       current_cpu->trace_stream << "acc1-hi" << ":=0x" << hex << opval << dec << "  ";
@@ -14665,13 +14733,16 @@ ubicom32_sem_dsp_macu_4_s1_indirect_with_offset_4_dsp_imm_bit5 (ubicom32bf_cpu* 
 
 {
   UDI tmp_result;
+  UDI tmp_hires;
   UDI tmp_tmp1;
   UDI tmp_tmp2;
   tmp_tmp1 = ZEXTSIDI (EXTSISI (current_cpu->GETMEMSI (pc, ADDSI (current_cpu->h_ar_get (FLD (f_s1_An)), FLD (f_s1_imm7_4)))));
   tmp_tmp2 = ZEXTSIDI (ZEXTSISI (FLD (f_bit5)));
   tmp_result = MULDI (tmp_tmp1, tmp_tmp2);
+  tmp_hires = ZEXTSIDI (TRUNCDISI (tmp_result));
 if (EQSI (FLD (f_dsp_destA), 0)) {
 {
+  tmp_hires = ADDDI (tmp_hires, ZEXTSIDI (current_cpu->h_mac_lo_get ()));
   {
     USI opval = ADDSI (TRUNCDISI (tmp_result), current_cpu->h_mac_lo_get ());
     current_cpu->h_mac_lo_set (opval);
@@ -14679,7 +14750,7 @@ if (EQSI (FLD (f_dsp_destA), 0)) {
       current_cpu->trace_stream << "mac-lo" << ":=0x" << hex << opval << dec << "  ";
   }
   {
-    SI opval = 0;
+    SI opval = TRUNCDISI (SRLDI (tmp_hires, 32));
     current_cpu->h_mac_hi_set (opval);
     if (UNLIKELY(current_cpu->trace_result_p))
       current_cpu->trace_stream << "mac-hi" << ":=0x" << hex << opval << dec << "  ";
@@ -14688,6 +14759,7 @@ current_cpu->finish_multiply ();
 }
 } else {
 {
+  tmp_hires = ADDDI (tmp_hires, ZEXTSIDI (current_cpu->h_acc1_lo_get ()));
   {
     USI opval = ADDSI (TRUNCDISI (tmp_result), current_cpu->h_acc1_lo_get ());
     current_cpu->h_acc1_lo_set (opval);
@@ -14695,7 +14767,7 @@ current_cpu->finish_multiply ();
       current_cpu->trace_stream << "acc1-lo" << ":=0x" << hex << opval << dec << "  ";
   }
   {
-    SI opval = 0;
+    SI opval = TRUNCDISI (SRLDI (tmp_hires, 32));
     current_cpu->h_acc1_hi_set (opval);
     if (UNLIKELY(current_cpu->trace_result_p))
       current_cpu->trace_stream << "acc1-hi" << ":=0x" << hex << opval << dec << "  ";
@@ -14722,13 +14794,16 @@ ubicom32_sem_dsp_macu_4_s1_indirect_4_dsp_imm_bit5 (ubicom32bf_cpu* current_cpu,
 
 {
   UDI tmp_result;
+  UDI tmp_hires;
   UDI tmp_tmp1;
   UDI tmp_tmp2;
   tmp_tmp1 = ZEXTSIDI (EXTSISI (current_cpu->GETMEMSI (pc, current_cpu->h_ar_get (FLD (f_s1_An)))));
   tmp_tmp2 = ZEXTSIDI (ZEXTSISI (FLD (f_bit5)));
   tmp_result = MULDI (tmp_tmp1, tmp_tmp2);
+  tmp_hires = ZEXTSIDI (TRUNCDISI (tmp_result));
 if (EQSI (FLD (f_dsp_destA), 0)) {
 {
+  tmp_hires = ADDDI (tmp_hires, ZEXTSIDI (current_cpu->h_mac_lo_get ()));
   {
     USI opval = ADDSI (TRUNCDISI (tmp_result), current_cpu->h_mac_lo_get ());
     current_cpu->h_mac_lo_set (opval);
@@ -14736,7 +14811,7 @@ if (EQSI (FLD (f_dsp_destA), 0)) {
       current_cpu->trace_stream << "mac-lo" << ":=0x" << hex << opval << dec << "  ";
   }
   {
-    SI opval = 0;
+    SI opval = TRUNCDISI (SRLDI (tmp_hires, 32));
     current_cpu->h_mac_hi_set (opval);
     if (UNLIKELY(current_cpu->trace_result_p))
       current_cpu->trace_stream << "mac-hi" << ":=0x" << hex << opval << dec << "  ";
@@ -14745,6 +14820,7 @@ current_cpu->finish_multiply ();
 }
 } else {
 {
+  tmp_hires = ADDDI (tmp_hires, ZEXTSIDI (current_cpu->h_acc1_lo_get ()));
   {
     USI opval = ADDSI (TRUNCDISI (tmp_result), current_cpu->h_acc1_lo_get ());
     current_cpu->h_acc1_lo_set (opval);
@@ -14752,7 +14828,7 @@ current_cpu->finish_multiply ();
       current_cpu->trace_stream << "acc1-lo" << ":=0x" << hex << opval << dec << "  ";
   }
   {
-    SI opval = 0;
+    SI opval = TRUNCDISI (SRLDI (tmp_hires, 32));
     current_cpu->h_acc1_hi_set (opval);
     if (UNLIKELY(current_cpu->trace_result_p))
       current_cpu->trace_stream << "acc1-hi" << ":=0x" << hex << opval << dec << "  ";
@@ -14779,13 +14855,16 @@ ubicom32_sem_dsp_macu_4_s1_indirect_with_post_increment_4_dsp_imm_bit5 (ubicom32
 
 {
   UDI tmp_result;
+  UDI tmp_hires;
   UDI tmp_tmp1;
   UDI tmp_tmp2;
   tmp_tmp1 = ZEXTSIDI ((current_cpu->hardware.h_ar_inc[FLD (f_s1_An)] = EXTSISI (FLD (f_s1_i4_4)), current_cpu->hardware.h_ar_inc_flag = 1, EXTSISI (current_cpu->GETMEMSI (pc, current_cpu->h_ar_get (FLD (f_s1_An))))));
   tmp_tmp2 = ZEXTSIDI (ZEXTSISI (FLD (f_bit5)));
   tmp_result = MULDI (tmp_tmp1, tmp_tmp2);
+  tmp_hires = ZEXTSIDI (TRUNCDISI (tmp_result));
 if (EQSI (FLD (f_dsp_destA), 0)) {
 {
+  tmp_hires = ADDDI (tmp_hires, ZEXTSIDI (current_cpu->h_mac_lo_get ()));
   {
     USI opval = ADDSI (TRUNCDISI (tmp_result), current_cpu->h_mac_lo_get ());
     current_cpu->h_mac_lo_set (opval);
@@ -14793,7 +14872,7 @@ if (EQSI (FLD (f_dsp_destA), 0)) {
       current_cpu->trace_stream << "mac-lo" << ":=0x" << hex << opval << dec << "  ";
   }
   {
-    SI opval = 0;
+    SI opval = TRUNCDISI (SRLDI (tmp_hires, 32));
     current_cpu->h_mac_hi_set (opval);
     if (UNLIKELY(current_cpu->trace_result_p))
       current_cpu->trace_stream << "mac-hi" << ":=0x" << hex << opval << dec << "  ";
@@ -14802,6 +14881,7 @@ current_cpu->finish_multiply ();
 }
 } else {
 {
+  tmp_hires = ADDDI (tmp_hires, ZEXTSIDI (current_cpu->h_acc1_lo_get ()));
   {
     USI opval = ADDSI (TRUNCDISI (tmp_result), current_cpu->h_acc1_lo_get ());
     current_cpu->h_acc1_lo_set (opval);
@@ -14809,7 +14889,7 @@ current_cpu->finish_multiply ();
       current_cpu->trace_stream << "acc1-lo" << ":=0x" << hex << opval << dec << "  ";
   }
   {
-    SI opval = 0;
+    SI opval = TRUNCDISI (SRLDI (tmp_hires, 32));
     current_cpu->h_acc1_hi_set (opval);
     if (UNLIKELY(current_cpu->trace_result_p))
       current_cpu->trace_stream << "acc1-hi" << ":=0x" << hex << opval << dec << "  ";
@@ -14836,6 +14916,7 @@ ubicom32_sem_dsp_macu_4_s1_indirect_with_pre_increment_4_dsp_imm_bit5 (ubicom32b
 
 {
   UDI tmp_result;
+  UDI tmp_hires;
   UDI tmp_tmp1;
   UDI tmp_tmp2;
   tmp_tmp1 = ZEXTSIDI (({   SI tmp_Atmp;
@@ -14845,8 +14926,10 @@ current_cpu->hardware.h_ar_inc[FLD (f_s1_An)] = EXTSISI (FLD (f_s1_i4_4));
 ; EXTSISI (current_cpu->GETMEMSI (pc, tmp_Atmp)); }));
   tmp_tmp2 = ZEXTSIDI (ZEXTSISI (FLD (f_bit5)));
   tmp_result = MULDI (tmp_tmp1, tmp_tmp2);
+  tmp_hires = ZEXTSIDI (TRUNCDISI (tmp_result));
 if (EQSI (FLD (f_dsp_destA), 0)) {
 {
+  tmp_hires = ADDDI (tmp_hires, ZEXTSIDI (current_cpu->h_mac_lo_get ()));
   {
     USI opval = ADDSI (TRUNCDISI (tmp_result), current_cpu->h_mac_lo_get ());
     current_cpu->h_mac_lo_set (opval);
@@ -14854,7 +14937,7 @@ if (EQSI (FLD (f_dsp_destA), 0)) {
       current_cpu->trace_stream << "mac-lo" << ":=0x" << hex << opval << dec << "  ";
   }
   {
-    SI opval = 0;
+    SI opval = TRUNCDISI (SRLDI (tmp_hires, 32));
     current_cpu->h_mac_hi_set (opval);
     if (UNLIKELY(current_cpu->trace_result_p))
       current_cpu->trace_stream << "mac-hi" << ":=0x" << hex << opval << dec << "  ";
@@ -14863,6 +14946,7 @@ current_cpu->finish_multiply ();
 }
 } else {
 {
+  tmp_hires = ADDDI (tmp_hires, ZEXTSIDI (current_cpu->h_acc1_lo_get ()));
   {
     USI opval = ADDSI (TRUNCDISI (tmp_result), current_cpu->h_acc1_lo_get ());
     current_cpu->h_acc1_lo_set (opval);
@@ -14870,7 +14954,7 @@ current_cpu->finish_multiply ();
       current_cpu->trace_stream << "acc1-lo" << ":=0x" << hex << opval << dec << "  ";
   }
   {
-    SI opval = 0;
+    SI opval = TRUNCDISI (SRLDI (tmp_hires, 32));
     current_cpu->h_acc1_hi_set (opval);
     if (UNLIKELY(current_cpu->trace_result_p))
       current_cpu->trace_stream << "acc1-hi" << ":=0x" << hex << opval << dec << "  ";
@@ -18839,13 +18923,16 @@ ubicom32_sem_dsp_macs_4_s1_direct_dsp_src2_data_reg (ubicom32bf_cpu* current_cpu
 
 {
   DI tmp_result;
+  DI tmp_hires;
   DI tmp_tmp1;
   DI tmp_tmp2;
   tmp_tmp1 = EXTSIDI (current_cpu->get_s1_direct_mem (FLD (f_s1_direct)));
   tmp_tmp2 = EXTSIDI (EXTSISI (current_cpu->h_dr_get (FLD (f_dsp_S2))));
   tmp_result = MULDI (tmp_tmp1, tmp_tmp2);
+  tmp_hires = EXTSIDI (TRUNCDISI (tmp_result));
 if (EQSI (FLD (f_dsp_destA), 0)) {
 {
+  tmp_hires = ADDDI (tmp_hires, EXTSIDI (current_cpu->h_mac_lo_get ()));
   {
     USI opval = ADDSI (TRUNCDISI (tmp_result), current_cpu->h_mac_lo_get ());
     current_cpu->h_mac_lo_set (opval);
@@ -18853,7 +18940,7 @@ if (EQSI (FLD (f_dsp_destA), 0)) {
       current_cpu->trace_stream << "mac-lo" << ":=0x" << hex << opval << dec << "  ";
   }
   {
-    SI opval = 0;
+    SI opval = ANDSI (65535, TRUNCDISI (SRLDI (tmp_hires, 32)));
     current_cpu->h_mac_hi_set (opval);
     if (UNLIKELY(current_cpu->trace_result_p))
       current_cpu->trace_stream << "mac-hi" << ":=0x" << hex << opval << dec << "  ";
@@ -18862,6 +18949,7 @@ current_cpu->finish_multiply ();
 }
 } else {
 {
+  tmp_hires = ADDDI (tmp_hires, EXTSIDI (current_cpu->h_acc1_lo_get ()));
   {
     USI opval = ADDSI (TRUNCDISI (tmp_result), current_cpu->h_acc1_lo_get ());
     current_cpu->h_acc1_lo_set (opval);
@@ -18869,7 +18957,7 @@ current_cpu->finish_multiply ();
       current_cpu->trace_stream << "acc1-lo" << ":=0x" << hex << opval << dec << "  ";
   }
   {
-    SI opval = 0;
+    SI opval = ANDSI (65535, TRUNCDISI (SRLDI (tmp_hires, 32)));
     current_cpu->h_acc1_hi_set (opval);
     if (UNLIKELY(current_cpu->trace_result_p))
       current_cpu->trace_stream << "acc1-hi" << ":=0x" << hex << opval << dec << "  ";
@@ -18896,13 +18984,16 @@ ubicom32_sem_dsp_macs_4_s1_immediate_dsp_src2_data_reg (ubicom32bf_cpu* current_
 
 {
   DI tmp_result;
+  DI tmp_hires;
   DI tmp_tmp1;
   DI tmp_tmp2;
   tmp_tmp1 = EXTSIDI (EXTSISI (FLD (f_s1_imm8)));
   tmp_tmp2 = EXTSIDI (EXTSISI (current_cpu->h_dr_get (FLD (f_dsp_S2))));
   tmp_result = MULDI (tmp_tmp1, tmp_tmp2);
+  tmp_hires = EXTSIDI (TRUNCDISI (tmp_result));
 if (EQSI (FLD (f_dsp_destA), 0)) {
 {
+  tmp_hires = ADDDI (tmp_hires, EXTSIDI (current_cpu->h_mac_lo_get ()));
   {
     USI opval = ADDSI (TRUNCDISI (tmp_result), current_cpu->h_mac_lo_get ());
     current_cpu->h_mac_lo_set (opval);
@@ -18910,7 +19001,7 @@ if (EQSI (FLD (f_dsp_destA), 0)) {
       current_cpu->trace_stream << "mac-lo" << ":=0x" << hex << opval << dec << "  ";
   }
   {
-    SI opval = 0;
+    SI opval = ANDSI (65535, TRUNCDISI (SRLDI (tmp_hires, 32)));
     current_cpu->h_mac_hi_set (opval);
     if (UNLIKELY(current_cpu->trace_result_p))
       current_cpu->trace_stream << "mac-hi" << ":=0x" << hex << opval << dec << "  ";
@@ -18919,6 +19010,7 @@ current_cpu->finish_multiply ();
 }
 } else {
 {
+  tmp_hires = ADDDI (tmp_hires, EXTSIDI (current_cpu->h_acc1_lo_get ()));
   {
     USI opval = ADDSI (TRUNCDISI (tmp_result), current_cpu->h_acc1_lo_get ());
     current_cpu->h_acc1_lo_set (opval);
@@ -18926,7 +19018,7 @@ current_cpu->finish_multiply ();
       current_cpu->trace_stream << "acc1-lo" << ":=0x" << hex << opval << dec << "  ";
   }
   {
-    SI opval = 0;
+    SI opval = ANDSI (65535, TRUNCDISI (SRLDI (tmp_hires, 32)));
     current_cpu->h_acc1_hi_set (opval);
     if (UNLIKELY(current_cpu->trace_result_p))
       current_cpu->trace_stream << "acc1-hi" << ":=0x" << hex << opval << dec << "  ";
@@ -18953,13 +19045,16 @@ ubicom32_sem_dsp_macs_4_s1_indirect_with_index_4_dsp_src2_data_reg (ubicom32bf_c
 
 {
   DI tmp_result;
+  DI tmp_hires;
   DI tmp_tmp1;
   DI tmp_tmp2;
   tmp_tmp1 = EXTSIDI (EXTSISI (current_cpu->GETMEMSI (pc, ADDSI (current_cpu->h_ar_get (FLD (f_s1_An)), SLLSI (current_cpu->h_s1_dr_get (FLD (f_s1_r)), SRLSI (4, 1))))));
   tmp_tmp2 = EXTSIDI (EXTSISI (current_cpu->h_dr_get (FLD (f_dsp_S2))));
   tmp_result = MULDI (tmp_tmp1, tmp_tmp2);
+  tmp_hires = EXTSIDI (TRUNCDISI (tmp_result));
 if (EQSI (FLD (f_dsp_destA), 0)) {
 {
+  tmp_hires = ADDDI (tmp_hires, EXTSIDI (current_cpu->h_mac_lo_get ()));
   {
     USI opval = ADDSI (TRUNCDISI (tmp_result), current_cpu->h_mac_lo_get ());
     current_cpu->h_mac_lo_set (opval);
@@ -18967,7 +19062,7 @@ if (EQSI (FLD (f_dsp_destA), 0)) {
       current_cpu->trace_stream << "mac-lo" << ":=0x" << hex << opval << dec << "  ";
   }
   {
-    SI opval = 0;
+    SI opval = ANDSI (65535, TRUNCDISI (SRLDI (tmp_hires, 32)));
     current_cpu->h_mac_hi_set (opval);
     if (UNLIKELY(current_cpu->trace_result_p))
       current_cpu->trace_stream << "mac-hi" << ":=0x" << hex << opval << dec << "  ";
@@ -18976,6 +19071,7 @@ current_cpu->finish_multiply ();
 }
 } else {
 {
+  tmp_hires = ADDDI (tmp_hires, EXTSIDI (current_cpu->h_acc1_lo_get ()));
   {
     USI opval = ADDSI (TRUNCDISI (tmp_result), current_cpu->h_acc1_lo_get ());
     current_cpu->h_acc1_lo_set (opval);
@@ -18983,7 +19079,7 @@ current_cpu->finish_multiply ();
       current_cpu->trace_stream << "acc1-lo" << ":=0x" << hex << opval << dec << "  ";
   }
   {
-    SI opval = 0;
+    SI opval = ANDSI (65535, TRUNCDISI (SRLDI (tmp_hires, 32)));
     current_cpu->h_acc1_hi_set (opval);
     if (UNLIKELY(current_cpu->trace_result_p))
       current_cpu->trace_stream << "acc1-hi" << ":=0x" << hex << opval << dec << "  ";
@@ -19010,13 +19106,16 @@ ubicom32_sem_dsp_macs_4_s1_indirect_with_offset_4_dsp_src2_data_reg (ubicom32bf_
 
 {
   DI tmp_result;
+  DI tmp_hires;
   DI tmp_tmp1;
   DI tmp_tmp2;
   tmp_tmp1 = EXTSIDI (EXTSISI (current_cpu->GETMEMSI (pc, ADDSI (current_cpu->h_ar_get (FLD (f_s1_An)), FLD (f_s1_imm7_4)))));
   tmp_tmp2 = EXTSIDI (EXTSISI (current_cpu->h_dr_get (FLD (f_dsp_S2))));
   tmp_result = MULDI (tmp_tmp1, tmp_tmp2);
+  tmp_hires = EXTSIDI (TRUNCDISI (tmp_result));
 if (EQSI (FLD (f_dsp_destA), 0)) {
 {
+  tmp_hires = ADDDI (tmp_hires, EXTSIDI (current_cpu->h_mac_lo_get ()));
   {
     USI opval = ADDSI (TRUNCDISI (tmp_result), current_cpu->h_mac_lo_get ());
     current_cpu->h_mac_lo_set (opval);
@@ -19024,7 +19123,7 @@ if (EQSI (FLD (f_dsp_destA), 0)) {
       current_cpu->trace_stream << "mac-lo" << ":=0x" << hex << opval << dec << "  ";
   }
   {
-    SI opval = 0;
+    SI opval = ANDSI (65535, TRUNCDISI (SRLDI (tmp_hires, 32)));
     current_cpu->h_mac_hi_set (opval);
     if (UNLIKELY(current_cpu->trace_result_p))
       current_cpu->trace_stream << "mac-hi" << ":=0x" << hex << opval << dec << "  ";
@@ -19033,6 +19132,7 @@ current_cpu->finish_multiply ();
 }
 } else {
 {
+  tmp_hires = ADDDI (tmp_hires, EXTSIDI (current_cpu->h_acc1_lo_get ()));
   {
     USI opval = ADDSI (TRUNCDISI (tmp_result), current_cpu->h_acc1_lo_get ());
     current_cpu->h_acc1_lo_set (opval);
@@ -19040,7 +19140,7 @@ current_cpu->finish_multiply ();
       current_cpu->trace_stream << "acc1-lo" << ":=0x" << hex << opval << dec << "  ";
   }
   {
-    SI opval = 0;
+    SI opval = ANDSI (65535, TRUNCDISI (SRLDI (tmp_hires, 32)));
     current_cpu->h_acc1_hi_set (opval);
     if (UNLIKELY(current_cpu->trace_result_p))
       current_cpu->trace_stream << "acc1-hi" << ":=0x" << hex << opval << dec << "  ";
@@ -19067,13 +19167,16 @@ ubicom32_sem_dsp_macs_4_s1_indirect_4_dsp_src2_data_reg (ubicom32bf_cpu* current
 
 {
   DI tmp_result;
+  DI tmp_hires;
   DI tmp_tmp1;
   DI tmp_tmp2;
   tmp_tmp1 = EXTSIDI (EXTSISI (current_cpu->GETMEMSI (pc, current_cpu->h_ar_get (FLD (f_s1_An)))));
   tmp_tmp2 = EXTSIDI (EXTSISI (current_cpu->h_dr_get (FLD (f_dsp_S2))));
   tmp_result = MULDI (tmp_tmp1, tmp_tmp2);
+  tmp_hires = EXTSIDI (TRUNCDISI (tmp_result));
 if (EQSI (FLD (f_dsp_destA), 0)) {
 {
+  tmp_hires = ADDDI (tmp_hires, EXTSIDI (current_cpu->h_mac_lo_get ()));
   {
     USI opval = ADDSI (TRUNCDISI (tmp_result), current_cpu->h_mac_lo_get ());
     current_cpu->h_mac_lo_set (opval);
@@ -19081,7 +19184,7 @@ if (EQSI (FLD (f_dsp_destA), 0)) {
       current_cpu->trace_stream << "mac-lo" << ":=0x" << hex << opval << dec << "  ";
   }
   {
-    SI opval = 0;
+    SI opval = ANDSI (65535, TRUNCDISI (SRLDI (tmp_hires, 32)));
     current_cpu->h_mac_hi_set (opval);
     if (UNLIKELY(current_cpu->trace_result_p))
       current_cpu->trace_stream << "mac-hi" << ":=0x" << hex << opval << dec << "  ";
@@ -19090,6 +19193,7 @@ current_cpu->finish_multiply ();
 }
 } else {
 {
+  tmp_hires = ADDDI (tmp_hires, EXTSIDI (current_cpu->h_acc1_lo_get ()));
   {
     USI opval = ADDSI (TRUNCDISI (tmp_result), current_cpu->h_acc1_lo_get ());
     current_cpu->h_acc1_lo_set (opval);
@@ -19097,7 +19201,7 @@ current_cpu->finish_multiply ();
       current_cpu->trace_stream << "acc1-lo" << ":=0x" << hex << opval << dec << "  ";
   }
   {
-    SI opval = 0;
+    SI opval = ANDSI (65535, TRUNCDISI (SRLDI (tmp_hires, 32)));
     current_cpu->h_acc1_hi_set (opval);
     if (UNLIKELY(current_cpu->trace_result_p))
       current_cpu->trace_stream << "acc1-hi" << ":=0x" << hex << opval << dec << "  ";
@@ -19124,13 +19228,16 @@ ubicom32_sem_dsp_macs_4_s1_indirect_with_post_increment_4_dsp_src2_data_reg (ubi
 
 {
   DI tmp_result;
+  DI tmp_hires;
   DI tmp_tmp1;
   DI tmp_tmp2;
   tmp_tmp1 = EXTSIDI ((current_cpu->hardware.h_ar_inc[FLD (f_s1_An)] = EXTSISI (FLD (f_s1_i4_4)), current_cpu->hardware.h_ar_inc_flag = 1, EXTSISI (current_cpu->GETMEMSI (pc, current_cpu->h_ar_get (FLD (f_s1_An))))));
   tmp_tmp2 = EXTSIDI (EXTSISI (current_cpu->h_dr_get (FLD (f_dsp_S2))));
   tmp_result = MULDI (tmp_tmp1, tmp_tmp2);
+  tmp_hires = EXTSIDI (TRUNCDISI (tmp_result));
 if (EQSI (FLD (f_dsp_destA), 0)) {
 {
+  tmp_hires = ADDDI (tmp_hires, EXTSIDI (current_cpu->h_mac_lo_get ()));
   {
     USI opval = ADDSI (TRUNCDISI (tmp_result), current_cpu->h_mac_lo_get ());
     current_cpu->h_mac_lo_set (opval);
@@ -19138,7 +19245,7 @@ if (EQSI (FLD (f_dsp_destA), 0)) {
       current_cpu->trace_stream << "mac-lo" << ":=0x" << hex << opval << dec << "  ";
   }
   {
-    SI opval = 0;
+    SI opval = ANDSI (65535, TRUNCDISI (SRLDI (tmp_hires, 32)));
     current_cpu->h_mac_hi_set (opval);
     if (UNLIKELY(current_cpu->trace_result_p))
       current_cpu->trace_stream << "mac-hi" << ":=0x" << hex << opval << dec << "  ";
@@ -19147,6 +19254,7 @@ current_cpu->finish_multiply ();
 }
 } else {
 {
+  tmp_hires = ADDDI (tmp_hires, EXTSIDI (current_cpu->h_acc1_lo_get ()));
   {
     USI opval = ADDSI (TRUNCDISI (tmp_result), current_cpu->h_acc1_lo_get ());
     current_cpu->h_acc1_lo_set (opval);
@@ -19154,7 +19262,7 @@ current_cpu->finish_multiply ();
       current_cpu->trace_stream << "acc1-lo" << ":=0x" << hex << opval << dec << "  ";
   }
   {
-    SI opval = 0;
+    SI opval = ANDSI (65535, TRUNCDISI (SRLDI (tmp_hires, 32)));
     current_cpu->h_acc1_hi_set (opval);
     if (UNLIKELY(current_cpu->trace_result_p))
       current_cpu->trace_stream << "acc1-hi" << ":=0x" << hex << opval << dec << "  ";
@@ -19181,6 +19289,7 @@ ubicom32_sem_dsp_macs_4_s1_indirect_with_pre_increment_4_dsp_src2_data_reg (ubic
 
 {
   DI tmp_result;
+  DI tmp_hires;
   DI tmp_tmp1;
   DI tmp_tmp2;
   tmp_tmp1 = EXTSIDI (({   SI tmp_Atmp;
@@ -19190,8 +19299,10 @@ current_cpu->hardware.h_ar_inc[FLD (f_s1_An)] = EXTSISI (FLD (f_s1_i4_4));
 ; EXTSISI (current_cpu->GETMEMSI (pc, tmp_Atmp)); }));
   tmp_tmp2 = EXTSIDI (EXTSISI (current_cpu->h_dr_get (FLD (f_dsp_S2))));
   tmp_result = MULDI (tmp_tmp1, tmp_tmp2);
+  tmp_hires = EXTSIDI (TRUNCDISI (tmp_result));
 if (EQSI (FLD (f_dsp_destA), 0)) {
 {
+  tmp_hires = ADDDI (tmp_hires, EXTSIDI (current_cpu->h_mac_lo_get ()));
   {
     USI opval = ADDSI (TRUNCDISI (tmp_result), current_cpu->h_mac_lo_get ());
     current_cpu->h_mac_lo_set (opval);
@@ -19199,7 +19310,7 @@ if (EQSI (FLD (f_dsp_destA), 0)) {
       current_cpu->trace_stream << "mac-lo" << ":=0x" << hex << opval << dec << "  ";
   }
   {
-    SI opval = 0;
+    SI opval = ANDSI (65535, TRUNCDISI (SRLDI (tmp_hires, 32)));
     current_cpu->h_mac_hi_set (opval);
     if (UNLIKELY(current_cpu->trace_result_p))
       current_cpu->trace_stream << "mac-hi" << ":=0x" << hex << opval << dec << "  ";
@@ -19208,6 +19319,7 @@ current_cpu->finish_multiply ();
 }
 } else {
 {
+  tmp_hires = ADDDI (tmp_hires, EXTSIDI (current_cpu->h_acc1_lo_get ()));
   {
     USI opval = ADDSI (TRUNCDISI (tmp_result), current_cpu->h_acc1_lo_get ());
     current_cpu->h_acc1_lo_set (opval);
@@ -19215,7 +19327,7 @@ current_cpu->finish_multiply ();
       current_cpu->trace_stream << "acc1-lo" << ":=0x" << hex << opval << dec << "  ";
   }
   {
-    SI opval = 0;
+    SI opval = ANDSI (65535, TRUNCDISI (SRLDI (tmp_hires, 32)));
     current_cpu->h_acc1_hi_set (opval);
     if (UNLIKELY(current_cpu->trace_result_p))
       current_cpu->trace_stream << "acc1-hi" << ":=0x" << hex << opval << dec << "  ";
@@ -19242,13 +19354,16 @@ ubicom32_sem_dsp_macs_4_s1_direct_dsp_src2_reg_acc_reg_mul (ubicom32bf_cpu* curr
 
 {
   DI tmp_result;
+  DI tmp_hires;
   DI tmp_tmp1;
   DI tmp_tmp2;
   tmp_tmp1 = EXTSIDI (current_cpu->get_s1_direct_mem (FLD (f_s1_direct)));
   tmp_tmp2 = EXTSIDI (EXTSISI (current_cpu->h_DSP_S2_Acc_reg_mul_get (FLD (f_dsp_S2))));
   tmp_result = MULDI (tmp_tmp1, tmp_tmp2);
+  tmp_hires = EXTSIDI (TRUNCDISI (tmp_result));
 if (EQSI (FLD (f_dsp_destA), 0)) {
 {
+  tmp_hires = ADDDI (tmp_hires, EXTSIDI (current_cpu->h_mac_lo_get ()));
   {
     USI opval = ADDSI (TRUNCDISI (tmp_result), current_cpu->h_mac_lo_get ());
     current_cpu->h_mac_lo_set (opval);
@@ -19256,7 +19371,7 @@ if (EQSI (FLD (f_dsp_destA), 0)) {
       current_cpu->trace_stream << "mac-lo" << ":=0x" << hex << opval << dec << "  ";
   }
   {
-    SI opval = 0;
+    SI opval = ANDSI (65535, TRUNCDISI (SRLDI (tmp_hires, 32)));
     current_cpu->h_mac_hi_set (opval);
     if (UNLIKELY(current_cpu->trace_result_p))
       current_cpu->trace_stream << "mac-hi" << ":=0x" << hex << opval << dec << "  ";
@@ -19265,6 +19380,7 @@ current_cpu->finish_multiply ();
 }
 } else {
 {
+  tmp_hires = ADDDI (tmp_hires, EXTSIDI (current_cpu->h_acc1_lo_get ()));
   {
     USI opval = ADDSI (TRUNCDISI (tmp_result), current_cpu->h_acc1_lo_get ());
     current_cpu->h_acc1_lo_set (opval);
@@ -19272,7 +19388,7 @@ current_cpu->finish_multiply ();
       current_cpu->trace_stream << "acc1-lo" << ":=0x" << hex << opval << dec << "  ";
   }
   {
-    SI opval = 0;
+    SI opval = ANDSI (65535, TRUNCDISI (SRLDI (tmp_hires, 32)));
     current_cpu->h_acc1_hi_set (opval);
     if (UNLIKELY(current_cpu->trace_result_p))
       current_cpu->trace_stream << "acc1-hi" << ":=0x" << hex << opval << dec << "  ";
@@ -19299,13 +19415,16 @@ ubicom32_sem_dsp_macs_4_s1_immediate_dsp_src2_reg_acc_reg_mul (ubicom32bf_cpu* c
 
 {
   DI tmp_result;
+  DI tmp_hires;
   DI tmp_tmp1;
   DI tmp_tmp2;
   tmp_tmp1 = EXTSIDI (EXTSISI (FLD (f_s1_imm8)));
   tmp_tmp2 = EXTSIDI (EXTSISI (current_cpu->h_DSP_S2_Acc_reg_mul_get (FLD (f_dsp_S2))));
   tmp_result = MULDI (tmp_tmp1, tmp_tmp2);
+  tmp_hires = EXTSIDI (TRUNCDISI (tmp_result));
 if (EQSI (FLD (f_dsp_destA), 0)) {
 {
+  tmp_hires = ADDDI (tmp_hires, EXTSIDI (current_cpu->h_mac_lo_get ()));
   {
     USI opval = ADDSI (TRUNCDISI (tmp_result), current_cpu->h_mac_lo_get ());
     current_cpu->h_mac_lo_set (opval);
@@ -19313,7 +19432,7 @@ if (EQSI (FLD (f_dsp_destA), 0)) {
       current_cpu->trace_stream << "mac-lo" << ":=0x" << hex << opval << dec << "  ";
   }
   {
-    SI opval = 0;
+    SI opval = ANDSI (65535, TRUNCDISI (SRLDI (tmp_hires, 32)));
     current_cpu->h_mac_hi_set (opval);
     if (UNLIKELY(current_cpu->trace_result_p))
       current_cpu->trace_stream << "mac-hi" << ":=0x" << hex << opval << dec << "  ";
@@ -19322,6 +19441,7 @@ current_cpu->finish_multiply ();
 }
 } else {
 {
+  tmp_hires = ADDDI (tmp_hires, EXTSIDI (current_cpu->h_acc1_lo_get ()));
   {
     USI opval = ADDSI (TRUNCDISI (tmp_result), current_cpu->h_acc1_lo_get ());
     current_cpu->h_acc1_lo_set (opval);
@@ -19329,7 +19449,7 @@ current_cpu->finish_multiply ();
       current_cpu->trace_stream << "acc1-lo" << ":=0x" << hex << opval << dec << "  ";
   }
   {
-    SI opval = 0;
+    SI opval = ANDSI (65535, TRUNCDISI (SRLDI (tmp_hires, 32)));
     current_cpu->h_acc1_hi_set (opval);
     if (UNLIKELY(current_cpu->trace_result_p))
       current_cpu->trace_stream << "acc1-hi" << ":=0x" << hex << opval << dec << "  ";
@@ -19356,13 +19476,16 @@ ubicom32_sem_dsp_macs_4_s1_indirect_with_index_4_dsp_src2_reg_acc_reg_mul (ubico
 
 {
   DI tmp_result;
+  DI tmp_hires;
   DI tmp_tmp1;
   DI tmp_tmp2;
   tmp_tmp1 = EXTSIDI (EXTSISI (current_cpu->GETMEMSI (pc, ADDSI (current_cpu->h_ar_get (FLD (f_s1_An)), SLLSI (current_cpu->h_s1_dr_get (FLD (f_s1_r)), SRLSI (4, 1))))));
   tmp_tmp2 = EXTSIDI (EXTSISI (current_cpu->h_DSP_S2_Acc_reg_mul_get (FLD (f_dsp_S2))));
   tmp_result = MULDI (tmp_tmp1, tmp_tmp2);
+  tmp_hires = EXTSIDI (TRUNCDISI (tmp_result));
 if (EQSI (FLD (f_dsp_destA), 0)) {
 {
+  tmp_hires = ADDDI (tmp_hires, EXTSIDI (current_cpu->h_mac_lo_get ()));
   {
     USI opval = ADDSI (TRUNCDISI (tmp_result), current_cpu->h_mac_lo_get ());
     current_cpu->h_mac_lo_set (opval);
@@ -19370,7 +19493,7 @@ if (EQSI (FLD (f_dsp_destA), 0)) {
       current_cpu->trace_stream << "mac-lo" << ":=0x" << hex << opval << dec << "  ";
   }
   {
-    SI opval = 0;
+    SI opval = ANDSI (65535, TRUNCDISI (SRLDI (tmp_hires, 32)));
     current_cpu->h_mac_hi_set (opval);
     if (UNLIKELY(current_cpu->trace_result_p))
       current_cpu->trace_stream << "mac-hi" << ":=0x" << hex << opval << dec << "  ";
@@ -19379,6 +19502,7 @@ current_cpu->finish_multiply ();
 }
 } else {
 {
+  tmp_hires = ADDDI (tmp_hires, EXTSIDI (current_cpu->h_acc1_lo_get ()));
   {
     USI opval = ADDSI (TRUNCDISI (tmp_result), current_cpu->h_acc1_lo_get ());
     current_cpu->h_acc1_lo_set (opval);
@@ -19386,7 +19510,7 @@ current_cpu->finish_multiply ();
       current_cpu->trace_stream << "acc1-lo" << ":=0x" << hex << opval << dec << "  ";
   }
   {
-    SI opval = 0;
+    SI opval = ANDSI (65535, TRUNCDISI (SRLDI (tmp_hires, 32)));
     current_cpu->h_acc1_hi_set (opval);
     if (UNLIKELY(current_cpu->trace_result_p))
       current_cpu->trace_stream << "acc1-hi" << ":=0x" << hex << opval << dec << "  ";
@@ -19413,13 +19537,16 @@ ubicom32_sem_dsp_macs_4_s1_indirect_with_offset_4_dsp_src2_reg_acc_reg_mul (ubic
 
 {
   DI tmp_result;
+  DI tmp_hires;
   DI tmp_tmp1;
   DI tmp_tmp2;
   tmp_tmp1 = EXTSIDI (EXTSISI (current_cpu->GETMEMSI (pc, ADDSI (current_cpu->h_ar_get (FLD (f_s1_An)), FLD (f_s1_imm7_4)))));
   tmp_tmp2 = EXTSIDI (EXTSISI (current_cpu->h_DSP_S2_Acc_reg_mul_get (FLD (f_dsp_S2))));
   tmp_result = MULDI (tmp_tmp1, tmp_tmp2);
+  tmp_hires = EXTSIDI (TRUNCDISI (tmp_result));
 if (EQSI (FLD (f_dsp_destA), 0)) {
 {
+  tmp_hires = ADDDI (tmp_hires, EXTSIDI (current_cpu->h_mac_lo_get ()));
   {
     USI opval = ADDSI (TRUNCDISI (tmp_result), current_cpu->h_mac_lo_get ());
     current_cpu->h_mac_lo_set (opval);
@@ -19427,7 +19554,7 @@ if (EQSI (FLD (f_dsp_destA), 0)) {
       current_cpu->trace_stream << "mac-lo" << ":=0x" << hex << opval << dec << "  ";
   }
   {
-    SI opval = 0;
+    SI opval = ANDSI (65535, TRUNCDISI (SRLDI (tmp_hires, 32)));
     current_cpu->h_mac_hi_set (opval);
     if (UNLIKELY(current_cpu->trace_result_p))
       current_cpu->trace_stream << "mac-hi" << ":=0x" << hex << opval << dec << "  ";
@@ -19436,6 +19563,7 @@ current_cpu->finish_multiply ();
 }
 } else {
 {
+  tmp_hires = ADDDI (tmp_hires, EXTSIDI (current_cpu->h_acc1_lo_get ()));
   {
     USI opval = ADDSI (TRUNCDISI (tmp_result), current_cpu->h_acc1_lo_get ());
     current_cpu->h_acc1_lo_set (opval);
@@ -19443,7 +19571,7 @@ current_cpu->finish_multiply ();
       current_cpu->trace_stream << "acc1-lo" << ":=0x" << hex << opval << dec << "  ";
   }
   {
-    SI opval = 0;
+    SI opval = ANDSI (65535, TRUNCDISI (SRLDI (tmp_hires, 32)));
     current_cpu->h_acc1_hi_set (opval);
     if (UNLIKELY(current_cpu->trace_result_p))
       current_cpu->trace_stream << "acc1-hi" << ":=0x" << hex << opval << dec << "  ";
@@ -19470,13 +19598,16 @@ ubicom32_sem_dsp_macs_4_s1_indirect_4_dsp_src2_reg_acc_reg_mul (ubicom32bf_cpu* 
 
 {
   DI tmp_result;
+  DI tmp_hires;
   DI tmp_tmp1;
   DI tmp_tmp2;
   tmp_tmp1 = EXTSIDI (EXTSISI (current_cpu->GETMEMSI (pc, current_cpu->h_ar_get (FLD (f_s1_An)))));
   tmp_tmp2 = EXTSIDI (EXTSISI (current_cpu->h_DSP_S2_Acc_reg_mul_get (FLD (f_dsp_S2))));
   tmp_result = MULDI (tmp_tmp1, tmp_tmp2);
+  tmp_hires = EXTSIDI (TRUNCDISI (tmp_result));
 if (EQSI (FLD (f_dsp_destA), 0)) {
 {
+  tmp_hires = ADDDI (tmp_hires, EXTSIDI (current_cpu->h_mac_lo_get ()));
   {
     USI opval = ADDSI (TRUNCDISI (tmp_result), current_cpu->h_mac_lo_get ());
     current_cpu->h_mac_lo_set (opval);
@@ -19484,7 +19615,7 @@ if (EQSI (FLD (f_dsp_destA), 0)) {
       current_cpu->trace_stream << "mac-lo" << ":=0x" << hex << opval << dec << "  ";
   }
   {
-    SI opval = 0;
+    SI opval = ANDSI (65535, TRUNCDISI (SRLDI (tmp_hires, 32)));
     current_cpu->h_mac_hi_set (opval);
     if (UNLIKELY(current_cpu->trace_result_p))
       current_cpu->trace_stream << "mac-hi" << ":=0x" << hex << opval << dec << "  ";
@@ -19493,6 +19624,7 @@ current_cpu->finish_multiply ();
 }
 } else {
 {
+  tmp_hires = ADDDI (tmp_hires, EXTSIDI (current_cpu->h_acc1_lo_get ()));
   {
     USI opval = ADDSI (TRUNCDISI (tmp_result), current_cpu->h_acc1_lo_get ());
     current_cpu->h_acc1_lo_set (opval);
@@ -19500,7 +19632,7 @@ current_cpu->finish_multiply ();
       current_cpu->trace_stream << "acc1-lo" << ":=0x" << hex << opval << dec << "  ";
   }
   {
-    SI opval = 0;
+    SI opval = ANDSI (65535, TRUNCDISI (SRLDI (tmp_hires, 32)));
     current_cpu->h_acc1_hi_set (opval);
     if (UNLIKELY(current_cpu->trace_result_p))
       current_cpu->trace_stream << "acc1-hi" << ":=0x" << hex << opval << dec << "  ";
@@ -19527,13 +19659,16 @@ ubicom32_sem_dsp_macs_4_s1_indirect_with_post_increment_4_dsp_src2_reg_acc_reg_m
 
 {
   DI tmp_result;
+  DI tmp_hires;
   DI tmp_tmp1;
   DI tmp_tmp2;
   tmp_tmp1 = EXTSIDI ((current_cpu->hardware.h_ar_inc[FLD (f_s1_An)] = EXTSISI (FLD (f_s1_i4_4)), current_cpu->hardware.h_ar_inc_flag = 1, EXTSISI (current_cpu->GETMEMSI (pc, current_cpu->h_ar_get (FLD (f_s1_An))))));
   tmp_tmp2 = EXTSIDI (EXTSISI (current_cpu->h_DSP_S2_Acc_reg_mul_get (FLD (f_dsp_S2))));
   tmp_result = MULDI (tmp_tmp1, tmp_tmp2);
+  tmp_hires = EXTSIDI (TRUNCDISI (tmp_result));
 if (EQSI (FLD (f_dsp_destA), 0)) {
 {
+  tmp_hires = ADDDI (tmp_hires, EXTSIDI (current_cpu->h_mac_lo_get ()));
   {
     USI opval = ADDSI (TRUNCDISI (tmp_result), current_cpu->h_mac_lo_get ());
     current_cpu->h_mac_lo_set (opval);
@@ -19541,7 +19676,7 @@ if (EQSI (FLD (f_dsp_destA), 0)) {
       current_cpu->trace_stream << "mac-lo" << ":=0x" << hex << opval << dec << "  ";
   }
   {
-    SI opval = 0;
+    SI opval = ANDSI (65535, TRUNCDISI (SRLDI (tmp_hires, 32)));
     current_cpu->h_mac_hi_set (opval);
     if (UNLIKELY(current_cpu->trace_result_p))
       current_cpu->trace_stream << "mac-hi" << ":=0x" << hex << opval << dec << "  ";
@@ -19550,6 +19685,7 @@ current_cpu->finish_multiply ();
 }
 } else {
 {
+  tmp_hires = ADDDI (tmp_hires, EXTSIDI (current_cpu->h_acc1_lo_get ()));
   {
     USI opval = ADDSI (TRUNCDISI (tmp_result), current_cpu->h_acc1_lo_get ());
     current_cpu->h_acc1_lo_set (opval);
@@ -19557,7 +19693,7 @@ current_cpu->finish_multiply ();
       current_cpu->trace_stream << "acc1-lo" << ":=0x" << hex << opval << dec << "  ";
   }
   {
-    SI opval = 0;
+    SI opval = ANDSI (65535, TRUNCDISI (SRLDI (tmp_hires, 32)));
     current_cpu->h_acc1_hi_set (opval);
     if (UNLIKELY(current_cpu->trace_result_p))
       current_cpu->trace_stream << "acc1-hi" << ":=0x" << hex << opval << dec << "  ";
@@ -19584,6 +19720,7 @@ ubicom32_sem_dsp_macs_4_s1_indirect_with_pre_increment_4_dsp_src2_reg_acc_reg_mu
 
 {
   DI tmp_result;
+  DI tmp_hires;
   DI tmp_tmp1;
   DI tmp_tmp2;
   tmp_tmp1 = EXTSIDI (({   SI tmp_Atmp;
@@ -19593,8 +19730,10 @@ current_cpu->hardware.h_ar_inc[FLD (f_s1_An)] = EXTSISI (FLD (f_s1_i4_4));
 ; EXTSISI (current_cpu->GETMEMSI (pc, tmp_Atmp)); }));
   tmp_tmp2 = EXTSIDI (EXTSISI (current_cpu->h_DSP_S2_Acc_reg_mul_get (FLD (f_dsp_S2))));
   tmp_result = MULDI (tmp_tmp1, tmp_tmp2);
+  tmp_hires = EXTSIDI (TRUNCDISI (tmp_result));
 if (EQSI (FLD (f_dsp_destA), 0)) {
 {
+  tmp_hires = ADDDI (tmp_hires, EXTSIDI (current_cpu->h_mac_lo_get ()));
   {
     USI opval = ADDSI (TRUNCDISI (tmp_result), current_cpu->h_mac_lo_get ());
     current_cpu->h_mac_lo_set (opval);
@@ -19602,7 +19741,7 @@ if (EQSI (FLD (f_dsp_destA), 0)) {
       current_cpu->trace_stream << "mac-lo" << ":=0x" << hex << opval << dec << "  ";
   }
   {
-    SI opval = 0;
+    SI opval = ANDSI (65535, TRUNCDISI (SRLDI (tmp_hires, 32)));
     current_cpu->h_mac_hi_set (opval);
     if (UNLIKELY(current_cpu->trace_result_p))
       current_cpu->trace_stream << "mac-hi" << ":=0x" << hex << opval << dec << "  ";
@@ -19611,6 +19750,7 @@ current_cpu->finish_multiply ();
 }
 } else {
 {
+  tmp_hires = ADDDI (tmp_hires, EXTSIDI (current_cpu->h_acc1_lo_get ()));
   {
     USI opval = ADDSI (TRUNCDISI (tmp_result), current_cpu->h_acc1_lo_get ());
     current_cpu->h_acc1_lo_set (opval);
@@ -19618,7 +19758,7 @@ current_cpu->finish_multiply ();
       current_cpu->trace_stream << "acc1-lo" << ":=0x" << hex << opval << dec << "  ";
   }
   {
-    SI opval = 0;
+    SI opval = ANDSI (65535, TRUNCDISI (SRLDI (tmp_hires, 32)));
     current_cpu->h_acc1_hi_set (opval);
     if (UNLIKELY(current_cpu->trace_result_p))
       current_cpu->trace_stream << "acc1-hi" << ":=0x" << hex << opval << dec << "  ";
@@ -19645,13 +19785,16 @@ ubicom32_sem_dsp_macs_4_s1_direct_dsp_imm_bit5 (ubicom32bf_cpu* current_cpu, ubi
 
 {
   DI tmp_result;
+  DI tmp_hires;
   DI tmp_tmp1;
   DI tmp_tmp2;
   tmp_tmp1 = EXTSIDI (current_cpu->get_s1_direct_mem (FLD (f_s1_direct)));
   tmp_tmp2 = EXTSIDI (ZEXTSISI (FLD (f_bit5)));
   tmp_result = MULDI (tmp_tmp1, tmp_tmp2);
+  tmp_hires = EXTSIDI (TRUNCDISI (tmp_result));
 if (EQSI (FLD (f_dsp_destA), 0)) {
 {
+  tmp_hires = ADDDI (tmp_hires, EXTSIDI (current_cpu->h_mac_lo_get ()));
   {
     USI opval = ADDSI (TRUNCDISI (tmp_result), current_cpu->h_mac_lo_get ());
     current_cpu->h_mac_lo_set (opval);
@@ -19659,7 +19802,7 @@ if (EQSI (FLD (f_dsp_destA), 0)) {
       current_cpu->trace_stream << "mac-lo" << ":=0x" << hex << opval << dec << "  ";
   }
   {
-    SI opval = 0;
+    SI opval = ANDSI (65535, TRUNCDISI (SRLDI (tmp_hires, 32)));
     current_cpu->h_mac_hi_set (opval);
     if (UNLIKELY(current_cpu->trace_result_p))
       current_cpu->trace_stream << "mac-hi" << ":=0x" << hex << opval << dec << "  ";
@@ -19668,6 +19811,7 @@ current_cpu->finish_multiply ();
 }
 } else {
 {
+  tmp_hires = ADDDI (tmp_hires, EXTSIDI (current_cpu->h_acc1_lo_get ()));
   {
     USI opval = ADDSI (TRUNCDISI (tmp_result), current_cpu->h_acc1_lo_get ());
     current_cpu->h_acc1_lo_set (opval);
@@ -19675,7 +19819,7 @@ current_cpu->finish_multiply ();
       current_cpu->trace_stream << "acc1-lo" << ":=0x" << hex << opval << dec << "  ";
   }
   {
-    SI opval = 0;
+    SI opval = ANDSI (65535, TRUNCDISI (SRLDI (tmp_hires, 32)));
     current_cpu->h_acc1_hi_set (opval);
     if (UNLIKELY(current_cpu->trace_result_p))
       current_cpu->trace_stream << "acc1-hi" << ":=0x" << hex << opval << dec << "  ";
@@ -19702,13 +19846,16 @@ ubicom32_sem_dsp_macs_4_s1_immediate_dsp_imm_bit5 (ubicom32bf_cpu* current_cpu, 
 
 {
   DI tmp_result;
+  DI tmp_hires;
   DI tmp_tmp1;
   DI tmp_tmp2;
   tmp_tmp1 = EXTSIDI (EXTSISI (FLD (f_s1_imm8)));
   tmp_tmp2 = EXTSIDI (ZEXTSISI (FLD (f_bit5)));
   tmp_result = MULDI (tmp_tmp1, tmp_tmp2);
+  tmp_hires = EXTSIDI (TRUNCDISI (tmp_result));
 if (EQSI (FLD (f_dsp_destA), 0)) {
 {
+  tmp_hires = ADDDI (tmp_hires, EXTSIDI (current_cpu->h_mac_lo_get ()));
   {
     USI opval = ADDSI (TRUNCDISI (tmp_result), current_cpu->h_mac_lo_get ());
     current_cpu->h_mac_lo_set (opval);
@@ -19716,7 +19863,7 @@ if (EQSI (FLD (f_dsp_destA), 0)) {
       current_cpu->trace_stream << "mac-lo" << ":=0x" << hex << opval << dec << "  ";
   }
   {
-    SI opval = 0;
+    SI opval = ANDSI (65535, TRUNCDISI (SRLDI (tmp_hires, 32)));
     current_cpu->h_mac_hi_set (opval);
     if (UNLIKELY(current_cpu->trace_result_p))
       current_cpu->trace_stream << "mac-hi" << ":=0x" << hex << opval << dec << "  ";
@@ -19725,6 +19872,7 @@ current_cpu->finish_multiply ();
 }
 } else {
 {
+  tmp_hires = ADDDI (tmp_hires, EXTSIDI (current_cpu->h_acc1_lo_get ()));
   {
     USI opval = ADDSI (TRUNCDISI (tmp_result), current_cpu->h_acc1_lo_get ());
     current_cpu->h_acc1_lo_set (opval);
@@ -19732,7 +19880,7 @@ current_cpu->finish_multiply ();
       current_cpu->trace_stream << "acc1-lo" << ":=0x" << hex << opval << dec << "  ";
   }
   {
-    SI opval = 0;
+    SI opval = ANDSI (65535, TRUNCDISI (SRLDI (tmp_hires, 32)));
     current_cpu->h_acc1_hi_set (opval);
     if (UNLIKELY(current_cpu->trace_result_p))
       current_cpu->trace_stream << "acc1-hi" << ":=0x" << hex << opval << dec << "  ";
@@ -19759,13 +19907,16 @@ ubicom32_sem_dsp_macs_4_s1_indirect_with_index_4_dsp_imm_bit5 (ubicom32bf_cpu* c
 
 {
   DI tmp_result;
+  DI tmp_hires;
   DI tmp_tmp1;
   DI tmp_tmp2;
   tmp_tmp1 = EXTSIDI (EXTSISI (current_cpu->GETMEMSI (pc, ADDSI (current_cpu->h_ar_get (FLD (f_s1_An)), SLLSI (current_cpu->h_s1_dr_get (FLD (f_s1_r)), SRLSI (4, 1))))));
   tmp_tmp2 = EXTSIDI (ZEXTSISI (FLD (f_bit5)));
   tmp_result = MULDI (tmp_tmp1, tmp_tmp2);
+  tmp_hires = EXTSIDI (TRUNCDISI (tmp_result));
 if (EQSI (FLD (f_dsp_destA), 0)) {
 {
+  tmp_hires = ADDDI (tmp_hires, EXTSIDI (current_cpu->h_mac_lo_get ()));
   {
     USI opval = ADDSI (TRUNCDISI (tmp_result), current_cpu->h_mac_lo_get ());
     current_cpu->h_mac_lo_set (opval);
@@ -19773,7 +19924,7 @@ if (EQSI (FLD (f_dsp_destA), 0)) {
       current_cpu->trace_stream << "mac-lo" << ":=0x" << hex << opval << dec << "  ";
   }
   {
-    SI opval = 0;
+    SI opval = ANDSI (65535, TRUNCDISI (SRLDI (tmp_hires, 32)));
     current_cpu->h_mac_hi_set (opval);
     if (UNLIKELY(current_cpu->trace_result_p))
       current_cpu->trace_stream << "mac-hi" << ":=0x" << hex << opval << dec << "  ";
@@ -19782,6 +19933,7 @@ current_cpu->finish_multiply ();
 }
 } else {
 {
+  tmp_hires = ADDDI (tmp_hires, EXTSIDI (current_cpu->h_acc1_lo_get ()));
   {
     USI opval = ADDSI (TRUNCDISI (tmp_result), current_cpu->h_acc1_lo_get ());
     current_cpu->h_acc1_lo_set (opval);
@@ -19789,7 +19941,7 @@ current_cpu->finish_multiply ();
       current_cpu->trace_stream << "acc1-lo" << ":=0x" << hex << opval << dec << "  ";
   }
   {
-    SI opval = 0;
+    SI opval = ANDSI (65535, TRUNCDISI (SRLDI (tmp_hires, 32)));
     current_cpu->h_acc1_hi_set (opval);
     if (UNLIKELY(current_cpu->trace_result_p))
       current_cpu->trace_stream << "acc1-hi" << ":=0x" << hex << opval << dec << "  ";
@@ -19816,13 +19968,16 @@ ubicom32_sem_dsp_macs_4_s1_indirect_with_offset_4_dsp_imm_bit5 (ubicom32bf_cpu* 
 
 {
   DI tmp_result;
+  DI tmp_hires;
   DI tmp_tmp1;
   DI tmp_tmp2;
   tmp_tmp1 = EXTSIDI (EXTSISI (current_cpu->GETMEMSI (pc, ADDSI (current_cpu->h_ar_get (FLD (f_s1_An)), FLD (f_s1_imm7_4)))));
   tmp_tmp2 = EXTSIDI (ZEXTSISI (FLD (f_bit5)));
   tmp_result = MULDI (tmp_tmp1, tmp_tmp2);
+  tmp_hires = EXTSIDI (TRUNCDISI (tmp_result));
 if (EQSI (FLD (f_dsp_destA), 0)) {
 {
+  tmp_hires = ADDDI (tmp_hires, EXTSIDI (current_cpu->h_mac_lo_get ()));
   {
     USI opval = ADDSI (TRUNCDISI (tmp_result), current_cpu->h_mac_lo_get ());
     current_cpu->h_mac_lo_set (opval);
@@ -19830,7 +19985,7 @@ if (EQSI (FLD (f_dsp_destA), 0)) {
       current_cpu->trace_stream << "mac-lo" << ":=0x" << hex << opval << dec << "  ";
   }
   {
-    SI opval = 0;
+    SI opval = ANDSI (65535, TRUNCDISI (SRLDI (tmp_hires, 32)));
     current_cpu->h_mac_hi_set (opval);
     if (UNLIKELY(current_cpu->trace_result_p))
       current_cpu->trace_stream << "mac-hi" << ":=0x" << hex << opval << dec << "  ";
@@ -19839,6 +19994,7 @@ current_cpu->finish_multiply ();
 }
 } else {
 {
+  tmp_hires = ADDDI (tmp_hires, EXTSIDI (current_cpu->h_acc1_lo_get ()));
   {
     USI opval = ADDSI (TRUNCDISI (tmp_result), current_cpu->h_acc1_lo_get ());
     current_cpu->h_acc1_lo_set (opval);
@@ -19846,7 +20002,7 @@ current_cpu->finish_multiply ();
       current_cpu->trace_stream << "acc1-lo" << ":=0x" << hex << opval << dec << "  ";
   }
   {
-    SI opval = 0;
+    SI opval = ANDSI (65535, TRUNCDISI (SRLDI (tmp_hires, 32)));
     current_cpu->h_acc1_hi_set (opval);
     if (UNLIKELY(current_cpu->trace_result_p))
       current_cpu->trace_stream << "acc1-hi" << ":=0x" << hex << opval << dec << "  ";
@@ -19873,13 +20029,16 @@ ubicom32_sem_dsp_macs_4_s1_indirect_4_dsp_imm_bit5 (ubicom32bf_cpu* current_cpu,
 
 {
   DI tmp_result;
+  DI tmp_hires;
   DI tmp_tmp1;
   DI tmp_tmp2;
   tmp_tmp1 = EXTSIDI (EXTSISI (current_cpu->GETMEMSI (pc, current_cpu->h_ar_get (FLD (f_s1_An)))));
   tmp_tmp2 = EXTSIDI (ZEXTSISI (FLD (f_bit5)));
   tmp_result = MULDI (tmp_tmp1, tmp_tmp2);
+  tmp_hires = EXTSIDI (TRUNCDISI (tmp_result));
 if (EQSI (FLD (f_dsp_destA), 0)) {
 {
+  tmp_hires = ADDDI (tmp_hires, EXTSIDI (current_cpu->h_mac_lo_get ()));
   {
     USI opval = ADDSI (TRUNCDISI (tmp_result), current_cpu->h_mac_lo_get ());
     current_cpu->h_mac_lo_set (opval);
@@ -19887,7 +20046,7 @@ if (EQSI (FLD (f_dsp_destA), 0)) {
       current_cpu->trace_stream << "mac-lo" << ":=0x" << hex << opval << dec << "  ";
   }
   {
-    SI opval = 0;
+    SI opval = ANDSI (65535, TRUNCDISI (SRLDI (tmp_hires, 32)));
     current_cpu->h_mac_hi_set (opval);
     if (UNLIKELY(current_cpu->trace_result_p))
       current_cpu->trace_stream << "mac-hi" << ":=0x" << hex << opval << dec << "  ";
@@ -19896,6 +20055,7 @@ current_cpu->finish_multiply ();
 }
 } else {
 {
+  tmp_hires = ADDDI (tmp_hires, EXTSIDI (current_cpu->h_acc1_lo_get ()));
   {
     USI opval = ADDSI (TRUNCDISI (tmp_result), current_cpu->h_acc1_lo_get ());
     current_cpu->h_acc1_lo_set (opval);
@@ -19903,7 +20063,7 @@ current_cpu->finish_multiply ();
       current_cpu->trace_stream << "acc1-lo" << ":=0x" << hex << opval << dec << "  ";
   }
   {
-    SI opval = 0;
+    SI opval = ANDSI (65535, TRUNCDISI (SRLDI (tmp_hires, 32)));
     current_cpu->h_acc1_hi_set (opval);
     if (UNLIKELY(current_cpu->trace_result_p))
       current_cpu->trace_stream << "acc1-hi" << ":=0x" << hex << opval << dec << "  ";
@@ -19930,13 +20090,16 @@ ubicom32_sem_dsp_macs_4_s1_indirect_with_post_increment_4_dsp_imm_bit5 (ubicom32
 
 {
   DI tmp_result;
+  DI tmp_hires;
   DI tmp_tmp1;
   DI tmp_tmp2;
   tmp_tmp1 = EXTSIDI ((current_cpu->hardware.h_ar_inc[FLD (f_s1_An)] = EXTSISI (FLD (f_s1_i4_4)), current_cpu->hardware.h_ar_inc_flag = 1, EXTSISI (current_cpu->GETMEMSI (pc, current_cpu->h_ar_get (FLD (f_s1_An))))));
   tmp_tmp2 = EXTSIDI (ZEXTSISI (FLD (f_bit5)));
   tmp_result = MULDI (tmp_tmp1, tmp_tmp2);
+  tmp_hires = EXTSIDI (TRUNCDISI (tmp_result));
 if (EQSI (FLD (f_dsp_destA), 0)) {
 {
+  tmp_hires = ADDDI (tmp_hires, EXTSIDI (current_cpu->h_mac_lo_get ()));
   {
     USI opval = ADDSI (TRUNCDISI (tmp_result), current_cpu->h_mac_lo_get ());
     current_cpu->h_mac_lo_set (opval);
@@ -19944,7 +20107,7 @@ if (EQSI (FLD (f_dsp_destA), 0)) {
       current_cpu->trace_stream << "mac-lo" << ":=0x" << hex << opval << dec << "  ";
   }
   {
-    SI opval = 0;
+    SI opval = ANDSI (65535, TRUNCDISI (SRLDI (tmp_hires, 32)));
     current_cpu->h_mac_hi_set (opval);
     if (UNLIKELY(current_cpu->trace_result_p))
       current_cpu->trace_stream << "mac-hi" << ":=0x" << hex << opval << dec << "  ";
@@ -19953,6 +20116,7 @@ current_cpu->finish_multiply ();
 }
 } else {
 {
+  tmp_hires = ADDDI (tmp_hires, EXTSIDI (current_cpu->h_acc1_lo_get ()));
   {
     USI opval = ADDSI (TRUNCDISI (tmp_result), current_cpu->h_acc1_lo_get ());
     current_cpu->h_acc1_lo_set (opval);
@@ -19960,7 +20124,7 @@ current_cpu->finish_multiply ();
       current_cpu->trace_stream << "acc1-lo" << ":=0x" << hex << opval << dec << "  ";
   }
   {
-    SI opval = 0;
+    SI opval = ANDSI (65535, TRUNCDISI (SRLDI (tmp_hires, 32)));
     current_cpu->h_acc1_hi_set (opval);
     if (UNLIKELY(current_cpu->trace_result_p))
       current_cpu->trace_stream << "acc1-hi" << ":=0x" << hex << opval << dec << "  ";
@@ -19987,6 +20151,7 @@ ubicom32_sem_dsp_macs_4_s1_indirect_with_pre_increment_4_dsp_imm_bit5 (ubicom32b
 
 {
   DI tmp_result;
+  DI tmp_hires;
   DI tmp_tmp1;
   DI tmp_tmp2;
   tmp_tmp1 = EXTSIDI (({   SI tmp_Atmp;
@@ -19996,8 +20161,10 @@ current_cpu->hardware.h_ar_inc[FLD (f_s1_An)] = EXTSISI (FLD (f_s1_i4_4));
 ; EXTSISI (current_cpu->GETMEMSI (pc, tmp_Atmp)); }));
   tmp_tmp2 = EXTSIDI (ZEXTSISI (FLD (f_bit5)));
   tmp_result = MULDI (tmp_tmp1, tmp_tmp2);
+  tmp_hires = EXTSIDI (TRUNCDISI (tmp_result));
 if (EQSI (FLD (f_dsp_destA), 0)) {
 {
+  tmp_hires = ADDDI (tmp_hires, EXTSIDI (current_cpu->h_mac_lo_get ()));
   {
     USI opval = ADDSI (TRUNCDISI (tmp_result), current_cpu->h_mac_lo_get ());
     current_cpu->h_mac_lo_set (opval);
@@ -20005,7 +20172,7 @@ if (EQSI (FLD (f_dsp_destA), 0)) {
       current_cpu->trace_stream << "mac-lo" << ":=0x" << hex << opval << dec << "  ";
   }
   {
-    SI opval = 0;
+    SI opval = ANDSI (65535, TRUNCDISI (SRLDI (tmp_hires, 32)));
     current_cpu->h_mac_hi_set (opval);
     if (UNLIKELY(current_cpu->trace_result_p))
       current_cpu->trace_stream << "mac-hi" << ":=0x" << hex << opval << dec << "  ";
@@ -20014,6 +20181,7 @@ current_cpu->finish_multiply ();
 }
 } else {
 {
+  tmp_hires = ADDDI (tmp_hires, EXTSIDI (current_cpu->h_acc1_lo_get ()));
   {
     USI opval = ADDSI (TRUNCDISI (tmp_result), current_cpu->h_acc1_lo_get ());
     current_cpu->h_acc1_lo_set (opval);
@@ -20021,7 +20189,7 @@ current_cpu->finish_multiply ();
       current_cpu->trace_stream << "acc1-lo" << ":=0x" << hex << opval << dec << "  ";
   }
   {
-    SI opval = 0;
+    SI opval = ANDSI (65535, TRUNCDISI (SRLDI (tmp_hires, 32)));
     current_cpu->h_acc1_hi_set (opval);
     if (UNLIKELY(current_cpu->trace_result_p))
       current_cpu->trace_stream << "acc1-hi" << ":=0x" << hex << opval << dec << "  ";
