@@ -5052,7 +5052,7 @@ elf32_ubicom32_grok_psinfo (bfd *abfd, Elf_Internal_Note *note)
 
 #define ELF_ARCH	 bfd_arch_ubicom32
 #define ELF_MACHINE_CODE EM_UBICOM32
-#define ELF_MAXPAGESIZE  0x1000
+#define ELF_MAXPAGESIZE  0x4000
 
 #include "elf32-target.h"
 
