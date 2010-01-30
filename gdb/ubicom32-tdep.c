@@ -2532,11 +2532,11 @@ struct ubicom32_reg ubicom32v3_ver5_regs[] = {
   { "mt_min_del_en", 63, 4, &builtin_type_uint32, 0x164, REG_HIDESOME },
   { "mt_break_set", 64, 4, &builtin_type_uint32, 0x168, REG_HIDESOME | REG_WRONLY },
 
-  /* 0x16c - 0x16f reserved */
+  /* 0x16c mt_fp_flush is at the end of this structure.  */
   /* Data capture address.  */
   { "dcapt", 65, 4, &builtin_type_uint32, 0x170, REG_HIDESOME },
 
-  /* 0x174 - 0x17b reserved */
+  /* 0x174 - 0x17b mt_fp_blocked and mt_fp_blocked_set are at the end of this structure. */
   /* Debugging threads active status clear register.  */
   { "mt_dbg_active_clr", 66, 4, &builtin_type_int32, 0x17c, REG_HIDESOME | REG_WRONLY },
   /* scratchpad registers */
@@ -2617,6 +2617,10 @@ struct ubicom32_reg ubicom32v3_ver5_regs[] = {
   { "d_range4_user_en", 123, 4, &builtin_type_uint32, 0x2f0, REG_HIDESOME},
   { "d_range5_user_en", 124, 4, &builtin_type_uint32, 0x2f4, REG_HIDESOME},
 
+  /* fp registers. */
+  { "mt_fp_flush", 125, 4, &builtin_type_uint32, 0x16c, REG_HIDESOME|REG_WRONLY },
+  { "mt_fp_blocked", 126, 4, &builtin_type_uint32, 0x174, REG_HIDESOME},
+  { "mt_fp_blocked_set", 127, 4, &builtin_type_uint32, 0x178, REG_HIDESOME|REG_WRONLY },
 };
 
 /* Number of registers.  */
