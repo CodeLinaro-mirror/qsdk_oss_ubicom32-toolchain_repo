@@ -160,6 +160,7 @@ extern int ubicom32_v4;
 #define D11_REGNUM 11
 #define D12_REGNUM 12
 #define D13_REGNUM 13
+#define THREAD_REGNUM 14
 #define LAST_DATA_REGNUM 15
 
 /* Machine-specific address register numbers.  */
@@ -268,7 +269,15 @@ extern int ubicom32_v4;
 
    If a register has 0 in `CALL_USED_REGISTERS', the compiler automatically
    saves it on function entry and restores it on function exit, if the register
-   is used within the function.  */
+   is used within the function.
+
+   One interesting case here is A5 as it's strictly got to be saved by
+   a function if it uses A5 for any other purpose, but strictly this means
+   that the register allocator doesn't quite calculate costs correctly.
+   The problem is that it doesn't account for the save/restore of A5 if
+   it is used in a leaf function but in practice the code works better
+   with marking A5 as call-used.  We might want to patch the RA costs
+   to account for this properly in the future.  */
 #define CALL_USED_REGISTERS				\
   {							\
     1, 1, 1, 1, 1, 1, 1, 1,	/* d0 - d7 */		\
@@ -342,11 +351,11 @@ extern int ubicom32_v4;
    be able to indicate any hard registers that cannot hold values with some
    modes.  */
 #define HARD_REGNO_MODE_OK(REGNO, MODE) \
-  ubicom32_hard_regno_mode_ok(REGNO, MODE)
+  ubicom32_hard_regno_mode_ok (REGNO, MODE)
 
-/* We can rename most registers aside from the FDPIC register if we're using
-   FDPIC.  */
-#define HARD_REGNO_RENAME_OK(from, to) (TARGET_FDPIC ? ((to) != FDPIC_REGNUM) : 1)
+/* We can't always rename all registers!  */
+#define HARD_REGNO_RENAME_OK(FROM, TO) \
+  ubicom32_hard_regno_rename_ok (FROM, TO)
 
 /* A C expression that is nonzero if it is desirable to choose register
    allocation so as to avoid move instructions between a value of mode MODE1
@@ -370,9 +379,10 @@ enum reg_class
 {
   NO_REGS,
   DATA_REGS,
-  FDPIC_REG,
   LINK_REG,
+  SIBCALL_ADDRESS_REGS,
   ADDRESS_REGS,
+  FDPIC_REG,
   ALL_ADDRESS_REGS,
   ACC_LO_REGS,
   ACC_REGS,
@@ -395,9 +405,10 @@ enum reg_class
 {				\
   "NO_REGS",			\
   "DATA_REGS",			\
-  "FDPIC_REG",			\
   "LINK_REG",			\
+  "SIBCALL_ADDRESS_REGS",	\
   "ADDRESS_REGS",		\
+  "FDPIC_REG",			\
   "ALL_ADDRESS_REGS",		\
   "ACC_LO_REGS",		\
   "ACC_REGS",			\
@@ -424,9 +435,10 @@ enum reg_class
 {								\
   {0x00000000, 0x00000000},	/* No regs */			\
   {0x0000ffff, 0x00000000},	/* DATA_REGS */			\
-  {0x00010000, 0x00000000},	/* FDPIC_REG */			\
   {0x00200000, 0x00000000},	/* LINK_REG */			\
+  {0x00180000, 0x00000000},	/* SIBCALL_ADDRESS_REGS */	\
   {0x20fe0000, 0x00000000},	/* ADDRESS_REGS */		\
+  {0x00010000, 0x00000000},	/* FDPIC_REG */			\
   {0x20ff0000, 0x00000000},	/* ALL_ADDRESS_REGS */		\
   {0x0a000000, 0x00000000},	/* ACC_LO_REGS */		\
   {0x0f000000, 0x00000000},	/* ACC_REGS */			\
@@ -1080,11 +1092,8 @@ typedef struct ubicom32_args
 #define MEMORY_MOVE_COST(MODE, CLASS, IN) \
   ubicom32_memory_move_cost ((MODE), (CLASS), (IN))
 
-/* A fall-through branch is very low cost but anything that changes the PC
-   incurs a major pipeline hazard.  We don't make the full extent of this
-   hazard visible because we hope that multiple threads will absorb much
-   of the cost and so we don't want a jump being replaced with, say, 7
-   instructions.  */
+/* A fall-through branch is very low but a predicted taken branch takes 4
+   clocks and any mispredict costs 7 clocks!  */
 #define BRANCH_COST(SPEED_P, PREDICTABLE_P) \
   ((PREDICTABLE_P) ? 1 : 3)
 
@@ -1433,11 +1442,12 @@ typedef struct ubicom32_args
 #define CASE_VECTOR_MODE Pmode
 
 /* Smallest number of different values for which it is best to use a
-   jump-table instead of a tree of conditional branches.  For most Ubicom32
-   targets this is quite small, but for the v1 architecture implementations
-   we had very little data memory and so heavily prefer the tree approach
-   rather than the jump tables.  */
-#define CASE_VALUES_THRESHOLD ubicom32_case_values_threshold
+   jump-table instead of a tree of conditional branches.  For Ubicom32
+   targets this is quite small since any mispredicted jumps are as
+   expensive as table lookups and a long sequnce of instructions
+   isn't a good idea either.  The Ubicom32 ISA also lets us do most
+   bounds checks quite cheaply too.  */
+#define CASE_VALUES_THRESHOLD 4
 
 /* Register operations within the Ubicom32 architecture always operate on
    the whole register word and not just the sub-bits required for the opcode
@@ -1525,7 +1535,9 @@ typedef void (*ubicom32_func_ptr) (void);
 enum ubicom32_builtins
 {
   UBICOM32_BUILTIN_UBICOM32_SWAPB_2,
-  UBICOM32_BUILTIN_UBICOM32_SWAPB_4
+  UBICOM32_BUILTIN_UBICOM32_SWAPB_4,
+  UBICOM32_BUILTIN_THREAD_POINTER,
+  UBICOM32_BUILTIN_SET_THREAD_POINTER
 };
 
 extern rtx ubicom32_compare_op0;

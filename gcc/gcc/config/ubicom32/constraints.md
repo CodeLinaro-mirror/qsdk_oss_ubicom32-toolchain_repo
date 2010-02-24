@@ -40,6 +40,9 @@
 (define_register_constraint "W" "ADDRESS_REGS"
   "An An register.")
 
+(define_register_constraint "w" "SIBCALL_ADDRESS_REGS"
+  "An An register usable for a sibcall target.")
+
 (define_constraint "I"
   "An 8-bit signed constant value."
   (and (match_code "const_int")
@@ -97,10 +100,9 @@
 (define_constraint "Y"
   "An FD-PIC symbolic reference."
   (and (match_test "TARGET_FDPIC")
-       (match_test "GET_CODE (op) == CONST")
-       (match_test "GET_CODE (XEXP (op, 0)) == UNSPEC")
-       (ior (match_test "XINT (XEXP (op, 0), 1) == UNSPEC_FDPIC_GOT")
-	    (match_test "XINT (XEXP (op, 0), 1) == UNSPEC_FDPIC_GOT_FUNCDESC"))))
+       (match_test "GET_CODE (op) == UNSPEC")
+       (ior (match_test "XINT (op, 1) == UNSPEC_FDPIC_GOT")
+	    (match_test "XINT (op, 1) == UNSPEC_FDPIC_GOT_FUNCDESC"))))
 
 (define_memory_constraint "T1"
   "A memory operand that can be used for .1 instruction."
