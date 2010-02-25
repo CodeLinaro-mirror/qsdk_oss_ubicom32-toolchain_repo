@@ -25,9 +25,9 @@ EOF
 SRC=$(cd $(dirname $0); pwd)
 
 CONFIG_KERNEL_HDR=kernel_hdr
-CONFIG_KERNEL_SRC=$SRC/../linux-2.6.x
+CONFIG_KERNEL_SRC=$SRC/linux-2.6.x
 CONFIG_SET_DATE=n
-CONFIG_UCLIBC_SRC=$SRC/../uClibc
+CONFIG_UCLIBC_SRC=$SRC/uClibc
 
 CONFIG_BUILD_HOST_LIBS=true
 
