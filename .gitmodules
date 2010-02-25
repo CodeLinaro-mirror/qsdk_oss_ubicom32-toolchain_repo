@@ -1,0 +1,6 @@
+[submodule "linux-2.6.28"]
+	path = linux-2.6.28
+	url = gitserver.scenix.com:/home/scm/central/kernel/ubicom/v2.6.28-ubi.git
+[submodule "uClibc"]
+	path = uClibc
+	url = gitserver.scenix.com:/home/scm/central/uClinux/uClinux_uClibc.git

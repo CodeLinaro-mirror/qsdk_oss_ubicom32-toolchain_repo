@@ -11,7 +11,7 @@ BUILD := $(DIR)/build
 all:
 	mkdir -p $(BUILD); \
 	cd $(BUILD); \
-	$(DIR)/build_all -c $(DIR)/../uClibc -k $(DIR)/../linux-2.6.x $(TOOLS_INSTALL_DIR)
+	$(DIR)/build_all $(TOOLS_INSTALL_DIR)
 
 clean:
 	echo Removing  $(BUILD)
