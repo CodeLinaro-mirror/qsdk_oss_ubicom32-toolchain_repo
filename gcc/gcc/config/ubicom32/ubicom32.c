@@ -130,8 +130,8 @@ const struct attribute_spec ubicom32_attribute_table[] =
 #undef TARGET_ASM_INTEGER
 #define TARGET_ASM_INTEGER ubicom32_assemble_integer
 
-#undef TARGET_ASM_INIT_SECTIONS
-#define TARGET_ASM_INIT_SECTIONS ubicom32_asm_init_sections
+//#undef TARGET_ASM_INIT_SECTIONS
+//#define TARGET_ASM_INIT_SECTIONS ubicom32_asm_init_sections
 
 #undef TARGET_ARG_PARTIAL_BYTES
 #define TARGET_ARG_PARTIAL_BYTES ubicom32_arg_partial_bytes
@@ -3684,7 +3684,7 @@ ubicom32_return_addr_rtx (int count, rtx frame ATTRIBUTE_UNUSED)
 }
 
 /*
- * ubicom32_readonly_data_section: This routtine handles code
+ * ubicom32_readonly_data_section: This routine handles code
  * at the start of readonly data sections
  */
 static void

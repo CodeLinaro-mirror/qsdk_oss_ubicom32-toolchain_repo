@@ -59,9 +59,6 @@
 	builtin_assert ("system=posix");			\
     } while (0)
 
-#define OBJECT_FORMAT_ELF
-
-
 #undef DRIVER_SELF_SPECS
 #define DRIVER_SELF_SPECS \
   "%{!mno-fdpic:-mfdpic} " \

@@ -22,8 +22,6 @@
 
 
 
-#define OBJECT_FORMAT_ELF
-
 /* Run-time target specifications. */
 
 /* Target CPU builtins.  */
@@ -127,9 +125,6 @@ extern int ubicom32_v4;
 /* All structures must be a multiple of 32 bits in size.  */
 #define STRUCTURE_SIZE_BOUNDARY 32
 
-/* A bit-field declared as `int' forces `int' alignment for the struct.  */
-#define PCC_BITFIELD_TYPE_MATTERS 1
-
 /* For Ubicom32 we absolutely require that data be aligned with nominal
    alignment.  */
 #define STRICT_ALIGNMENT 1
@@ -149,7 +144,7 @@ extern int ubicom32_v4;
 	|| TREE_CODE (TYPE) == UNION_TYPE				\
 	|| TREE_CODE (TYPE) == RECORD_TYPE)) ? BITS_PER_WORD : (ALIGN))
 
-#define LOCAL_ALIGNMENT(TYPE,ALIGN) DATA_ALIGNMENT(TYPE,ALIGN)
+#define LOCAL_ALIGNMENT(TYPE, ALIGN) DATA_ALIGNMENT(TYPE, ALIGN)
 
 /* For Ubicom32 we default to unsigned chars.  */
 #define DEFAULT_SIGNED_CHAR 0
@@ -1145,7 +1140,6 @@ typedef struct ubicom32_args
    `".data"' is right.  */
 #define DATA_SECTION_ASM_OP "\t.section .data"
 
-
 /* If defined, a C expression whose value is a string containing the
    assembler operation to identify the following data as
    uninitialized global data.  If not defined, and neither
@@ -1154,22 +1148,6 @@ typedef struct ubicom32_args
    `-fno-common' is passed, otherwise `ASM_OUTPUT_COMMON' will be
    used.  */
 #define BSS_SECTION_ASM_OP "\t.section .bss"
-
-/* This is how we tell the assembler that a symbol is weak.  */
-
-#define ASM_WEAKEN_LABEL(FILE, NAME)	\
-  do					\
-    {					\
-      fputs ("\t.weak\t", (FILE));	\
-      assemble_name ((FILE), (NAME));	\
-      fputc ('\n', (FILE));		\
-    }					\
-  while (0)
-
-/* The Overall Framework of an Assembler File.  */
-
-#undef SET_ASM_OP
-#define SET_ASM_OP "\t.set\t"
 
 /* A C string constant describing how to begin a comment in the target
    assembler language.  The compiler assumes that the comment will end at the
@@ -1218,58 +1196,8 @@ typedef struct ubicom32_args
   ((OUTPUT) = (char *) alloca (strlen ((NAME)) + 10),	\
    sprintf ((OUTPUT), "%s___%d", (NAME), (LABELNO)))
 
-#define ASM_GENERATE_INTERNAL_LABEL(STRING, PREFIX, NUM)	\
-  sprintf (STRING, "*.%s%ld", PREFIX, (long)(NUM))
-/* A C statement to store into the string STRING a label whose name
-   is made from the string PREFIX and the number NUM.
-
-   This string, when output subsequently by `assemble_name', should
-   produce the output that `(*targetm.asm_out.internal_label)' would produce
-   with the same PREFIX and NUM.
-
-   If the string begins with `*', then `assemble_name' will output
-   the rest of the string unchanged.  It is often convenient for
-   `ASM_GENERATE_INTERNAL_LABEL' to use `*' in this way.  If the
-   string doesn't start with `*', then `ASM_OUTPUT_LABELREF' gets to
-   output the string, and may change it.  (Of course,
-   `ASM_OUTPUT_LABELREF' is also part of your machine description, so
-   you should know what it does on your machine.)  */
-
-/* This says how to output assembler code to declare an
-   uninitialized external linkage data object.  Under SVR4,
-   the linker seems to want the alignment of data objects
-   to depend on their types.  We do exactly that here.  */
-
-#define COMMON_ASM_OP	"\t.comm\t"
-
-#undef  ASM_OUTPUT_COMMON
-#define ASM_OUTPUT_COMMON(FILE, NAME, SIZE, ROUNDED)		\
-  do								\
-    {								\
-      fprintf ((FILE), "%s", COMMON_ASM_OP);			\
-      assemble_name ((FILE), (NAME));				\
-      fprintf ((FILE), ", %u\n", (SIZE));			\
-    }								\
-  while (0)
-
-/* This says how to output assembler code to declare an
-   uninitialized internal linkage data object.  Under SVR4,
-   the linker seems to want the alignment of data objects
-   to depend on their types.  We do exactly that here.  */
-#define LOCAL_ASM_OP	"\t.lcomm\t"
-
-#undef  ASM_OUTPUT_LOCAL
-#define ASM_OUTPUT_LOCAL(FILE, NAME, SIZE, ROUNDED)		\
-  do								\
-    {								\
-      fprintf ((FILE), "%s", LOCAL_ASM_OP);			\
-      assemble_name ((FILE), (NAME));				\
-      fprintf ((FILE), ", %u\n", (SIZE));			\
-    }								\
-  while (0)
-
 /* Globalizing directive for a label.  */
-#define GLOBAL_ASM_OP ".global\t"
+#define GLOBAL_ASM_OP "\t.global\t"
 
 /* Output the operand of an instruction.  */
 #define PRINT_OPERAND(FILE, X, CODE) \
@@ -1314,16 +1242,7 @@ typedef struct ubicom32_args
 #define ASM_OUTPUT_ADDR_VEC_ELT(STREAM, VALUE) \
   fprintf (STREAM, "\t.word .L%d\n", VALUE)
 
-/* Switch into a generic section.  */
-#define TARGET_ASM_NAMED_SECTION default_elf_asm_named_section
-
 /* Assembler Commands for Alignment.  */
-
-#define ASM_OUTPUT_SKIP(STREAM, N) fprintf (STREAM, "\t.skip %d,0\n", N)
-/* A C statement to output to the stdio stream STREAM an assembler
-   instruction to advance the location counter by NBYTES bytes.
-   Those bytes should be zero when loaded.  NBYTES will be a C
-   expression of type `int'.  */
 
 /* A C statement to output to the stdio stream STREAM an assembler command to
    advance the location counter to a multiple of 2 to the POWER bytes.  POWER
@@ -1360,7 +1279,7 @@ typedef struct ubicom32_args
 #define DEBUGGER_AUTO_OFFSET(X)						\
   ((GET_CODE (X) == PLUS ? INTVAL (XEXP (X, 1)) : 0)			\
     + (frame_pointer_needed						\
-       ? 0 : -initial_elimination_offset (FRAME_POINTER_REGNUM,		\
+       ? 0 : -ubicom32_initial_elimination_offset (FRAME_POINTER_REGNUM,\
 					  STACK_POINTER_REGNUM)))
 
 /* A C expression that returns the integer offset value for an argument having
@@ -1368,23 +1287,8 @@ typedef struct ubicom32_args
 #define DEBUGGER_ARG_OFFSET(OFFSET, X)					\
   ((GET_CODE (X) == PLUS ? OFFSET : 0)					\
     + (frame_pointer_needed						\
-       ? 0 : -initial_elimination_offset (ARG_POINTER_REGNUM,		\
+       ? 0 : -ubicom32_initial_elimination_offset (ARG_POINTER_REGNUM,	\
 					  STACK_POINTER_REGNUM)))
-
-/* A C expression that returns the type of debugging output GNU CC produces
-   when the user specifies `-g' or `-ggdb'.  Define this if you have arranged
-   for GNU CC to support more than one format of debugging output.  Currently,
-   the allowable values are `DBX_DEBUG', `SDB_DEBUG', `DWARF_DEBUG',
-   `DWARF2_DEBUG', and `XCOFF_DEBUG'.
-
-   The value of this macro only affects the default debugging output; the user
-   can always get a specific type of output by using `-gstabs', `-gcoff',
-   `-gdwarf-1', `-gdwarf-2', or `-gxcoff'.
-
-   Defined in svr4.h.
-*/
-#undef PREFERRED_DEBUGGING_TYPE
-#define PREFERRED_DEBUGGING_TYPE DWARF2_DEBUG
 
 /* Define this macro if GNU CC should produce dwarf version 2 format debugging
    output in response to the `-g' option.
@@ -1397,7 +1301,6 @@ typedef struct ubicom32_args
 
    Defined in svr4.h.  */
 
-#define DWARF2_DEBUGGING_INFO 1
 /*#define DWARF2_UNWIND_INFO 1*/
 #define DWARF2_UNWIND_INFO 0
 #define INCOMING_RETURN_ADDR_RTX gen_rtx_REG (Pmode, LINK_REGNO)
@@ -1413,9 +1316,9 @@ typedef struct ubicom32_args
    temporary by the epilogue.
 
    This must be an integer register.  */
-#define EH_RETURN_STACKADJ_REGNO	11
-#define EH_RETURN_STACKADJ_RTX		\
-	gen_rtx_REG (Pmode, EH_RETURN_STACKADJ_REGNO)
+#define EH_RETURN_STACKADJ_REGNO 11
+#define EH_RETURN_STACKADJ_RTX \
+  gen_rtx_REG (Pmode, EH_RETURN_STACKADJ_REGNO)
 
 /* The EH_RETURN_HANDLER_RTX macro returns RTL which describes the
    location used to store the address the processor should jump to
@@ -1424,9 +1327,9 @@ typedef struct ubicom32_args
    cannot be a register used as a temporary by the epilogue.
 
    This must be an address register.  */
-#define EH_RETURN_HANDLER_REGNO		18
-#define EH_RETURN_HANDLER_RTX		\
-	gen_rtx_REG (Pmode, EH_RETURN_HANDLER_REGNO)
+#define EH_RETURN_HANDLER_REGNO 18
+#define EH_RETURN_HANDLER_RTX \
+  gen_rtx_REG (Pmode, EH_RETURN_HANDLER_REGNO)
 
 /* #define DWARF2_DEBUGGING_INFO */
 
@@ -1543,91 +1446,3 @@ enum ubicom32_builtins
 extern rtx ubicom32_compare_op0;
 extern rtx ubicom32_compare_op1;
 
-#define TYPE_ASM_OP	"\t.type\t"
-#define SIZE_ASM_OP	"\t.size\t"
-
-#define TYPE_OPERAND_FMT	"@%s"
-
-#ifndef ASM_DECLARE_RESULT
-#define ASM_DECLARE_RESULT(FILE, RESULT)
-#endif
-
-/* These macros generate the special .type and .size directives which
-   are used to set the corresponding fields of the linker symbol table
-   entries in an ELF object file under SVR4.  These macros also output
-   the starting labels for the relevant functions/objects.  */
-
-/* Write the extra assembler code needed to declare a function properly.
-   Some svr4 assemblers need to also have something extra said about the
-   function's return value.  We allow for that here.  */
-
-#ifndef ASM_DECLARE_FUNCTION_NAME
-#define ASM_DECLARE_FUNCTION_NAME(FILE, NAME, DECL)		\
-  do								\
-    {								\
-      ASM_OUTPUT_TYPE_DIRECTIVE (FILE, NAME, "function");	\
-      ASM_DECLARE_RESULT (FILE, DECL_RESULT (DECL));		\
-      ASM_OUTPUT_LABEL (FILE, NAME);				\
-    }								\
-  while (0)
-#endif
-
-
-/* Write the extra assembler code needed to declare an object properly.  */
-
-#define ASM_DECLARE_OBJECT_NAME(FILE, NAME, DECL)		\
-  do								\
-    {								\
-      HOST_WIDE_INT size;					\
-								\
-      ASM_OUTPUT_TYPE_DIRECTIVE (FILE, NAME, "object");		\
-								\
-      size_directive_output = 0;				\
-      if (!flag_inhibit_size_directive				\
-	  && (DECL) && DECL_SIZE (DECL))			\
-	{							\
-	  size_directive_output = 1;				\
-	  size = int_size_in_bytes (TREE_TYPE (DECL));		\
-	  ASM_OUTPUT_SIZE_DIRECTIVE (FILE, NAME, size);		\
-	}							\
-								\
-      ASM_OUTPUT_LABEL (FILE, NAME);				\
-    }								\
-  while (0)
-
-/* Output the size directive for a decl in rest_of_decl_compilation
-   in the case where we did not do so before the initializer.
-   Once we find the error_mark_node, we know that the value of
-   size_directive_output was set
-   by ASM_DECLARE_OBJECT_NAME when it was run for the same decl.  */
-
-#undef ASM_FINISH_DECLARE_OBJECT
-#define ASM_FINISH_DECLARE_OBJECT(FILE, DECL, TOP_LEVEL, AT_END)\
-  do								\
-    {								\
-      const char *name = XSTR (XEXP (DECL_RTL (DECL), 0), 0);	\
-      HOST_WIDE_INT size;					\
-								\
-      if (!flag_inhibit_size_directive				\
-	  && DECL_SIZE (DECL)					\
-	  && ! AT_END && TOP_LEVEL				\
-	  && DECL_INITIAL (DECL) == error_mark_node		\
-	  && !size_directive_output)				\
-	{							\
-	  size_directive_output = 1;				\
-	  size = int_size_in_bytes (TREE_TYPE (DECL));		\
-	  ASM_OUTPUT_SIZE_DIRECTIVE (FILE, name, size);		\
-	}							\
-    }								\
-  while (0)
-
-/* This is how to declare the size of a function.  */
-#ifndef ASM_DECLARE_FUNCTION_SIZE
-#define ASM_DECLARE_FUNCTION_SIZE(FILE, FNAME, DECL)		\
-  do								\
-    {								\
-      if (!flag_inhibit_size_directive)				\
-	ASM_OUTPUT_MEASURED_SIZE (FILE, FNAME);			\
-    }								\
-  while (0)
-#endif
