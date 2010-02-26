@@ -3630,6 +3630,7 @@ ubicom32_output_cond_jump (rtx insn, rtx cond, rtx target)
   int mostly_false_jump;
   rtx xoperands[2];
   rtx cc_reg;
+  enum machine_mode cc_mode;
 
   note = find_reg_note (insn, REG_BR_PROB, 0);
   mostly_false_jump = !note || (INTVAL (XEXP (note, 0))
@@ -3638,10 +3639,11 @@ ubicom32_output_cond_jump (rtx insn, rtx cond, rtx target)
   xoperands[0] = target;
   xoperands[1] = cond;
   cc_reg = XEXP (cond, 0);
+  cc_mode = GET_MODE (cc_reg);
 
-  if (GET_MODE (cc_reg) == CCWmode
-      || GET_MODE (cc_reg) == CCWZmode
-      || GET_MODE (cc_reg) == CCWZNmode)
+  if (cc_mode == CCWmode
+      || cc_mode == CCWZmode
+      || cc_mode == CCWZNmode)
     {
       if (mostly_false_jump)
         output_asm_insn ("jmp%b1.w.f\t%0", xoperands);
@@ -3650,9 +3652,9 @@ ubicom32_output_cond_jump (rtx insn, rtx cond, rtx target)
       return;
     }
 
-  if (GET_MODE (cc_reg) == CCSmode
-      || GET_MODE (cc_reg) == CCSZmode
-      || GET_MODE (cc_reg) == CCSZNmode)
+  if (cc_mode == CCSmode
+      || cc_mode == CCSZmode
+      || cc_mode == CCSZNmode)
     {
       if (mostly_false_jump)
         output_asm_insn ("jmp%b1.s.f\t%0", xoperands);

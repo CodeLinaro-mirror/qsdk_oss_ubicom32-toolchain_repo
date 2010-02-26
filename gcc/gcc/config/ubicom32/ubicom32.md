@@ -3487,7 +3487,13 @@
 			 (const_int 0)])
 		      (label_ref (match_operand 0 "" ""))
 		      (pc)))]
-  ""
+
+  "(GET_MODE (operands[2]) == CCSZNmode
+    || GET_MODE (operands[2]) == CCSZmode
+    || GET_MODE (operands[2]) == CCSmode
+    || GET_MODE (operands[2]) == CCWZNmode
+    || GET_MODE (operands[2]) == CCWZmode
+    || GET_MODE (operands[2]) == CCWmode)"
   "*
    {
      ubicom32_output_cond_jump (insn, operands[1], operands[0]);

@@ -266,18 +266,14 @@ extern int ubicom32_v4;
    saves it on function entry and restores it on function exit, if the register
    is used within the function.
 
-   One interesting case here is A5 as it's strictly got to be saved by
-   a function if it uses A5 for any other purpose, but strictly this means
-   that the register allocator doesn't quite calculate costs correctly.
-   The problem is that it doesn't account for the save/restore of A5 if
-   it is used in a leaf function but in practice the code works better
-   with marking A5 as call-used.  We might want to patch the RA costs
-   to account for this properly in the future.  */
+   One interesting case here is A5.  Strictly it's not actually saved when
+   we make a function call because we set it immediately before we make
+   a function call!  */
 #define CALL_USED_REGISTERS				\
   {							\
     1, 1, 1, 1, 1, 1, 1, 1,	/* d0 - d7 */		\
     1, 1, 0, 0, 0, 0, 1, 1,	/* d8 - d15 */		\
-    1, 0, 0, 1, 1, 1, 0, 1,	/* a0 - a7 */		\
+    1, 0, 0, 1, 1, 0, 0, 1,	/* a0 - a7 */		\
     1, 1,			/* acc0 hi/lo */	\
     1, 1,			/* acc1 hi/lo */	\
     1,				/* source3 */		\
@@ -323,15 +319,18 @@ extern int ubicom32_v4;
    then callee-saved address registers and finally everything else.
 
    The caller-clobbered registers are usually slightly cheaper to use because
-   there's no need to save/restore.  */
+   there's no need to save/restore.
+   
+   Note that A5 is preferred of the callee-saved registers because we can
+   often use a shorter sequence to return from functions where we use it.  */
 #define REG_ALLOC_ORDER						\
   {								\
     0, 1, 2, 3, 4,		/* d0 - d4 */			\
     5, 6, 7, 8, 9,		/* d5 - d9 */			\
     14,				/* d14 */			\
     10, 11, 12, 13,		/* d10 - d13 */			\
-    19, 20, 16, 21,		/* a3, a4, a0, a5 */		\
-    17, 18, 22,			/* a1, a2, a6 */		\
+    19, 20, 16,			/* a3, a4, a0 */		\
+    21, 22, 17, 18,		/* a5, a6, a1, a2 */		\
     24, 25,			/* acc0 hi/lo */		\
     26, 27,			/* acc0 hi/lo */		\
     28				/* source3 */			\
