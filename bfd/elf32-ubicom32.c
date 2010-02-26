@@ -2734,7 +2734,8 @@ ubicom32fdpic_emit_got_relocs_plt_entries (struct ubicom32fdpic_relocs_info *ent
 	dynindx = entry->d.h->dynindx;
       else
 	{
-	  if (sec->output_section
+	  if (sec 
+	      && sec->output_section
 	      && ! bfd_is_abs_section (sec->output_section)
 	      && ! bfd_is_und_section (sec->output_section))
 	    dynindx = elf_section_data (sec->output_section)->dynindx;
@@ -3009,8 +3010,12 @@ ubicom32fdpic_emit_got_relocs_plt_entries (struct ubicom32fdpic_relocs_info *ent
 	      && entry->d.h->dynindx == idx)
 	    highword = 0;
 	  else
-	    highword = ubicom32fdpic_osec_to_segment
-	      (output_bfd, sec->output_section);
+	    {
+	      if (sec)
+		highword = ubicom32fdpic_osec_to_segment (output_bfd, sec->output_section);
+	      else
+		highword = 0;
+	    }	  
 	}
 
       DPRINTF(" emit got fd_entry %d:%p lw 0x%x hw 0x%x fd_l_r_off 0x%x\n", entry->fd_entry, entry, lowword, highword, fd_lazy_rel_offset);
