@@ -64,7 +64,6 @@ static enum machine_mode ubicom32_cc_modes_compatible (enum machine_mode,
 static int ubicom32_naked_function_p (void);
 static void ubicom32_machine_dependent_reorg (void);
 static bool ubicom32_assemble_integer (rtx, unsigned int, int);
-static void ubicom32_asm_init_sections (void);
 static int ubicom32_arg_partial_bytes (CUMULATIVE_ARGS *, enum machine_mode, tree,
 				       bool);
 static bool ubicom32_pass_by_reference (CUMULATIVE_ARGS *, enum machine_mode,
@@ -129,9 +128,6 @@ const struct attribute_spec ubicom32_attribute_table[] =
 
 #undef TARGET_ASM_INTEGER
 #define TARGET_ASM_INTEGER ubicom32_assemble_integer
-
-//#undef TARGET_ASM_INIT_SECTIONS
-//#define TARGET_ASM_INIT_SECTIONS ubicom32_asm_init_sections
 
 #undef TARGET_ARG_PARTIAL_BYTES
 #define TARGET_ARG_PARTIAL_BYTES ubicom32_arg_partial_bytes
@@ -1361,7 +1357,7 @@ ubicom32_layout_prologue_frame (int adj)
     }
  }
 
-static rtx
+static void
 ubicom32_gen_addsi3_ccwzn (rtx dest, rtx src1, rtx src2)
 {
   rtx plus;
@@ -1380,10 +1376,10 @@ ubicom32_gen_addsi3_ccwzn (rtx dest, rtx src1, rtx src2)
   XVECEXP (add, 0, 0) = cc_set;
   XVECEXP (add, 0, 1) = val_set;
 
-  return add;
+  emit_insn (add);
 }
 
-static rtx
+static void
 ubicom32_gen_addsi3_ccwzn_null (rtx src1, rtx src2)
 {
   rtx neg;
@@ -1396,10 +1392,10 @@ ubicom32_gen_addsi3_ccwzn_null (rtx src1, rtx src2)
   cc_reg = gen_rtx_REG (CCWZNmode, CC_REGNUM);
   cc_set = gen_rtx_SET (VOIDmode, cc_reg, compare);
 
-  return cc_set;
+  emit_insn (cc_set);
 }
 
-static rtx
+static void
 ubicom32_gen_subsi3_ccwzn (rtx dest, rtx src1, rtx src2)
 {
   rtx minus;
@@ -1418,10 +1414,10 @@ ubicom32_gen_subsi3_ccwzn (rtx dest, rtx src1, rtx src2)
   XVECEXP (sub, 0, 0) = cc_set;
   XVECEXP (sub, 0, 1) = val_set;
 
-  return sub;
+  emit_insn (sub);
 }
 
-static rtx
+static void
 ubicom32_gen_cmpsi_sub4 (rtx src1, rtx src2)
 {
   rtx compare;
@@ -1432,14 +1428,30 @@ ubicom32_gen_cmpsi_sub4 (rtx src1, rtx src2)
   cc_reg = gen_rtx_REG (CCWZNmode, CC_REGNUM);
   cc_set = gen_rtx_SET (CCWZNmode, cc_reg, compare);
 
-  return cc_set;
+  emit_insn (cc_set);
+}
+
+static void
+ubicom32_gen_lshrsi3 (rtx op0, rtx op1, rtx op2)
+{
+  if (ubicom32_data_register_operand (op0, SImode))
+    emit_insn (gen_lshrsi3 (op0, op1, op2));
+  else
+    {
+      rtx lshr;
+      rtx scratch;
+
+      scratch = gen_reg_rtx (SImode);
+      lshr = gen_lshrsi3 (scratch, op1, op2);
+      emit_insn (lshr);
+      emit_move_insn (op0, scratch);
+    }
 }
 
 static bool
 ubicom32_expand_seq (rtx cmp_op0, rtx cmp_op1, rtx *operands)
 {
   rtx sub_1;
-  rtx sub_2;
   rtx addc;
   rtx scratch1;
   rtx scratch2;
@@ -1479,8 +1491,7 @@ ubicom32_expand_seq (rtx cmp_op0, rtx cmp_op1, rtx *operands)
     }
 
   scratch2 = gen_reg_rtx (SImode);
-  sub_2 = ubicom32_gen_subsi3_ccwzn (scratch2, const0_rtx, scratch1);
-  emit_insn (sub_2);
+  ubicom32_gen_subsi3_ccwzn (scratch2, const0_rtx, scratch1);
 
   addc = gen_addsi3_addc (operands[0], scratch2, scratch1);
   emit_insn (addc);
@@ -1492,7 +1503,6 @@ static bool
 ubicom32_expand_sne (rtx cmp_op0, rtx cmp_op1, rtx *operands)
 {
   rtx sub;
-  rtx add;
   rtx subc;
   rtx scratch1;
   rtx scratch2;
@@ -1532,8 +1542,7 @@ ubicom32_expand_sne (rtx cmp_op0, rtx cmp_op1, rtx *operands)
     }
 
   scratch2 = gen_reg_rtx (SImode);
-  add = ubicom32_gen_addsi3_ccwzn (scratch2, scratch1, constm1_rtx);
-  emit_insn (add);
+  ubicom32_gen_addsi3_ccwzn (scratch2, scratch1, constm1_rtx);
 
   subc = gen_subsi3_subc (operands[0], scratch1, scratch2);
   emit_insn (subc);
@@ -1550,7 +1559,6 @@ ubicom32_expand_sle (rtx cmp_op0, rtx cmp_op1, rtx *operands)
   rtx lshr;
   rtx scratch1;
   rtx scratch2;
-  rtx mov;
   rtx addc;
   rtx cc;
   enum machine_mode mode;
@@ -1573,9 +1581,7 @@ ubicom32_expand_sle (rtx cmp_op0, rtx cmp_op1, rtx *operands)
       ior = gen_iorsi3 (scratch2, scratch1, cmp_op0);
       emit_insn (ior);
 
-      lshr = gen_lshrsi3 (operands[0], scratch2, GEN_INT (31));
-      emit_insn (lshr);
-
+      ubicom32_gen_lshrsi3 (operands[0], scratch2, GEN_INT (31));
       return true;
     }
 
@@ -1622,7 +1628,6 @@ ubicom32_expand_sge (rtx cmp_op0, rtx cmp_op1, rtx *operands)
   rtx lshr;
   rtx scratch1;
   rtx scratch2;
-  rtx mov;
   rtx addc;
   rtx cc;
   enum machine_mode mode;
@@ -1633,9 +1638,7 @@ ubicom32_expand_sge (rtx cmp_op0, rtx cmp_op1, rtx *operands)
       one_cmpl = gen_one_cmplsi2 (scratch1, cmp_op0);
       emit_insn (one_cmpl);
 
-      lshr = gen_lshrsi3 (operands[0], scratch1, GEN_INT (31));
-      emit_insn (lshr);
-
+      ubicom32_gen_lshrsi3 (operands[0], scratch1, GEN_INT (31));
       return true;
     }
 
@@ -1669,14 +1672,10 @@ ubicom32_expand_sge (rtx cmp_op0, rtx cmp_op1, rtx *operands)
 static bool
 ubicom32_expand_slt (rtx cmp_op0, rtx cmp_op1, rtx *operands)
 {
-  rtx lshr;
-
   if (cmp_op1 == const0_rtx)
     {
 
-      lshr = gen_lshrsi3 (operands[0], cmp_op0, GEN_INT (31));
-      emit_insn (lshr);
-
+      ubicom32_gen_lshrsi3 (operands[0], cmp_op0, GEN_INT (31));
       return true;
     }
 
@@ -1688,7 +1687,6 @@ ubicom32_expand_sgt (rtx cmp_op0, rtx cmp_op1, rtx *operands)
 {
   rtx ashr;
   rtx sub;
-  rtx lshr;
   rtx scratch1;
   rtx scratch2;
 
@@ -1710,9 +1708,7 @@ ubicom32_expand_sgt (rtx cmp_op0, rtx cmp_op1, rtx *operands)
       sub = gen_subsi3 (scratch2, scratch1, cmp_op0);
       emit_insn (sub);
 
-      lshr = gen_lshrsi3 (operands[0], scratch2, GEN_INT (31));
-      emit_insn (lshr);
-
+      ubicom32_gen_lshrsi3 (operands[0], scratch2, GEN_INT (31));
       return true;
     }
 
@@ -1904,22 +1900,18 @@ ubicom32_expand_addeq (rtx cmp_op0, rtx cmp_op1,
 
   if (increment == const1_rtx)
     {
-      rtx sub_2;
       rtx addc;
 
-      sub_2 = ubicom32_gen_cmpsi_sub4 (const0_rtx, scratch);
-      emit_insn (sub_2);
+      ubicom32_gen_cmpsi_sub4 (const0_rtx, scratch);
 
       addc = gen_addsi3_addc (dest, src, const0_rtx);
       emit_insn (addc);
     }
   else
     {
-      rtx add;
       rtx addc;
 
-      add = ubicom32_gen_addsi3_ccwzn_null (scratch, constm1_rtx);
-      emit_insn (add);
+      ubicom32_gen_addsi3_ccwzn_null (scratch, constm1_rtx);
 
       addc = gen_addsi3_addc (dest, src, constm1_rtx);
       emit_insn (addc);
@@ -1982,22 +1974,18 @@ ubicom32_expand_addne (rtx cmp_op0, rtx cmp_op1,
 
   if (increment == const1_rtx)
     {
-      rtx add;
       rtx addc;
 
-      add = ubicom32_gen_addsi3_ccwzn_null (scratch, constm1_rtx);
-      emit_insn (add);
+      ubicom32_gen_addsi3_ccwzn_null (scratch, constm1_rtx);
 
       addc = gen_addsi3_addc (dest, src, const0_rtx);
       emit_insn (addc);
     }
   else
     {
-      rtx sub_2;
       rtx addc;
 
-      sub_2 = ubicom32_gen_cmpsi_sub4 (const0_rtx, scratch);
-      emit_insn (sub_2);
+      ubicom32_gen_cmpsi_sub4 (const0_rtx, scratch);
 
       addc = gen_addsi3_addc (dest, src, constm1_rtx);
       emit_insn (addc);
@@ -2465,7 +2453,7 @@ ubicom32_handle_fndecl_attribute (tree *node, tree name,
 {
   if (TREE_CODE (*node) != FUNCTION_DECL)
     {
-      warning ("'%s' attribute only applies to functions",
+      warning (0, "'%s' attribute only applies to functions",
 	       IDENTIFIER_POINTER (name));
       *no_add_attrs = true;
     }
@@ -2491,7 +2479,7 @@ ubicom32_handle_fndecl_attribute (tree *node, tree name,
    floating values cannot be loaded into certain kinds of registers.  */
 
 enum reg_class
-ubicom32_preferred_reload_class (rtx x, enum reg_class class)
+ubicom32_preferred_reload_class (rtx x, enum reg_class rclass)
 {
   /* If we're targetting FD-PIC then if we find an attempt to reload the
      FD-PIC GOT pointer we have a strong preference for putting it back
@@ -2505,7 +2493,7 @@ ubicom32_preferred_reload_class (rtx x, enum reg_class class)
 	  && rtx_equal_p (x, fdpic_reg)
 	  && ORIGINAL_REGNO (x) == ORIGINAL_REGNO (fdpic_reg))
 	{
-	  if (reg_class_subset_p (FDPIC_REG, class))
+	  if (reg_class_subset_p (FDPIC_REG, rclass))
 	    return FDPIC_REG;
 	}
     }
@@ -2522,7 +2510,7 @@ ubicom32_preferred_reload_class (rtx x, enum reg_class class)
 
   /* If a symbolic constant, HIGH or a PLUS is reloaded,
      it is most likely being used as an address, so
-     prefer ADDRESS_REGS.  If 'class' is not a superset
+     prefer ADDRESS_REGS.  If 'rclass' is not a superset
      of ADDRESS_REGS, e.g. DATA_REGS, then reject this reload.  */
   if (GET_CODE (x) == CONST
       || GET_CODE (x) == PLUS
@@ -2530,13 +2518,13 @@ ubicom32_preferred_reload_class (rtx x, enum reg_class class)
       || GET_CODE (x) == LABEL_REF
       || GET_CODE (x) == SYMBOL_REF)
     {
-      if (reg_class_subset_p (ALL_ADDRESS_REGS, class))
+      if (reg_class_subset_p (ALL_ADDRESS_REGS, rclass))
 	return ALL_ADDRESS_REGS;
 
       return NO_REGS;
     }
 
-  return class;
+  return rclass;
 }
 
 /* Function arguments and varargs.  */
@@ -3685,67 +3673,6 @@ ubicom32_return_addr_rtx (int count, rtx frame ATTRIBUTE_UNUSED)
   return get_hard_reg_initial_val (Pmode, LINK_REGNO);
 }
 
-/*
- * ubicom32_readonly_data_section: This routine handles code
- * at the start of readonly data sections
- */
-static void
-ubicom32_readonly_data_section (const void *data ATTRIBUTE_UNUSED)
-{
-  static int num = 0;
-  if (in_section == readonly_data_section){
-    fprintf (asm_out_file, "%s", DATA_SECTION_ASM_OP);
-    if (flag_data_sections){
-      fprintf (asm_out_file, ".rodata%d", num);
-      fprintf (asm_out_file, ",\"a\"");
-    }
-    fprintf (asm_out_file, "\n");
-  }
-  num++;
-}
-
-/*
- * ubicom32_text_section: not in readonly section
- */
-static void
-ubicom32_text_section(const void *data ATTRIBUTE_UNUSED)
-{
-  fprintf (asm_out_file, "%s\n", TEXT_SECTION_ASM_OP);
-}
-
-/*
- * ubicom32_data_section: not in readonly section
- */
-static void
-ubicom32_data_section(const void *data ATTRIBUTE_UNUSED)
-{
-  fprintf (asm_out_file, "%s\n", DATA_SECTION_ASM_OP);
-}
-
-/*
- * ubicom32_asm_init_sections: This routine implements special
- * section handling
- */
-static void
-ubicom32_asm_init_sections(void)
-{
-  text_section = get_unnamed_section(SECTION_CODE, ubicom32_text_section, NULL);
-
-  data_section = get_unnamed_section(SECTION_WRITE, ubicom32_data_section, NULL);
-
-  readonly_data_section = get_unnamed_section(0, ubicom32_readonly_data_section, NULL);
-}
-
-/*
- * ubicom32_profiler:  This routine would call
- * mcount to support prof and gprof if mcount
- * was supported. Currently, do nothing.
- */
-void
-ubicom32_profiler(void)
-{
-}
-
 /* Initialise the builtin functions.  Start by initialising
    descriptions of different types of functions (e.g., void fn(int),
    int fn(void)), and then use these to define the builtins. */
@@ -4042,7 +3969,8 @@ ubicom32_shiftable_const_int (int i)
    register and memory.  A value of 2 is the default; this cost is
    relative to those in `REGISTER_MOVE_COST'.  */
 int
-ubicom32_memory_move_cost (enum machine_mode mode, enum reg_class regclass,
+ubicom32_memory_move_cost (enum machine_mode mode,
+			   enum reg_class regclass ATTRIBUTE_UNUSED,
 			   int in)
 {
   /* If we're reading from memory we apply a weighting to indicate that
@@ -4075,8 +4003,9 @@ ubicom32_memory_move_cost (enum machine_mode mode, enum reg_class regclass,
    general registers.  */
 
 int
-ubicom32_register_move_cost (enum machine_mode mode, enum reg_class class1,
-			     enum reg_class class2)
+ubicom32_register_move_cost (enum machine_mode mode ATTRIBUTE_UNUSED,
+			     enum reg_class class1 ATTRIBUTE_UNUSED,
+			     enum reg_class class2 ATTRIBUTE_UNUSED)
 {
   return 2;
 }

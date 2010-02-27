@@ -653,42 +653,6 @@ extern enum reg_class const ubicom32_regclass_map[FIRST_PSEUDO_REGISTER];
 #define FUNCTION_INCOMING_ARG(CUM, MODE, TYPE, NAMED) \
   function_incoming_arg (&CUM, MODE, TYPE, NAMED)
 
-/* A C expression for the number of words, at the beginning of an argument,
-   must be put in registers.  The value must be zero for arguments that are
-   passed entirely in registers or that are entirely pushed on the stack.
-
-   On some machines, certain arguments must be passed partially in registers
-   and partially in memory.  On these machines, typically the first N words of
-   arguments are passed in registers, and the rest on the stack.  If a
-   multi-word argument (a `double' or a structure) crosses that boundary, its
-   first few words must be passed in registers and the rest must be pushed.
-   This macro tells the compiler when this occurs, and how many of the words
-   should go in registers.
-
-   `FUNCTION_ARG' for these arguments should return the first register to be
-   used by the caller for this argument; likewise `FUNCTION_INCOMING_ARG', for
-   the called function.  */
-
-/* A C expression that indicates when an argument must be passed by reference.
-   If nonzero for an argument, a copy of that argument is made in memory and a
-   pointer to the argument is passed instead of the argument itself.  The
-   pointer is passed in whatever way is appropriate for passing a pointer to
-   that type.
-
-   On machines where `REG_PARM_STACK_SPACE' is not defined, a suitable
-   definition of this macro might be
-	#define FUNCTION_ARG_PASS_BY_REFERENCE(CUM, MODE, TYPE, NAMED)  \
-	  MUST_PASS_IN_STACK (MODE, TYPE)  */
-
-/* If defined, a C expression that indicates when it is the called function's
-   responsibility to make a copy of arguments passed by invisible reference.
-   Normally, the caller makes a copy and passes the address of the copy to the
-   routine being called.  When FUNCTION_ARG_CALLEE_COPIES is defined and is
-   nonzero, the caller does not make a copy.  Instead, it passes a pointer to
-   the "live" value.  The called function must not modify this value.  If it
-   can be determined that the value won't be modified, it need not make a copy;
-   otherwise a copy must be made.  */
-
 /* Define a data type for recording info about an argument list
    during the scan of that argument list.  This data type should
    hold all necessary information about the function itself
@@ -845,7 +809,7 @@ typedef struct ubicom32_args
    This declaration must be present, but it can be an abort if profiling is
    not implemented.  */
 
-#define FUNCTION_PROFILER(file, labelno) ubicom32_profiler(file, labelno)
+#define FUNCTION_PROFILER(FILE, LABELNO) do { } while (0)
 
 /* A C statement to output, on the stream FILE, assembler code for a block of
    data that contains the constant parts of a trampoline.  This code should not
@@ -984,13 +948,13 @@ typedef struct ubicom32_args
 
    You can check the information stored here into the `symbol_ref' in the
    definitions of the macros `GO_IF_LEGITIMATE_ADDRESS' and
-   `PRINT_OPERAND_ADDRESS'.  */
-/* On the ubicom32, the value in the address register must be
+   `PRINT_OPERAND_ADDRESS'.
+
+   On the ubicom32, the value in the address register must be
    in the same memory space/segment as the effective address.
 
    This is problematical for reload since it does not understand
    that base+index != index+base in a memory reference.  */
-
 #ifdef REG_OK_STRICT
 #define GO_IF_LEGITIMATE_ADDRESS(MODE, X, ADDR)	\
   if (ubicom32_legitimate_address_p (MODE, X, 1)) goto ADDR;
@@ -1021,7 +985,6 @@ typedef struct ubicom32_args
 
    Then check for the sum of a register and something not constant, try to
    load the other things into a register and return the sum.  */
-
 #define LEGITIMIZE_ADDRESS(X, OLDX, MODE, WIN)				\
 {									\
    rtx result = ubicom32_legitimize_address ((X), (OLDX), (MODE));	\
@@ -1132,12 +1095,12 @@ typedef struct ubicom32_args
 /* A C expression whose value is a string containing the assembler operation
    that should precede instructions and read-only data.  Normally `".text"' is
    right.  */
-#define TEXT_SECTION_ASM_OP "\t.section .text"
+#define TEXT_SECTION_ASM_OP "\t.section\t.text"
 
 /* A C expression whose value is a string containing the assembler operation to
    identify the following data as writable initialized data.  Normally
    `".data"' is right.  */
-#define DATA_SECTION_ASM_OP "\t.section .data"
+#define DATA_SECTION_ASM_OP "\t.section\t.data"
 
 /* If defined, a C expression whose value is a string containing the
    assembler operation to identify the following data as
@@ -1146,7 +1109,7 @@ typedef struct ubicom32_args
    uninitialized global data will be output in the data section if
    `-fno-common' is passed, otherwise `ASM_OUTPUT_COMMON' will be
    used.  */
-#define BSS_SECTION_ASM_OP "\t.section .bss"
+#define BSS_SECTION_ASM_OP "\t.section\t.bss"
 
 /* A C string constant describing how to begin a comment in the target
    assembler language.  The compiler assumes that the comment will end at the
@@ -1422,7 +1385,7 @@ typedef struct ubicom32_args
 
 /* The svr4.h LIB_SPEC with -leval and --*group tacked on */
 
-#undef  LIB_SPEC
+#undef LIB_SPEC
 #define LIB_SPEC "--start-group -lc -leval -lgcc --end-group"
 
 #undef HAVE_GAS_SHF_MERGE
@@ -1430,8 +1393,6 @@ typedef struct ubicom32_args
 
 #define HANDLE_SYSV_PRAGMA 1
 #undef HANDLE_PRAGMA_PACK
-
-typedef void (*ubicom32_func_ptr) (void);
 
 /* Define builtins for selected special-purpose instructions. */
 enum ubicom32_builtins
