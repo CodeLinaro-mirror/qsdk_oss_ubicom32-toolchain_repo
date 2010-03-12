@@ -1503,7 +1503,7 @@
 
 (define_insn "tstsi_lsl4_d"
   [(set (reg CC_REGNO)
-	(compare (match_operand:SI 0 "nonimmediate_operand" "rm")
+	(compare (match_operand:SI 0 "nonimmediate_operand"	 "rm")
 		 (const_int 0)))
    (clobber (match_operand:SI 1 "ubicom32_data_register_operand" "=d"))]
   "ubicom32_match_cc_mode(insn, CCWZNmode)"
@@ -1711,6 +1711,54 @@
 
      DONE;
    }")
+
+; Pattern used to implement the core of the seq emulatation.
+;
+(define_insn "seq_sub4_addc"
+  [(set (match_operand:SI 0 "nonimmediate_operand"		 "=&rm")
+	(eq:SI (match_operand:SI 1 "ubicom32_data_register_operand" "d")
+	       (const_int 0)))
+   (clobber (match_operand:SI 2 "ubicom32_data_register_operand"  "=&d"))
+   (clobber (reg:CC CC_REGNO))]
+  ""
+  "sub.4\\t%2, #0, %1\;addc\\t%0, %1, %2"
+  [(set_attr "length" "8")])
+
+; Pattern used to implement the core of the sne emulation.
+;
+(define_insn "sne_add4_subc"
+  [(set (match_operand:SI 0 "nonimmediate_operand"		 "=&rm")
+	(ne:SI (match_operand:SI 1 "ubicom32_data_register_operand" "d")
+	       (const_int 0)))
+   (clobber (match_operand:SI 2 "ubicom32_data_register_operand"  "=&d"))
+   (clobber (reg:CC CC_REGNO))]
+  ""
+  "add.4\\t%2, #-1, %1\;subc\\t%0, %1, %2"
+  [(set_attr "length" "8")])
+
+; Pattern used to implement the core of the sltu and slgu emulations.
+;
+(define_insn "sltu_sub4_subc_sub4"
+  [(set (match_operand:SI 0 "nonimmediate_operand"		  "=&rm")
+	(ltu:SI (match_operand:SI 1 "ubicom32_arith_operand"	   "rmI")
+		(match_operand:SI 2 "ubicom32_data_register_operand" "d")))
+   (clobber (match_operand:SI 3 "ubicom32_data_register_operand"   "=&d"))
+   (clobber (reg:CC CC_REGNO))]
+  ""
+  "sub.4\\t#0, %1, %2\;subc\\t%3, %2, %2\;sub.4\\t%0, #0, %3"
+  [(set_attr "length" "12")])
+
+; Pattern used to implement the core of the sgeu and sleu emulations.
+;
+(define_insn "sgeu_sub4_movei_addc"
+  [(set (match_operand:SI 0 "nonimmediate_operand"		   "=rm")
+	(geu:SI (match_operand:SI 1 "ubicom32_arith_operand"	   "rmI")
+		(match_operand:SI 2 "ubicom32_data_register_operand" "d")))
+   (clobber (match_operand:SI 3 "ubicom32_data_register_operand"    "=d"))
+   (clobber (reg:CC CC_REGNO))]
+  ""
+  "sub.4\\t#0, %1, %2\;movei\\t%3, #0\;addc\\t%0, %3, %3"
+  [(set_attr "length" "12")])
 
 ; Conditional arithmetic.  We can't do a great deal here but we can do
 ; some things.
