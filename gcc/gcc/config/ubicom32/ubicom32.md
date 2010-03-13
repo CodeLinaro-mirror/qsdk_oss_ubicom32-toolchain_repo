@@ -1736,7 +1736,7 @@
   "add.4\\t%2, #-1, %1\;subc\\t%0, %1, %2"
   [(set_attr "length" "8")])
 
-; Pattern used to implement the core of the sltu and slgu emulations.
+; Pattern used to implement the core of the sltu and sgtu emulations.
 ;
 (define_insn "sltu_sub4_subc_sub4"
   [(set (match_operand:SI 0 "nonimmediate_operand"		  "=&rm")
