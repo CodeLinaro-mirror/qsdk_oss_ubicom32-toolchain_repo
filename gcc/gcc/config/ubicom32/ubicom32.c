@@ -1377,10 +1377,9 @@ ubicom32_gen_lshrsi3 (rtx op0, rtx op1, rtx op2)
 static bool
 ubicom32_expand_seq (rtx cmp_op0, rtx cmp_op1, rtx *operands)
 {
-  rtx sub_1;
-  rtx seq;
   rtx scratch1;
   rtx scratch2;
+  rtx seq;
 
   /* Check to see if the args work better swapped around?  */
   if (ubicom32_arith_operand (cmp_op1, SImode)
@@ -1412,9 +1411,11 @@ ubicom32_expand_seq (rtx cmp_op0, rtx cmp_op1, rtx *operands)
     scratch1 = cmp_op1;
   else
     {
+      rtx sub;
+
       scratch1 = gen_reg_rtx (SImode);
-      sub_1 = gen_subsi3 (scratch1, cmp_op0, cmp_op1);
-      emit_insn (sub_1);
+      sub = gen_subsi3 (scratch1, cmp_op0, cmp_op1);
+      emit_insn (sub);
     }
 
   scratch2 = gen_reg_rtx (SImode);
@@ -1427,10 +1428,9 @@ ubicom32_expand_seq (rtx cmp_op0, rtx cmp_op1, rtx *operands)
 static bool
 ubicom32_expand_sne (rtx cmp_op0, rtx cmp_op1, rtx *operands)
 {
-  rtx sub;
-  rtx sne;
   rtx scratch1;
   rtx scratch2;
+  rtx sne;
 
   /* Check to see if the args work better swapped around?  */
   if (ubicom32_arith_operand (cmp_op1, SImode)
@@ -1462,6 +1462,8 @@ ubicom32_expand_sne (rtx cmp_op0, rtx cmp_op1, rtx *operands)
     scratch1 = cmp_op1;
   else
     {
+       rtx sub;
+
        scratch1 = gen_reg_rtx (SImode);
        sub = gen_subsi3 (scratch1, cmp_op0, cmp_op1);
        emit_insn (sub);
@@ -1477,18 +1479,16 @@ ubicom32_expand_sne (rtx cmp_op0, rtx cmp_op1, rtx *operands)
 static bool
 ubicom32_expand_sgt (rtx cmp_op0, rtx cmp_op1, rtx *operands)
 {
-  rtx ashr;
-  rtx lshr;
   rtx scratch1;
   rtx scratch2;
   rtx scratch3;
-  rtx addc;
-  rtx sub;
-  rtx cc;
-  enum machine_mode mode;
+  rtx slt;
 
   if (cmp_op1 == const0_rtx)
     {
+      rtx ashr;
+      rtx sub;
+
       if (! ubicom32_data_register_operand (cmp_op0, SImode))
 	{
 	  if (GET_MODE (cmp_op0) != SImode && GET_MODE (cmp_op0) != VOIDmode)
@@ -1526,24 +1526,10 @@ ubicom32_expand_sgt (rtx cmp_op0, rtx cmp_op1, rtx *operands)
     }
 
   scratch1 = gen_reg_rtx (SImode);
-  lshr = gen_lshrsi3 (scratch1, cmp_op0, GEN_INT (31));
-  emit_insn (lshr);
-
   scratch2 = gen_reg_rtx (SImode);
-  ashr = gen_ashrsi3 (scratch2, cmp_op1, GEN_INT (31));
-  emit_insn (ashr);
-
-  mode = SELECT_CC_MODE (GE, cmp_op1, cmp_op0);
-  cc = gen_rtx_REG (mode, CC_REGNUM);
-  emit_insn (gen_rtx_SET (VOIDmode, cc,
-			  gen_rtx_COMPARE (mode, cmp_op1, cmp_op0)));
-
   scratch3 = gen_reg_rtx (SImode);
-  addc = gen_addsi3_addc (scratch3, scratch1, scratch2);
-  emit_insn (addc);
-
-  sub = gen_subsi3 (operands[0], const1_rtx, scratch3);
-  emit_insn (sub);
+  slt = gen_slt_asr4_lsr4_sub4_addc_sub4 (operands[0], cmp_op1, cmp_op0, scratch1, scratch2, scratch3);
+  emit_insn (slt);
 
   return true;
 }
@@ -1551,20 +1537,23 @@ ubicom32_expand_sgt (rtx cmp_op0, rtx cmp_op1, rtx *operands)
 static bool
 ubicom32_expand_slt (rtx cmp_op0, rtx cmp_op1, rtx *operands)
 {
-  rtx ashr;
-  rtx lshr;
   rtx scratch1;
   rtx scratch2;
   rtx scratch3;
-  rtx addc;
-  rtx sub;
-  rtx cc;
-  enum machine_mode mode;
+  rtx slt;
 
   if (cmp_op1 == const0_rtx)
     {
       ubicom32_gen_lshrsi3 (operands[0], cmp_op0, GEN_INT (31));
       return true;
+    }
+
+  if (! ubicom32_arith_operand (cmp_op0, SImode))
+    {
+      if (GET_MODE (cmp_op0) != SImode && GET_MODE (cmp_op0) != VOIDmode)
+	return false;
+
+      cmp_op0 = copy_to_mode_reg (SImode, cmp_op0);
     }
 
   if (! ubicom32_data_register_operand (cmp_op1, SImode))
@@ -1576,24 +1565,10 @@ ubicom32_expand_slt (rtx cmp_op0, rtx cmp_op1, rtx *operands)
     }
 
   scratch1 = gen_reg_rtx (SImode);
-  ashr = gen_ashrsi3 (scratch1, cmp_op0, GEN_INT (31));
-  emit_insn (ashr);
-
   scratch2 = gen_reg_rtx (SImode);
-  lshr = gen_lshrsi3 (scratch2, cmp_op1, GEN_INT (31));
-  emit_insn (lshr);
-
-  mode = SELECT_CC_MODE (GE, cmp_op0, cmp_op1);
-  cc = gen_rtx_REG (mode, CC_REGNUM);
-  emit_insn (gen_rtx_SET (VOIDmode, cc,
-			  gen_rtx_COMPARE (mode, cmp_op0, cmp_op1)));
-
   scratch3 = gen_reg_rtx (SImode);
-  addc = gen_addsi3_addc (scratch3, scratch1, scratch2);
-  emit_insn (addc);
-
-  sub = gen_subsi3 (operands[0], const1_rtx, scratch3);
-  emit_insn (sub);
+  slt = gen_slt_asr4_lsr4_sub4_addc_sub4 (operands[0], cmp_op0, cmp_op1, scratch1, scratch2, scratch3);
+  emit_insn (slt);
 
   return true;
 }
@@ -1601,13 +1576,9 @@ ubicom32_expand_slt (rtx cmp_op0, rtx cmp_op1, rtx *operands)
 static bool
 ubicom32_expand_sge (rtx cmp_op0, rtx cmp_op1, rtx *operands)
 {
-  rtx ashr;
-  rtx lshr;
   rtx scratch1;
   rtx scratch2;
-  rtx addc;
-  rtx cc;
-  enum machine_mode mode;
+  rtx sge;
 
   if (cmp_op1 == const0_rtx)
     {
@@ -1621,6 +1592,14 @@ ubicom32_expand_sge (rtx cmp_op0, rtx cmp_op1, rtx *operands)
       return true;
     }
 
+  if (! ubicom32_arith_operand (cmp_op0, SImode))
+    {
+      if (GET_MODE (cmp_op0) != SImode && GET_MODE (cmp_op0) != VOIDmode)
+	return false;
+
+      cmp_op0 = copy_to_mode_reg (SImode, cmp_op0);
+    }
+
   if (! ubicom32_data_register_operand (cmp_op1, SImode))
     {
       if (GET_MODE (cmp_op1) != SImode && GET_MODE (cmp_op1) != VOIDmode)
@@ -1630,20 +1609,9 @@ ubicom32_expand_sge (rtx cmp_op0, rtx cmp_op1, rtx *operands)
     }
 
   scratch1 = gen_reg_rtx (SImode);
-  ashr = gen_ashrsi3 (scratch1, cmp_op0, GEN_INT (31));
-  emit_insn (ashr);
-
   scratch2 = gen_reg_rtx (SImode);
-  lshr = gen_lshrsi3 (scratch2, cmp_op1, GEN_INT (31));
-  emit_insn (lshr);
-
-  mode = SELECT_CC_MODE (GE, cmp_op0, cmp_op1);
-  cc = gen_rtx_REG (mode, CC_REGNUM);
-  emit_insn (gen_rtx_SET (VOIDmode, cc,
-			  gen_rtx_COMPARE (mode, cmp_op0, cmp_op1)));
-
-  addc = gen_addsi3_addc (operands[0], scratch1, scratch2);
-  emit_insn (addc);
+  sge = gen_sge_asr4_lsr4_sub4_addc (operands[0], cmp_op0, cmp_op1, scratch1, scratch2);
+  emit_insn (sge);
 
   return true;
 }
@@ -1651,13 +1619,9 @@ ubicom32_expand_sge (rtx cmp_op0, rtx cmp_op1, rtx *operands)
 static bool
 ubicom32_expand_sle (rtx cmp_op0, rtx cmp_op1, rtx *operands)
 {
-  rtx ashr;
-  rtx lshr;
   rtx scratch1;
   rtx scratch2;
-  rtx addc;
-  rtx cc;
-  enum machine_mode mode;
+  rtx sge;
 
   if (! ubicom32_arith_operand (cmp_op1, SImode))
     {
@@ -1676,20 +1640,9 @@ ubicom32_expand_sle (rtx cmp_op0, rtx cmp_op1, rtx *operands)
     }
 
   scratch1 = gen_reg_rtx (SImode);
-  lshr = gen_lshrsi3 (scratch1, cmp_op0, GEN_INT (31));
-  emit_insn (lshr);
-
   scratch2 = gen_reg_rtx (SImode);
-  ashr = gen_ashrsi3 (scratch2, cmp_op1, GEN_INT (31));
-  emit_insn (ashr);
-
-  mode = SELECT_CC_MODE (GE, cmp_op1, cmp_op0);
-  cc = gen_rtx_REG (mode, CC_REGNUM);
-  emit_insn (gen_rtx_SET (VOIDmode, cc,
-			  gen_rtx_COMPARE (mode, cmp_op1, cmp_op0)));
-
-  addc = gen_addsi3_addc (operands[0], scratch1, scratch2);
-  emit_insn (addc);
+  sge = gen_sge_asr4_lsr4_sub4_addc (operands[0], cmp_op1, cmp_op0, scratch1, scratch2);
+  emit_insn (sge);
 
   return true;
 }

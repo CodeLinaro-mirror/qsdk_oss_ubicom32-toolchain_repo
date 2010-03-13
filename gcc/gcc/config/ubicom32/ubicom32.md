@@ -1760,6 +1760,33 @@
   "sub.4\\t#0, %1, %2\;movei\\t%3, #0\;addc\\t%0, %3, %3"
   [(set_attr "length" "12")])
 
+; Pattern used to implement the core of the slt and sgt emulations.
+;
+(define_insn "slt_asr4_lsr4_sub4_addc_sub4"
+  [(set (match_operand:SI 0 "nonimmediate_operand"		  "=&rm")
+	(lt:SI (match_operand:SI 1 "ubicom32_arith_operand"	   "rmI")
+	       (match_operand:SI 2 "ubicom32_data_register_operand" "d")))
+   (clobber (match_operand:SI 3 "ubicom32_data_register_operand"   "=&d"))
+   (clobber (match_operand:SI 4 "ubicom32_data_register_operand"   "=&d"))
+   (clobber (match_operand:SI 5 "ubicom32_data_register_operand"   "=&d"))
+   (clobber (reg:CC CC_REGNO))]
+  ""
+  "asr.4\\t%3, %1, #31\;lsr.4\\t%4, %2, #31\;sub.4\\t#0, %1, %2\;addc\\t%5, %3, %4\;sub.4\\t%0, #1, %5"
+  [(set_attr "length" "20")])
+
+; Pattern used to implement the core of the sge and sle emulations.
+;
+(define_insn "sge_asr4_lsr4_sub4_addc"
+  [(set (match_operand:SI 0 "nonimmediate_operand"		  "=&rm")
+	(ge:SI (match_operand:SI 1 "ubicom32_arith_operand"	   "rmI")
+	       (match_operand:SI 2 "ubicom32_data_register_operand" "d")))
+   (clobber (match_operand:SI 3 "ubicom32_data_register_operand"   "=&d"))
+   (clobber (match_operand:SI 4 "ubicom32_data_register_operand"   "=&d"))
+   (clobber (reg:CC CC_REGNO))]
+  ""
+  "asr.4\\t%3, %1, #31\;lsr.4\\t%4, %2, #31\;sub.4\\t#0, %1, %2\;addc\\t%0, %3, %4"
+  [(set_attr "length" "16")])
+
 ; Conditional arithmetic.  We can't do a great deal here but we can do
 ; some things.
 ;
