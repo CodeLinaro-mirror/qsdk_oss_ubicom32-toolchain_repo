@@ -123,7 +123,7 @@ extern int ubicom32_v4;
 #define EMPTY_FIELD_BOUNDARY 32
 
 /* All structures must be a multiple of 32 bits in size.  */
-#define STRUCTURE_SIZE_BOUNDARY 32
+#define STRUCTURE_SIZE_BOUNDARY (TARGET_PADSTRUCT ? 32 : 8)
 
 /* For Ubicom32 we absolutely require that data be aligned with nominal
    alignment.  */

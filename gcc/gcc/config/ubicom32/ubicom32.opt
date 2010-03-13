@@ -33,3 +33,10 @@ Specify the scheduling rate in terms of concurrent threads
 mtls
 Target Report Mask(UBICOM32_TLS)
 Enable trivial TLS support via D14
+
+; Hopefully we don't care, but we have this optionin case there are people
+; who are still relying on it.  It may be deleted in the future.
+mpadstruct
+Target Report RejectNegative Mask(PADSTRUCT)
+Make structs a multiple of 4 bytes (warning: ABI altered)
+
