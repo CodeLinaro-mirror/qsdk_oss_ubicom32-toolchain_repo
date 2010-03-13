@@ -3068,13 +3068,6 @@ ubicom32_legitimate_constant_p (rtx x)
 bool
 ubicom32_legitimate_address_p (enum machine_mode mode, rtx x, int strict)
 {
-  if (TARGET_DEBUG_ADDRESS)
-    {
-      fprintf (stderr, "\n==> GO_IF_LEGITIMATE_ADDRESS%s\n",
-	       (strict) ? " (STRICT)" : "");
-      debug_rtx (x);
-    }
-
   if (CONSTANT_ADDRESS_P (x))
     return false;
 
@@ -3156,9 +3149,6 @@ ubicom32_legitimate_address_p (enum machine_mode mode, rtx x, int strict)
 	  && mode != DImode)
 	return true;
     }
-
-  if (TARGET_DEBUG_ADDRESS)
-    fprintf (stderr, "\nNot a legitimate address.\n");
 
   return false;
 }
