@@ -903,39 +903,6 @@
    add.4\\t%1, #0, %0
    lsl.4\\t%1, %0, #0")
 
-; Combiner-generated 32-bit move with some flags set accordingly.
-;
-; We can't do a move from memory into an address register in one
-; instruction but it's a very useful thing to do.  It makes more sense
-; to split this sequence early to try to arrange the load of the
-; address register early.
-;
-;(define_insn_and_split "movsi_ccwzn"
-;  [(set (match_operand 0 "ubicom32_cc_register_operand" "")
-;	(match_operator 1 "ubicom32_compare_operator"
-;	  [(match_operand:SI 2 "nonimmediate_operand"	 "d,rm,rm")
-;	   (const_int 0)]))
-;   (set (match_operand:SI 3 "nonimmediate_operand"     "=rm, d, a")
-;	(match_dup 2))]
-;  "ubicom32_match_cc_mode(insn, CCWZNmode)"
-;  "@
-;   add.4\\t%3, #0, %2
-;   lsl.4\\t%3, %2, #0
-;   #"
-;  "(reload_completed
-;    && ! ubicom32_data_register_operand (operands[2], GET_MODE (operands[2]))
-;    && ubicom32_address_register_operand (operands[3], GET_MODE (operands[3])))"
-;  [(set (reg:SI AUX_DATA_REGNO)
-;	(match_dup 2))
-;   (parallel
-;     [(set (match_dup 0)
-;	   (match_op_dup 1
-;	     [(reg:SI AUX_DATA_REGNO)
-;	      (const_int 0)]))
-;      (set (match_dup 3)
-;	   (reg:SI AUX_DATA_REGNO))])]
-;  "")
-
 ; If we have the movsi_ccwzn pattern above and we're loading an address
 ; register from a data register that was preceded by a move into that data
 ; register then change the order of the loads so that we load the
@@ -1483,6 +1450,12 @@
 				   const0_rtx);
    }")
 
+; One of the ways we can test with zero is to use a dummy lsl.4, but we
+; need a scratch register into which to write the result.  Unfortunately if
+; we show the necessary clobber before the combiner pass has run the combiner
+; won't recognize the instruction.  Instead we pretend we don't need a clobber
+; and then split as soon as possible (which is after the combiner runs).
+;
 (define_insn_and_split "tstsi_lsl4"
   [(set (match_operand 0 "ubicom32_cc_register_operand" "=r")
 	(match_operator 1 "ubicom32_compare_operator"
@@ -1501,7 +1474,7 @@
      operands[3] = gen_reg_rtx (SImode);
    }")
 
-(define_insn "tstsi_lsl4_d"
+(define_insn "tstsi_lsl4_clobber"
   [(set (reg CC_REGNO)
 	(compare (match_operand:SI 0 "nonimmediate_operand"	 "rm")
 		 (const_int 0)))
@@ -1703,7 +1676,7 @@
 		  (const_int 0)))]
   ""
   "{
-     if (!ubicom32_expand_scond (<CODE>,
+     if (!ubicom32_expand_scode (<CODE>,
 				 ubicom32_compare_op0,
 				 ubicom32_compare_op1,
 				 operands))
@@ -1712,79 +1685,244 @@
      DONE;
    }")
 
-; Pattern used to implement the core of the seq emulatation.
+; Pattern used to implement the core of the seq emulation.
 ;
-(define_insn "seq_sub4_addc"
+(define_insn_and_split "seq_1"
   [(set (match_operand:SI 0 "nonimmediate_operand"		 "=&rm")
 	(eq:SI (match_operand:SI 1 "ubicom32_data_register_operand" "d")
 	       (const_int 0)))
-   (clobber (match_operand:SI 2 "ubicom32_data_register_operand"  "=&d"))
    (clobber (reg:CC CC_REGNO))]
   ""
-  "sub.4\\t%2, #0, %1\;addc\\t%0, %1, %2"
+  "#"
+  ""
+  [(parallel
+     [(set (reg:CCWZN CC_REGNO)
+	   (compare:CCWZN
+	     (minus:SI (const_int 0)
+		       (match_dup 1))
+	     (const_int 0)))
+      (set (match_dup 2)
+	   (minus:SI (const_int 0)
+		     (match_dup 1)))])
+   (parallel
+     [(set (match_dup 0)
+	   (plus:SI
+	     (plus:SI (match_dup 1)
+		      (match_dup 2))
+	     (ltu:SI (reg:CC CC_REGNO)
+		     (const_int 0))))
+      (clobber (reg:CC CC_REGNO))])]
+  "{
+     ubicom32_split_seq (operands);
+   }"
   [(set_attr "length" "8")])
 
 ; Pattern used to implement the core of the sne emulation.
 ;
-(define_insn "sne_add4_subc"
+(define_insn_and_split "sne_1"
   [(set (match_operand:SI 0 "nonimmediate_operand"		 "=&rm")
 	(ne:SI (match_operand:SI 1 "ubicom32_data_register_operand" "d")
 	       (const_int 0)))
-   (clobber (match_operand:SI 2 "ubicom32_data_register_operand"  "=&d"))
    (clobber (reg:CC CC_REGNO))]
   ""
-  "add.4\\t%2, #-1, %1\;subc\\t%0, %1, %2"
+  "#"
+  ""
+  [(parallel
+     [(set (reg:CCWZN CC_REGNO)
+	   (compare:CCWZN
+	     (plus:SI (match_dup 1)
+		      (const_int -1))
+	     (const_int 0)))
+      (set (match_dup 2)
+	   (plus:SI (match_dup 1)
+		    (const_int -1)))])
+   (parallel
+     [(set (match_dup 0)
+	   (minus:SI
+	     (minus:SI (match_dup 1)
+		       (match_dup 2))
+	     (gtu:SI (reg:CC CC_REGNO)
+		     (const_int 0))))
+      (clobber (reg:CC CC_REGNO))])]
+  "{
+     ubicom32_split_sne (operands);
+   }"
   [(set_attr "length" "8")])
 
 ; Pattern used to implement the core of the sltu and sgtu emulations.
 ;
-(define_insn "sltu_sub4_subc_sub4"
-  [(set (match_operand:SI 0 "nonimmediate_operand"		  "=&rm")
-	(ltu:SI (match_operand:SI 1 "ubicom32_arith_operand"	   "rmI")
-		(match_operand:SI 2 "ubicom32_data_register_operand" "d")))
-   (clobber (match_operand:SI 3 "ubicom32_data_register_operand"   "=&d"))
+(define_insn_and_split "sltu_1"
+  [(set (match_operand:SI 0 "nonimmediate_operand"	      "=&rm")
+	(ltu:SI (match_operand:SI 1 "ubicom32_arith_operand"   "rmI")
+		(match_operand:SI 2 "ubicom32_compare_operand" "rmN")))
    (clobber (reg:CC CC_REGNO))]
   ""
-  "sub.4\\t#0, %1, %2\;subc\\t%3, %2, %2\;sub.4\\t%0, #0, %3"
+  "#"
+  ""
+  [(set (reg:CCWZN CC_REGNO)
+	(compare:CCWZN (match_dup 6)
+		       (match_dup 7)))
+   (parallel
+     [(set (match_dup 3)
+	   (minus:SI
+	     (minus:SI (match_dup 4)
+		       (match_dup 4))
+	     (gtu:SI (reg:CC CC_REGNO)
+		     (const_int 0))))
+      (clobber (reg:CC CC_REGNO))])
+   (parallel
+     [(set (match_dup 0)
+	   (minus:SI (const_int 0)
+		     (match_dup 3)))
+      (clobber (reg:CC CC_REGNO))])]
+  "{
+     ubicom32_split_sltu (operands);
+   }"
   [(set_attr "length" "12")])
+
+(define_insn_and_split "sltu_neg"
+  [(set (match_operand:SI 0 "nonimmediate_operand"	      "=&rm")
+	(neg:SI
+	  (ltu:SI (match_operand:SI 1 "ubicom32_arith_operand"   "rmI")
+		  (match_operand:SI 2 "ubicom32_compare_operand" "rmN"))))
+   (clobber (reg:CC CC_REGNO))]
+  ""
+  "#"
+  ""
+  [(set (reg:CCWZN CC_REGNO)
+	(compare:CCWZN (match_dup 6)
+		       (match_dup 7)))
+   (parallel
+     [(set (match_dup 0)
+	   (minus:SI
+	     (minus:SI (match_dup 4)
+		       (match_dup 4))
+	     (gtu:SI (reg:CC CC_REGNO)
+		     (const_int 0))))
+      (clobber (reg:CC CC_REGNO))])]
+  "{
+     ubicom32_split_sltu (operands);
+   }"
+  [(set_attr "length" "8")])
 
 ; Pattern used to implement the core of the sgeu and sleu emulations.
 ;
-(define_insn "sgeu_sub4_movei_addc"
-  [(set (match_operand:SI 0 "nonimmediate_operand"		   "=rm")
-	(geu:SI (match_operand:SI 1 "ubicom32_arith_operand"	   "rmI")
-		(match_operand:SI 2 "ubicom32_data_register_operand" "d")))
-   (clobber (match_operand:SI 3 "ubicom32_data_register_operand"    "=d"))
+(define_insn_and_split "sgeu_1"
+  [(set (match_operand:SI 0 "nonimmediate_operand"	       "=rm")
+	(geu:SI (match_operand:SI 1 "ubicom32_arith_operand"   "rmI")
+		(match_operand:SI 2 "ubicom32_compare_operand" "rmN")))
    (clobber (reg:CC CC_REGNO))]
   ""
-  "sub.4\\t#0, %1, %2\;movei\\t%3, #0\;addc\\t%0, %3, %3"
+  "#"
+  ""
+  [(set (reg:CCWZN CC_REGNO)
+	(compare:CCWZN (match_dup 6)
+		       (match_dup 7)))
+   (set (match_dup 3)
+	(const_int 0))
+   (parallel
+     [(set (match_dup 0)
+	   (plus:SI
+	     (plus:SI (match_dup 3)
+		      (match_dup 3))
+	     (ltu:SI (reg:CC CC_REGNO)
+		     (const_int 0))))
+      (clobber (reg:CC CC_REGNO))])]
+  "{
+     ubicom32_split_sgeu (operands);
+   }"
   [(set_attr "length" "12")])
 
 ; Pattern used to implement the core of the slt and sgt emulations.
 ;
-(define_insn "slt_asr4_lsr4_sub4_addc_sub4"
-  [(set (match_operand:SI 0 "nonimmediate_operand"		  "=&rm")
-	(lt:SI (match_operand:SI 1 "ubicom32_arith_operand"	   "rmI")
-	       (match_operand:SI 2 "ubicom32_data_register_operand" "d")))
-   (clobber (match_operand:SI 3 "ubicom32_data_register_operand"   "=&d"))
-   (clobber (match_operand:SI 4 "ubicom32_data_register_operand"   "=&d"))
-   (clobber (match_operand:SI 5 "ubicom32_data_register_operand"   "=&d"))
+(define_insn_and_split "slt_1"
+  [(set (match_operand:SI 0 "nonimmediate_operand"	     "=&rm")
+	(lt:SI (match_operand:SI 1 "ubicom32_arith_operand"   "rmI")
+	       (match_operand:SI 2 "ubicom32_compare_operand" "rmN")))
    (clobber (reg:CC CC_REGNO))]
   ""
-  "asr.4\\t%3, %1, #31\;lsr.4\\t%4, %2, #31\;sub.4\\t#0, %1, %2\;addc\\t%5, %3, %4\;sub.4\\t%0, #1, %5"
+  "#"
+  ""
+  [(set (reg:CCWZN CC_REGNO)
+	(compare:CCWZN (match_dup 6)
+		       (match_dup 7)))
+   (parallel
+     [(set (match_dup 5)
+	   (plus:SI
+	     (plus:SI (match_dup 4)
+		      (match_dup 3))
+	     (ltu:SI (reg:CC CC_REGNO)
+		     (const_int 0))))
+      (clobber (reg:CC CC_REGNO))])
+   (parallel
+     [(set (match_dup 0)
+	   (minus:SI (const_int 1)
+		     (match_dup 5)))
+      (clobber (reg:CC CC_REGNO))])]
+  "{
+     ubicom32_split_slt (operands);
+   }"
+  [(set_attr "length" "20")])
+
+; Combiner-selected pattern.
+;
+; We split this almost the same way as slt_1 but at the very last moment we
+; change the way we convert the flag result.
+;
+(define_insn_and_split "slt_neg"
+  [(set (match_operand:SI 0 "nonimmediate_operand"		   "=&rm")
+	(neg:SI
+	  (lt:SI (match_operand:SI 1 "ubicom32_arith_operand"	    "rmI")
+		 (match_operand:SI 2 "ubicom32_data_register_operand" "d"))))
+   (clobber (reg:CC CC_REGNO))]
+  ""
+  "#"
+  ""
+  [(set (reg:CCWZN CC_REGNO)
+	(compare:CCWZN (match_dup 6)
+		       (match_dup 7)))
+   (parallel
+     [(set (match_dup 5)
+	   (plus:SI
+	     (plus:SI (match_dup 4)
+		      (match_dup 3))
+	     (ltu:SI (reg:CC CC_REGNO)
+		     (const_int 0))))
+      (clobber (reg:CC CC_REGNO))])
+   (parallel
+     [(set (match_dup 0)
+	   (plus:SI (match_dup 5)
+		    (const_int -1)))
+      (clobber (reg:CC CC_REGNO))])]
+  "{
+     ubicom32_split_slt (operands);
+   }"
   [(set_attr "length" "20")])
 
 ; Pattern used to implement the core of the sge and sle emulations.
 ;
-(define_insn "sge_asr4_lsr4_sub4_addc"
-  [(set (match_operand:SI 0 "nonimmediate_operand"		  "=&rm")
-	(ge:SI (match_operand:SI 1 "ubicom32_arith_operand"	   "rmI")
-	       (match_operand:SI 2 "ubicom32_data_register_operand" "d")))
-   (clobber (match_operand:SI 3 "ubicom32_data_register_operand"   "=&d"))
-   (clobber (match_operand:SI 4 "ubicom32_data_register_operand"   "=&d"))
+(define_insn_and_split "sge_1"
+  [(set (match_operand:SI 0 "nonimmediate_operand"	     "=&rm")
+	(ge:SI (match_operand:SI 1 "ubicom32_arith_operand"   "rmI")
+	       (match_operand:SI 2 "ubicom32_compare_operand" "rmN")))
    (clobber (reg:CC CC_REGNO))]
   ""
-  "asr.4\\t%3, %1, #31\;lsr.4\\t%4, %2, #31\;sub.4\\t#0, %1, %2\;addc\\t%0, %3, %4"
+  "#"
+  ""
+  [(set (reg:CCWZN CC_REGNO)
+	(compare:CCWZN (match_dup 6)
+		       (match_dup 7)))
+   (parallel
+     [(set (match_dup 0)
+	   (plus:SI
+	     (plus:SI (match_dup 4)
+		      (match_dup 3))
+	     (ltu:SI (reg:CC CC_REGNO)
+		     (const_int 0))))
+      (clobber (reg:CC CC_REGNO))])]
+  "{
+     ubicom32_split_sge (operands);
+   }"
   [(set_attr "length" "16")])
 
 ; Conditional arithmetic.  We can't do a great deal here but we can do
@@ -2532,7 +2670,7 @@
 		 (match_operand:SI 2 "ubicom32_arith_operand" "")))]
   ""
   "{
-     if (ubicom32_emit_mult_sequence (operands))
+     if (ubicom32_expand_mulsi3 (operands))
        DONE;
    }")
 
