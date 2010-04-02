@@ -2041,6 +2041,8 @@ equiv_init_movable_p (rtx x, int regno)
 	      && reg_equiv[REGNO (x)].replace)
 	     || (REG_BASIC_BLOCK (REGNO (x)) < NUM_FIXED_BLOCKS && ! rtx_varies_p (x, 0));
 
+// DJH hack!
+case UNSPEC:
     case UNSPEC_VOLATILE:
       return 0;
 
@@ -2392,19 +2394,24 @@ update_equiv_regs (void)
 		      && ! rtx_equal_p (XEXP (note, 0),
 					reg_equiv[regno].replacement))))
 	    {
+//fprintf(stderr, "regno: %d - no equiv\n", regno);
 	      no_equiv (dest, set, NULL);
 	      continue;
 	    }
+
+//fprintf(stderr, "regno: %d - record equivalence\n", regno);
 	  /* Record this insn as initializing this register.  */
 	  reg_equiv[regno].init_insns
 	    = gen_rtx_INSN_LIST (VOIDmode, insn, reg_equiv[regno].init_insns);
 
 	  /* If this register is known to be equal to a constant, record that
 	     it is always equivalent to the constant.  */
-	  if (DF_REG_DEF_COUNT (regno) == 1
-	      && note && ! rtx_varies_p (XEXP (note, 0), 0))
+//	  if (DF_REG_DEF_COUNT (regno) == 1
+//	      && note && ! rtx_varies_p (XEXP (note, 0), 0))
+if (note && ! rtx_varies_p (XEXP (note, 0), 0))
 	    {
 	      rtx note_value = XEXP (note, 0);
+//fprintf(stderr, "regno: %d - set equivalence\n", regno);
 	      remove_note (insn, note);
 	      set_unique_reg_note (insn, REG_EQUIV, note_value);
 	    }

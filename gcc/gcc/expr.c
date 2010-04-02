@@ -10016,6 +10016,18 @@ try_casesi (tree index_type, tree index_expr, tree minval, tree range,
 #define gen_tablejump(x, y) (0)
 #endif
 
+/* Predict just emitted jump instruction to be taken with probability PROB.  */
+static void
+predict_jump (int prob)
+{
+  rtx insn = get_last_insn ();
+  gcc_assert (JUMP_P (insn));
+  REG_NOTES (insn)
+    = gen_rtx_EXPR_LIST (REG_BR_PROB,
+			 GEN_INT (prob),
+			 REG_NOTES (insn));
+}
+
 /* Subroutine of the next function.
 
    INDEX is the value being switched on, with the lowest value
@@ -10045,8 +10057,16 @@ do_tablejump (rtx index, enum machine_mode mode, rtx range, rtx table_label,
      the maximum value of the range.  */
 
   if (default_label)
-    emit_cmp_and_jump_insns (index, range, GTU, NULL_RTX, mode, 1,
-			     default_label);
+    {
+      emit_cmp_and_jump_insns (index, range, GTU, NULL_RTX, mode, 1,
+			       default_label);
+
+      /* DJH - for some reason default branches end up predicted taken
+         when that really doesn't seem very likely (why write a switch
+	 statement for which you don't expect to execute one of the
+	 case clauses?  */
+      predict_jump (REG_BR_PROB_BASE * 10 / 100);
+    }
 
   /* If index is in range, it must fit in Pmode.
      Convert to Pmode so we can index with it.  */

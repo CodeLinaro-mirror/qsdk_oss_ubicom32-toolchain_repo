@@ -2617,10 +2617,6 @@ struct ubicom32_reg ubicom32v3_ver5_regs[] = {
   { "d_range4_user_en", 123, 4, &builtin_type_uint32, 0x2f0, REG_HIDESOME},
   { "d_range5_user_en", 124, 4, &builtin_type_uint32, 0x2f4, REG_HIDESOME},
 
-  /* fp registers. */
-  { "mt_fp_flush", 125, 4, &builtin_type_uint32, 0x16c, REG_HIDESOME|REG_WRONLY },
-  { "mt_fp_blocked", 126, 4, &builtin_type_uint32, 0x174, REG_HIDESOME},
-  { "mt_fp_blocked_set", 127, 4, &builtin_type_uint32, 0x178, REG_HIDESOME|REG_WRONLY },
 };
 
 /* Number of registers.  */
@@ -3429,7 +3425,7 @@ struct ubicom32_machine machines[] = {
   { ubicom32_uclinux_regs, NUM_UBICOM32_UCLINUX_REGS, NULL, {NULL, {0, 0}},
     ubicom32_uclinux_arch_init, ubicom32_posix_frame_chain_valid,
     UBICOM32_UCLINUX_PC_REGNUM, UBICOM32V3_SP_REGNUM }, /* ubicom32 uclinux entry */
-  { ubicom32v3_ver5_regs, NUM_UBICOM32V3_VER5_REGS, NULL, {NULL, {0, 0}}, ubicom32v3_ver5_arch_init, ubicom32v5_frame_chain_valid, UBICOM32V5_PC_REGNUM, UBICOM32V3_SP_REGNUM} /* ubicom32 jupiter entry */
+  { ubicom32v3_ver5_regs, NUM_UBICOM32V3_VER5_REGS, NULL, {NULL, {0, 0}}, ubicom32v3_ver5_arch_init, ubicom32v3_frame_chain_valid, UBICOM32V5_PC_REGNUM, UBICOM32V3_SP_REGNUM} /* ubicom32 jupiter entry */
 };
 
 
