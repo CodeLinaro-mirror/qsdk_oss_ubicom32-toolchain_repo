@@ -1879,7 +1879,7 @@ ubicom32_split_sge (rtx *operands)
       rtx lshrsi3;
 
       operands[4] = gen_reg_rtx (SImode);
-      lshrsi3 = gen_lshrsi3 (operands[4], operands[2], GEN_INT (31));
+      lshrsi3 = gen_lshrsi3 (operands[4], operands[7], GEN_INT (31));
       emit_insn (lshrsi3);
     }
 }
