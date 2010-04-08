@@ -51,6 +51,9 @@ extern int ubicom32_v3;
 /* Nonzero if this chip supports the Ubicom32 v4 ISA.  */
 extern int ubicom32_v4;
 
+/* Nonzero if this chip supports the Ubicom32 v5 ISA.  */
+extern int ubicom32_v5;
+
 /* This macro is a C statement to print on `stderr' a string describing the
    particular machine description choice.  Every machine description should
    define `TARGET_VERSION'. */

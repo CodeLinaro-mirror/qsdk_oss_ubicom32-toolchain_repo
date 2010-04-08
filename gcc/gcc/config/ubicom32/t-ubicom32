@@ -26,11 +26,9 @@ fp-bit.c: $(srcdir)/config/fp-bit.c
 dp-bit.c: $(srcdir)/config/fp-bit.c
 	cat $(srcdir)/config/fp-bit.c > dp-bit.c
 
-# Commented out to speed up compiler development!
+# We have rather a lot of multilib permutations.  We only build for the v3 ISA
+# and upwards these days.
 #
-# MULTILIB_OPTIONS = march=ubicom32v1/march=ubicom32v2/march=ubicom32v3/march=ubicom32v4
-# MULTILIB_DIRNAMES = ubicom32v1 ubicom32v2 ubicom32v3 ubicom32v4
-
 MULTILIB_OPTIONS = march=ubicom32v3/march=ubicom32v4/march=ubicom32v5
 MULTILIB_OPTIONS += mfdpic
 MULTILIB_OPTIONS += mno-ipos-abi/mipos-abi

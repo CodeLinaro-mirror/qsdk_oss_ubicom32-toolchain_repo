@@ -87,6 +87,9 @@ int ubicom32_v3 = 1;
 /* Nonzero if this chip supports the Ubicom32 v4 ISA.  */
 int ubicom32_v4 = 1;
 
+/* Nonzero if this chip supports the Ubicom32 v5 ISA.  */
+int ubicom32_v5 = 0;
+
 /* Scheduling rate in terms of expected concurrent threads.  */
 int ubicom32_sched_rate = 0;
 
@@ -232,21 +235,31 @@ ubicom32_override_options (void)
          tables.  */
       ubicom32_v3 = 0;
       ubicom32_v4 = 0;
+      ubicom32_v5 = 0;
     }
   else if (strcmp (ubicom32_arch_name, "ubicom32v2") == 0)
     {
       ubicom32_v3 = 0;
       ubicom32_v4 = 0;
+      ubicom32_v5 = 0;
     }
   else if (strcmp (ubicom32_arch_name, "ubicom32v3") == 0)
     {
       ubicom32_v3 = 1;
       ubicom32_v4 = 0;
+      ubicom32_v5 = 0;
     }
   else if (strcmp (ubicom32_arch_name, "ubicom32v4") == 0)
     {
       ubicom32_v3 = 1;
       ubicom32_v4 = 1;
+      ubicom32_v5 = 0;
+    }
+  else if (strcmp (ubicom32_arch_name, "ubicom32v5") == 0)
+    {
+      ubicom32_v3 = 1;
+      ubicom32_v4 = 1;
+      ubicom32_v5 = 1;
     }
 
   if (strcmp (ubicom32_sched_rate_name, "1") == 0)
