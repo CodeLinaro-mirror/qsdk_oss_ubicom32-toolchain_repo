@@ -2233,7 +2233,12 @@ rest_of_handle_reorder_blocks (void)
 	 minimize the combined size of all the jumps.  This would more or less
 	 automatically remove extra jumps, but would also try to use more short
 	 jumps instead of long jumps.  */
-      && optimize_function_for_speed_p (cfun))
+// DJH - the comment above and the idea are quite nice in that optimizing for
+// size probably does want to make things as small as possible, but this
+// conditional stops us from enabling basic-block reordering even if we really
+// want it.  For the Ubicom32 ISA BB reordering is a huge win and so we'll
+// happily take the < 1% loss in size for the > 2% win in performance.
+      /* && optimize_function_for_speed_p (cfun) */)
     {
       reorder_basic_blocks ();
       cleanup_cfg (CLEANUP_EXPENSIVE);
