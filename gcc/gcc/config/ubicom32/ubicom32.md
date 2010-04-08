@@ -1696,8 +1696,8 @@
   "#"
   ""
   [(parallel
-     [(set (reg:CCWZN CC_REGNO)
-	   (compare:CCWZN
+     [(set (reg:CCW CC_REGNO)
+	   (compare:CCW
 	     (minus:SI (const_int 0)
 		       (match_dup 1))
 	     (const_int 0)))
@@ -1759,9 +1759,9 @@
   ""
   "#"
   ""
-  [(set (reg:CCWZN CC_REGNO)
-	(compare:CCWZN (match_dup 6)
-		       (match_dup 7)))
+  [(set (reg:CCW CC_REGNO)
+	(compare:CCW (match_dup 6)
+		     (match_dup 7)))
    (parallel
      [(set (match_dup 3)
 	   (minus:SI
@@ -1789,9 +1789,9 @@
   ""
   "#"
   ""
-  [(set (reg:CCWZN CC_REGNO)
-	(compare:CCWZN (match_dup 6)
-		       (match_dup 7)))
+  [(set (reg:CCW CC_REGNO)
+	(compare:CCW (match_dup 6)
+		     (match_dup 7)))
    (parallel
      [(set (match_dup 0)
 	   (minus:SI
@@ -1815,9 +1815,9 @@
   ""
   "#"
   ""
-  [(set (reg:CCWZN CC_REGNO)
-	(compare:CCWZN (match_dup 6)
-		       (match_dup 7)))
+  [(set (reg:CCW CC_REGNO)
+	(compare:CCW (match_dup 6)
+		     (match_dup 7)))
    (set (match_dup 3)
 	(const_int 0))
    (parallel
@@ -1843,9 +1843,9 @@
   ""
   "#"
   ""
-  [(set (reg:CCWZN CC_REGNO)
-	(compare:CCWZN (match_dup 6)
-		       (match_dup 7)))
+  [(set (reg:CCW CC_REGNO)
+	(compare:CCW (match_dup 6)
+		     (match_dup 7)))
    (parallel
      [(set (match_dup 5)
 	   (plus:SI
@@ -1878,9 +1878,9 @@
   ""
   "#"
   ""
-  [(set (reg:CCWZN CC_REGNO)
-	(compare:CCWZN (match_dup 6)
-		       (match_dup 7)))
+  [(set (reg:CCW CC_REGNO)
+	(compare:CCW (match_dup 6)
+		     (match_dup 7)))
    (parallel
      [(set (match_dup 5)
 	   (plus:SI
@@ -1909,9 +1909,9 @@
   ""
   "#"
   ""
-  [(set (reg:CCWZN CC_REGNO)
-	(compare:CCWZN (match_dup 6)
-		       (match_dup 7)))
+  [(set (reg:CCW CC_REGNO)
+	(compare:CCW (match_dup 6)
+		     (match_dup 7)))
    (parallel
      [(set (match_dup 0)
 	   (plus:SI
@@ -2395,7 +2395,7 @@
    }"
   [(set_attr "length" "8")])
 
-(define_insn_and_split "adddi3_ccwz"
+(define_insn_and_split "adddi3_ccwzn"
   [(set (reg CC_REGNO)
 	(compare
 	  (plus:DI (match_operand:DI 1 "nonimmediate_operand"    "%d,rm, 0,  0,  d,rm")
@@ -2441,7 +2441,7 @@
    }"
   [(set_attr "length" "8")])
 
-(define_insn "adddi3_ccwz_null"
+(define_insn "adddi3_ccwzn_null"
   [(set (reg CC_REGNO)
 	(compare
 	  (neg:DI (match_operand:DI 0 "nonimmediate_operand" "%d,rm"))
@@ -2516,7 +2516,7 @@
   ""
   "sub.4\\t%0, %1, %2")
 
-(define_insn "subsi3_ccwzn"
+(define_insn "subsi3_ccw"
   [(set (reg CC_REGNO)
 	(compare
 	  (minus:SI (match_operand:SI 1 "ubicom32_arith_operand"       "rmI")
@@ -2525,7 +2525,7 @@
    (set (match_operand:SI 0 "nonimmediate_operand"		       "=rm")
 	(minus:SI (match_dup 1)
 		  (match_dup 2)))]
-  "ubicom32_match_cc_mode(insn, CCWZNmode)"
+  "ubicom32_match_cc_mode(insn, CCWmode)"
   "sub.4\\t%0, %1, %2")
 
 (define_insn "subsi3_subc"
@@ -2539,7 +2539,7 @@
   ""
   "subc\\t%0, %1, %2")
 
-(define_insn "subsi3_subc_ccwzn"
+(define_insn "subsi3_subc_ccw"
   [(set (reg CC_REGNO)
 	(compare
 	  (minus:SI
@@ -2554,7 +2554,7 @@
 		    (match_dup 2))
 	  (gtu:SI (reg:CC CC_REGNO)
 		  (const_int 0))))]
-  "ubicom32_match_cc_mode(insn, CCWZNmode)"
+  "ubicom32_match_cc_mode(insn, CCWmode)"
   "subc\\t%0, %1, %2")
 
 ; We construct a 64-bit add from 32-bit operations.  Note that we use the
