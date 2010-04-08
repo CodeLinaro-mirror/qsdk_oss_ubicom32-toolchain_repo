@@ -1067,14 +1067,21 @@ typedef struct ubicom32_args
    same word of the structure, but to different bytes.  */
 #define SLOW_BYTE_ACCESS 0
 
-/* The number of scalar move insns which should be generated instead of a
-   string move insn or a library call.  Increasing the value will always make
-   code faster, but eventually incurs high cost in increased code size.
+/* These 2 ratios determine how many move instructions can be used before
+   we resort to calling library functions.  The idea is to avoid too much
+   code bloat!
+   
+   Conventional wisdom is that when optimizing for speed we might make this
+   higher than optimizing for size but with the Ubicom32 ISA we can do
+   memory-to-memory and constant-to-memory moves very effectively so we
+   go for a reasonably high value in all circumstances.
 
-   If you don't define this, a reasonable default is used.  */
-/* According to expr.c, a value of around 6 should minimize code size.  */
-#define MOVE_RATIO(SPEED) ((SPEED) ? 16 : 6)
-#define CLEAR_RATIO(SPEED) ((SPEED) ? 16 : 6)
+   One thing to bear in mind, especially for things like optimized memcpy()
+   and strcpy() behaviour is that it's not just the cost of the code that
+   we'd call that has to be taken into account, but also the spill costs
+   that are incurred and also the costs of any constant tables.  */
+#define MOVE_RATIO(SPEED) 16
+#define CLEAR_RATIO(SPEED) 16
 
 /* We're much better off calling a constant function address with the
    Ubicom32 architecture because we have an opcode for doing so.  Don't
@@ -1082,7 +1089,8 @@ typedef struct ubicom32_args
    into an address register.  */
 #define NO_FUNCTION_CSE
 
-#define SELECT_CC_MODE(OP, X, Y) ubicom32_select_cc_mode (OP, X, Y)
+#define SELECT_CC_MODE(OP, X, Y) \
+  ubicom32_select_cc_mode (OP, X, Y)
 
 #define REVERSIBLE_CC_MODE(MODE) 1
 
