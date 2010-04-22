@@ -618,7 +618,7 @@
 	     (ashift:SI (match_dup 3)
 			(const_int 16))
 	     (zero_extend:SI
-	       (match_dup 3))))
+	       (match_dup 4))))
       (clobber (reg:CC CC_REGNO))])
    (set (match_dup 0)
 	(match_dup 2))]
