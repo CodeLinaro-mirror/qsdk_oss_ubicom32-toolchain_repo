@@ -1614,7 +1614,7 @@ static addrBounds_t ubicom32v3bounds[]={
    {0x800, 0xa00},		/* HRT tables */
    {0x01000000, 0x01001000},	/* On chip peripherals */
    {0x02000000, 0x02010000},	/* IO */
-   {0x3ffc0000, 0x48000000},	/* On chip Memory + DDR*/
+   {0x3ffc0000, 0x50000000},	/* On chip Memory + DDR*/
    {0x60000000, 0x61000000},	/* Flash */
 };
 
