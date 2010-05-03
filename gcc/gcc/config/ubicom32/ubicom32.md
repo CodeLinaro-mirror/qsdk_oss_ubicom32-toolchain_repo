@@ -3843,21 +3843,21 @@
 (define_insn "call_slow"
   [(call (mem:QI (match_operand:SI 0 "ubicom32_call_address_operand" "a,S"))
 	 (match_operand:SI 1 "general_operand"			     "g,g"))
-   (clobber (match_scratch:SI 2					    "=z,z"))]
+   (clobber (reg:SI LINK_REGNO))]
   "(! TARGET_FDPIC && ! TARGET_FASTCALL)"
   "@
-   calli\\t%2, 0(%0)
-   moveai\\t%2, #%%hi(%C0)\;calli\\t%2, %%lo(%C0)(%2)"
+   calli\\ta5, 0(%0)
+   moveai\\ta5, #%%hi(%C0)\;calli\\ta5, %%lo(%C0)(a5)"
   [(set_attr "type" "call,call")])
 
 (define_insn "call_fast"
   [(call (mem:QI (match_operand:SI 0 "ubicom32_call_address_operand" "a,S"))
 	 (match_operand:SI 1 "general_operand"			     "g,g"))
-   (clobber (match_scratch:SI 2					    "=z,z"))]
+   (clobber (reg:SI LINK_REGNO))]
   "(! TARGET_FDPIC && TARGET_FASTCALL)"
   "@
-   calli\\t%2, 0(%0)
-   call\\t%2, %C0"
+   calli\\ta5, 0(%0)
+   call\\ta5, %C0"
   [(set_attr "type" "call,call")])
 
 ; We don't want to expose saves/restores of the FD-PIC register around calls
@@ -3874,8 +3874,8 @@
      [(call (mem:QI (match_operand:SI 0 "ubicom32_call_address_operand" ""))
 	    (match_operand:SI 1 "general_operand" ""))
       (use (match_operand:SI 2 "ubicom32_fdpic_register_operand" ""))
-      (clobber (match_scratch:SI 3 "=z,z"))
-      (clobber (match_scratch:SI 4 "=r,r"))])]
+      (clobber (reg:SI LINK_REGNO))
+      (clobber (match_scratch:SI 3 "=r,r"))])]
   ""
   "#"
   ""
@@ -3885,7 +3885,7 @@
      [(call (mem:QI (match_dup 0))
 	    (match_dup 1))
       (use (match_dup 5))
-      (clobber (match_dup 3))])]
+      (clobber (reg:SI LINK_REGNO))])]
   "{
      operands[5] = gen_reg_rtx (SImode);
    }")
@@ -3894,11 +3894,11 @@
   [(call (mem:QI (match_operand:SI 0 "ubicom32_call_address_operand" "W,S"))
 	 (match_operand:SI 1 "general_operand"			     "g,g"))
    (use (match_operand:SI 2 "ubicom32_fdpic_register_operand"	     "Z,Z"))
-   (clobber (match_scratch:SI 3					    "=z,z"))]
+   (clobber (reg:SI LINK_REGNO))]
   "TARGET_FDPIC"
   "@
-   calli\\t%3, 0(%0)
-   call\\t%3, %C0"
+   calli\\ta5, 0(%0)
+   call\\ta5, %C0"
   [(set_attr "type" "call,call")])
 
 ; Sibling call subroutine with no return value.
@@ -4091,22 +4091,22 @@
   [(set (match_operand 0 "register_operand"				 "=r,r")
 	(call (mem:QI (match_operand:SI 1 "ubicom32_call_address_operand" "a,S"))
 	      (match_operand:SI 2 "general_operand"			  "g,g")))
-   (clobber (match_scratch:SI 3						 "=z,z"))]
+   (clobber (reg:SI LINK_REGNO))]
   "(! TARGET_FDPIC && ! TARGET_FASTCALL)"
   "@
-   calli\\t%3, 0(%1)
-   moveai\\t%3, #%%hi(%C1)\;calli\\t%3, %%lo(%C1)(%3)"
+   calli\\ta5, 0(%1)
+   moveai\\ta5, #%%hi(%C1)\;calli\\ta5, %%lo(%C1)(a5)"
   [(set_attr "type" "call,call")])
 
 (define_insn "call_value_fast"
   [(set (match_operand 0 "register_operand"				 "=r,r")
 	(call (mem:QI (match_operand:SI 1 "ubicom32_call_address_operand" "a,S"))
 	      (match_operand:SI 2 "general_operand"			  "g,g")))
-   (clobber (match_scratch:SI 3						 "=z,z"))]
+   (clobber (reg:SI LINK_REGNO))]
   "(! TARGET_FDPIC && TARGET_FASTCALL)"
   "@
-   calli\\t%3, 0(%1)
-   call\\t%3, %C1"
+   calli\\ta5, 0(%1)
+   call\\ta5, %C1"
   [(set_attr "type" "call,call")])
 
 ; We don't want to expose saves/restores of the FD-PIC register around calls
@@ -4124,8 +4124,8 @@
 	   (call (mem:QI (match_operand:SI 1 "ubicom32_call_address_operand" ""))
 		 (match_operand:SI 2 "general_operand" "")))
       (use (match_operand:SI 3 "ubicom32_fdpic_register_operand" ""))
-      (clobber (match_scratch:SI 4 "=z,z"))
-      (clobber (match_scratch:SI 5 "=r,r"))])]
+      (clobber (reg:SI LINK_REGNO))
+      (clobber (match_scratch:SI 4 "=r,r"))])]
   ""
   "#"
   ""
@@ -4136,7 +4136,7 @@
 	   (call (mem:QI (match_dup 1))
 		 (match_dup 2)))
       (use (match_dup 6))
-      (clobber (match_dup 4))])]
+      (clobber (reg:SI LINK_REGNO))])]
   "{
      operands[6] = gen_reg_rtx (SImode);
    }")
@@ -4146,11 +4146,11 @@
 	(call (mem:QI (match_operand:SI 1 "ubicom32_call_address_operand" "W,S"))
 	      (match_operand:SI 2 "general_operand"			  "g,g")))
    (use (match_operand:SI 3 "ubicom32_fdpic_register_operand"		  "Z,Z"))
-   (clobber (match_scratch:SI 4						 "=z,z"))]
+   (clobber (reg:SI LINK_REGNO))]
   "TARGET_FDPIC"
   "@
-   calli\\t%4, 0(%1)
-   call\\t%4, %C1"
+   calli\\ta5, 0(%1)
+   call\\ta5, %C1"
   [(set_attr "type" "call,call")])
 
 ; Sibling call subroutine, returning value in operand 0
