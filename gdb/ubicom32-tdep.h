@@ -29,6 +29,10 @@ enum {
   UBICOM32_INSN_SIZE  = 4
 };
 
+/* Number of argument registers.  */
+#define UBICOM32_FIRST_ARG_REGNUM	UBICOM32_D0_REGNUM
+#define UBICOM32_LAST_ARG_REGNUM	UBICOM32_D9_REGNUM
+
 #define GDB_DMEM(addr)	(addr)
 #define GDB_IMEM(addr)	(addr)
 #define REAL_MEM(addr)	(addr)
