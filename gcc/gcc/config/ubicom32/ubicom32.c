@@ -52,9 +52,11 @@
 #include "langhooks.h"
 #include "optabs.h"
 
+static int ubicom32_reloc_rw_mask (void);
 static tree ubicom32_handle_fndecl_attribute (tree *, tree, tree, int, bool *);
 static void ubicom32_function_prologue (FILE *, HOST_WIDE_INT);
 static void ubicom32_function_epilogue (FILE *, HOST_WIDE_INT);
+static section * ubicom32_function_rodata_section (tree);
 static int ubicom32_address_cost (rtx, bool);
 static bool ubicom32_rtx_costs (rtx, int, int, int *, bool speed);
 static bool ubicom32_fixed_condition_code_regs (unsigned int *,
@@ -102,11 +104,17 @@ const struct attribute_spec ubicom32_attribute_table[] =
   { NULL,    0, 0, false, false, false, NULL }
 };
 
+#undef TARGET_ASM_RELOC_RW_MASK
+#define TARGET_ASM_RELOC_RW_MASK ubicom32_reloc_rw_mask
+
 #undef TARGET_ASM_FUNCTION_PROLOGUE
 #define TARGET_ASM_FUNCTION_PROLOGUE ubicom32_function_prologue
 
 #undef TARGET_ASM_FUNCTION_EPILOGUE
 #define TARGET_ASM_FUNCTION_EPILOGUE ubicom32_function_epilogue
+
+#undef TARGET_ASM_FUNCTION_RODATA_SECTION
+#define TARGET_ASM_FUNCTION_RODATA_SECTION ubicom32_function_rodata_section
 
 #undef TARGET_ATTRIBUTE_TABLE
 #define TARGET_ATTRIBUTE_TABLE ubicom32_attribute_table
@@ -321,6 +329,15 @@ ubicom32_optimization_options (int level ATTRIBUTE_UNUSED,
   /* We have problems where DSE at the RTL level misses partial stores
      to the stack.  For now we disable it to avoid this.  */
   flag_dse = 0;
+}
+
+/* For FD-PIC, relocations to local or global data cannot go in read-only
+   segments.  */
+
+static int
+ubicom32_reloc_rw_mask (void)
+{
+  return TARGET_FDPIC ? 3 : 0;
 }
 
 /* Print operand X using operand code CODE to assembly language output file
@@ -3637,6 +3654,46 @@ static void
 ubicom32_function_epilogue (FILE *file ATTRIBUTE_UNUSED,
 			    HOST_WIDE_INT size ATTRIBUTE_UNUSED)
 {
+}
+
+/* Implement TARGET_ASM_FUNCTION_RODATA_SECTION.
+
+   The complication here is that, with the combination TARGET_ABICALLS
+   && !TARGET_ABSOLUTE_ABICALLS && !TARGET_GPWORD, jump tables will use
+   absolute addresses, and should therefore not be included in the
+   read-only part of a DSO.  Handle such cases by selecting a normal
+   data section instead of a read-only one.  The logic apes that in
+   default_function_rodata_section.  */
+
+static section *
+ubicom32_function_rodata_section (tree decl)
+{
+#if 0
+  /* This was borrowed from the MIPS port - wonder if we can do something
+     more clever for Ubicom32 too?  */
+  if (!TARGET_ABICALLS || TARGET_ABSOLUTE_ABICALLS || TARGET_GPWORD)
+    return default_function_rodata_section (decl);
+#endif
+
+  if (decl && DECL_SECTION_NAME (decl))
+    {
+      const char *name = TREE_STRING_POINTER (DECL_SECTION_NAME (decl));
+      if (DECL_ONE_ONLY (decl) && strncmp (name, ".gnu.linkonce.t.", 16) == 0)
+	{
+	  char *rname = ASTRDUP (name);
+	  rname[14] = 'd';
+	  return get_section (rname, SECTION_LINKONCE | SECTION_WRITE, decl);
+	}
+      else if (flag_function_sections
+	       && flag_data_sections
+	       && strncmp (name, ".text.", 6) == 0)
+	{
+	  char *rname = ASTRDUP (name);
+	  memcpy (rname + 1, "data", 4);
+	  return get_section (rname, SECTION_WRITE, decl);
+	}
+    }
+  return data_section;
 }
 
 /* Return attribute type of insn.  */
