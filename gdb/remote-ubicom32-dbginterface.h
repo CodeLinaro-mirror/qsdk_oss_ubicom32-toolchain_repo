@@ -80,8 +80,8 @@ extern int common_verify_bytes (unsigned int address, char *buffer, unsigned int
 typedef struct ubicom32MainPerThreadRegs {
   int dr[16];		// Data registers
   int ar[8];		// Address registers
-  int mac_hi;
-  int mac_lo;
+  int acc0_hi;
+  int acc0_lo;
   int mac_rc16;
   int source3;
   int inst_cnt;
@@ -137,8 +137,8 @@ extern mercuryMainRegs_t mainRegisters;
 typedef struct ubicom32v3PerThreadRegs {
   int dr[16];		// Data registers
   int ar[8];		// Address registers
-  int mac_hi;
-  int mac_lo;
+  int acc0_hi;
+  int acc0_lo;
   int mac_rc16;
   int source3;
   int inst_cnt;
@@ -306,7 +306,130 @@ typedef struct ubicom32v4Regs {
 
 extern ubicom32v4Regs_t ubicom32v4Registers;
 
+typedef struct ubicom32v5PerThreadRegs {
+  int dr[16];		// Data registers
+  int ar[8];		// Address registers
+  int acc0_hi;
+  int acc0_lo;
+  int mac_rc16;
+  int source3;
+  int inst_cnt;
+  int csr;
+  int rosr;
+  int iread_data;
+  int int_mask0;
+  int int_mask1;
+  int int_mask2;
+  int threadPc;
+  int trap_cause;
+  int acc1_hi;
+  int acc1_lo;
+  int previous_pc;
+  int ucsr;
+}ubicom32v5PerThreadRegs_t;
 
+#define NUM_PER_THREAD_REGS_UBI32V5 sizeof(ubicom32v5PerThreadRegs_t)/sizeof(int)
+
+typedef struct ubicom32v5GlobalRegs {
+  int chip_id;			// 41 Read Only
+  int int_stat0;		// 42 Read Only
+  int int_stat1;		// 43 Read Only
+  int int_stat2;		// 44 Read Only
+  int int_set0;			// 45 Write Only
+  int int_set1;			// 46 Write Only
+  int int_set2;			// 47 Write Only
+  int int_clr0;			// 48 Write Only
+  int int_clr1;			// 49 Write Only
+  int int_clr2;			// 50 Write Only
+  int global_ctrl;		// 51 RW
+  int mt_active;		// 52 Read Only
+  int mt_active_set;		// 53 Write Only
+  int mt_active_clr;		// 54 Write Only
+  int mt_dbg_active;		// 55 Read Only
+  int mt_dbg_active_set;	// 56 Write Only
+  int mt_en;			// 57 RW
+  int mt_hpri;			// 58 RW
+  int mt_hrt;			// 59 RW
+  int mt_break;			// 60 Read Only
+  int mt_break_clr;		// 61 Write Only
+  int mt_single_step;		// 62 RW
+  int mt_min_delay_en;		// 63 RW
+  int mt_break_set;		// 64 Write only
+  int dcapt;			// 65 RW
+  int mt_debug_active_clr;	// 66 Write Only
+  int scratchpad0;		// 67 RW
+  int scratchpad1;		// 68 RW
+  int scratchpad2;		// 69 RW
+  int scratchpad3;		// 70 RW
+  int scratchpad4;		// 71 RW
+  int scratchpad5;		// 72 RW
+  int scratchpad6;		// 73 RW
+  int chip_cfg;			// 74 RW
+  int mt_i_blocked;		// 75 RO
+  int mt_d_blocked;		// 76 RO
+  int mt_i_blocked_set;		// 77 WO
+  int mt_d_blocked_set;		// 78 WO
+  int mt_blocked_clr;		// 79 WO
+  int mt_trap_en;		// 80 RW
+  int mt_trap;			// 81 RO
+  int mt_trap_set;		// 82 WO
+  int mt_trap_clr;		// 83 WO
+  int sep;			// 84 WO
+  int i_range0_hi;		// 85 RW
+  int i_range1_hi;		// 86 RW
+  int i_range2_hi;		// 87 RW
+  int i_range3_hi;		// 88 RW
+  int i_range0_lo;		// 89 RW
+  int i_range1_lo;		// 90 RW
+  int i_range2_lo;		// 91 RW
+  int i_range3_lo;		// 92 RW
+  int i_range0_en;		// 93 RW
+  int i_range1_en;		// 94 RW
+  int i_range2_en;		// 95 RW
+  int i_range3_en;		// 96 RW
+  int d_range0_hi;		// 97 RW
+  int d_range1_hi;		// 98 RW
+  int d_range2_hi;		// 99 RW
+  int d_range3_hi;		// 100 RW
+  int d_range4_hi;		// 101 RW
+  int d_range5_hi;		// 102 RW
+  int d_range0_lo;		// 103 RW
+  int d_range1_lo;		// 104 RW
+  int d_range2_lo;		// 105 RW
+  int d_range3_lo;		// 106 RW
+  int d_range4_lo;		// 107 RW
+  int d_range5_lo;		// 108 RW
+  int d_range0_en;		// 109 RW
+  int d_range1_en;		// 110 RW
+  int d_range2_en;		// 111 RW
+  int d_range3_en;		// 112 RW
+  int d_range4_en;		// 113 RW
+  int d_range5_en;		// 114 RW
+  int i_range0_user_en;		// 115 RW
+  int i_range1_user_en; 	// 116 RW
+  int i_range2_user_en; 	// 117 RW
+  int i_range3_user_en; 	// 118 RW
+  int d_range0_user_en; 	// 119 RW
+  int d_range1_user_en; 	// 120 RW
+  int d_range2_user_en; 	// 121 RW
+  int d_range3_user_en; 	// 122 RW
+  int d_range4_user_en; 	// 123 RW
+  int d_range5_user_en; 	// 124 RW
+  int mt_fp_flush;		// 125 W
+  int mt_fp_blocked;		// 126 R
+  int mt_fp_blocked_set;	// 127 W
+} ubicom32v5GlobalRegs_t;
+
+#define NUM_GLOBAL_REGS_UBI32V5 sizeof(ubicom32v5GlobalRegs_t)/sizeof(int)
+
+typedef struct ubicom32v5Regs {
+  ubicom32v5PerThreadRegs_t tRegs[12];
+  ubicom32v5GlobalRegs_t globals;
+  unsigned int globalsRead;
+  unsigned int perThreadRead[12];
+} ubicom32v5Regs_t;
+
+extern ubicom32v5Regs_t ubicom32v5Registers;
 
 extern int gdbMainGetallRegs(unsigned int threadNo, mercuryMainRegs_t *mainRegs);
 extern int gdbMainGetTPacketRegs(int threadNo, mercuryMainRegs_t *mainRegs);

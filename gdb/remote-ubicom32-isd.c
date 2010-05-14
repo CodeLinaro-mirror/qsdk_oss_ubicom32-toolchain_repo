@@ -521,7 +521,7 @@ ubicom32_core_open (char *args, int from_tty)
 	  /*
 	   * 5k core file the the 5k code deal with it.
 	   */
-	  ubicom32v3_core_open(args, from_tty);
+	  //ubicom32v3_core_open(args, from_tty);
 	  return;
 	}
       printf_unfiltered("%s is not a Ubicom core file. Incorrect magic number.\n", args);
