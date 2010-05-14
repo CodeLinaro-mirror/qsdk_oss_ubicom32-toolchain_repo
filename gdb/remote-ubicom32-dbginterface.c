@@ -115,7 +115,7 @@ int ubicom32MainGdbIndexToRegAddrMap []={
   0x30,0x34,0x38,0x3c,
   0x80,0x84,0x88,0x8c,		// Address registers 0 - 7
   0x90,0x94,0x98,0x9c,
-  0xa0,0xa4,0xa8,0xac,		// mac_hi - source3
+  0xa0,0xa4,0xa8,0xac,		// acc0_hi - source3
   0xb0,0xb4,0xb8,0xbc,		// Inst_cnt - Iread_data
   0xc0,0xc4,			// int_mask0 int_mask1
   0xd0,				// Thread PC
@@ -3296,8 +3296,8 @@ createGpacketMP(unsigned char *buffer)
 
   // print out rosr pc
   sprintf((char *)buffer,"%08x%08x%08x%08x%08x%08x%08x%08x%08x%08x%08x",
-	  (int) mainRegisters.tRegs[currentThread].mac_hi,
-	  (int) mainRegisters.tRegs[currentThread].mac_lo,
+	  (int) mainRegisters.tRegs[currentThread].acc0_hi,
+	  (int) mainRegisters.tRegs[currentThread].acc0_lo,
 	  (int) mainRegisters.tRegs[currentThread].mac_rc16,
 	  (int) mainRegisters.tRegs[currentThread].source3,
 	  (int) mainRegisters.tRegs[currentThread].inst_cnt,
