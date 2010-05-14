@@ -2358,12 +2358,14 @@
 
 ; We construct a 64-bit add from 32-bit operations.  Note that we use the
 ; & constraint to prevent overlapping registers being allocated.  We do
-; allow identical registers though as that won't break anything.
+; allow identical registers though as that won't break anything.  We also have
+; to take care to only allow one memory operand unless it's the same operand
+; for both the destination and a source as we can't detect overlaps!
 ;
 (define_insn_and_split "adddi3_add4addc"
-  [(set (match_operand:DI 0 "nonimmediate_operand"	      "=&r,&r,rm,  d,  m, m")
-	(plus:DI (match_operand:DI 1 "nonimmediate_operand"    "%d,rm, 0,  0,  d,rm")
-		 (match_operand:DI 2 "ubicom32_arith_operand" "rmI, d, d,rmI,rmI, d")))
+  [(set (match_operand:DI 0 "nonimmediate_operand"	      "=&r,&r,rm,  d, m,m")
+	(plus:DI (match_operand:DI 1 "nonimmediate_operand"    "%d,rm, 0,  0, d,r")
+		 (match_operand:DI 2 "ubicom32_arith_operand" "rmI, d, d,rmI,rI,d")))
    (clobber (reg:CC CC_REGNO))]
   ""
   "#"
@@ -2398,10 +2400,10 @@
 (define_insn_and_split "adddi3_ccwzn"
   [(set (reg CC_REGNO)
 	(compare
-	  (plus:DI (match_operand:DI 1 "nonimmediate_operand"    "%d,rm, 0,  0,  d,rm")
-		   (match_operand:DI 2 "ubicom32_arith_operand" "rmI, d, d,rmI,rmI, d"))
+	  (plus:DI (match_operand:DI 1 "nonimmediate_operand"    "%d,rm, 0,  0, d,r")
+		   (match_operand:DI 2 "ubicom32_arith_operand" "rmI, d, d,rmI,rI,d"))
 	  (const_int 0)))
-   (set (match_operand:DI 0 "nonimmediate_operand"		"=&r,&r,rm,  d,  m, m")
+   (set (match_operand:DI 0 "nonimmediate_operand"		"=&r,&r,rm,  d, m,m")
 	(plus:DI (match_dup 1)
 		 (match_dup 2)))]
   "ubicom32_match_cc_mode(insn, CCWZNmode)"
@@ -2559,12 +2561,14 @@
 
 ; We construct a 64-bit add from 32-bit operations.  Note that we use the
 ; & constraint to prevent overlapping registers being allocated.  We do
-; allow identical registers though as that won't break anything.
+; allow identical registers though as that won't break anything.  We also have
+; to take care to only allow one memory operand unless it's the same operand
+; for both the destination and a source as we can't detect overlaps!
 ;
 (define_insn "subdi3"
-  [(set (match_operand:DI 0 "nonimmediate_operand"		     "=&r,r,  d,  m")
-	(minus:DI (match_operand:DI 1 "ubicom32_arith_operand"	     "rmI,0,rmI,rmI")
-		  (match_operand:DI 2 "ubicom32_data_register_operand" "d,d,  0,  d")))
+  [(set (match_operand:DI 0 "nonimmediate_operand"		     "=&r,rm,  d, m")
+	(minus:DI (match_operand:DI 1 "ubicom32_arith_operand"	     "rmI, 0,rmI,rI")
+		  (match_operand:DI 2 "ubicom32_data_register_operand" "d, d,  0, d")))
    (clobber (reg:CC CC_REGNO))]
   ""
   "*
@@ -2583,10 +2587,10 @@
 (define_insn "subdi3_ccwz"
   [(set (reg CC_REGNO)
 	(compare
-	  (minus:DI (match_operand:DI 1 "ubicom32_arith_operand"       "rmI,rmI")
-		    (match_operand:DI 2 "ubicom32_data_register_operand" "d,  d"))
+	  (minus:DI (match_operand:DI 1 "ubicom32_arith_operand"       "rmI, 0,rmI,rI")
+		    (match_operand:DI 2 "ubicom32_data_register_operand" "d, d,  0, d"))
 	  (const_int 0)))
-   (set (match_operand:DI 0 "nonimmediate_operand"		       "=&r,  m")
+   (set (match_operand:DI 0 "nonimmediate_operand"		       "=&r,rm,  d, m")
 	(minus:DI (match_dup 1)
 		  (match_dup 2)))]
   "ubicom32_match_cc_mode(insn, CCWZNmode)"
@@ -3153,10 +3157,16 @@
        operands[2] = copy_to_mode_reg (DImode, operands[2]);
    }")
 
+; We construct a 64-bit add from 32-bit operations.  Note that we use the
+; & constraint to prevent overlapping registers being allocated.  We do
+; allow identical registers though as that won't break anything.  We also have
+; to take care to only allow one memory operand unless it's the same operand
+; for both the destination and a source as we can't detect overlaps!
+;
 (define_insn_and_split "anddi3_and4"
-  [(set (match_operand:DI 0 "nonimmediate_operand"	     "=&r,&r,rm,  d,  m, m")
-	(and:DI (match_operand:DI 1 "nonimmediate_operand"    "%d,rm, 0,  0,  d,rm")
-		(match_operand:DI 2 "ubicom32_arith_operand" "rmI, d, d,rmI,rmI, d")))
+  [(set (match_operand:DI 0 "nonimmediate_operand"	     "=&r,&r,rm,  d, m,m")
+	(and:DI (match_operand:DI 1 "nonimmediate_operand"    "%d,rm, 0,  0, d,r")
+		(match_operand:DI 2 "ubicom32_arith_operand" "rmI, d, d,rmI,rI,d")))
    (clobber (reg:CC CC_REGNO))]
   ""
   "#"
@@ -3327,10 +3337,16 @@
        operands[2] = copy_to_mode_reg (DImode, operands[2]);
    }")
 
+; We construct a 64-bit add from 32-bit operations.  Note that we use the
+; & constraint to prevent overlapping registers being allocated.  We do
+; allow identical registers though as that won't break anything.  We also have
+; to take care to only allow one memory operand unless it's the same operand
+; for both the destination and a source as we can't detect overlaps!
+;
 (define_insn_and_split "iordi3_or4"
-  [(set (match_operand:DI 0 "nonimmediate_operand"	     "=&r,&r,rm,  d,  m, m")
-	(ior:DI (match_operand:DI 1 "nonimmediate_operand"    "%d,rm, 0,  0,  d,rm")
-		(match_operand:DI 2 "ubicom32_arith_operand" "rmI, d, d,rmI,rmI, d")))
+  [(set (match_operand:DI 0 "nonimmediate_operand"	     "=&r,&r,rm,  d, m,m")
+	(ior:DI (match_operand:DI 1 "nonimmediate_operand"    "%d,rm, 0,  0, d,r")
+		(match_operand:DI 2 "ubicom32_arith_operand" "rmI, d, d,rmI,rI,d")))
    (clobber (reg:CC CC_REGNO))]
   ""
   "#"
@@ -3597,10 +3613,16 @@
        operands[2] = copy_to_mode_reg (DImode, operands[2]);
    }")
 
+; We construct a 64-bit add from 32-bit operations.  Note that we use the
+; & constraint to prevent overlapping registers being allocated.  We do
+; allow identical registers though as that won't break anything.  We also have
+; to take care to only allow one memory operand unless it's the same operand
+; for both the destination and a source as we can't detect overlaps!
+;
 (define_insn_and_split "xordi3_xor4"
-  [(set (match_operand:DI 0 "nonimmediate_operand"	     "=&r,&r,rm,  d,  m, m")
-	(xor:DI (match_operand:DI 1 "nonimmediate_operand"    "%d,rm, 0,  0,  d,rm")
-		(match_operand:DI 2 "ubicom32_arith_operand" "rmI, d, d,rmI,rmI, d")))
+  [(set (match_operand:DI 0 "nonimmediate_operand"	     "=&r,&r,rm,  d, m,m")
+	(xor:DI (match_operand:DI 1 "nonimmediate_operand"    "%d,rm, 0,  0, d,r")
+		(match_operand:DI 2 "ubicom32_arith_operand" "rmI, d, d,rmI,rI,d")))
    (clobber (reg:CC CC_REGNO))]
   ""
   "#"
