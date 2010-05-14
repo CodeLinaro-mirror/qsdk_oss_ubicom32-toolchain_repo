@@ -309,29 +309,6 @@ ubicom32v3_open (char *args, int from_tty)
    */
   ret = turnOffconsole();
 
-  /* Attach to target.  */
-  ret = ubicom32v3isp_attach ();
-  if(ret)
-    {
-      (void)ubicom32v3isp_close();
-      remote_ubicom32v3_state = UBICOM32V3_DETACHED;
-      switch(ret)
-	{
-	case -1:
-	  error("Error in reply packets from dongle\n");
-	  break;
-	case -2:
-	  error("Found Ubicom32 processor and not Ubicom32v3 processor\n");
-	  break;
-	case -3:
-	  error("Unable to establish ISD connection\n");
-	  break;
-	default:
-	  error("Unable to connect to target\n");
-	  break;
-	}
-    }
-
   switch (chipID)
     {
     case 0x20000:
@@ -413,6 +390,29 @@ ubicom32v3_open (char *args, int from_tty)
       break;
     default:
       error("No support for Processor with chip ID 0x%x in this version of the debugger.", chipID);
+    }
+
+  /* Attach to target.  */
+  ret = ubicom32v3isp_attach ();
+  if(ret)
+    {
+      (void)ubicom32v3isp_close();
+      remote_ubicom32v3_state = UBICOM32V3_DETACHED;
+      switch(ret)
+	{
+	case -1:
+	  error("Error in reply packets from dongle\n");
+	  break;
+	case -2:
+	  error("Found Ubicom32 processor and not Ubicom32v3 processor\n");
+	  break;
+	case -3:
+	  error("Unable to establish ISD connection\n");
+	  break;
+	default:
+	  error("Unable to connect to target\n");
+	  break;
+	}
     }
 
   if (current_gdbarch == NULL)
