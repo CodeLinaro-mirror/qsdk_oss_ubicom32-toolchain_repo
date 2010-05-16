@@ -1462,13 +1462,6 @@ ubicom32v3_xfer_memory (CORE_ADDR mem_addr, gdb_byte *buffer, int mem_len,
 
   for(res =0; res< numBoundsEntries; res++)
     {
-      if(should_write && (bounds[res].type == UBICOM32_FLASH_SECTION))
-	{
-	  /* flash write attempt and that is a no no */
-	  printf("Flash write is not allowed.\n");
-	  return 0;
-	}
-
       // test the very lowest address
       if(targ_addr < bounds[res].lower)
 	{
@@ -1479,6 +1472,13 @@ ubicom32v3_xfer_memory (CORE_ADDR mem_addr, gdb_byte *buffer, int mem_len,
       // test if this is a valid address
       if(targ_addr < bounds[res].upper)
 	{
+	  if(should_write && (bounds[res].type == UBICOM32_FLASH_SECTION))
+	    {
+	      /* flash write attempt and that is a no no */
+	      printf("Flash write is not allowed.\n");
+	      return 0;
+	    }
+
 	  // Valid range. Do an upper bound check and adjust length if needed
 	  if(targ_len+targ_addr > bounds[res].upper)
 	    targ_len = bounds[res].upper - targ_addr;

@@ -655,16 +655,16 @@ struct ubicom32_cpu ubicom32_cpus[] = {
   {(void *)&ubicom32v3Registers, sizeof(ubicom32v3Registers), 10, NUM_PER_THREAD_REGS_UBI32V3, NUM_GLOBAL_REGS_UBI32V3, 0x123455aa, NULL,
    ubicom32v3gdbGetallRegs, ubicom32v3gdbGetTPacketRegs, NULL, NULL, ubicom32v3writeRegisters, NULL, NULL, ubicom32v3CreateNoteRegs, NULL, 0, 0x0100060c,
    0x800, 0xa00, 0x60000000, 0x61000000, 0x3ffc0000, 0x40000000, 0x40000000, 0x50000000, (void *)ubicom32v3_regs_info,
-   0x01000300, 0x01000600, 0x01000500, 0x01000100, 0x1000000, ubicom32v3setupDebuggerThread, ubicom32v3restoreDebuggerThread},
+   0x01000300, 0x01000600, 0x01000500, 0x01000100, 0x01000000, 0x01000000, ubicom32v3setupDebuggerThread, ubicom32v3restoreDebuggerThread},
   {(void *)&ubicom32v4Registers, sizeof(ubicom32v4Registers), 12, NUM_PER_THREAD_REGS_UBI32V3, NUM_GLOBAL_REGS_UBI32V4, 0x123455ab, NULL,
    ubicom32v4gdbGetallRegs, ubicom32v4gdbGetTPacketRegs, NULL, NULL, ubicom32v4writeRegisters, NULL, NULL, ubicom32v4CreateNoteRegs, NULL, 0, 0x0100060c,
    0x800, 0xa00, 0x60000000, 0x61000000, 0x3ffc0000, 0x40000000, 0x40000000, 0x50000000, (void *)ubicom32v4_regs_info,
-   0x01000300, 0x01000600, 0x01000500, 0x01000100, 0x1000000, ubicom32v3setupDebuggerThread, ubicom32v3restoreDebuggerThread},
+   0x01000300, 0x01000600, 0x01000500, 0x01000100, 0x01000000, 0x01000000, ubicom32v3setupDebuggerThread, ubicom32v3restoreDebuggerThread},
   {(void *)&ubicom32v5Registers, sizeof(ubicom32v5Registers), 12, NUM_PER_THREAD_REGS_UBI32V5, NUM_GLOBAL_REGS_UBI32V5, 0x123455ab, NULL,
    ubicom32v5gdbGetallRegs, ubicom32v5gdbGetTPacketRegs, NULL, NULL, ubicom32v5writeRegisters, NULL, NULL, ubicom32v5CreateNoteRegs, NULL, 0, 0xb900060c,
    0xb8000800, 0xb8000b00, 0xb0000000, 0xb1000000, 0xbffc0000, 0xc0000000, 0xc0000000, 0xe0000000, (void *)ubicom32v5_regs_info,
-   0xb9000300, 0xb9000600, 0xb9000500, 0xb9000100, 0xb9000000, ubicom32v5setupDebuggerThread, ubicom32v5restoreDebuggerThread},
-  { NULL, 0, 0, 0, 0, 0, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, NULL, 0, 0, 0, 0, 0, NULL, NULL}
+   0xb9000300, 0xb9000600, 0xb9000500, 0xb9000100, 0xb9000000, 0xb9000000, ubicom32v5setupDebuggerThread, ubicom32v5restoreDebuggerThread},
+  { NULL, 0, 0, 0, 0, 0, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, NULL, 0, 0, 0, 0, 0, 0, NULL, NULL}
 };
 
 struct ubicom32_cpu *current_cpu = ubicom32_cpus;
@@ -2788,7 +2788,7 @@ int
 ubicom32v3StopWatchdog(void)
 {
   int watchdog_cfg;
-  int ret = ubicom32v3readMemory(0x01000110, 1, &watchdog_cfg);
+  int ret = ubicom32v3readMemory((current_cpu->timer_base + 0x10), 1, &watchdog_cfg);
 
   if(watchdog_cfg != STOP_WATCHDOG) {
     /*
@@ -3941,8 +3941,8 @@ ubicom32v3waitForBP(bpReason_t *reason)
       /* Internal reset has happened */
       ret = current_cpu->setupDebuggerThread_fn(thread_number);
 
-      /* We have to retrieve the reset reason  register in the timer block at address 0x01000084. */
-      ret = ubicom32v3readMemory(0x01000084, 1, &reason->status);
+      /* We have to retrieve the reset reason  register in the timer block at address ocp_base + 0x84. */
+      ret = ubicom32v3readMemory((current_cpu->ocp_base + 0x84), 1, &reason->status);
       if(ret)
 	return -1;
 
@@ -4240,8 +4240,8 @@ ubicom32v3waitForBPNoTrap(bpReason_t *reason)
       /* Internal reset has happened */
       ret = current_cpu->setupDebuggerThread_fn(thread_number);
 
-      /* We have to retrieve the reset reason  register in the timer block at address 0x01000084. */
-      ret = ubicom32v3readMemory(0x01000084, 1, (int *)&reason->status);
+      /* We have to retrieve the reset reason  register in the timer block at address ocp_base + 0x84. */
+      ret = ubicom32v3readMemory((current_cpu->ocp_base + 0x84), 1, (int *)&reason->status);
       if(ret)
 	return -1;
 
@@ -5365,6 +5365,12 @@ int ubicom32v3isp_initBackendToBootKernel( unsigned int downloader_len, int *dow
       dongle_error ("Reset error");
       return ret;
     }
+
+  /*
+   * These 2 lines constitute the fix for the dbg_hung problem.
+   */
+  ret = ubicom32v3singleStep(0);
+  ret = current_cpu->setupDebuggerThread_fn(0);
 
   /* Call ubicom32v3isp_bist to run bist. */
   ret = ubicom32v3isp_bist();

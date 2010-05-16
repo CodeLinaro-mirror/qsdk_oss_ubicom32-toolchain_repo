@@ -231,9 +231,9 @@ enum connection_status {
 };
 
 typedef struct addrBounds {
-  int lower;
-  int upper;
-  int type;
+  unsigned int lower;
+  unsigned int upper;
+  unsigned int type;
 } addrBounds_t;
 
 typedef struct FlashBlock_s {
@@ -291,7 +291,7 @@ struct ubicom32_cpu
   unsigned int ocm_start, ocm_end;
   unsigned int ddr_start, ddr_end;
   void *register_info;
-  unsigned int mailbox_base, dcache_control_base, icache_control_base, timer_base;
+  unsigned int mailbox_base, dcache_control_base, icache_control_base, timer_base, ocp_base;
   unsigned int debug_pc;
   int (*setupDebuggerThread_fn)(unsigned int threadNo);
   int (*restoreDebuggerThread_fn)(unsigned int threadNo);
