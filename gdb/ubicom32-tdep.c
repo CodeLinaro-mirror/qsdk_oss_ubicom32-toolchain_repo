@@ -3325,11 +3325,11 @@ ubicom32v3_ver5_arch_init (struct gdbarch_info info, struct gdbarch_list *arches
   set_gdbarch_pc_regnum (gdbarch, UBICOM32V5_PC_REGNUM);
   set_gdbarch_num_regs (gdbarch, NUM_UBICOM32V3_VER5_REGS);
   set_gdbarch_breakpoint_from_pc (gdbarch, ubicom32_breakpoint_from_pc);
-  return gdbarch;
   mt_active_regnum = UBICOM32V5_MT_ACTIVE_REGNUM;
-  mt_pri_regnum = UBICOM32V5_MT_EN_REGNUM;
-  mt_sched_regnum = UBICOM32V5_MT_PRI_REGNUM;
-  mt_en_regnum = UBICOM32V5_MT_SCHED_REGNUM;
+  mt_en_regnum = UBICOM32V5_MT_EN_REGNUM;
+  mt_pri_regnum = UBICOM32V5_MT_PRI_REGNUM;
+  mt_sched_regnum = UBICOM32V5_MT_SCHED_REGNUM;
+  return gdbarch;
 }
 
 static struct gdbarch *
