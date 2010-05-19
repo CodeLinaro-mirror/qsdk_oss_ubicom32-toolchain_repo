@@ -3484,9 +3484,9 @@ ubicom32v3_load (char *file, int from_tty)
 	      /* the start is misaligned */
 	      int endaddr = addr + size;
 
-	      if((endaddr & 0xff) > addr)
+	      if((endaddr & ~0xff) > addr)
 		{
-		  endaddr &= 0xff;
+		  endaddr &= ~0xff;
 		  size = endaddr - addr;
 		}
 	    }
