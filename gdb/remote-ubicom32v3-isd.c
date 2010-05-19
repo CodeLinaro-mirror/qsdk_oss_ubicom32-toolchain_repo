@@ -111,7 +111,7 @@ static addrBounds_t ubicom32v5bounds[]={
   {0xb0000000, 0xb1000000, UBICOM32_FLASH_SECTION},	/* Flash */
   {0xb8000800, 0xb8000b00, UBICOM32_OTHER_SECTION},	/* HRT + NRT tables */
   {0xb9000000, 0xb9001000, UBICOM32_OTHER_SECTION},	/* On chip peripherals */
-  {0xba000000, 0xba010000, UBICOM32_OTHER_SECTION},	/* IO */
+  {0xba000000, 0xba060000, UBICOM32_OTHER_SECTION},	/* IO */
   {0xbffc0000, 0xc0000000, UBICOM32_OCM_SECTION},	/* On chip Memory*/
   {0xc0000000, 0xe0000000, UBICOM32_DDR_SECTION},	/* DDR*/
 };
