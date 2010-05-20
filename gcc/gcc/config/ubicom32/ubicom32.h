@@ -125,11 +125,6 @@ extern enum ubicom32_processor_type ubicom32_arch;
    in bits.  */
 #define BIGGEST_ALIGNMENT 32
 
-/* this default to BIGGEST_ALIGNMENT unless defined       */
-/* ART: What's the correct value here? Default is (((unsigned int)1<<28)*8)*/
-#undef MAX_OFILE_ALIGNMENT
-#define MAX_OFILE_ALIGNMENT (128 * 8)
-
 /* Alignment in bits to be given to a structure bit field that follows an empty
    field such as `int : 0;'.  */
 #define EMPTY_FIELD_BOUNDARY 32
