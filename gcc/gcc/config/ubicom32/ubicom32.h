@@ -20,10 +20,6 @@
    along with GCC; see the file COPYING3.  If not see
    <http://www.gnu.org/licenses/>.  */
 
-
-
-/* Run-time target specifications. */
-
 /* Target CPU builtins.  */
 #define TARGET_CPU_CPP_BUILTINS()			\
   do							\
@@ -53,6 +49,19 @@ extern int ubicom32_v4;
 
 /* Nonzero if this chip supports the Ubicom32 v5 ISA.  */
 extern int ubicom32_v5;
+
+/* Which processor to generate code or schedule for. The cpu attribute
+   defines a list that mirrors this list, so changes to ubicom32.md must be
+   made at the same time.  */
+
+enum ubicom32_processor_type
+{
+  UBICOM32_V3,
+  UBICOM32_V4,
+  UBICOM32_V5
+};
+
+extern enum ubicom32_processor_type ubicom32_arch;
 
 /* This macro is a C statement to print on `stderr' a string describing the
    particular machine description choice.  Every machine description should

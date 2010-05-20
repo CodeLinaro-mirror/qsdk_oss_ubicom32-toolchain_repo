@@ -95,6 +95,9 @@ int ubicom32_v5 = 0;
 /* Scheduling rate in terms of expected concurrent threads.  */
 int ubicom32_sched_rate = 0;
 
+/* Which instruction set architecture to use.  */
+enum ubicom32_processor_type ubicom32_arch = UBICOM32_V4;
+
 /* Valid attributes:
    naked - don't generate function prologue/epilogue and `ret' command.  */
 const struct attribute_spec ubicom32_attribute_table[] =
@@ -244,30 +247,35 @@ ubicom32_override_options (void)
       ubicom32_v3 = 0;
       ubicom32_v4 = 0;
       ubicom32_v5 = 0;
+      ubicom32_arch = UBICOM32_V3;
     }
   else if (strcmp (ubicom32_arch_name, "ubicom32v2") == 0)
     {
       ubicom32_v3 = 0;
       ubicom32_v4 = 0;
       ubicom32_v5 = 0;
+      ubicom32_arch = UBICOM32_V3;
     }
   else if (strcmp (ubicom32_arch_name, "ubicom32v3") == 0)
     {
       ubicom32_v3 = 1;
       ubicom32_v4 = 0;
       ubicom32_v5 = 0;
+      ubicom32_arch = UBICOM32_V3;
     }
   else if (strcmp (ubicom32_arch_name, "ubicom32v4") == 0)
     {
       ubicom32_v3 = 1;
       ubicom32_v4 = 1;
       ubicom32_v5 = 0;
+      ubicom32_arch = UBICOM32_V4;
     }
   else if (strcmp (ubicom32_arch_name, "ubicom32v5") == 0)
     {
       ubicom32_v3 = 1;
       ubicom32_v4 = 1;
       ubicom32_v5 = 1;
+      ubicom32_arch = UBICOM32_V5;
     }
 
   if (strcmp (ubicom32_sched_rate_name, "1") == 0)

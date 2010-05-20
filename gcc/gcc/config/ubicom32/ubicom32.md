@@ -38,7 +38,13 @@
 (define_constants
   [(UNSPECV_SET_THREAD_POINTER 0)])
 
-;; Types of instructions (for scheduling purposes).
+; Processor type.  This attribute must exactly match the
+; ubicom32_processor_type enumeration in ubicom32.h.
+
+(define_attr "arch" "ubicom32_v3,ubicom32_v4,ubicom32_v5"
+  (const (symbol_ref "ubicom32_arch")))
+
+; Types of instructions (for scheduling purposes).
 
 (define_attr "type" "mul,lea,call,nop,other"
   (const_string "other"))
@@ -50,42 +56,67 @@
 
 (define_cpu_unit "i_pipeline" "ubicom32");
 
-; Some moves don't generate hazards.
+; Assume most instructions don't have hazard latencies..
 ;
-(define_insn_reservation "ubicom32_other"
-			 0
-			 (eq_attr "type" "other")
-			 "i_pipeline")
+(define_insn_reservation "ubicom32_v3v4_other"
+  0
+  (and (eq_attr "arch" "ubicom32_v3,ubicom32_v4")
+       (eq_attr "type" "other"))
+  "i_pipeline")
+
+(define_insn_reservation "ubicom32_v5_other"
+  0
+  (and (eq_attr "arch" "ubicom32_v5")
+       (eq_attr "type" "other"))
+  "i_pipeline")
 
 ; Some moves don't generate hazards.
 ;
 (define_insn_reservation "ubicom32_lea"
-			 0
-			 (eq_attr "type" "lea")
-			 "i_pipeline")
+  0
+  (eq_attr "type" "lea")
+  "i_pipeline")
 
 ; Returns don't generate hazards.
 ;
 (define_insn_reservation "ubicom32_call"
-			 0
-			 (eq_attr "type" "call")
-			 "i_pipeline")
+  0
+  (eq_attr "type" "call")
+  "i_pipeline")
 
 ; We need 3 cycles between a multiply instruction and any use of the
-; matching accumulator register(s).
+; matching accumulator register(s) for ISA versions 4 and earlier..
 ;
-(define_insn_reservation "ubicom32_mul"
-			 4
-			 (eq_attr "type" "mul")
-			 "i_pipeline")
+(define_insn_reservation "ubicom32_v3v4_mul"
+  4
+  (and (eq_attr "arch" "ubicom32_v3,ubicom32_v4")
+       (eq_attr "type" "mul"))
+  "i_pipeline")
 
-; If we have an address generation dependency then schedule 4 clocks
-; if at all possible.
+; We need 2 cycles between a multiply instruction and any use of the
+; matching accumulator register(s) for the v5 ISA.
+;
+(define_insn_reservation "ubicom32_v5_mul"
+  3
+  (and (eq_attr "arch" "ubicom32_v5")
+       (eq_attr "type" "mul"))
+  "i_pipeline")
+
+; for ISA versions 4 and earlier, if we have an address generation
+; dependency then schedule 4 clocks if at all possible.
 ;
 (define_bypass 5
-	       "ubicom32_other"
-	       "ubicom32_other,ubicom32_lea,ubicom32_mul,ubicom32_call"
-	       "ubicom32_address_dep_p")
+  "ubicom32_v3v4_other"
+  "ubicom32_v3v4_other,ubicom32_lea,ubicom32_v3v4_mul,ubicom32_call"
+  "ubicom32_address_dep_p")
+
+; for ISA version 5, if we have an address generation dependency then
+; schedule 5 clocks if at all possible.
+;
+(define_bypass 6
+  "ubicom32_v5_other"
+  "ubicom32_v5_other,ubicom32_lea,ubicom32_v5_mul,ubicom32_call"
+  "ubicom32_address_dep_p")
 
 (define_attr "length" ""
   (const_int 4))
