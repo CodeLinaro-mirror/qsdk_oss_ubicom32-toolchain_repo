@@ -64,6 +64,7 @@
 volatile int ubicom32v3_cntrl_c_abort;
 int ubicom32v3_current_thread= -1;
 int ubicom32v3currentThread=-1;
+int ubicom32DebuggerAssistantThread = -1;
 unsigned int dcache_status = 0;
 static void ubicom32v3_read_dcache_status(void);
 
@@ -219,28 +220,8 @@ ubicom32v3_set_thread (int th)
 {
   if(th > 0)
     {
-      if(remote_ubicom32v3_state == UBICOM32V3_CORE_STOPPED)
-	{
-	  /*
-	   * Looks like the core is being analyzed. Fake it out.
-	   */
-	  ubicom32v3_current_thread = th;
-	  ubicom32v3currentThread = th -1;
-	  return;
-	}
-
-      /*
-       * Normal live operations.
-       */
-      if(th != ubicom32v3_current_thread)
-	{
-	  if(ubicom32v3_current_thread != -1)
-	    {
-	      /* restore the current debugger thread back to original state */
-	      (void) ubicom32v3restoreDebuggerThread(1);
-	    }
-	  current_cpu->setupDebuggerThread_fn(th -1);
-	}
+      ubicom32v3_current_thread = th;
+      ubicom32v3currentThread = th -1;
     }
 }
 
@@ -1972,16 +1953,6 @@ ubicom32v3_core_dump (char *args, int from_tty)
 
   filename = default_name;
 
-#if 0
-  fp = fopen(filename, "wb+");
-
-  if(fp == NULL)
-    {
-      printf_filtered("ubicom32v3_core_dump: Cannot open %s\n", filename);
-      return;
-    }
-#endif
-
   /* Open the output file.  */
   obfd = bfd_openw (filename, gnutarget);
   if (!obfd)
@@ -3641,11 +3612,6 @@ ubicom32v3_remove_breakpoint (struct bp_target_info *bp_tgt)
 
       /* read out the old contents */
       ret = ubicom32v3_read_bytes (addr, prev_contents, bp_tgt->placed_size);
-
-#if 0
-      /* blow off the lower 11 bits */
-      *iptr &= ~(0x7ff);
-#endif
 
       /* check if we do have a bp instruction at this address */
       for(ret =0; ret< bp_tgt->placed_size-1; ret++)

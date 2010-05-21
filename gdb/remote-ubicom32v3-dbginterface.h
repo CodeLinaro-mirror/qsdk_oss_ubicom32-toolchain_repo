@@ -24,6 +24,7 @@ extern "C" {
 #endif
 extern int ubicom32v3currentThread;
 extern int ubicom32v3_current_thread;
+extern int ubicom32DebuggerAssistantThread;
 extern int ubicom32v3singleStep(unsigned int threadNo);
 extern int ubicom32v3stopProcessor(void);
 extern int ubicom32v3restartProcessor(unsigned int scratch3value);
