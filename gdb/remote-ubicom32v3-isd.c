@@ -967,6 +967,9 @@ ubicom32v3_wait (ptid_t ptid, struct target_waitstatus *status)
 	else if (reason.status & (1 << 12)) {
 	  printf_unfiltered("TRAP cause: Destination memory protection error.\n");
 	}
+	else if (reason.status & (1 << 13)) {
+	  printf_unfiltered("TRAP cause: Privilege violation.\n");
+	}
 	status->kind = TARGET_WAITKIND_STOPPED;
 	status->value.sig = TARGET_SIGNAL_STOP;
 	remote_ubicom32v3_state = UBICOM32V3_TRAP_ERROR;

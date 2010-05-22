@@ -655,16 +655,16 @@ struct ubicom32_cpu ubicom32_cpus[] = {
   {(void *)&ubicom32v3Registers, sizeof(ubicom32v3Registers), 10, NUM_PER_THREAD_REGS_UBI32V3, NUM_GLOBAL_REGS_UBI32V3, 0x123455aa, NULL,
    ubicom32v3gdbGetallRegs, ubicom32v3gdbGetTPacketRegs, NULL, NULL, ubicom32v3writeRegisters, NULL, NULL, ubicom32v3CreateNoteRegs, NULL, 0, 0x0100060c,
    0x800, 0xa00, 0x60000000, 0x61000000, 0x3ffc0000, 0x40000000, 0x40000000, 0x50000000, (void *)ubicom32v3_regs_info,
-   0x01000300, 0x01000600, 0x01000500, 0x01000100, 0x01000000, 0x01000000, ubicom32v3setupDebuggerThread, ubicom32v3restoreDebuggerThread, 34},
+   0x01000300, 0x01000600, 0x01000500, 0x01000100, 0x01000000, 0x01000000, ubicom32v3setupDebuggerThread, ubicom32v3restoreDebuggerThread, 34,35},
   {(void *)&ubicom32v4Registers, sizeof(ubicom32v4Registers), 12, NUM_PER_THREAD_REGS_UBI32V3, NUM_GLOBAL_REGS_UBI32V4, 0x123455ab, NULL,
    ubicom32v4gdbGetallRegs, ubicom32v4gdbGetTPacketRegs, NULL, NULL, ubicom32v4writeRegisters, NULL, NULL, ubicom32v4CreateNoteRegs, NULL, 0, 0x0100060c,
    0x800, 0xa00, 0x60000000, 0x61000000, 0x3ffc0000, 0x40000000, 0x40000000, 0x50000000, (void *)ubicom32v4_regs_info,
-   0x01000300, 0x01000600, 0x01000500, 0x01000100, 0x01000000, 0x01000000, ubicom32v3setupDebuggerThread, ubicom32v3restoreDebuggerThread, 34},
+   0x01000300, 0x01000600, 0x01000500, 0x01000100, 0x01000000, 0x01000000, ubicom32v3setupDebuggerThread, ubicom32v3restoreDebuggerThread, 34, 35},
   {(void *)&ubicom32v5Registers, sizeof(ubicom32v5Registers), 12, NUM_PER_THREAD_REGS_UBI32V5, NUM_GLOBAL_REGS_UBI32V5, 0x123455ab, NULL,
    ubicom32v5gdbGetallRegs, ubicom32v5gdbGetTPacketRegs, NULL, NULL, ubicom32v5writeRegisters, NULL, NULL, ubicom32v5CreateNoteRegs, NULL, 0, 0xb900060c,
    0xb8000800, 0xb8000b00, 0xb0000000, 0xb1000000, 0xbffc0000, 0xc0000000, 0xc0000000, 0xe0000000, (void *)ubicom32v5_regs_info,
-   0xb9000300, 0xb9000600, 0xb9000500, 0xb9000100, 0xb9000000, 0xb9000000, ubicom32v5setupDebuggerThread, ubicom32v5restoreDebuggerThread, 35},
-  { NULL, 0, 0, 0, 0, 0, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, NULL, 0, 0, 0, 0, 0, 0, NULL, NULL, 0}
+   0xb9000300, 0xb9000600, 0xb9000500, 0xb9000100, 0xb9000000, 0xb9000000, ubicom32v5setupDebuggerThread, ubicom32v5restoreDebuggerThread, 35, 36},
+  { NULL, 0, 0, 0, 0, 0, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, NULL, 0, 0, 0, 0, 0, 0, NULL, NULL, 0, 0}
 };
 
 struct ubicom32_cpu *current_cpu = ubicom32_cpus;
@@ -2653,17 +2653,17 @@ ubicom32v3gdbGetTPacketRegs(struct ubicom32_cpu *cpu, int threadNo)
     }
   else
     {
+      /* Set up the csr for register read operation */
+      ret = ubicom32v3SetcsrRead(threadNo);
+      if(ret)
+	return ret;
+
       /* read d0 from hardware. */
       dptr = &mainRegs->tRegs[threadNo].dr[0];
       ret = ubicom32v3readRegisters(threadNo, 0, dptr, 1);
       if(ret)
 	return(ret);
     }
-
-  /* Set up the csr for register read operation */
-  ret = ubicom32v3SetcsrRead(threadNo);
-  if(ret)
-    return ret;
 
   /* read the address a5-a7 register block */
   dptr = &mainRegs->tRegs[threadNo].ar[5];
@@ -2691,16 +2691,16 @@ ubicom32v3gdbGetTPacketRegs(struct ubicom32_cpu *cpu, int threadNo)
     }
   else
     {
+      /* Clear the csr */
+      ret = ubicom32v3Clearcsr(threadNo);
+      if(ret)
+	return (ret);
+
       dptr = &mainRegs->tRegs[threadNo].threadPc;
       ret = ubicom32v3readRegisters(threadNo, 34, dptr, 1);
       if(ret)
 	return ret;
     }
-
-  /* Clear the csr */
-  ret = ubicom32v3Clearcsr(threadNo);
-  if(ret)
-    return (ret);
 
   /* read mt_active */
   dptr = &mainRegs->globals.mt_active;
@@ -2740,11 +2740,6 @@ ubicom32v4gdbGetTPacketRegs(struct ubicom32_cpu *cpu, int threadNo)
   int *dptr;
   unsigned int temp;
 
-  /* Set up the csr for register read operation */
-  ret = ubicom32v3SetcsrRead(threadNo);
-  if(ret)
-    return ret;
-
   /* get d0 register for the given thread */
   if (threadNo == ubicom32DebuggerAssistantThread)
     {
@@ -2753,6 +2748,11 @@ ubicom32v4gdbGetTPacketRegs(struct ubicom32_cpu *cpu, int threadNo)
     }
   else
     {
+      /* Set up the csr for register read operation */
+      ret = ubicom32v3SetcsrRead(threadNo);
+      if(ret)
+	return ret;
+
       /* read d0 from hardware. */
       dptr = &mainRegs->tRegs[threadNo].dr[0];
       ret = ubicom32v3readRegisters(threadNo, 0, dptr, 1);
@@ -2790,12 +2790,12 @@ ubicom32v4gdbGetTPacketRegs(struct ubicom32_cpu *cpu, int threadNo)
       ret = ubicom32v3readRegisters(threadNo, 34, dptr, 1);
       if(ret)
 	return ret;
-    }
 
-  /* Clear the csr */
-  ret = ubicom32v3Clearcsr(threadNo);
-  if(ret)
-    return (ret);
+      /* Clear the csr */
+      ret = ubicom32v3Clearcsr(threadNo);
+      if(ret)
+	return (ret);
+    }
 
   /* read mt_active */
   dptr = &mainRegs->globals.mt_active;
@@ -2844,6 +2844,11 @@ ubicom32v5gdbGetTPacketRegs(struct ubicom32_cpu *cpu, int threadNo)
     }
   else
     {
+      /* Set up the csr for register read operation */
+      ret = ubicom32v3SetcsrRead(threadNo);
+      if(ret)
+	return ret;
+  
       /* read d0 from hardware. */
       dptr = &mainRegs->tRegs[threadNo].dr[0];
       ret = ubicom32v3readRegisters(threadNo, 0, dptr, 1);
@@ -2851,11 +2856,6 @@ ubicom32v5gdbGetTPacketRegs(struct ubicom32_cpu *cpu, int threadNo)
 	return(ret);
     }
 
-  /* Set up the csr for register read operation */
-  ret = ubicom32v3SetcsrRead(threadNo);
-  if(ret)
-    return ret;
-  
   /* read the address a5-a7 register block */
   dptr = &mainRegs->tRegs[threadNo].ar[5];
   ret = ubicom32v5readRegisters(threadNo, 21, dptr, 3);
@@ -2886,12 +2886,12 @@ ubicom32v5gdbGetTPacketRegs(struct ubicom32_cpu *cpu, int threadNo)
       ret = ubicom32v3readRegisters(threadNo, 35, dptr, 1);
       if(ret)
 	return ret;
-    }
 
-  /* Clear the csr */
-  ret = ubicom32v3Clearcsr(threadNo);
-  if(ret)
-    return (ret);
+      /* Clear the csr */
+      ret = ubicom32v3Clearcsr(threadNo);
+      if(ret)
+	return (ret);
+    }
 
   /* read mt_active */
   dptr = &mainRegs->globals.mt_active;
@@ -4390,7 +4390,22 @@ ubicom32v3waitForBP(bpReason_t *reason)
 
 	      /* We got a hit. Bump up the mask anyway */
 	      /* We have to retrieve the trap_cause register for this thread */
-	      ret = ubicom32v3readRegisters(ubicom32v3currentThread, 35, &reason->status, 1);
+	      if (ubicom32v3currentThread != ubicom32DebuggerAssistantThread)
+		{
+		  /* Set up the csr for register read operation */
+		  ret = ubicom32v3SetcsrRead(ubicom32v3currentThread);
+		  if(ret)
+		    return ret;
+
+		  ret = ubicom32v3readRegisters(ubicom32v3currentThread, current_cpu->trap_cause_index, &reason->status, 1);
+
+		  /* Clear the csr */
+		  ret = ubicom32v3Clearcsr(ubicom32v3currentThread);
+		  if(ret)
+		    return (ret);
+		}
+	      else 
+		ret = ubicom32v3readRegisters(ubicom32v3currentThread, current_cpu->trap_cause_index, &reason->status, 1);
 
 	      /* need to clear out the trap bit for this thread */
 	      //ret = write_ibuf((clear_trap_register|thread_mask));

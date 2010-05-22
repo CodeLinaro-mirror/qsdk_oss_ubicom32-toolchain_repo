@@ -296,6 +296,7 @@ struct ubicom32_cpu
   int (*setupDebuggerThread_fn)(unsigned int threadNo);
   int (*restoreDebuggerThread_fn)(unsigned int threadNo);
   unsigned int pc_regindex;
+  unsigned int trap_cause_index;
 };
 
 extern struct ubicom32_cpu *current_cpu;
