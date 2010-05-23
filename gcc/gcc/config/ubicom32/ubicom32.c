@@ -1847,7 +1847,10 @@ ubicom32_split_slt (rtx *operands)
     }
 
   operands[7] = operands[2];
-  if (MEM_P (operands[2]))
+  if (MEM_P (operands[2])
+      || (REG_P (operands[2])
+	  && !ubicom32_data_register_operand (operands[2],
+					      GET_MODE (operands[2]))))
     {
       operands[7] = gen_reg_rtx (SImode);
       emit_move_insn (operands[7], operands[2]);
@@ -1894,7 +1897,10 @@ ubicom32_split_sge (rtx *operands)
     }
 
   operands[7] = operands[2];
-  if (MEM_P (operands[2]))
+  if (MEM_P (operands[2])
+      || (REG_P (operands[2])
+	  && !ubicom32_data_register_operand (operands[2],
+					      GET_MODE (operands[2]))))
     {
       operands[7] = gen_reg_rtx (SImode);
       emit_move_insn (operands[7], operands[2]);
@@ -1930,7 +1936,10 @@ ubicom32_split_sltu (rtx *operands)
   operands[3] = gen_reg_rtx (SImode);
 
   operands[7] = operands[2];
-  if (MEM_P (operands[2]))
+  if (MEM_P (operands[2])
+      || (REG_P (operands[2])
+	  && !ubicom32_data_register_operand (operands[2],
+					      GET_MODE (operands[2]))))
     {
       operands[7] = gen_reg_rtx (SImode);
       emit_move_insn (operands[7], operands[2]);
@@ -1961,7 +1970,10 @@ ubicom32_split_sgeu (rtx *operands)
   operands[3] = gen_reg_rtx (SImode);
 
   operands[7] = operands[2];
-  if (MEM_P (operands[2]))
+  if (MEM_P (operands[2])
+      || (REG_P (operands[2])
+	  && !ubicom32_data_register_operand (operands[2],
+					      GET_MODE (operands[2]))))
     {
       operands[7] = gen_reg_rtx (SImode);
       emit_move_insn (operands[7], operands[2]);
