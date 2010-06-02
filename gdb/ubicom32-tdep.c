@@ -1468,7 +1468,7 @@ ubicom32_frame_this_id (struct frame_info *next_frame,
     }
 
   base = info->entry_sp;
-  if (base == 0)
+  if (base == 0 && (frame_relative_level (next_frame) >= 0))
     return;
 
   id = frame_id_build (base, func);
