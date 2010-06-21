@@ -33,7 +33,8 @@
 (define_constants
   [(UNSPEC_FDPIC_GOT 0)
    (UNSPEC_FDPIC_GOT_FUNCDESC 1)
-   (UNSPEC_FDPIC_DESC 2)])
+   (UNSPEC_FDPIC_DESC 2)
+   (UNSPEC_EXTZV 3)])
 
 (define_constants
   [(UNSPECV_SET_THREAD_POINTER 0)])
@@ -2285,6 +2286,26 @@
   ""
   [(set_attr "type" "lea,lea,lea,lea,lea,other")])
 
+; We can find situations where we have and add that is split early but that
+; after the postreload pass can be remerged!  One such example is in the
+; reference version of the Dalvik VM.
+;
+(define_peephole2
+  [(set (match_operand:SI 0 "ubicom32_data_register_operand" "")
+  	(match_operand 1 "const_int_operand" ""))
+   (set (match_operand:SI 2 "nonimmediate_operand" "")
+	(plus:SI (match_operand:SI 3 "ubicom32_address_register_operand" "")
+		 (match_dup 0)))]
+  "(peep2_reg_dead_p (2, operands[0])
+    && (satisfies_constraint_L (operands[1])
+	|| satisfies_constraint_K (operands[1])
+	|| satisfies_constraint_J (operands[1])
+	|| satisfies_constraint_P (operands[1])))"
+  [(set (match_dup 2)
+	(plus:SI (match_dup 3)
+		 (match_dup 1)))]
+  "")
+
 ; Look for where we can take the split output from addsi3_2 and use a scratch
 ; register instead of D15.  This gives more opportunities for instruction
 ; scheduling.
@@ -3730,6 +3751,67 @@
      operands[5] = gen_highpart (SImode, operands[1]);
    }"
   [(set_attr "length" "8")])
+
+;(define_expand "extzv"
+;  [(set (match_operand:SI 0 "ubicom32_data_register_operand" "")
+;	(zero_extract:SI (match_operand:SI 1 "nonimmediate_operand" "")
+;			 (match_operand 2 "const_int_operand" "")
+;			 (match_operand 3 "const_int_operand" "")))]
+;  ""
+;  "{
+;     rtx t;
+;
+;     /* Don't expand things that can become trivial shifts.  */
+;     if (INTVAL (operands[2]) == 0
+;	 || (INTVAL (operands[2]) + INTVAL (operands[3])) == 32)
+;       FAIL;
+;
+;     if (GET_MODE (operands[1]) != SImode)
+;       FAIL;
+;
+;     t = gen_reg_rtx (SImode);
+;     emit_move_insn (t, GEN_INT (INTVAL (operands[2])
+;				 | (INTVAL (operands[3]) << 8)));
+;
+;     emit_insn (gen_extzv_bfextu_1 (operands[0], operands[1], t));
+;     DONE;
+;   }")
+
+; The combiner can generate zero-extract operations too - they're not ideal for
+; us because we'd prefer to split things in the RTL expander but they're better
+; than nothing.
+;
+;(define_insn_and_split "extzv_bfextu"
+;  [(set (match_operand:SI 0 "ubicom32_data_register_operand" "")
+;	(zero_extract:SI (match_operand:SI 1 "nonimmediate_operand" "")
+;			 (match_operand 2 "const_int_operand" "")
+;			 (match_operand 3 "const_int_operand" "")))
+;   (clobber (reg:CC CC_REGNO))]
+;  ""
+;  "#"
+;  ""
+;  [(set (match_dup 5)
+;	(match_dup 4))
+;   (parallel
+;     [(set (match_dup 0)
+;  	   (unspec:SI [(match_dup 1)
+;		       (match_dup 5)]
+;		      UNSPEC_EXTZV))
+;      (clobber (reg:CC CC_REGNO))])]
+;  "{
+;     operands[5] = gen_reg_rtx (SImode);
+;     operands[4] = GEN_INT (INTVAL (operands[2])
+;				   | (INTVAL (operands[3]) << 8));
+;   }")
+
+;(define_insn "extzv_bfextu_1"
+;  [(set (match_operand:SI 0 "ubicom32_data_register_operand"		"=d")
+;	(unspec:SI [(match_operand:SI 1 "nonimmediate_operand"		"rm")
+;		    (match_operand:SI 2 "ubicom32_data_register_operand" "d")]
+;		   UNSPEC_EXTZV))
+;   (clobber (reg:CC CC_REGNO))]
+;  ""
+;  "bfextu\\t%0, %1, %2")
 
 ; Conditional jump instructions
 ;

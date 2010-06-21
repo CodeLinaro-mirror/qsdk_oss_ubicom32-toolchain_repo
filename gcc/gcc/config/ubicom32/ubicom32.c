@@ -3564,7 +3564,6 @@ ubicom32_rtx_costs (rtx x, int code, int outer_code, int *total,
     case NEG:
     case NOT:
     case SIGN_EXTEND:
-    case ZERO_EXTRACT:
       if (outer_code != SET)
 	*total = 0;
       else
@@ -3573,6 +3572,22 @@ ubicom32_rtx_costs (rtx x, int code, int outer_code, int *total,
 	    *total = COSTS_N_INSNS (2);
 	  else
 	    *total = COSTS_N_INSNS (1);
+	}
+      return true;
+
+    case ZERO_EXTRACT:
+      if (outer_code != SET)
+	*total = 0;
+      else
+	{
+	  /* Zero extracts are either done with shift instructions or bfextu.
+	     In general anything with a bit offset of 0 can be handled either
+	     way and costs one ihstruction, but bfextu operations with a
+	     non-zero offset require an extra register load first.  */
+          if (INTVAL (XEXP (x, 2)) == 0)
+	    *total = COSTS_N_INSNS (1);
+	  else
+	    *total = COSTS_N_INSNS (2);
 	}
       return true;
 
