@@ -178,6 +178,7 @@ function configure_and_build_toolchain()
 	--target=$TARGET \
 	--with-gmp=$INSTALL \
 	--with-mpfr=$INSTALL \
+	--without-newlib \
 	"$@"
 
 }
