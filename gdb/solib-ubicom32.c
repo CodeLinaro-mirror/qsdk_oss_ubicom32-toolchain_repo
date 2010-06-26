@@ -540,6 +540,11 @@ ubicom32_current_sos (void)
 	}
 
       lm_addr = extract_unsigned_integer (lm_buf.l_next, sizeof (lm_buf.l_next));
+      if (lm_addr == lm_base ())
+        {
+           warning (_("loop in link map"));
+           break;
+        }
     }
 
   enable_break2 ();
