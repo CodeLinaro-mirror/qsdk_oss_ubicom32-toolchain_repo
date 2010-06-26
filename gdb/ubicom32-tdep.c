@@ -40,6 +40,7 @@
 #include "ubicom32-tdep.h"
 #include "objfiles.h"
 #include "regset.h"
+#include "dwarf2-frame.h"
 
 static enum ubicom32_abi
 ubicom32_abi (struct gdbarch *gdbarch)
@@ -1533,7 +1534,7 @@ static const struct frame_base ubicom32_frame_base = {
 };
 
 static const struct frame_unwind *
-ubicom32_frame_p (struct frame_info *next_frame)
+ubicom32_frame_base_sniffer (struct frame_info *next_frame)
 {
   return &ubicom32_frame_unwind;
 }
@@ -3412,8 +3413,13 @@ ubicom32_arch_init_common(const struct gdbarch_info *info, const char *name, enu
   set_gdbarch_decr_pc_after_break (gdbarch, 0);
   set_gdbarch_inner_than (gdbarch, core_addr_lessthan);
   set_gdbarch_skip_prologue (gdbarch, ubicom32_skip_prologue);
-  frame_unwind_append_sniffer (gdbarch, ubicom32_frame_p);
   frame_base_set_default (gdbarch, &ubicom32_frame_base);
+
+  /* Hook in the DWARF CFI frame unwinder.  */
+  frame_base_append_sniffer (gdbarch, dwarf2_frame_base_sniffer);
+  frame_unwind_append_sniffer (gdbarch, dwarf2_frame_sniffer);
+
+  frame_unwind_append_sniffer (gdbarch, ubicom32_frame_base_sniffer);
   set_gdbarch_unwind_dummy_id (gdbarch, ubicom32_unwind_dummy_id);
 
   set_gdbarch_frame_args_skip (gdbarch, 0);
