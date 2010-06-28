@@ -142,6 +142,13 @@
   return true;
 })
 
+(define_predicate "ubicom32_lea_operand"
+  (match_code "const_int, const_double, const, mem, subreg, reg, lo_sum, unspec")
+{
+  return (ubicom32_move_operand (op, mode)
+	  || ubicom32_fdpic_got_offset_operand (op, mode));
+})
+
 (define_predicate "ubicom32_arith_operand"
   (match_code "subreg, reg, const_int, lo_sum, mem")
 {

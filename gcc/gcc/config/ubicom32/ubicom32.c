@@ -460,6 +460,28 @@ ubicom32_print_operand (FILE *file, rtx x, int code)
 	  fprintf (file, "%ld", INTVAL (x));
 	  break;
 	}
+      else if (GET_CODE (x) == UNSPEC)
+	{
+	  switch (XINT (x, 1))
+	    {
+	    case UNSPEC_FDPIC_GOT:
+	      fprintf (file, "%%got_lo(");
+	      ubicom32_print_operand_address (file, XVECEXP (x, 0, 0));
+	      fprintf (file, ")");
+	      break;
+
+	    case UNSPEC_FDPIC_GOT_FUNCDESC:
+	      fprintf (file, "%%got_funcdesc_lo(");
+	      ubicom32_print_operand_address (file, XVECEXP (x, 0, 0));
+	      fprintf (file, ")");
+	      break;
+
+	    default:
+	      abort ();
+	    }
+	  break;
+	}
+
       /* FALL THROUGH */
 
     default:

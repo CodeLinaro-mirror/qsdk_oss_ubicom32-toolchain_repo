@@ -916,6 +916,40 @@
      set_mem_alias_set (operands[5], ubicom32_GOT_alias_set ());
    }")
 
+; This version is commented out until we get an LEAI instruction!
+;
+;(define_insn_and_split "movsi_fdpic_desc"
+;  [(set (match_operand:SI 0 "nonimmediate_operand"			"=rm")
+;	(unspec:SI [(match_operand:SI 1 "" "")
+;		    (match_operand:SI 2 "ubicom32_fdpic_register_operand" "Z")]
+;		   UNSPEC_FDPIC_DESC))]
+;  "TARGET_FDPIC"
+;  "#"
+;  ""
+;  [(set (match_dup 3)
+;  	(plus:SI (match_dup 2)
+;		 (match_dup 4)))
+;   (set (match_dup 0)
+;	(match_dup 5))]
+;  "{
+;     int unspec;
+;     rtx got_offs_scaled;
+;     rtx plus_scaled;
+;
+;     if (GET_CODE (operands[1]) == SYMBOL_REF
+;	 && SYMBOL_REF_FUNCTION_P (operands[1]))
+;       unspec = UNSPEC_FDPIC_GOT_FUNCDESC;
+;     else
+;       unspec = UNSPEC_FDPIC_GOT;
+;
+;     operands[3] = gen_reg_rtx (SImode);
+;     operands[4] = gen_rtx_UNSPEC (Pmode, gen_rtvec (1, operands[1]), unspec);
+;
+;     operands[5] = gen_const_mem (Pmode, operands[3]);
+;     set_mem_alias_set (operands[5], ubicom32_GOT_alias_set ());
+;   }"
+;  [(set_attr "type" "lea")])
+
 (define_insn "movsi_set_thread_pointer"
   [(unspec_volatile [(match_operand:SI 0 "ubicom32_arith_operand" "rmI")]
 		    UNSPECV_SET_THREAD_POINTER)]
@@ -2285,6 +2319,36 @@
 		 (reg:SI AUX_DATA_REGNO)))]
   ""
   [(set_attr "type" "lea,lea,lea,lea,lea,other")])
+
+; This version is commented out until we get an LEAI instruction.
+;
+;(define_insn_and_split "addsi3_2"
+;  [(set (match_operand:SI 0 "nonimmediate_operand"			"=rm,rm,rm,rm,rm, a,rm")
+;	(plus:SI (match_operand:SI 1 "ubicom32_address_register_operand" "%a, a, a, a, a, a, a")
+;		 (match_operand:SI 2 "ubicom32_lea_operand"		  "L, K, J, P, d,nY,nY")))]
+;  ""
+;  "@
+;   lea.4\\t%0, %E2(%1)
+;   lea.2\\t%0, %E2(%1)
+;   lea.1\\t%0, %E2(%1)
+;   pdec\\t%0, %n2(%1)
+;   lea.1\\t%0, (%1,%2)
+;   leai\\t%0, %E2(%1)
+;   #"
+;  "(reload_completed
+;    && ! satisfies_constraint_L (operands[2])
+;    && ! satisfies_constraint_K (operands[2])
+;    && ! satisfies_constraint_J (operands[2])
+;    && ! satisfies_constraint_P (operands[2])
+;    && ! ubicom32_data_register_operand (operands[2], GET_MODE (operands[2]))
+;    && ! ubicom32_address_register_operand (operands[0], GET_MODE (operands[0])))"
+;  [(set (reg:SI AUX_DATA_REGNO)
+;  	(match_dup 2))
+;   (set (match_dup 0)
+;	(plus:SI (match_dup 1)
+;		 (reg:SI AUX_DATA_REGNO)))]
+;  ""
+;  [(set_attr "type" "lea,lea,lea,lea,lea,lea,other")])
 
 ; We can find situations where we have and add that is split early but that
 ; after the postreload pass can be remerged!  One such example is in the
