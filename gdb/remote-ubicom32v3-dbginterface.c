@@ -6044,7 +6044,7 @@ ubicom32v3getsdramlimit(void)
       sdram_limit = *ptr;
   }
   
-  return sdram_limit;
+  return sdram_limit + 4;
 }
 
 /*
@@ -6100,5 +6100,5 @@ ubicom32v5getsdramlimit(void)
       sdram_limit = *ptr;
   }
   
-  return sdram_limit;
+  return sdram_limit + 4;
 }
