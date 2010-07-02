@@ -1936,6 +1936,8 @@ ubicom32v3_core_dump (char *args, int from_tty)
   int save_ubicom32v3_current_thread= ubicom32v3_current_thread;
   int save_ubicom32v3currentThread= ubicom32v3currentThread;
   CORE_ADDR begin_sdram, end_sdram;
+  unsigned int sdram_limit_from_cpu;
+
   size_t buffer_size = 1024 * 1024;
   struct cleanup *old_chain;
   const struct bfd_arch_info *bfdarch = gdbarch_bfd_arch_info(current_gdbarch);
@@ -2053,6 +2055,8 @@ ubicom32v3_core_dump (char *args, int from_tty)
   /* First see if there are explicit coredump limits */
   begin_sdram = ubicom32v3_lookup_symbol("__sdram_coredump_begin");
   end_sdram = ubicom32v3_lookup_symbol("__sdram_coredump_limit");
+  sdram_limit_from_cpu = current_cpu->get_sdram_limit_fn();
+
   if (!begin_sdram || !end_sdram) {
 
 	  begin_sdram = ubicom32v3_lookup_symbol("__sdram_begin");
@@ -2063,6 +2067,9 @@ ubicom32v3_core_dump (char *args, int from_tty)
 	  if(end_sdram == 0)
 		  printf("end_sdram not found\n");
   }
+
+  if (sdram_limit_from_cpu > end_sdram)
+    end_sdram = sdram_limit_from_cpu;
 
   total_size = mem_size = (end_sdram - begin_sdram);
   begin = begin_sdram;
@@ -2157,6 +2164,9 @@ ubicom32v3_core_dump (char *args, int from_tty)
 	  if(end_sdram == 0)
 		  printf("end_sdram not found\n");
   }
+
+  if (sdram_limit_from_cpu > end_sdram)
+    end_sdram = sdram_limit_from_cpu;
 
   total_size = mem_size = (end_sdram - begin_sdram);
   begin = begin_sdram;

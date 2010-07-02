@@ -236,6 +236,11 @@ typedef struct addrBounds {
   unsigned int type;
 } addrBounds_t;
 
+typedef struct rangeHiInfo {
+  unsigned int num_i_ranges;
+  unsigned int num_d_ranges;
+} rangeHiInfo_t;
+
 typedef struct FlashBlock_s {
   unsigned int blockNumber;	/* Flash block number 0 - 0xff */
   unsigned int *code;		/* Pointer to the code block */
@@ -297,6 +302,8 @@ struct ubicom32_cpu
   int (*restoreDebuggerThread_fn)(unsigned int threadNo);
   unsigned int pc_regindex;
   unsigned int trap_cause_index;
+  rangeHiInfo_t *range_info;
+  unsigned int (*get_sdram_limit_fn)(void);
 };
 
 extern struct ubicom32_cpu *current_cpu;

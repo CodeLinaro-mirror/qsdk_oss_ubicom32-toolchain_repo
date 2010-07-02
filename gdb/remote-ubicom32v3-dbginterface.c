@@ -629,6 +629,14 @@ struct ubicom32_regs ubicom32v5_regs_info[] = {
   { "mt_fp_blocked_set", 127, 0x178 },
 };
 
+/*
+ * Setup the range info structures for each of the cpus.
+ */
+
+rangeHiInfo_t ubicom32v3_range_info = {3, 4};
+rangeHiInfo_t ubicom32v4_range_info = {4, 5};
+rangeHiInfo_t ubicom32v5_range_info = {4, 6};
+
 // Snaphot of the registers
 ubicom32v3Regs_t ubicom32v3Registers;
 ubicom32v4Regs_t ubicom32v4Registers;
@@ -649,22 +657,28 @@ int ubicom32v3setupDebuggerThread(unsigned int threadNo);
 int ubicom32v3restoreDebuggerThread(unsigned int threadNo);
 int ubicom32v5setupDebuggerThread(unsigned int threadNo);
 int ubicom32v5restoreDebuggerThread(unsigned int threadNo);
-
+unsigned int ubicom32v3getsdramlimit(void); 
+unsigned int ubicom32v4getsdramlimit(void); 
+unsigned int ubicom32v5getsdramlimit(void); 
 
 struct ubicom32_cpu ubicom32_cpus[] = {
   {(void *)&ubicom32v3Registers, sizeof(ubicom32v3Registers), 10, NUM_PER_THREAD_REGS_UBI32V3, NUM_GLOBAL_REGS_UBI32V3, 0x123455aa, NULL,
    ubicom32v3gdbGetallRegs, ubicom32v3gdbGetTPacketRegs, NULL, NULL, ubicom32v3writeRegisters, NULL, NULL, ubicom32v3CreateNoteRegs, NULL, 0, 0x0100060c,
    0x800, 0xa00, 0x60000000, 0x61000000, 0x3ffc0000, 0x40000000, 0x40000000, 0x50000000, (void *)ubicom32v3_regs_info,
-   0x01000300, 0x01000600, 0x01000500, 0x01000100, 0x01000000, 0x01000000, ubicom32v3setupDebuggerThread, ubicom32v3restoreDebuggerThread, 34,35},
+   0x01000300, 0x01000600, 0x01000500, 0x01000100, 0x01000000, 0x01000000, ubicom32v3setupDebuggerThread, ubicom32v3restoreDebuggerThread, 34,35,
+   &ubicom32v3_range_info, ubicom32v3getsdramlimit},
   {(void *)&ubicom32v4Registers, sizeof(ubicom32v4Registers), 12, NUM_PER_THREAD_REGS_UBI32V3, NUM_GLOBAL_REGS_UBI32V4, 0x123455ab, NULL,
    ubicom32v4gdbGetallRegs, ubicom32v4gdbGetTPacketRegs, NULL, NULL, ubicom32v4writeRegisters, NULL, NULL, ubicom32v4CreateNoteRegs, NULL, 0, 0x0100060c,
    0x800, 0xa00, 0x60000000, 0x61000000, 0x3ffc0000, 0x40000000, 0x40000000, 0x50000000, (void *)ubicom32v4_regs_info,
-   0x01000300, 0x01000600, 0x01000500, 0x01000100, 0x01000000, 0x01000000, ubicom32v3setupDebuggerThread, ubicom32v3restoreDebuggerThread, 34, 35},
+   0x01000300, 0x01000600, 0x01000500, 0x01000100, 0x01000000, 0x01000000, ubicom32v3setupDebuggerThread, ubicom32v3restoreDebuggerThread, 34, 35,
+   &ubicom32v4_range_info, ubicom32v4getsdramlimit},
   {(void *)&ubicom32v5Registers, sizeof(ubicom32v5Registers), 12, NUM_PER_THREAD_REGS_UBI32V5, NUM_GLOBAL_REGS_UBI32V5, 0x123455ab, NULL,
    ubicom32v5gdbGetallRegs, ubicom32v5gdbGetTPacketRegs, NULL, NULL, ubicom32v5writeRegisters, NULL, NULL, ubicom32v5CreateNoteRegs, NULL, 0, 0xb900060c,
    0xb8000800, 0xb8000b00, 0xb0000000, 0xb1000000, 0xbffc0000, 0xc0000000, 0xc0000000, 0xe0000000, (void *)ubicom32v5_regs_info,
-   0xb9000300, 0xb9000600, 0xb9000500, 0xb9000100, 0xb9000000, 0xb9000000, ubicom32v5setupDebuggerThread, ubicom32v5restoreDebuggerThread, 35, 36},
-  { NULL, 0, 0, 0, 0, 0, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, NULL, 0, 0, 0, 0, 0, 0, NULL, NULL, 0, 0}
+   0xb9000300, 0xb9000600, 0xb9000500, 0xb9000100, 0xb9000000, 0xb9000000, ubicom32v5setupDebuggerThread, ubicom32v5restoreDebuggerThread, 35, 36,
+   &ubicom32v5_range_info, ubicom32v5getsdramlimit},
+  { NULL, 0, 0, 0, 0, 0, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, NULL, 0, 0, 0, 0, 0, 0, NULL, NULL, 0, 0,
+    NULL, NULL}
 };
 
 struct ubicom32_cpu *current_cpu = ubicom32_cpus;
@@ -6003,4 +6017,88 @@ ubicom32v3pollThreads(unsigned int threadNo, char *args)
     }
 
   return ret;
+}
+
+/*
+ * This routine scans through the range_hi registers and returns the highest number
+ * that is not 0xfffffffc
+ */
+unsigned int
+ubicom32v3getsdramlimit(void) 
+{
+  ubicom32v3Regs_t *mainRegs = (ubicom32v3Regs_t *)current_cpu->registers;
+
+  unsigned int *ptr = &mainRegs->globals.i_range0_hi;
+  
+  int i;
+  unsigned int sdram_limit = current_cpu->ddr_start;
+  for(i=0; i < current_cpu->range_info->num_i_ranges; i++, ptr++) {
+    if ((*ptr >  sdram_limit) && (*ptr != 0xfffffffc))
+      sdram_limit = *ptr;
+  }
+
+  ptr = &mainRegs->globals.d_range0_hi;
+  
+  for(i=0; i < current_cpu->range_info->num_d_ranges; i++, ptr++) {
+    if ((*ptr >  sdram_limit) && (*ptr != 0xfffffffc))
+      sdram_limit = *ptr;
+  }
+  
+  return sdram_limit;
+}
+
+/*
+ * This routine scans through the range_hi registers and returns the highest number
+ * that is not 0xfffffffc
+ */
+unsigned int
+ubicom32v4getsdramlimit(void) 
+{
+  ubicom32v4Regs_t *mainRegs = (ubicom32v4Regs_t *)current_cpu->registers;
+
+  unsigned int *ptr = &mainRegs->globals.i_range0_hi;
+  
+  int i;
+  unsigned int sdram_limit = current_cpu->ddr_start;
+  for(i=0; i < current_cpu->range_info->num_i_ranges; i++, ptr++) {
+    if ((*ptr >  sdram_limit) && (*ptr != 0xfffffffc))
+      sdram_limit = *ptr;
+  }
+
+  ptr = &mainRegs->globals.d_range0_hi;
+  
+  for(i=0; i < current_cpu->range_info->num_d_ranges; i++, ptr++) {
+    if ((*ptr >  sdram_limit) && (*ptr != 0xfffffffc))
+      sdram_limit = *ptr;
+  }
+  
+  return sdram_limit + 4;
+}
+
+/*
+ * This routine scans through the range_hi registers and returns the highest number
+ * that is not 0xfffffffc
+ */
+unsigned int
+ubicom32v5getsdramlimit(void) 
+{
+  ubicom32v5Regs_t *mainRegs = (ubicom32v5Regs_t *)current_cpu->registers;
+
+  unsigned int *ptr = &mainRegs->globals.i_range0_hi;
+  
+  int i;
+  unsigned int sdram_limit = current_cpu->ddr_start;
+  for(i=0; i < current_cpu->range_info->num_i_ranges; i++, ptr++) {
+    if ((*ptr >  sdram_limit) && (*ptr != 0xfffffffc))
+      sdram_limit = *ptr;
+  }
+
+  ptr = &mainRegs->globals.d_range0_hi;
+  
+  for(i=0; i < current_cpu->range_info->num_d_ranges; i++, ptr++) {
+    if ((*ptr >  sdram_limit) && (*ptr != 0xfffffffc))
+      sdram_limit = *ptr;
+  }
+  
+  return sdram_limit;
 }
