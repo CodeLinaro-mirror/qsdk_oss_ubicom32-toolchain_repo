@@ -123,6 +123,8 @@
 #define TLB_ENTRIES_NUM		64
 #define TLB_ENTRIES_SHIFTS_NUM	6
 
+#define USE_NONCACHEABLE_BIT
+
 /*************************************
 * Start MMU configuration macros 
 *************************************/
@@ -140,6 +142,69 @@
 /*************************************
 * Start TLB entry macros 
 *************************************/
+
+#ifdef USE_NONCACHEABLE_BIT
+
+/*
+** The Jupiter hardware (and software) TLB value is in this format:
+**
+** |vpn|asid|ppn|r|w|x|s|v|
+**
+** where:
+**
+** field    description          # of  bits   bit positions
+** --------------------------------------------------------
+** vpn     virtual page number    19 bits       bits 53:35
+** asid    address space ID       10 bits       bits 34:25
+** ppn     physical page number   19 bits       bits 24:6
+** nocache noncacheable bit        1 bit	bit  5  (unused by sidrefcompare)
+** r       read permission         1 bit        bit  4 
+** w       write permission        1 bit        bit  3 
+** x       execute permission      1 bit        bit  2 
+** s       supervisor permission   1 bit        bit  1
+** v       valid qualifier         1 bit        bit  0
+**
+** IMPORTANT NOTE IMPORTANT NOTE IMPORTANT NOTE IMPORTANT NOTE
+**
+** The "supervisor permission" bit is inverted!
+**
+** 0 = supervisor mode
+** 1 = user mode
+**
+** IMPORTANT NOTE IMPORTANT NOTE IMPORTANT NOTE IMPORTANT NOTE
+*/
+
+/*
+** Note: "tlb" is a long long * (pointer to a 64-bit value) macros should return int
+** in case the code prints the value with %d or %x.
+*/
+
+/* The upper 19 bits of the virtual page of the TLB entry (19 bits) */
+#define TLB_ENTRY_VPN(tlb_value)		((int)(tlb_value >> 35) & 0x7ffff)
+
+/* The ASID of the TLB entry (10 bits) */
+#define TLB_ENTRY_ASID(tlb_value)		((int)(tlb_value >> 25) & 0x3ff)
+
+/* The physical page page number of the TLB entry (20 bits) */
+#define TLB_ENTRY_PPN(tlb_value)		((int)(tlb_value >> 6) & 0x7ffff)
+
+/* The read permission bit for the TLB entry (1 bit) */
+#define TLB_ENTRY_READ_BIT(tlb_value)		((int)(tlb_value >> 4) & 1)
+
+/* The write permission bit for the TLB entry (1 bit) */
+#define TLB_ENTRY_WRITE_BIT(tlb_value)		((int)(tlb_value >> 3) & 1)
+
+/* The execute permission bit for the TLB entry (1 bit) */
+#define TLB_ENTRY_EXECUTE_BIT(tlb_value)	((int)(tlb_value >> 2) & 1)
+
+/* The supervisor permission bit for the TLB entry (1 bit) */
+/* 0 = supervisor mode, 1 = user mode - this is the way the hardware works! */
+#define TLB_ENTRY_SUPERVISOR_BIT(tlb_value)	((int)(tlb_value >> 1) & 1)
+
+/* The valid bit for the TLB entry (1 bit) */
+#define TLB_ENTRY_VALID_BIT(tlb_value)		((int)(tlb_value >> 0) & 1)
+
+#else
 
 /*
 ** The Jupiter hardware (and software) TLB value is in this format:
@@ -198,6 +263,8 @@
 
 /* The valid bit for the TLB entry (1 bit) */
 #define TLB_ENTRY_VALID_BIT(tlb_value)		((int)(tlb_value >> 0) & 1)
+
+#endif
 
 /*************************************
 * End TLB entry macros 
@@ -2089,7 +2156,12 @@ int jupiterMMU::get_PTEC_values(int way, int asid, int vpn, int &ptec_asid, int 
 
 	extra_page_shifts = (PAGE_MASK == 3);
 
+#ifdef USE_CACHEABLE_BIT
+	/* ??? This may not be quite correct */
+	vpn_entry_bits = ((ptec_entry >> 6) & RTAG_MASK) << (PTEC_ENTRIES_LOG2 + 7 + extra_page_shifts);	/* high bits from the ptec_entry */
+#else
 	vpn_entry_bits = ((ptec_entry >> 5) & RTAG_MASK) << (PTEC_ENTRIES_LOG2 + 6 + extra_page_shifts);	/* high bits from the ptec_entry */
+#endif
 	vpn_atag_bits  = ((ptec_atag >> 10) & ((1 << 6) - 1)) << (PTEC_ENTRIES_LOG2 + extra_page_shifts);	/* low bits from the ptec_atag */
 	vpn_index_bits = ((ptec_index ^ (ptec_asid << asid_shifts)) & PTEC_ENTRIES_MASK) << page_shift;
 
