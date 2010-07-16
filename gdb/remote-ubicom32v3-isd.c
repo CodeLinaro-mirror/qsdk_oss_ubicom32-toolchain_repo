@@ -2765,6 +2765,105 @@ user_coredump_add_mem (char *args, int from_tty)
   minfo->mem_sec = mem_sec;
 }
  
+/*
+ * Functiont to add virtual memory information to core file.
+ *    Arguments: virtual_start_address real_start_address, length
+ */
+static void
+user_coredump_add_virtual_mem (char *args, int from_tty)
+{
+  char *arg;
+  char **argv;
+  int argcnt, i;
+  CORE_ADDR virtual_start_ptr = 0;
+  CORE_ADDR start_ptr = 0;
+  CORE_ADDR length = 0;
+  struct mem_info *minfo;
+
+  asection *mem_sec = NULL;
+  char *buffer;
+  int buffer_size = 0x100000;
+  int transfer_length = 0x100000;
+  int offset = 0;
+  flagword flags = SEC_ALLOC | SEC_HAS_CONTENTS | SEC_READONLY;
+
+  if (args == NULL)
+    error (_("Usage: user-coredump-add-mem virtual_start_address real_start_address length\n"));
+
+  dont_repeat ();
+
+  argv = buildargv (args);
+  make_cleanup_freeargv (argv);
+
+  if (argv == NULL)
+    nomem (0);
+
+  /*
+   * Find how many arguments were passed to us.
+   */
+  for (arg = argv[0], argcnt = 0; arg != NULL; arg = argv[++argcnt])
+    {
+    }
+
+  if (argcnt != 3)
+    error (_("Usage: user-coredump-add-mem virtual_start_address real_start_address length\n"));
+
+  virtual_start_ptr = parse_and_eval_address (argv[0]);
+  start_ptr = parse_and_eval_address (argv[1]);
+  length = parse_and_eval_address (argv[2]);
+
+  if (m_info == NULL) {
+    /* Create the note section.  */
+    if (usercore_note_data != NULL && usercore_note_size != 0)
+      {
+	usercore_note_sec = bfd_make_section_anyway_with_flags (usercore_obfd, "note0",
+								SEC_HAS_CONTENTS
+								| SEC_READONLY
+								| SEC_ALLOC);
+	if (usercore_note_sec == NULL)
+	  error (_("Failed to create 'note' section for corefile: %s"),
+		 bfd_errmsg (bfd_get_error ()));
+	
+	bfd_set_section_vma (usercore_obfd, usercore_note_sec, 0);
+	bfd_set_section_alignment (usercore_obfd, usercore_note_sec, 0);
+	bfd_set_section_size (usercore_obfd, usercore_note_sec, usercore_note_size);
+      }
+
+    /*
+     * Allocate 100 m_info entries, set the max and set the index to zero.
+     */
+    m_info = malloc(sizeof(struct mem_info)*200);
+    max_mem_info = 200;
+    current_mem_info_index = 0;
+  } else if (current_mem_info_index == max_mem_info) {
+    /*
+     * We have used up all allocations. Need to realloc another 100 entries.
+     */
+    max_mem_info += 100;
+    m_info = realloc(m_info, sizeof(struct mem_info) * max_mem_info);
+  }
+
+  /*
+   * Grab an entry.
+   */
+  minfo = &m_info[current_mem_info_index++];
+  minfo->start = start_ptr;
+  minfo->length = length;
+  mem_sec = bfd_make_section_anyway_with_flags (usercore_obfd, "load", flags);
+  if (mem_sec == NULL)
+    {
+      warning (_("Couldn't make core segment: %s"),
+	       bfd_errmsg (bfd_get_error ()));
+      return ;
+    }
+  
+  bfd_set_section_size (usercore_obfd, mem_sec, length);
+  bfd_set_section_vma (usercore_obfd, mem_sec, virtual_start_ptr);
+  bfd_section_lma (usercore_obfd, mem_sec) = 0; /* ??? bfd_set_section_lma?  */
+
+  minfo->mem_sec = mem_sec;
+}
+ 
 
 /*
  * Functiont to add register information to core file.
@@ -3800,6 +3899,8 @@ _initialize_ubicom32v3 (void)
 	   "Start of creation of a user core dump. Usage: create-user-coredump Name srart_args end_args");
   add_com ("user-coredump-add-mem", class_obscure, user_coredump_add_mem,
 	   "Adding memory information to user coredumps. Usage: user-coredump-add-mem: start_ptr length\n");
+  add_com ("user-coredump-add-virtual-mem", class_obscure, user_coredump_add_virtual_mem,
+	   "Adding virtual memory information to user coredumps. Usage: user-coredump-add-virtual-mem: virtual_start_address real_start_address length\n");
   add_com ("user-coredump-add-reg", class_obscure, user_coredump_add_reg,
 	   "Adding register information to user coredumps. Usage: user-coredump-add-reg: pid_ptr pt_regs_ptr loadmap_ptr sizeof pt_regs");
   add_com ("close-user-coredump", class_obscure, close_user_coredump,

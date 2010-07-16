@@ -2353,16 +2353,16 @@ static bfd_vma plt_code_seq2[] = {
 };
 
 #define NUM_PLT_CODE_WORDS (sizeof (plt_code) / sizeof (bfd_vma))
-#define LZPLT_NORMAL_SIZE (sizeof(plt_code))
+#define LZPLT_NORMAL_SIZE (NUM_PLT_CODE_WORDS * 4)
 
 #define NUM_PLT_CODE_WORDS_SEQ1 (sizeof (plt_code_seq1) / sizeof (bfd_vma))
-#define LZPLT_SIZE_SEQ1 (sizeof(plt_code_seq1))
+#define LZPLT_SIZE_SEQ1 ((NUM_PLT_CODE_WORDS_SEQ1) * 4)
 
 #define NUM_PLT_CODE_WORDS_SEQ2 (sizeof (plt_code_seq2) / sizeof (bfd_vma))
-#define LZPLT_SIZE_SEQ2 (sizeof(plt_code_seq2))
+#define LZPLT_SIZE_SEQ2 ((NUM_PLT_CODE_WORDS_SEQ2) * 4)
 
 #define NUM_PLT_TRAMPOLINE_WORDS (sizeof (plt_trampoline) / sizeof (bfd_vma))
-#define PLT_TRAMPOLINE_SIZE (sizeof(plt_trampoline))
+#define PLT_TRAMPOLINE_SIZE ((NUM_PLT_TRAMPOLINE_WORDS) * 4)
 
 //#define FUNCTION_DESCRIPTOR_SIZE 12
 #define FUNCTION_DESCRIPTOR_SIZE 8
@@ -4940,10 +4940,10 @@ elf32_ubicom32_grok_prstatus (bfd *abfd, Elf_Internal_Note *note)
   int offset;
   unsigned int raw_size;
 
-  if (note->descsz < 256) 
+  if (note->descsz < 512) 
     {
       /* The Linux/UBICOM32 elf_prstatus struct is 252 bytes long. For jupiter this
-	 will change. The only thing we know is that the register information offset is 72 
+	 will change to 260. The only thing we know is that the register information offset is 72 
 	 and we will shrink the provided size by 72.  The other
 	 hardcoded offsets and sizes listed below (and contained within
 	 this lexical block) refer to fields in the target's elf_prstatus
