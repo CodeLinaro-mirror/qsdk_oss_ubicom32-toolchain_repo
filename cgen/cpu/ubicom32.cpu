@@ -343,6 +343,27 @@
                                                      (sll (ifield f-o7-5) (const 5))))))
                      ))
 )
+
+(define-multi-ifield
+  (name f-leai-o16)
+  (comment "16 bit offset for leai")
+  (attrs)
+  (mode INT)
+  (subfields f-o15-13 f-o12-8 f-o7-5 f-o4-0)
+  (insert (sequence ()
+                    (set (ifield f-o15-13) (and (srl (ifield f-leai-o16) (const 13)) (const #x7)))
+                    (set (ifield f-o12-8)  (and (srl (ifield f-leai-o16) (const 8)) (const #x1f)))
+                    (set (ifield f-o7-5)   (and (srl (ifield f-leai-o16) (const 5)) (const #x7)))
+                    (set (ifield f-o4-0)   (and (ifield f-leai-o16) (const #x1f)))
+                    ))
+  (extract (sequence ()
+                     (set (ifield f-leai-o16) (or (ifield f-o4-0)
+                                             (or (sll (ifield f-o15-13) (const 13))
+                                                 (or (sll (ifield f-o12-8) (const 8))
+                                                     (sll (ifield f-o7-5) (const 5))))))
+                     ))
+)
+
 (dnf f-An        "An register"            () 23 3)
 (dnf f-Am        "Am register"            () 7  3)
 (dnf f-Dn        "destination reg"        () 20 5)
@@ -397,7 +418,7 @@
    (ADDC      #x10) (SUB_2     #x11) (SUB_4     #x12) (SUBC      #x13)
    (PXBLEND   #x14) (PXVI      #x15) (PXADDS    #x16) (UNUSED_17 #x17) 
    (CMPI      #x18) (MOVEI     #x19) (JMP       #x1a) (CALL      #x1b) 
-   (MOVEAI    #x1c) (MOVEAIH   #x1d) (CALLI     #x1e) (UNUSED_1f #x1f) 
+   (MOVEAI    #x1c) (MOVEAIH   #x1d) (X1E       #x1e) (UNUSED_1f #x1f) 
   )
 )
 
@@ -414,6 +435,21 @@
    (LEA_4     #x1c) (LEA_2     #x1d) (PDEC      #x1e) (LEA_1     #x1f)
   )
 )
+
+; insn-X1E: bits 15-11
+(define-normal-insn-enum insn-x1E "insn x1E opcode ext enums" () OPX1E_ f-op2
+  (
+   (CALLI     #x00) (LEAI      #x01) (UNUSED_02  #x02) (UNUSED_03 #x03) 
+   (UNUSED_04 #x04) (UNUSED_05 #x05) (UNUSED_06  #x06) (UNUSED_07 #x07) 
+   (UNUSED_08 #x08) (UNUSED_09 #x09) (UNUSED_0a  #x0a) (UNUSED_0b #x0b)
+   (UNUSED_0c #x0c) (UNUSED_0d #x0d) (UNUSED_0e  #x0e) (UNUSED_0f #x0f)
+   (UNUSED_10 #x10) (UNUSED_11 #x11) (UNUSED_12  #x12) (UNUSED_13 #x13)
+   (UNUSED_14 #x14) (UNUSED_15 #x15) (UNUSED_16  #x16) (UNUSED_17 #x17)
+   (UNUSED_18 #x18) (UNUSED_19 #x19) (UNUSED_1a  #x1a) (UNUSED_1b #x1b)
+   (UNUSED_1c #x1c) (UNUSED_1d #x1d) (UNUSED_1e  #x1e) (UNUSED_1f #x1f)
+  )
+)
+
 ; insn-opext: bits 25-21
 (define-normal-insn-enum insn-opext "insn x2 opcode ext enums" () OPX2_ f-opext
   (
@@ -1293,6 +1329,14 @@
   (type h-sint)
   (index f-o16)
   (handlers (parse "offset16"))
+)
+
+(define-operand
+  (name leai-offset16)
+  (comment "16-bit leai offset")
+  (type h-sint)
+  (index f-leai-o16)
+  (handlers (parse "leai_offset16"))
 )
 
 ; Support for 24-bit immediate for moveai instruction which may be constant or
@@ -2543,6 +2587,19 @@
 (lea-op 2 OPX0_LEA_2 d-4 s1-ea-2)
 (lea-op 4 OPX0_LEA_4 d-4 s1-ea-4)
 
+; leai
+(dni (leai)
+     ("leai An,offset(Am)")
+     ()
+     ("leai ${An},${leai-offset16}(${Am})")
+     (+ OP_X1E OPX1E_LEAI Am An leai-offset16)
+     (sequence ((SI tmp))
+               (set tmp (add SI Am leai-offset16))
+	       (set An tmp))
+     ()
+)
+
+
 ;pdec
 (dni (pdec)
      ("pdec d,bull")
@@ -3203,7 +3260,7 @@
      ("calli An,offset(Am)")
      ()
      ("calli ${An},${offset16}(${Am})")
-     (+ OP_CALLI (f-bit5 0) Am An offset16)
+     (+ OP_X1E OPX1E_CALLI Am An offset16)
      (sequence ((SI tmp))
                (set tmp (add SI pc (const 4)))
                (set pc (and SI (add SI Am offset16) (inv SI 3)))

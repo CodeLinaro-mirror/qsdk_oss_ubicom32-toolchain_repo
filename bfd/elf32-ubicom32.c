@@ -92,6 +92,9 @@ static bfd_reloc_status_type ubicom32_elf_relocate_funcdesc
 static bfd_reloc_status_type ubicom32_elf_relocate_lo_calli
   PARAMS ((bfd *,  Elf_Internal_Rela *,   bfd_byte *, bfd_vma, int));
 
+static bfd_reloc_status_type ubicom32_elf_relocate_lo_leai
+  PARAMS ((bfd *,  Elf_Internal_Rela *,   bfd_byte *, bfd_vma, int));
+
 static void ubicom32_info_to_howto_rela
   PARAMS ((bfd *, arelent *, Elf_Internal_Rela *));
 
@@ -291,6 +294,15 @@ static reloc_howto_type ubicom32_elf_howto_table [] =
 
   /* A 16 bit absolute relocation.  */
   UBICOM32_HOWTO (R_UBICOM32_FUNCDESC_GOTOFFSET_HI, 0, 1, 16, FALSE, 0,	"R_UBICOM32_FUNCDESC_GOTOFFSET_HI", 0, 0xffff),
+
+  /* A leai 16 bit offset operand */
+  UBICOM32_HOWTO (R_UBICOM32_LO_LEAI, 0, 0, 16, FALSE, 0, "R_UBICOM32_LO_LEAI", 0x0, 0x071f071f),
+
+  /* A leai 16 bit offset operand */
+  UBICOM32_HOWTO (R_UBICOM32_GOT_LO_LEAI, 0, 0, 16, FALSE, 0, "R_UBICOM32_GOT_LO_LEAI", 0x0, 0x071f071f),
+
+  /* A leai 16 bit offset operand */
+  UBICOM32_HOWTO (R_UBICOM32_FUNCDESC_GOT_LO_LEAI, 0, 0, 16, FALSE, 0, "R_UBICOM32_FUNCDESC_GOT_LO_LEAI", 0x0, 0x071f071f),
 };
 
 /* GNU extension to record C++ vtable hierarchy */
@@ -743,6 +755,35 @@ ubicom32_elf_relocate_lo_calli (input_bfd, relhi, contents, value, bits)
   return bfd_reloc_ok;
 }
 
+bfd_reloc_status_type
+ubicom32_elf_relocate_lo_leai (input_bfd, relhi, contents, value, bits)
+     bfd *input_bfd;
+     Elf_Internal_Rela *relhi;
+     bfd_byte *contents;
+     bfd_vma value;
+     int bits;
+{
+  bfd_vma insn;
+
+  insn = bfd_get_32 (input_bfd, contents + relhi->r_offset);
+
+  value += relhi->r_addend;
+  value &= (1 << bits) - 1;
+
+  /* must split up value into 4 bit fields bits */
+  insn &= ~0x071f071f;
+  insn |= (value & 0x1f) << 0;
+  value >>= 5;
+  insn |= (value & 0x07) << 8;
+  value >>= 3;
+  insn |= (value & 0x1f) << 16;
+  value >>= 5;
+  insn |= (value & 0x07) << 24;
+
+  bfd_put_32 (input_bfd, insn, contents + relhi->r_offset);
+  return bfd_reloc_ok;
+}
+
 
 /* Set the howto pointer for a UBICOM32 ELF reloc.  */
 
@@ -898,6 +939,15 @@ ubicom32_reloc_type_lookup (abfd, code)
 
     case BFD_RELOC_VTABLE_ENTRY:
       return &ubicom32_elf_vtentry_howto;
+
+    case BFD_RELOC_UBICOM32_LO_LEAI:
+      return &ubicom32_elf_howto_table[(int)R_UBICOM32_LO_LEAI];
+
+    case BFD_RELOC_UBICOM32_GOT_LO_LEAI:
+      return &ubicom32_elf_howto_table[(int)R_UBICOM32_GOT_LO_LEAI];
+
+    case BFD_RELOC_UBICOM32_FUNCDESC_GOT_LO_LEAI:
+      return &ubicom32_elf_howto_table[(int)R_UBICOM32_FUNCDESC_GOT_LO_LEAI];
 
     default:
       /* Pacify gcc -Wall. */
@@ -1521,6 +1571,12 @@ ubicom32_elf_relocate_section (output_bfd, info, input_bfd, input_section,
 
 	case R_UBICOM32_LO16_CALLI:
 	  r = ubicom32_elf_relocate_lo_calli (input_bfd, rel, contents, relocation, 18);
+	  break;
+
+	case R_UBICOM32_LO_LEAI:
+	case R_UBICOM32_GOT_LO_LEAI:
+	case R_UBICOM32_FUNCDESC_GOT_LO_LEAI:
+	  r = ubicom32_elf_relocate_lo_leai (input_bfd, rel, contents, relocation, 16);
 	  break;
 
 	case R_UBICOM32_32:

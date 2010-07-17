@@ -505,6 +505,7 @@ const CGEN_IFLD ubicom32_cgen_ifld_table[] =
   { UBICOM32_F_O7_5, "f-o7-5", 0, 32, 10, 3, { 0, { { { (1<<MACH_BASE), 0 } } } }  },
   { UBICOM32_F_O4_0, "f-o4-0", 0, 32, 4, 5, { 0, { { { (1<<MACH_BASE), 0 } } } }  },
   { UBICOM32_F_O16, "f-o16", 0, 0, 0, 0,{ 0|A(VIRTUAL), { { { (1<<MACH_BASE), 0 } } } }  },
+  { UBICOM32_F_LEAI_O16, "f-leai-o16", 0, 0, 0, 0,{ 0|A(VIRTUAL), { { { (1<<MACH_BASE), 0 } } } }  },
   { UBICOM32_F_AN, "f-An", 0, 32, 23, 3, { 0, { { { (1<<MACH_BASE), 0 } } } }  },
   { UBICOM32_F_AM, "f-Am", 0, 32, 7, 3, { 0, { { { (1<<MACH_BASE), 0 } } } }  },
   { UBICOM32_F_DN, "f-Dn", 0, 32, 20, 5, { 0, { { { (1<<MACH_BASE), 0 } } } }  },
@@ -556,6 +557,7 @@ const CGEN_MAYBE_MULTI_IFLD UBICOM32_F_O24_MULTI_IFIELD [];
 const CGEN_MAYBE_MULTI_IFLD UBICOM32_F_IMM24_MULTI_IFIELD [];
 const CGEN_MAYBE_MULTI_IFLD UBICOM32_F_IMM25_MULTI_IFIELD [];
 const CGEN_MAYBE_MULTI_IFLD UBICOM32_F_O16_MULTI_IFIELD [];
+const CGEN_MAYBE_MULTI_IFLD UBICOM32_F_LEAI_O16_MULTI_IFIELD [];
 
 
 /* multi ifield definitions */
@@ -615,6 +617,14 @@ const CGEN_MAYBE_MULTI_IFLD UBICOM32_F_IMM25_MULTI_IFIELD [] =
     { 0, { (const PTR) 0 } }
 };
 const CGEN_MAYBE_MULTI_IFLD UBICOM32_F_O16_MULTI_IFIELD [] =
+{
+    { 0, { (const PTR) &ubicom32_cgen_ifld_table[UBICOM32_F_O15_13] } },
+    { 0, { (const PTR) &ubicom32_cgen_ifld_table[UBICOM32_F_O12_8] } },
+    { 0, { (const PTR) &ubicom32_cgen_ifld_table[UBICOM32_F_O7_5] } },
+    { 0, { (const PTR) &ubicom32_cgen_ifld_table[UBICOM32_F_O4_0] } },
+    { 0, { (const PTR) 0 } }
+};
+const CGEN_MAYBE_MULTI_IFLD UBICOM32_F_LEAI_O16_MULTI_IFIELD [] =
 {
     { 0, { (const PTR) &ubicom32_cgen_ifld_table[UBICOM32_F_O15_13] } },
     { 0, { (const PTR) &ubicom32_cgen_ifld_table[UBICOM32_F_O12_8] } },
@@ -846,6 +856,10 @@ const CGEN_OPERAND ubicom32_cgen_operand_table[] =
 /* offset16: 16-bit calli offset */
   { "offset16", UBICOM32_OPERAND_OFFSET16, HW_H_SINT, 4, 16,
     { 4, { (const PTR) &UBICOM32_F_O16_MULTI_IFIELD[0] } }, 
+    { 0|A(VIRTUAL), { { { (1<<MACH_BASE), 0 } } } }  },
+/* leai-offset16: 16-bit leai offset */
+  { "leai-offset16", UBICOM32_OPERAND_LEAI_OFFSET16, HW_H_SINT, 4, 16,
+    { 4, { (const PTR) &UBICOM32_F_LEAI_O16_MULTI_IFIELD[0] } }, 
     { 0|A(VIRTUAL), { { { (1<<MACH_BASE), 0 } } } }  },
 /* imm24: 24-bit immediate */
   { "imm24", UBICOM32_OPERAND_IMM24, HW_H_UINT, 20, 24,
@@ -16392,6 +16406,11 @@ static const CGEN_IBASE ubicom32_cgen_insn_table[MAX_INSNS] =
 /* and.2 ${d-i4-2}(${d-An})++,${s1-i4-2}(${s1-An})++,${s2} */
   {
     UBICOM32_INSN_AND_2_D_INDIRECT_WITH_PRE_INCREMENT_2_S1_INDIRECT_WITH_PRE_INCREMENT_2, "and.2-d-indirect-with-pre-increment-2-s1-indirect-with-pre-increment-2", "and.2", 32,
+    { 0, { { { (1<<MACH_BASE), 0 } } } }
+  },
+/* leai ${An},${leai-offset16}(${Am}) */
+  {
+    UBICOM32_INSN_LEAI, "leai", "leai", 32,
     { 0, { { { (1<<MACH_BASE), 0 } } } }
   },
 /* moveai ${An},#${imm25} */

@@ -148727,6 +148727,33 @@ ubicom32_sem_x_invalid (ubicom32bf_cpu* current_cpu, ubicom32_scache* sem)
 #undef FLD
 }
 
+// ********** leai: leai ${An},${leai-offset16}(${Am})
+
+sem_status
+ubicom32_sem_leai (ubicom32bf_cpu* current_cpu, ubicom32_scache* sem)
+{
+#define FLD(f) abuf->fields.sfmt_leai.f
+  sem_status status = SEM_STATUS_NORMAL;
+  ubicom32_scache* abuf = sem;
+  PCADDR pc = abuf->addr;
+  PCADDR npc = pc + 4;
+
+{
+  SI tmp_tmp;
+  tmp_tmp = ADDSI (current_cpu->h_ar_get (FLD (f_Am)), FLD (f_leai_o16));
+  {
+    USI opval = tmp_tmp;
+    current_cpu->h_ar_set (FLD (f_An), opval);
+    if (UNLIKELY(current_cpu->trace_result_p))
+      current_cpu->trace_stream << "ar" << '[' << FLD (f_An) << ']' << ":=0x" << hex << opval << dec << "  ";
+  }
+}
+
+  current_cpu->done_insn (npc, status);
+  return status;
+#undef FLD
+}
+
 // ********** moveaih: moveaih ${An},#${imm24}
 
 sem_status

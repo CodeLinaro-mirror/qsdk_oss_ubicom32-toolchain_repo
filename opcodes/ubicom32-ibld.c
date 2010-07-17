@@ -762,6 +762,28 @@ ubicom32_cgen_insert_operand (CGEN_CPU_DESC cd,
       break;
     case UBICOM32_OPERAND_IRQ_1 :
       break;
+    case UBICOM32_OPERAND_LEAI_OFFSET16 :
+      {
+{
+  FLD (f_o15_13) = ((((unsigned int) (FLD (f_leai_o16)) >> (13))) & (7));
+  FLD (f_o12_8) = ((((unsigned int) (FLD (f_leai_o16)) >> (8))) & (31));
+  FLD (f_o7_5) = ((((unsigned int) (FLD (f_leai_o16)) >> (5))) & (7));
+  FLD (f_o4_0) = ((FLD (f_leai_o16)) & (31));
+}
+        errmsg = insert_normal (cd, fields->f_o15_13, 0|(1<<CGEN_IFLD_SIGNED), 0, 26, 3, 32, total_length, buffer);
+        if (errmsg)
+          break;
+        errmsg = insert_normal (cd, fields->f_o12_8, 0, 0, 20, 5, 32, total_length, buffer);
+        if (errmsg)
+          break;
+        errmsg = insert_normal (cd, fields->f_o7_5, 0, 0, 10, 3, 32, total_length, buffer);
+        if (errmsg)
+          break;
+        errmsg = insert_normal (cd, fields->f_o4_0, 0, 0, 4, 5, 32, total_length, buffer);
+        if (errmsg)
+          break;
+      }
+      break;
     case UBICOM32_OPERAND_MACHI :
       break;
     case UBICOM32_OPERAND_MACLO :
@@ -1154,6 +1176,21 @@ ubicom32_cgen_extract_operand (CGEN_CPU_DESC cd,
       break;
     case UBICOM32_OPERAND_IRQ_1 :
       break;
+    case UBICOM32_OPERAND_LEAI_OFFSET16 :
+      {
+        length = extract_normal (cd, ex_info, insn_value, 0|(1<<CGEN_IFLD_SIGNED), 0, 26, 3, 32, total_length, pc, & fields->f_o15_13);
+        if (length <= 0) break;
+        length = extract_normal (cd, ex_info, insn_value, 0, 0, 20, 5, 32, total_length, pc, & fields->f_o12_8);
+        if (length <= 0) break;
+        length = extract_normal (cd, ex_info, insn_value, 0, 0, 10, 3, 32, total_length, pc, & fields->f_o7_5);
+        if (length <= 0) break;
+        length = extract_normal (cd, ex_info, insn_value, 0, 0, 4, 5, 32, total_length, pc, & fields->f_o4_0);
+        if (length <= 0) break;
+{
+  FLD (f_leai_o16) = ((FLD (f_o4_0)) | (((((FLD (f_o15_13)) << (13))) | (((((FLD (f_o12_8)) << (8))) | (((FLD (f_o7_5)) << (5))))))));
+}
+      }
+      break;
     case UBICOM32_OPERAND_MACHI :
       break;
     case UBICOM32_OPERAND_MACLO :
@@ -1473,6 +1510,9 @@ ubicom32_cgen_get_int_operand (CGEN_CPU_DESC cd ATTRIBUTE_UNUSED,
     case UBICOM32_OPERAND_IRQ_1 :
       value = 0;
       break;
+    case UBICOM32_OPERAND_LEAI_OFFSET16 :
+      value = fields->f_leai_o16;
+      break;
     case UBICOM32_OPERAND_MACHI :
       value = 0;
       break;
@@ -1702,6 +1742,9 @@ ubicom32_cgen_get_vma_operand (CGEN_CPU_DESC cd ATTRIBUTE_UNUSED,
       break;
     case UBICOM32_OPERAND_IRQ_1 :
       value = 0;
+      break;
+    case UBICOM32_OPERAND_LEAI_OFFSET16 :
+      value = fields->f_leai_o16;
       break;
     case UBICOM32_OPERAND_MACHI :
       value = 0;
@@ -1935,6 +1978,9 @@ ubicom32_cgen_set_int_operand (CGEN_CPU_DESC cd ATTRIBUTE_UNUSED,
       break;
     case UBICOM32_OPERAND_IRQ_1 :
       break;
+    case UBICOM32_OPERAND_LEAI_OFFSET16 :
+      fields->f_leai_o16 = value;
+      break;
     case UBICOM32_OPERAND_MACHI :
       break;
     case UBICOM32_OPERAND_MACLO :
@@ -2153,6 +2199,9 @@ ubicom32_cgen_set_vma_operand (CGEN_CPU_DESC cd ATTRIBUTE_UNUSED,
     case UBICOM32_OPERAND_IRQ_0 :
       break;
     case UBICOM32_OPERAND_IRQ_1 :
+      break;
+    case UBICOM32_OPERAND_LEAI_OFFSET16 :
+      fields->f_leai_o16 = value;
       break;
     case UBICOM32_OPERAND_MACHI :
       break;

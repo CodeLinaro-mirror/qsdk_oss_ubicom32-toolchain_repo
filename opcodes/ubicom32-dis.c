@@ -362,6 +362,9 @@ ubicom32_cgen_print_operand (CGEN_CPU_DESC cd,
     case UBICOM32_OPERAND_IRQ_1 :
       print_normal (cd, info, 0, 0, pc, length);
       break;
+    case UBICOM32_OPERAND_LEAI_OFFSET16 :
+      print_normal (cd, info, fields->f_leai_o16, 0|(1<<CGEN_OPERAND_SIGNED)|(1<<CGEN_OPERAND_VIRTUAL), pc, length);
+      break;
     case UBICOM32_OPERAND_MACHI :
       print_normal (cd, info, 0, 0, pc, length);
       break;

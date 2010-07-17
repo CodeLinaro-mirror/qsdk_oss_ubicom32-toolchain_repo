@@ -3378,6 +3378,10 @@ static const CGEN_IFMT ifmt_sub_2_d_indirect_with_pre_increment_2_s1_indirect_wi
   32, 32, 0xff108710, { { F (F_OP1) }, { F (F_B15) }, { F (F_S2) }, { F (F_D_BIT10) }, { F (F_D_TYPE) }, { F (F_D_M) }, { F (F_D_I4_2) }, { F (F_D_AN) }, { F (F_S1_BIT10) }, { F (F_S1_TYPE) }, { F (F_S1_M) }, { F (F_S1_I4_2) }, { F (F_S1_AN) }, { 0 } }
 };
 
+static const CGEN_IFMT ifmt_leai ATTRIBUTE_UNUSED = {
+  32, 32, 0xf800f800, { { F (F_OP1) }, { F (F_AN) }, { F (F_OP2) }, { F (F_AM) }, { F (F_LEAI_O16) }, { 0 } }
+};
+
 static const CGEN_IFMT ifmt_moveai_v5 ATTRIBUTE_UNUSED = {
   32, 32, 0xf0000000, { { F (F_OPMOVEAI) }, { F (F_AN) }, { F (F_IMM25) }, { 0 } }
 };
@@ -3399,7 +3403,7 @@ static const CGEN_IFMT ifmt_call ATTRIBUTE_UNUSED = {
 };
 
 static const CGEN_IFMT ifmt_calli ATTRIBUTE_UNUSED = {
-  32, 32, 0xf800f800, { { F (F_OP1) }, { F (F_AN) }, { F (F_BIT5) }, { F (F_AM) }, { F (F_O16) }, { 0 } }
+  32, 32, 0xf800f800, { { F (F_OP1) }, { F (F_AN) }, { F (F_OP2) }, { F (F_AM) }, { F (F_O16) }, { 0 } }
 };
 
 static const CGEN_IFMT ifmt_suspend ATTRIBUTE_UNUSED = {
@@ -21868,6 +21872,12 @@ static const CGEN_OPCODE ubicom32_cgen_insn_opcode_table[MAX_INSNS] =
     { 0, 0, 0, 0 },
     { { MNEM, ' ', OP (D_I4_2), '(', OP (D_AN), ')', '+', '+', ',', OP (S1_I4_2), '(', OP (S1_AN), ')', '+', '+', ',', OP (S2), 0 } },
     & ifmt_sub_2_d_indirect_with_pre_increment_2_s1_indirect_with_pre_increment_2, { 0x42100210 }
+  },
+/* leai ${An},${leai-offset16}(${Am}) */
+  {
+    { 0, 0, 0, 0 },
+    { { MNEM, ' ', OP (AN), ',', OP (LEAI_OFFSET16), '(', OP (AM), ')', 0 } },
+    & ifmt_leai, { 0xf0000800 }
   },
 /* moveai ${An},#${imm25} */
   {
