@@ -132,7 +132,12 @@
 /* MMU page size - 1 = 8kbytes, 3 = 16kbytes */
 
 #define PAGE_MASK			(MMU_register[0] & 3)
+
+#ifdef USE_NONCACHEABLE_BIT
+#define RTAG_MASK			((MMU_register[4 >> 2] & ((1 << 7) - 1)) >> 1)
+#else
 #define RTAG_MASK			(MMU_register[4 >> 2] & ((1 << 7) - 1))
+#endif
 
 #define IS_OCM_ADDRESS(x) ((x >= 0xbffc0000) && (x < 0xc0000000))
 
@@ -185,7 +190,7 @@
 /* The ASID of the TLB entry (10 bits) */
 #define TLB_ENTRY_ASID(tlb_value)		((int)(tlb_value >> 25) & 0x3ff)
 
-/* The physical page page number of the TLB entry (20 bits) */
+/* The physical page page number of the TLB entry (19 bits) */
 #define TLB_ENTRY_PPN(tlb_value)		((int)(tlb_value >> 6) & 0x7ffff)
 
 /* The read permission bit for the TLB entry (1 bit) */
@@ -245,7 +250,7 @@
 /* The ASID of the TLB entry (10 bits) */
 #define TLB_ENTRY_ASID(tlb_value)		((int)(tlb_value >> 24) & 0x3ff)
 
-/* The physical page page number of the TLB entry (20 bits) */
+/* The physical page page number of the TLB entry (19 bits) */
 #define TLB_ENTRY_PPN(tlb_value)		((int)(tlb_value >> 5) & 0x7ffff)
 
 /* The read permission bit for the TLB entry (1 bit)*/
@@ -2156,9 +2161,8 @@ int jupiterMMU::get_PTEC_values(int way, int asid, int vpn, int &ptec_asid, int 
 
 	extra_page_shifts = (PAGE_MASK == 3);
 
-#ifdef USE_CACHEABLE_BIT
-	/* ??? This may not be quite correct */
-	vpn_entry_bits = ((ptec_entry >> 6) & RTAG_MASK) << (PTEC_ENTRIES_LOG2 + 7 + extra_page_shifts);	/* high bits from the ptec_entry */
+#ifdef USE_NONCACHEABLE_BIT
+	vpn_entry_bits = ((ptec_entry >> 6) & RTAG_MASK) << (PTEC_ENTRIES_LOG2 + 6 + extra_page_shifts);	/* high bits from the ptec_entry */
 #else
 	vpn_entry_bits = ((ptec_entry >> 5) & RTAG_MASK) << (PTEC_ENTRIES_LOG2 + 6 + extra_page_shifts);	/* high bits from the ptec_entry */
 #endif
@@ -2179,8 +2183,13 @@ int jupiterMMU::get_PTEC_values(int way, int asid, int vpn, int &ptec_asid, int 
 
 		printf("        extra_page_shifts:%d = (PAGE_MASK:%d == 3)\n", extra_page_shifts, PAGE_MASK);
 
+#ifdef USE_NONCACHEABLE_BIT
+		printf("        vpn_entry_bits:0x%x = ((ptec_entry:0x%x >> 6) & RTAG_MASK:0x%x) << (PTEC_ENTRIES_LOG2:%d + 6 + extra_page_shifts:%d)\n",
+			vpn_entry_bits, ptec_entry, RTAG_MASK, PTEC_ENTRIES_LOG2, extra_page_shifts);
+#else
 		printf("        vpn_entry_bits:0x%x = ((ptec_entry:0x%x >> 5) & RTAG_MASK:0x%x) << (PTEC_ENTRIES_LOG2:%d + 6 + extra_page_shifts:%d)\n",
 			vpn_entry_bits, ptec_entry, RTAG_MASK, PTEC_ENTRIES_LOG2, extra_page_shifts);
+#endif
 
 		printf("        vpn_atag_bits:0x%x = ((ptec_atag:0x%x >> 10) & ((1 << 6) - 1)) << (PTEC_ENTRIES_LOG2:0x%x + extra_page_shifts:%d)\n",
 			vpn_atag_bits, ptec_atag, PTEC_ENTRIES_LOG2, extra_page_shifts);
@@ -2339,11 +2348,11 @@ bus::status jupiterMMU::TLB_write(host_int_4 address, little_int_8 data, int ins
 		jupiterMMU_abort();
 	}
 
-	/* If the page size is 16k, then we clear the LSB of the VPN (bit 34).
+	/* If the page size is 16k, then we clear the LSB of the VPN (bit 35).
 	   The hardware implementation does this for speed to avoid an extra gate when comparing VPNs. */
 
 	if (PAGE_MASK == 3)
-		data = data & ~(1LL << 34);		// Stupid host_int_64 does not support &=
+		data = data & ~(1LL << 35);		// Stupid host_int_64 does not support &=
 
 	tlb = insn_flag ? insn_TLB : data_TLB;
 
@@ -2393,11 +2402,11 @@ bus::status jupiterMMU::TLB_write(host_int_4 address, big_int_8 data, int insn_f
 		jupiterMMU_abort();
 	}
 
-	/* If the page size is 16k, then we clear the LSB of the VPN (bit 34).
+	/* If the page size is 16k, then we clear the LSB of the VPN (bit 35).
 	   The hardware implementation does this for speed to avoid an extra gate when comparing VPNs. */
 
 	if (PAGE_MASK == 3)
-		data = data & ~(1LL << 34);		// Stupid host_int_64 does not support &=
+		data = data & ~(1LL << 35);		// Stupid host_int_64 does not support &=
 
 	tlb = insn_flag ? insn_TLB : data_TLB;
 
