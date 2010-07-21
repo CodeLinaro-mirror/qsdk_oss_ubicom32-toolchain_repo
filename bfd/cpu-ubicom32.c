@@ -67,7 +67,7 @@ const bfd_arch_info_type bfd_ubicom32_uclinux_arch =
   32,				/* bits per address */
   8,				/* bits per byte */
   bfd_arch_ubicom32,		/* architecture */
-  bfd_mach_ubicom32ver4,	/* machine */
+  bfd_mach_ubicom32ver5,	/* machine */
   "ubicom32",			/* architecture name */
   "ubicom32uclinux",		/* printable name */
   3,				/* section align power */
