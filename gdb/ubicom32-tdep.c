@@ -3600,6 +3600,15 @@ static struct gdbarch *
 ubicom32_gdbarch_init (struct gdbarch_info info, struct gdbarch_list *arches)
 {
   int i;
+
+  int elf_flags = 0;
+  char *printable_name = NULL;
+
+  if (info.abfd) 
+    elf_flags = elf_elfheader (info.abfd)->e_flags;
+
+  printf("Flags = 0x%08x\n", elf_flags);
+
   /* Find a candidate among extant architectures.  Only one architecture so
      far, so use simple search. */
   arches = gdbarch_list_lookup_by_info (arches, &info);
@@ -3608,11 +3617,37 @@ ubicom32_gdbarch_init (struct gdbarch_info info, struct gdbarch_list *arches)
       return arches->gdbarch;
     }
 
+  if (elf_flags & 0x40000000)
+    {
+      /* File is fdpic. */
+      printable_name = "ubicom32uclinux";
+    }
+  else
+    {
+      elf_flags &= 0xffff;
+
+      switch (elf_flags)
+	{
+	case 0:
+	  printable_name = "ubicom32";
+	  break;
+	case 1:
+	  printable_name = "ubicom32dsp";
+	  break;
+	case 2:
+	  printable_name = "ubicom32ver4";
+	  break;
+	case 4:
+	  printable_name = "ubicom32ver5";
+	  break;
+	}
+    }
+
   /* hunt and find the entry that matches the printable name. */
   i = 0;
   while (bfd_print_names[i])
     {
-      if (!strcmp(bfd_print_names[i], info.bfd_arch_info->printable_name))
+      if (!strcmp(bfd_print_names[i], printable_name))
 	break;
 
       i++;
