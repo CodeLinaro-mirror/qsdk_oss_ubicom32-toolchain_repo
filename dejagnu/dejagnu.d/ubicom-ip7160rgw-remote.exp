@@ -2,8 +2,7 @@
 # Connect to tftp server using ssh
 
 #  Name or IP address of target board
-#set_board_info hostname         "ubicom-ip7160rgw"
-set_board_info hostname         "192.168.20.30"
+set_board_info hostname         "ubicom-ip7160rgw-remote"
 
 #  Name or IP address of tftp server 
 #  Note: the target must be able to resove the name via DNS or /etc/hosts
@@ -16,6 +15,12 @@ set_board_info tftp_connect	"ssh"
 
 #  Name of user for tftp server if accessed via ssh
 set_board_info tftp_username	"meager"
+
+#  Compiler options
+set_board_info cflags		""
+
+#  Linker options
+set_board_info ldflags          ""
 
 # Connect to target board running uClinux using telnet over
 # Ubicom dongle, use tftp to transfer files

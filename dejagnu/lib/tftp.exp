@@ -29,7 +29,8 @@ proc tftp_download { dest srcfile destfile } {
     set tftp_host [board_info $dest tftp_host]
     set tftp_root [board_info $dest tftp_root]
 
-    set result [regexp {((/[^/]+)+)/(.*)$} $srcfile match path dummy filename ]
+    set result [regexp {([^/]*)$} $srcfile match filename ]
+
     if { [board_info $dest tftp_connect] == "ssh" } {
 	# Copy file to tftp server: tftp_host:/tftpboot
 	set result [remote_download $tftp_host $srcfile $tftp_root/$filename]
@@ -65,4 +66,25 @@ proc tftp_file { dest op args } {
     }
 
     standard_file $dest $op $args
+}
+
+proc tftp_upload { dest srcfile destfile } {
+    set tftp_host [board_info $dest tftp_host]
+    set tftp_root [board_info $dest tftp_root]
+
+    set result [regexp {([^/]*)$} $srcfile match filename ]
+
+    # Have target use tftp to send the file to the tftp server
+    remote_send $dest "tftp -p -r /tmp/$filename $tftp_host\n"
+
+    set result [regexp {((/[^/]+)+)/(.*)$} $srcfile match path dummy filename ]
+    if { [board_info $dest tftp_connect] == "ssh" } {
+	# Copy file to tftp server: tftp_host:/tftpboot
+	set result [remote_download $tftp_host $srcfile $tftp_root/$filename]
+    } else {
+	# Copy file to /tftpboot on localhost
+	set result [remote_download "localhost" $srcfile $tftp_root/$filename]
+    }
+
+    return $destfile
 }
