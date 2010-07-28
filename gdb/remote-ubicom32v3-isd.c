@@ -1807,6 +1807,22 @@ ubicom32v3_cache_dump()
 	    return;
 	  }
       }
+    case 0x40000:
+      {
+	/* Set up the header of a IP&k with 16k Dcache and 16k Icache. */
+	cache_header.dcache_tag_entries = 2048;
+	cache_header.dcache_data_bytes  = 2048*32;
+	cache_header.icache_tag_entries = 2048;
+	cache_header.icache_data_bytes  = 2048*32;
+
+	/* Allocate the buffer through which we will stage the data. */
+	buffer = malloc(2048*32);
+	if (buffer == NULL)
+	  {
+	    printf_unfiltered("Unable to allocate buffer for staging data. Cache not dumped.\n");
+	    return;
+	  }
+      }
       break;
     default:
       {

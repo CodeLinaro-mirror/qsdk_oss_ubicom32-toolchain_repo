@@ -1566,6 +1566,8 @@ ubicom32_elf_relocate_section (output_bfd, info, input_bfd, input_section,
 	  break;
 
 	case R_UBICOM32_LO7_CALLI:
+	case R_UBICOM32_GOT_LO7_CALLI:
+	case R_UBICOM32_FUNCDESC_GOT_LO7_CALLI:
 	  r = ubicom32_elf_relocate_lo_calli (input_bfd, rel, contents, relocation, 7);
 	  break;
 

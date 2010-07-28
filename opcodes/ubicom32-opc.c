@@ -21921,6 +21921,12 @@ static const CGEN_OPCODE ubicom32_cgen_insn_opcode_table[MAX_INSNS] =
     { { MNEM, ' ', OP (AN), ',', OP (OFFSET16), '(', OP (AM), ')', 0 } },
     & ifmt_calli, { 0xf0000000 }
   },
+/* calli.b ${An},${offset16}(${Am}) */
+  {
+    { 0, 0, 0, 0 },
+    { { MNEM, ' ', OP (AN), ',', OP (OFFSET16), '(', OP (AM), ')', 0 } },
+    & ifmt_calli, { 0xf0001000 }
+  },
 /* suspend */
   {
     { 0, 0, 0, 0 },

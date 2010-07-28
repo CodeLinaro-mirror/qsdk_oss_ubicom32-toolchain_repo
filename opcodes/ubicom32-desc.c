@@ -16448,6 +16448,11 @@ static const CGEN_IBASE ubicom32_cgen_insn_table[MAX_INSNS] =
     UBICOM32_INSN_CALLI, "calli", "calli", 32,
     { 0|A(UNCOND_CTI), { { { (1<<MACH_BASE), 0 } } } }
   },
+/* calli.b ${An},${offset16}(${Am}) */
+  {
+    UBICOM32_INSN_CALLI_B, "calli_b", "calli.b", 32,
+    { 0|A(UNCOND_CTI), { { { (1<<MACH_BASE), 0 } } } }
+  },
 /* suspend */
   {
     UBICOM32_INSN_SUSPEND, "suspend", "suspend", 32,

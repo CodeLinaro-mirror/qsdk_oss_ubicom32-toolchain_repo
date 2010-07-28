@@ -148919,6 +148919,39 @@ ubicom32_sem_calli (ubicom32bf_cpu* current_cpu, ubicom32_scache* sem)
 #undef FLD
 }
 
+// ********** calli_b: calli.b ${An},${offset16}(${Am})
+
+sem_status
+ubicom32_sem_calli_b (ubicom32bf_cpu* current_cpu, ubicom32_scache* sem)
+{
+#define FLD(f) abuf->fields.sfmt_calli.f
+  sem_status status = SEM_STATUS_NORMAL;
+  ubicom32_scache* abuf = sem;
+  PCADDR pc = abuf->addr;
+  PCADDR npc = pc + 4;
+
+{
+  SI tmp_tmp;
+  tmp_tmp = ADDSI (pc, 4);
+  {
+    USI opval = ANDSI (ADDSI (current_cpu->h_ar_get (FLD (f_Am)), FLD (f_o16)), INVSI (3));
+    current_cpu->branch (opval, npc, status);
+    if (UNLIKELY(current_cpu->trace_result_p))
+      current_cpu->trace_stream << "pc" << ":=0x" << hex << opval << dec << "  ";
+  }
+  {
+    USI opval = tmp_tmp;
+    current_cpu->h_ar_set (FLD (f_An), opval);
+    if (UNLIKELY(current_cpu->trace_result_p))
+      current_cpu->trace_stream << "ar" << '[' << FLD (f_An) << ']' << ":=0x" << hex << opval << dec << "  ";
+  }
+}
+
+  current_cpu->done_cti_insn (npc, status);
+  return status;
+#undef FLD
+}
+
 // ********** suspend: suspend
 
 sem_status

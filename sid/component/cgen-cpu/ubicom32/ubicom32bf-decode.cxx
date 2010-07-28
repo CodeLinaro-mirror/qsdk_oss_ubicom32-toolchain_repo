@@ -2996,6 +2996,7 @@ ubicom32_idesc ubicom32_idesc::idesc_table[UBICOM32_INSN_UNUSED_DSP_1F + 1] =
   { ubicom32_sem_jmpcc, "JMPCC", UBICOM32_INSN_JMPCC, { 0|(1<<CGEN_INSN_COND_CTI), (1<<MACH_BASE) } },
   { ubicom32_sem_call, "CALL", UBICOM32_INSN_CALL, { 0|(1<<CGEN_INSN_UNCOND_CTI), (1<<MACH_BASE) } },
   { ubicom32_sem_calli, "CALLI", UBICOM32_INSN_CALLI, { 0|(1<<CGEN_INSN_UNCOND_CTI), (1<<MACH_BASE) } },
+  { ubicom32_sem_calli_b, "CALLI_B", UBICOM32_INSN_CALLI_B, { 0|(1<<CGEN_INSN_UNCOND_CTI), (1<<MACH_BASE) } },
   { ubicom32_sem_suspend, "SUSPEND", UBICOM32_INSN_SUSPEND, { 0, (1<<MACH_BASE) } },
   { ubicom32_sem_dsp_clracc, "DSP_CLRACC", UBICOM32_INSN_DSP_CLRACC, { 0, (1<<MACH_UBICOM32DSP)|(1<<MACH_UBICOM32_VER4) } },
   { ubicom32_sem_faddd_data_data, "FADDD_DATA_DATA", UBICOM32_INSN_FADDD_DATA_DATA, { 0, (1<<MACH_UBICOM32_VER5) } },
@@ -55139,63 +55140,80 @@ ubicom32_scache::decode (ubicom32bf_cpu* current_cpu, PCADDR pc, ubicom32_insn_w
         }
       case 1792 :
         {
-          unsigned int val = (((insn >> 30) & (1 << 1)) | ((insn >> 11) & (1 << 0)));
+          unsigned int val = (((insn >> 29) & (1 << 2)) | ((insn >> 11) & (3 << 0)));
           switch (val)
           {
           case 0 : /* fall through */
-          case 1 : itype = UBICOM32_INSN_ADD_2_D_IMMEDIATE_2_S1_IMMEDIATE; ubicom32_extract_sfmt_sub_2_d_immediate_2_s1_immediate (this, current_cpu, pc, base_insn, entire_insn); goto done;
-          case 2 : itype = UBICOM32_INSN_CALLI; ubicom32_extract_sfmt_calli (this, current_cpu, pc, base_insn, entire_insn); goto done;
-          case 3 : itype = UBICOM32_INSN_LEAI; ubicom32_extract_sfmt_leai (this, current_cpu, pc, base_insn, entire_insn); goto done;
+          case 1 : /* fall through */
+          case 2 : /* fall through */
+          case 3 : itype = UBICOM32_INSN_ADD_2_D_IMMEDIATE_2_S1_IMMEDIATE; ubicom32_extract_sfmt_sub_2_d_immediate_2_s1_immediate (this, current_cpu, pc, base_insn, entire_insn); goto done;
+          case 4 : itype = UBICOM32_INSN_CALLI; ubicom32_extract_sfmt_calli (this, current_cpu, pc, base_insn, entire_insn); goto done;
+          case 5 : itype = UBICOM32_INSN_LEAI; ubicom32_extract_sfmt_leai (this, current_cpu, pc, base_insn, entire_insn); goto done;
+          case 6 : itype = UBICOM32_INSN_CALLI_B; ubicom32_extract_sfmt_calli (this, current_cpu, pc, base_insn, entire_insn); goto done;
           default : itype = UBICOM32_INSN_X_INVALID; ubicom32_extract_sfmt_empty (this, current_cpu, pc, base_insn, entire_insn);  goto done;
           }
         }
       case 1793 :
         {
-          unsigned int val = (((insn >> 30) & (1 << 1)) | ((insn >> 11) & (1 << 0)));
+          unsigned int val = (((insn >> 29) & (1 << 2)) | ((insn >> 11) & (3 << 0)));
           switch (val)
           {
           case 0 : /* fall through */
-          case 1 : itype = UBICOM32_INSN_ADD_2_D_IMMEDIATE_2_S1_DIRECT; ubicom32_extract_sfmt_sub_2_d_immediate_2_s1_direct (this, current_cpu, pc, base_insn, entire_insn); goto done;
-          case 2 : itype = UBICOM32_INSN_CALLI; ubicom32_extract_sfmt_calli (this, current_cpu, pc, base_insn, entire_insn); goto done;
-          case 3 : itype = UBICOM32_INSN_LEAI; ubicom32_extract_sfmt_leai (this, current_cpu, pc, base_insn, entire_insn); goto done;
+          case 1 : /* fall through */
+          case 2 : /* fall through */
+          case 3 : itype = UBICOM32_INSN_ADD_2_D_IMMEDIATE_2_S1_DIRECT; ubicom32_extract_sfmt_sub_2_d_immediate_2_s1_direct (this, current_cpu, pc, base_insn, entire_insn); goto done;
+          case 4 : itype = UBICOM32_INSN_CALLI; ubicom32_extract_sfmt_calli (this, current_cpu, pc, base_insn, entire_insn); goto done;
+          case 5 : itype = UBICOM32_INSN_LEAI; ubicom32_extract_sfmt_leai (this, current_cpu, pc, base_insn, entire_insn); goto done;
+          case 6 : itype = UBICOM32_INSN_CALLI_B; ubicom32_extract_sfmt_calli (this, current_cpu, pc, base_insn, entire_insn); goto done;
           default : itype = UBICOM32_INSN_X_INVALID; ubicom32_extract_sfmt_empty (this, current_cpu, pc, base_insn, entire_insn);  goto done;
           }
         }
       case 1794 :
         {
-          unsigned int val = (((insn >> 29) & (1 << 2)) | ((insn >> 10) & (1 << 1)) | ((insn >> 4) & (1 << 0)));
+          unsigned int val = (((insn >> 28) & (1 << 3)) | ((insn >> 10) & (3 << 1)) | ((insn >> 4) & (1 << 0)));
           switch (val)
           {
           case 0 : /* fall through */
-          case 2 : itype = UBICOM32_INSN_ADD_2_D_IMMEDIATE_2_S1_INDIRECT_WITH_POST_INCREMENT_2; ubicom32_extract_sfmt_sub_2_d_immediate_2_s1_indirect_with_post_increment_2 (this, current_cpu, pc, base_insn, entire_insn); goto done;
-          case 1 : /* fall through */
-          case 3 : itype = UBICOM32_INSN_ADD_2_D_IMMEDIATE_2_S1_INDIRECT_WITH_PRE_INCREMENT_2; ubicom32_extract_sfmt_sub_2_d_immediate_2_s1_indirect_with_pre_increment_2 (this, current_cpu, pc, base_insn, entire_insn); goto done;
+          case 2 : /* fall through */
           case 4 : /* fall through */
-          case 5 : itype = UBICOM32_INSN_CALLI; ubicom32_extract_sfmt_calli (this, current_cpu, pc, base_insn, entire_insn); goto done;
-          case 6 : /* fall through */
-          case 7 : itype = UBICOM32_INSN_LEAI; ubicom32_extract_sfmt_leai (this, current_cpu, pc, base_insn, entire_insn); goto done;
+          case 6 : itype = UBICOM32_INSN_ADD_2_D_IMMEDIATE_2_S1_INDIRECT_WITH_POST_INCREMENT_2; ubicom32_extract_sfmt_sub_2_d_immediate_2_s1_indirect_with_post_increment_2 (this, current_cpu, pc, base_insn, entire_insn); goto done;
+          case 1 : /* fall through */
+          case 3 : /* fall through */
+          case 5 : /* fall through */
+          case 7 : itype = UBICOM32_INSN_ADD_2_D_IMMEDIATE_2_S1_INDIRECT_WITH_PRE_INCREMENT_2; ubicom32_extract_sfmt_sub_2_d_immediate_2_s1_indirect_with_pre_increment_2 (this, current_cpu, pc, base_insn, entire_insn); goto done;
+          case 8 : /* fall through */
+          case 9 : itype = UBICOM32_INSN_CALLI; ubicom32_extract_sfmt_calli (this, current_cpu, pc, base_insn, entire_insn); goto done;
+          case 10 : /* fall through */
+          case 11 : itype = UBICOM32_INSN_LEAI; ubicom32_extract_sfmt_leai (this, current_cpu, pc, base_insn, entire_insn); goto done;
+          case 12 : /* fall through */
+          case 13 : itype = UBICOM32_INSN_CALLI_B; ubicom32_extract_sfmt_calli (this, current_cpu, pc, base_insn, entire_insn); goto done;
           default : itype = UBICOM32_INSN_X_INVALID; ubicom32_extract_sfmt_empty (this, current_cpu, pc, base_insn, entire_insn);  goto done;
           }
         }
       case 1795 :
         {
-          unsigned int val = (((insn >> 30) & (1 << 1)) | ((insn >> 11) & (1 << 0)));
+          unsigned int val = (((insn >> 29) & (1 << 2)) | ((insn >> 11) & (3 << 0)));
           switch (val)
           {
           case 0 : /* fall through */
-          case 1 : itype = UBICOM32_INSN_ADD_2_D_IMMEDIATE_2_S1_INDIRECT_WITH_INDEX_2; ubicom32_extract_sfmt_sub_2_d_immediate_2_s1_indirect_with_index_2 (this, current_cpu, pc, base_insn, entire_insn); goto done;
-          case 2 : itype = UBICOM32_INSN_CALLI; ubicom32_extract_sfmt_calli (this, current_cpu, pc, base_insn, entire_insn); goto done;
-          case 3 : itype = UBICOM32_INSN_LEAI; ubicom32_extract_sfmt_leai (this, current_cpu, pc, base_insn, entire_insn); goto done;
+          case 1 : /* fall through */
+          case 2 : /* fall through */
+          case 3 : itype = UBICOM32_INSN_ADD_2_D_IMMEDIATE_2_S1_INDIRECT_WITH_INDEX_2; ubicom32_extract_sfmt_sub_2_d_immediate_2_s1_indirect_with_index_2 (this, current_cpu, pc, base_insn, entire_insn); goto done;
+          case 4 : itype = UBICOM32_INSN_CALLI; ubicom32_extract_sfmt_calli (this, current_cpu, pc, base_insn, entire_insn); goto done;
+          case 5 : itype = UBICOM32_INSN_LEAI; ubicom32_extract_sfmt_leai (this, current_cpu, pc, base_insn, entire_insn); goto done;
+          case 6 : itype = UBICOM32_INSN_CALLI_B; ubicom32_extract_sfmt_calli (this, current_cpu, pc, base_insn, entire_insn); goto done;
           default : itype = UBICOM32_INSN_X_INVALID; ubicom32_extract_sfmt_empty (this, current_cpu, pc, base_insn, entire_insn);  goto done;
           }
         }
       case 1796 :
         {
-          unsigned int val = (((insn >> 30) & (1 << 1)) | ((insn >> 11) & (1 << 0)));
+          unsigned int val = (((insn >> 29) & (1 << 2)) | ((insn >> 11) & (3 << 0)));
           switch (val)
           {
           case 0 : /* fall through */
-          case 1 :
+          case 1 : /* fall through */
+          case 2 : /* fall through */
+          case 3 :
             {
               unsigned int val = (((insn >> 0) & (31 << 0)));
               switch (val)
@@ -55235,8 +55253,9 @@ ubicom32_scache::decode (ubicom32bf_cpu* current_cpu, PCADDR pc, ubicom32_insn_w
               default : itype = UBICOM32_INSN_X_INVALID; ubicom32_extract_sfmt_empty (this, current_cpu, pc, base_insn, entire_insn);  goto done;
               }
             }
-          case 2 : itype = UBICOM32_INSN_CALLI; ubicom32_extract_sfmt_calli (this, current_cpu, pc, base_insn, entire_insn); goto done;
-          case 3 : itype = UBICOM32_INSN_LEAI; ubicom32_extract_sfmt_leai (this, current_cpu, pc, base_insn, entire_insn); goto done;
+          case 4 : itype = UBICOM32_INSN_CALLI; ubicom32_extract_sfmt_calli (this, current_cpu, pc, base_insn, entire_insn); goto done;
+          case 5 : itype = UBICOM32_INSN_LEAI; ubicom32_extract_sfmt_leai (this, current_cpu, pc, base_insn, entire_insn); goto done;
+          case 6 : itype = UBICOM32_INSN_CALLI_B; ubicom32_extract_sfmt_calli (this, current_cpu, pc, base_insn, entire_insn); goto done;
           default : itype = UBICOM32_INSN_X_INVALID; ubicom32_extract_sfmt_empty (this, current_cpu, pc, base_insn, entire_insn);  goto done;
           }
         }
@@ -55244,13 +55263,16 @@ ubicom32_scache::decode (ubicom32bf_cpu* current_cpu, PCADDR pc, ubicom32_insn_w
       case 1798 : /* fall through */
       case 1799 :
         {
-          unsigned int val = (((insn >> 30) & (1 << 1)) | ((insn >> 11) & (1 << 0)));
+          unsigned int val = (((insn >> 29) & (1 << 2)) | ((insn >> 11) & (3 << 0)));
           switch (val)
           {
           case 0 : /* fall through */
-          case 1 : itype = UBICOM32_INSN_ADD_2_D_IMMEDIATE_2_S1_INDIRECT_WITH_OFFSET_2; ubicom32_extract_sfmt_sub_2_d_immediate_2_s1_indirect_with_offset_2 (this, current_cpu, pc, base_insn, entire_insn); goto done;
-          case 2 : itype = UBICOM32_INSN_CALLI; ubicom32_extract_sfmt_calli (this, current_cpu, pc, base_insn, entire_insn); goto done;
-          case 3 : itype = UBICOM32_INSN_LEAI; ubicom32_extract_sfmt_leai (this, current_cpu, pc, base_insn, entire_insn); goto done;
+          case 1 : /* fall through */
+          case 2 : /* fall through */
+          case 3 : itype = UBICOM32_INSN_ADD_2_D_IMMEDIATE_2_S1_INDIRECT_WITH_OFFSET_2; ubicom32_extract_sfmt_sub_2_d_immediate_2_s1_indirect_with_offset_2 (this, current_cpu, pc, base_insn, entire_insn); goto done;
+          case 4 : itype = UBICOM32_INSN_CALLI; ubicom32_extract_sfmt_calli (this, current_cpu, pc, base_insn, entire_insn); goto done;
+          case 5 : itype = UBICOM32_INSN_LEAI; ubicom32_extract_sfmt_leai (this, current_cpu, pc, base_insn, entire_insn); goto done;
+          case 6 : itype = UBICOM32_INSN_CALLI_B; ubicom32_extract_sfmt_calli (this, current_cpu, pc, base_insn, entire_insn); goto done;
           default : itype = UBICOM32_INSN_X_INVALID; ubicom32_extract_sfmt_empty (this, current_cpu, pc, base_insn, entire_insn);  goto done;
           }
         }
@@ -55312,63 +55334,80 @@ ubicom32_scache::decode (ubicom32bf_cpu* current_cpu, PCADDR pc, ubicom32_insn_w
       case 1807 : itype = UBICOM32_INSN_ADD_1_D_IMMEDIATE_1_S1_INDIRECT_WITH_OFFSET_1; ubicom32_extract_sfmt_sub_1_d_immediate_1_s1_indirect_with_offset_1 (this, current_cpu, pc, base_insn, entire_insn); goto done;
       case 1808 :
         {
-          unsigned int val = (((insn >> 30) & (1 << 1)) | ((insn >> 11) & (1 << 0)));
+          unsigned int val = (((insn >> 29) & (1 << 2)) | ((insn >> 11) & (3 << 0)));
           switch (val)
           {
           case 0 : /* fall through */
-          case 1 : itype = UBICOM32_INSN_ADD_2_D_DIRECT_S1_IMMEDIATE; ubicom32_extract_sfmt_sub_1_d_direct_s1_immediate (this, current_cpu, pc, base_insn, entire_insn); goto done;
-          case 2 : itype = UBICOM32_INSN_CALLI; ubicom32_extract_sfmt_calli (this, current_cpu, pc, base_insn, entire_insn); goto done;
-          case 3 : itype = UBICOM32_INSN_LEAI; ubicom32_extract_sfmt_leai (this, current_cpu, pc, base_insn, entire_insn); goto done;
+          case 1 : /* fall through */
+          case 2 : /* fall through */
+          case 3 : itype = UBICOM32_INSN_ADD_2_D_DIRECT_S1_IMMEDIATE; ubicom32_extract_sfmt_sub_1_d_direct_s1_immediate (this, current_cpu, pc, base_insn, entire_insn); goto done;
+          case 4 : itype = UBICOM32_INSN_CALLI; ubicom32_extract_sfmt_calli (this, current_cpu, pc, base_insn, entire_insn); goto done;
+          case 5 : itype = UBICOM32_INSN_LEAI; ubicom32_extract_sfmt_leai (this, current_cpu, pc, base_insn, entire_insn); goto done;
+          case 6 : itype = UBICOM32_INSN_CALLI_B; ubicom32_extract_sfmt_calli (this, current_cpu, pc, base_insn, entire_insn); goto done;
           default : itype = UBICOM32_INSN_X_INVALID; ubicom32_extract_sfmt_empty (this, current_cpu, pc, base_insn, entire_insn);  goto done;
           }
         }
       case 1809 :
         {
-          unsigned int val = (((insn >> 30) & (1 << 1)) | ((insn >> 11) & (1 << 0)));
+          unsigned int val = (((insn >> 29) & (1 << 2)) | ((insn >> 11) & (3 << 0)));
           switch (val)
           {
           case 0 : /* fall through */
-          case 1 : itype = UBICOM32_INSN_ADD_2_D_DIRECT_S1_DIRECT; ubicom32_extract_sfmt_sub_1_d_direct_s1_direct (this, current_cpu, pc, base_insn, entire_insn); goto done;
-          case 2 : itype = UBICOM32_INSN_CALLI; ubicom32_extract_sfmt_calli (this, current_cpu, pc, base_insn, entire_insn); goto done;
-          case 3 : itype = UBICOM32_INSN_LEAI; ubicom32_extract_sfmt_leai (this, current_cpu, pc, base_insn, entire_insn); goto done;
+          case 1 : /* fall through */
+          case 2 : /* fall through */
+          case 3 : itype = UBICOM32_INSN_ADD_2_D_DIRECT_S1_DIRECT; ubicom32_extract_sfmt_sub_1_d_direct_s1_direct (this, current_cpu, pc, base_insn, entire_insn); goto done;
+          case 4 : itype = UBICOM32_INSN_CALLI; ubicom32_extract_sfmt_calli (this, current_cpu, pc, base_insn, entire_insn); goto done;
+          case 5 : itype = UBICOM32_INSN_LEAI; ubicom32_extract_sfmt_leai (this, current_cpu, pc, base_insn, entire_insn); goto done;
+          case 6 : itype = UBICOM32_INSN_CALLI_B; ubicom32_extract_sfmt_calli (this, current_cpu, pc, base_insn, entire_insn); goto done;
           default : itype = UBICOM32_INSN_X_INVALID; ubicom32_extract_sfmt_empty (this, current_cpu, pc, base_insn, entire_insn);  goto done;
           }
         }
       case 1810 :
         {
-          unsigned int val = (((insn >> 29) & (1 << 2)) | ((insn >> 10) & (1 << 1)) | ((insn >> 4) & (1 << 0)));
+          unsigned int val = (((insn >> 28) & (1 << 3)) | ((insn >> 10) & (3 << 1)) | ((insn >> 4) & (1 << 0)));
           switch (val)
           {
           case 0 : /* fall through */
-          case 2 : itype = UBICOM32_INSN_ADD_2_D_DIRECT_S1_INDIRECT_WITH_POST_INCREMENT_2; ubicom32_extract_sfmt_sub_2_d_direct_s1_indirect_with_post_increment_2 (this, current_cpu, pc, base_insn, entire_insn); goto done;
-          case 1 : /* fall through */
-          case 3 : itype = UBICOM32_INSN_ADD_2_D_DIRECT_S1_INDIRECT_WITH_PRE_INCREMENT_2; ubicom32_extract_sfmt_sub_2_d_direct_s1_indirect_with_pre_increment_2 (this, current_cpu, pc, base_insn, entire_insn); goto done;
+          case 2 : /* fall through */
           case 4 : /* fall through */
-          case 5 : itype = UBICOM32_INSN_CALLI; ubicom32_extract_sfmt_calli (this, current_cpu, pc, base_insn, entire_insn); goto done;
-          case 6 : /* fall through */
-          case 7 : itype = UBICOM32_INSN_LEAI; ubicom32_extract_sfmt_leai (this, current_cpu, pc, base_insn, entire_insn); goto done;
+          case 6 : itype = UBICOM32_INSN_ADD_2_D_DIRECT_S1_INDIRECT_WITH_POST_INCREMENT_2; ubicom32_extract_sfmt_sub_2_d_direct_s1_indirect_with_post_increment_2 (this, current_cpu, pc, base_insn, entire_insn); goto done;
+          case 1 : /* fall through */
+          case 3 : /* fall through */
+          case 5 : /* fall through */
+          case 7 : itype = UBICOM32_INSN_ADD_2_D_DIRECT_S1_INDIRECT_WITH_PRE_INCREMENT_2; ubicom32_extract_sfmt_sub_2_d_direct_s1_indirect_with_pre_increment_2 (this, current_cpu, pc, base_insn, entire_insn); goto done;
+          case 8 : /* fall through */
+          case 9 : itype = UBICOM32_INSN_CALLI; ubicom32_extract_sfmt_calli (this, current_cpu, pc, base_insn, entire_insn); goto done;
+          case 10 : /* fall through */
+          case 11 : itype = UBICOM32_INSN_LEAI; ubicom32_extract_sfmt_leai (this, current_cpu, pc, base_insn, entire_insn); goto done;
+          case 12 : /* fall through */
+          case 13 : itype = UBICOM32_INSN_CALLI_B; ubicom32_extract_sfmt_calli (this, current_cpu, pc, base_insn, entire_insn); goto done;
           default : itype = UBICOM32_INSN_X_INVALID; ubicom32_extract_sfmt_empty (this, current_cpu, pc, base_insn, entire_insn);  goto done;
           }
         }
       case 1811 :
         {
-          unsigned int val = (((insn >> 30) & (1 << 1)) | ((insn >> 11) & (1 << 0)));
+          unsigned int val = (((insn >> 29) & (1 << 2)) | ((insn >> 11) & (3 << 0)));
           switch (val)
           {
           case 0 : /* fall through */
-          case 1 : itype = UBICOM32_INSN_ADD_2_D_DIRECT_S1_INDIRECT_WITH_INDEX_2; ubicom32_extract_sfmt_sub_2_d_direct_s1_indirect_with_index_2 (this, current_cpu, pc, base_insn, entire_insn); goto done;
-          case 2 : itype = UBICOM32_INSN_CALLI; ubicom32_extract_sfmt_calli (this, current_cpu, pc, base_insn, entire_insn); goto done;
-          case 3 : itype = UBICOM32_INSN_LEAI; ubicom32_extract_sfmt_leai (this, current_cpu, pc, base_insn, entire_insn); goto done;
+          case 1 : /* fall through */
+          case 2 : /* fall through */
+          case 3 : itype = UBICOM32_INSN_ADD_2_D_DIRECT_S1_INDIRECT_WITH_INDEX_2; ubicom32_extract_sfmt_sub_2_d_direct_s1_indirect_with_index_2 (this, current_cpu, pc, base_insn, entire_insn); goto done;
+          case 4 : itype = UBICOM32_INSN_CALLI; ubicom32_extract_sfmt_calli (this, current_cpu, pc, base_insn, entire_insn); goto done;
+          case 5 : itype = UBICOM32_INSN_LEAI; ubicom32_extract_sfmt_leai (this, current_cpu, pc, base_insn, entire_insn); goto done;
+          case 6 : itype = UBICOM32_INSN_CALLI_B; ubicom32_extract_sfmt_calli (this, current_cpu, pc, base_insn, entire_insn); goto done;
           default : itype = UBICOM32_INSN_X_INVALID; ubicom32_extract_sfmt_empty (this, current_cpu, pc, base_insn, entire_insn);  goto done;
           }
         }
       case 1812 :
         {
-          unsigned int val = (((insn >> 30) & (1 << 1)) | ((insn >> 11) & (1 << 0)));
+          unsigned int val = (((insn >> 29) & (1 << 2)) | ((insn >> 11) & (3 << 0)));
           switch (val)
           {
           case 0 : /* fall through */
-          case 1 :
+          case 1 : /* fall through */
+          case 2 : /* fall through */
+          case 3 :
             {
               unsigned int val = (((insn >> 0) & (31 << 0)));
               switch (val)
@@ -55408,8 +55447,9 @@ ubicom32_scache::decode (ubicom32bf_cpu* current_cpu, PCADDR pc, ubicom32_insn_w
               default : itype = UBICOM32_INSN_X_INVALID; ubicom32_extract_sfmt_empty (this, current_cpu, pc, base_insn, entire_insn);  goto done;
               }
             }
-          case 2 : itype = UBICOM32_INSN_CALLI; ubicom32_extract_sfmt_calli (this, current_cpu, pc, base_insn, entire_insn); goto done;
-          case 3 : itype = UBICOM32_INSN_LEAI; ubicom32_extract_sfmt_leai (this, current_cpu, pc, base_insn, entire_insn); goto done;
+          case 4 : itype = UBICOM32_INSN_CALLI; ubicom32_extract_sfmt_calli (this, current_cpu, pc, base_insn, entire_insn); goto done;
+          case 5 : itype = UBICOM32_INSN_LEAI; ubicom32_extract_sfmt_leai (this, current_cpu, pc, base_insn, entire_insn); goto done;
+          case 6 : itype = UBICOM32_INSN_CALLI_B; ubicom32_extract_sfmt_calli (this, current_cpu, pc, base_insn, entire_insn); goto done;
           default : itype = UBICOM32_INSN_X_INVALID; ubicom32_extract_sfmt_empty (this, current_cpu, pc, base_insn, entire_insn);  goto done;
           }
         }
@@ -55417,13 +55457,16 @@ ubicom32_scache::decode (ubicom32bf_cpu* current_cpu, PCADDR pc, ubicom32_insn_w
       case 1814 : /* fall through */
       case 1815 :
         {
-          unsigned int val = (((insn >> 30) & (1 << 1)) | ((insn >> 11) & (1 << 0)));
+          unsigned int val = (((insn >> 29) & (1 << 2)) | ((insn >> 11) & (3 << 0)));
           switch (val)
           {
           case 0 : /* fall through */
-          case 1 : itype = UBICOM32_INSN_ADD_2_D_DIRECT_S1_INDIRECT_WITH_OFFSET_2; ubicom32_extract_sfmt_sub_2_d_direct_s1_indirect_with_offset_2 (this, current_cpu, pc, base_insn, entire_insn); goto done;
-          case 2 : itype = UBICOM32_INSN_CALLI; ubicom32_extract_sfmt_calli (this, current_cpu, pc, base_insn, entire_insn); goto done;
-          case 3 : itype = UBICOM32_INSN_LEAI; ubicom32_extract_sfmt_leai (this, current_cpu, pc, base_insn, entire_insn); goto done;
+          case 1 : /* fall through */
+          case 2 : /* fall through */
+          case 3 : itype = UBICOM32_INSN_ADD_2_D_DIRECT_S1_INDIRECT_WITH_OFFSET_2; ubicom32_extract_sfmt_sub_2_d_direct_s1_indirect_with_offset_2 (this, current_cpu, pc, base_insn, entire_insn); goto done;
+          case 4 : itype = UBICOM32_INSN_CALLI; ubicom32_extract_sfmt_calli (this, current_cpu, pc, base_insn, entire_insn); goto done;
+          case 5 : itype = UBICOM32_INSN_LEAI; ubicom32_extract_sfmt_leai (this, current_cpu, pc, base_insn, entire_insn); goto done;
+          case 6 : itype = UBICOM32_INSN_CALLI_B; ubicom32_extract_sfmt_calli (this, current_cpu, pc, base_insn, entire_insn); goto done;
           default : itype = UBICOM32_INSN_X_INVALID; ubicom32_extract_sfmt_empty (this, current_cpu, pc, base_insn, entire_insn);  goto done;
           }
         }
@@ -55485,83 +55528,115 @@ ubicom32_scache::decode (ubicom32bf_cpu* current_cpu, PCADDR pc, ubicom32_insn_w
       case 1823 : itype = UBICOM32_INSN_ADD_1_D_DIRECT_S1_INDIRECT_WITH_OFFSET_1; ubicom32_extract_sfmt_sub_1_d_direct_s1_indirect_with_offset_1 (this, current_cpu, pc, base_insn, entire_insn); goto done;
       case 1824 :
         {
-          unsigned int val = (((insn >> 29) & (1 << 2)) | ((insn >> 19) & (1 << 1)) | ((insn >> 11) & (1 << 0)));
+          unsigned int val = (((insn >> 28) & (1 << 3)) | ((insn >> 18) & (1 << 2)) | ((insn >> 11) & (3 << 0)));
           switch (val)
           {
           case 0 : /* fall through */
-          case 1 : itype = UBICOM32_INSN_ADD_2_D_INDIRECT_WITH_POST_INCREMENT_2_S1_IMMEDIATE; ubicom32_extract_sfmt_sub_2_d_indirect_with_post_increment_2_s1_immediate (this, current_cpu, pc, base_insn, entire_insn); goto done;
+          case 1 : /* fall through */
           case 2 : /* fall through */
-          case 3 : itype = UBICOM32_INSN_ADD_2_D_INDIRECT_WITH_PRE_INCREMENT_2_S1_IMMEDIATE; ubicom32_extract_sfmt_sub_2_d_indirect_with_pre_increment_2_s1_immediate (this, current_cpu, pc, base_insn, entire_insn); goto done;
+          case 3 : itype = UBICOM32_INSN_ADD_2_D_INDIRECT_WITH_POST_INCREMENT_2_S1_IMMEDIATE; ubicom32_extract_sfmt_sub_2_d_indirect_with_post_increment_2_s1_immediate (this, current_cpu, pc, base_insn, entire_insn); goto done;
           case 4 : /* fall through */
-          case 6 : itype = UBICOM32_INSN_CALLI; ubicom32_extract_sfmt_calli (this, current_cpu, pc, base_insn, entire_insn); goto done;
           case 5 : /* fall through */
-          case 7 : itype = UBICOM32_INSN_LEAI; ubicom32_extract_sfmt_leai (this, current_cpu, pc, base_insn, entire_insn); goto done;
+          case 6 : /* fall through */
+          case 7 : itype = UBICOM32_INSN_ADD_2_D_INDIRECT_WITH_PRE_INCREMENT_2_S1_IMMEDIATE; ubicom32_extract_sfmt_sub_2_d_indirect_with_pre_increment_2_s1_immediate (this, current_cpu, pc, base_insn, entire_insn); goto done;
+          case 8 : /* fall through */
+          case 12 : itype = UBICOM32_INSN_CALLI; ubicom32_extract_sfmt_calli (this, current_cpu, pc, base_insn, entire_insn); goto done;
+          case 9 : /* fall through */
+          case 13 : itype = UBICOM32_INSN_LEAI; ubicom32_extract_sfmt_leai (this, current_cpu, pc, base_insn, entire_insn); goto done;
+          case 10 : /* fall through */
+          case 14 : itype = UBICOM32_INSN_CALLI_B; ubicom32_extract_sfmt_calli (this, current_cpu, pc, base_insn, entire_insn); goto done;
           default : itype = UBICOM32_INSN_X_INVALID; ubicom32_extract_sfmt_empty (this, current_cpu, pc, base_insn, entire_insn);  goto done;
           }
         }
       case 1825 :
         {
-          unsigned int val = (((insn >> 29) & (1 << 2)) | ((insn >> 19) & (1 << 1)) | ((insn >> 11) & (1 << 0)));
+          unsigned int val = (((insn >> 28) & (1 << 3)) | ((insn >> 18) & (1 << 2)) | ((insn >> 11) & (3 << 0)));
           switch (val)
           {
           case 0 : /* fall through */
-          case 1 : itype = UBICOM32_INSN_ADD_2_D_INDIRECT_WITH_POST_INCREMENT_2_S1_DIRECT; ubicom32_extract_sfmt_sub_2_d_indirect_with_post_increment_2_s1_direct (this, current_cpu, pc, base_insn, entire_insn); goto done;
+          case 1 : /* fall through */
           case 2 : /* fall through */
-          case 3 : itype = UBICOM32_INSN_ADD_2_D_INDIRECT_WITH_PRE_INCREMENT_2_S1_DIRECT; ubicom32_extract_sfmt_sub_2_d_indirect_with_pre_increment_2_s1_direct (this, current_cpu, pc, base_insn, entire_insn); goto done;
+          case 3 : itype = UBICOM32_INSN_ADD_2_D_INDIRECT_WITH_POST_INCREMENT_2_S1_DIRECT; ubicom32_extract_sfmt_sub_2_d_indirect_with_post_increment_2_s1_direct (this, current_cpu, pc, base_insn, entire_insn); goto done;
           case 4 : /* fall through */
-          case 6 : itype = UBICOM32_INSN_CALLI; ubicom32_extract_sfmt_calli (this, current_cpu, pc, base_insn, entire_insn); goto done;
           case 5 : /* fall through */
-          case 7 : itype = UBICOM32_INSN_LEAI; ubicom32_extract_sfmt_leai (this, current_cpu, pc, base_insn, entire_insn); goto done;
+          case 6 : /* fall through */
+          case 7 : itype = UBICOM32_INSN_ADD_2_D_INDIRECT_WITH_PRE_INCREMENT_2_S1_DIRECT; ubicom32_extract_sfmt_sub_2_d_indirect_with_pre_increment_2_s1_direct (this, current_cpu, pc, base_insn, entire_insn); goto done;
+          case 8 : /* fall through */
+          case 12 : itype = UBICOM32_INSN_CALLI; ubicom32_extract_sfmt_calli (this, current_cpu, pc, base_insn, entire_insn); goto done;
+          case 9 : /* fall through */
+          case 13 : itype = UBICOM32_INSN_LEAI; ubicom32_extract_sfmt_leai (this, current_cpu, pc, base_insn, entire_insn); goto done;
+          case 10 : /* fall through */
+          case 14 : itype = UBICOM32_INSN_CALLI_B; ubicom32_extract_sfmt_calli (this, current_cpu, pc, base_insn, entire_insn); goto done;
           default : itype = UBICOM32_INSN_X_INVALID; ubicom32_extract_sfmt_empty (this, current_cpu, pc, base_insn, entire_insn);  goto done;
           }
         }
       case 1826 :
         {
-          unsigned int val = (((insn >> 28) & (1 << 3)) | ((insn >> 18) & (1 << 2)) | ((insn >> 10) & (1 << 1)) | ((insn >> 4) & (1 << 0)));
+          unsigned int val = (((insn >> 27) & (1 << 4)) | ((insn >> 17) & (1 << 3)) | ((insn >> 10) & (3 << 1)) | ((insn >> 4) & (1 << 0)));
           switch (val)
           {
           case 0 : /* fall through */
-          case 2 : itype = UBICOM32_INSN_ADD_2_D_INDIRECT_WITH_POST_INCREMENT_2_S1_INDIRECT_WITH_POST_INCREMENT_2; ubicom32_extract_sfmt_sub_2_d_indirect_with_post_increment_2_s1_indirect_with_post_increment_2 (this, current_cpu, pc, base_insn, entire_insn); goto done;
-          case 1 : /* fall through */
-          case 3 : itype = UBICOM32_INSN_ADD_2_D_INDIRECT_WITH_POST_INCREMENT_2_S1_INDIRECT_WITH_PRE_INCREMENT_2; ubicom32_extract_sfmt_sub_2_d_indirect_with_post_increment_2_s1_indirect_with_pre_increment_2 (this, current_cpu, pc, base_insn, entire_insn); goto done;
+          case 2 : /* fall through */
           case 4 : /* fall through */
-          case 6 : itype = UBICOM32_INSN_ADD_2_D_INDIRECT_WITH_PRE_INCREMENT_2_S1_INDIRECT_WITH_POST_INCREMENT_2; ubicom32_extract_sfmt_sub_2_d_indirect_with_pre_increment_2_s1_indirect_with_post_increment_2 (this, current_cpu, pc, base_insn, entire_insn); goto done;
+          case 6 : itype = UBICOM32_INSN_ADD_2_D_INDIRECT_WITH_POST_INCREMENT_2_S1_INDIRECT_WITH_POST_INCREMENT_2; ubicom32_extract_sfmt_sub_2_d_indirect_with_post_increment_2_s1_indirect_with_post_increment_2 (this, current_cpu, pc, base_insn, entire_insn); goto done;
+          case 1 : /* fall through */
+          case 3 : /* fall through */
           case 5 : /* fall through */
-          case 7 : itype = UBICOM32_INSN_ADD_2_D_INDIRECT_WITH_PRE_INCREMENT_2_S1_INDIRECT_WITH_PRE_INCREMENT_2; ubicom32_extract_sfmt_sub_2_d_indirect_with_pre_increment_2_s1_indirect_with_pre_increment_2 (this, current_cpu, pc, base_insn, entire_insn); goto done;
+          case 7 : itype = UBICOM32_INSN_ADD_2_D_INDIRECT_WITH_POST_INCREMENT_2_S1_INDIRECT_WITH_PRE_INCREMENT_2; ubicom32_extract_sfmt_sub_2_d_indirect_with_post_increment_2_s1_indirect_with_pre_increment_2 (this, current_cpu, pc, base_insn, entire_insn); goto done;
           case 8 : /* fall through */
-          case 9 : /* fall through */
-          case 12 : /* fall through */
-          case 13 : itype = UBICOM32_INSN_CALLI; ubicom32_extract_sfmt_calli (this, current_cpu, pc, base_insn, entire_insn); goto done;
           case 10 : /* fall through */
+          case 12 : /* fall through */
+          case 14 : itype = UBICOM32_INSN_ADD_2_D_INDIRECT_WITH_PRE_INCREMENT_2_S1_INDIRECT_WITH_POST_INCREMENT_2; ubicom32_extract_sfmt_sub_2_d_indirect_with_pre_increment_2_s1_indirect_with_post_increment_2 (this, current_cpu, pc, base_insn, entire_insn); goto done;
+          case 9 : /* fall through */
           case 11 : /* fall through */
-          case 14 : /* fall through */
-          case 15 : itype = UBICOM32_INSN_LEAI; ubicom32_extract_sfmt_leai (this, current_cpu, pc, base_insn, entire_insn); goto done;
+          case 13 : /* fall through */
+          case 15 : itype = UBICOM32_INSN_ADD_2_D_INDIRECT_WITH_PRE_INCREMENT_2_S1_INDIRECT_WITH_PRE_INCREMENT_2; ubicom32_extract_sfmt_sub_2_d_indirect_with_pre_increment_2_s1_indirect_with_pre_increment_2 (this, current_cpu, pc, base_insn, entire_insn); goto done;
+          case 16 : /* fall through */
+          case 17 : /* fall through */
+          case 24 : /* fall through */
+          case 25 : itype = UBICOM32_INSN_CALLI; ubicom32_extract_sfmt_calli (this, current_cpu, pc, base_insn, entire_insn); goto done;
+          case 18 : /* fall through */
+          case 19 : /* fall through */
+          case 26 : /* fall through */
+          case 27 : itype = UBICOM32_INSN_LEAI; ubicom32_extract_sfmt_leai (this, current_cpu, pc, base_insn, entire_insn); goto done;
+          case 20 : /* fall through */
+          case 21 : /* fall through */
+          case 28 : /* fall through */
+          case 29 : itype = UBICOM32_INSN_CALLI_B; ubicom32_extract_sfmt_calli (this, current_cpu, pc, base_insn, entire_insn); goto done;
           default : itype = UBICOM32_INSN_X_INVALID; ubicom32_extract_sfmt_empty (this, current_cpu, pc, base_insn, entire_insn);  goto done;
           }
         }
       case 1827 :
         {
-          unsigned int val = (((insn >> 29) & (1 << 2)) | ((insn >> 19) & (1 << 1)) | ((insn >> 11) & (1 << 0)));
+          unsigned int val = (((insn >> 28) & (1 << 3)) | ((insn >> 18) & (1 << 2)) | ((insn >> 11) & (3 << 0)));
           switch (val)
           {
           case 0 : /* fall through */
-          case 1 : itype = UBICOM32_INSN_ADD_2_D_INDIRECT_WITH_POST_INCREMENT_2_S1_INDIRECT_WITH_INDEX_2; ubicom32_extract_sfmt_sub_2_d_indirect_with_post_increment_2_s1_indirect_with_index_2 (this, current_cpu, pc, base_insn, entire_insn); goto done;
+          case 1 : /* fall through */
           case 2 : /* fall through */
-          case 3 : itype = UBICOM32_INSN_ADD_2_D_INDIRECT_WITH_PRE_INCREMENT_2_S1_INDIRECT_WITH_INDEX_2; ubicom32_extract_sfmt_sub_2_d_indirect_with_pre_increment_2_s1_indirect_with_index_2 (this, current_cpu, pc, base_insn, entire_insn); goto done;
+          case 3 : itype = UBICOM32_INSN_ADD_2_D_INDIRECT_WITH_POST_INCREMENT_2_S1_INDIRECT_WITH_INDEX_2; ubicom32_extract_sfmt_sub_2_d_indirect_with_post_increment_2_s1_indirect_with_index_2 (this, current_cpu, pc, base_insn, entire_insn); goto done;
           case 4 : /* fall through */
-          case 6 : itype = UBICOM32_INSN_CALLI; ubicom32_extract_sfmt_calli (this, current_cpu, pc, base_insn, entire_insn); goto done;
           case 5 : /* fall through */
-          case 7 : itype = UBICOM32_INSN_LEAI; ubicom32_extract_sfmt_leai (this, current_cpu, pc, base_insn, entire_insn); goto done;
+          case 6 : /* fall through */
+          case 7 : itype = UBICOM32_INSN_ADD_2_D_INDIRECT_WITH_PRE_INCREMENT_2_S1_INDIRECT_WITH_INDEX_2; ubicom32_extract_sfmt_sub_2_d_indirect_with_pre_increment_2_s1_indirect_with_index_2 (this, current_cpu, pc, base_insn, entire_insn); goto done;
+          case 8 : /* fall through */
+          case 12 : itype = UBICOM32_INSN_CALLI; ubicom32_extract_sfmt_calli (this, current_cpu, pc, base_insn, entire_insn); goto done;
+          case 9 : /* fall through */
+          case 13 : itype = UBICOM32_INSN_LEAI; ubicom32_extract_sfmt_leai (this, current_cpu, pc, base_insn, entire_insn); goto done;
+          case 10 : /* fall through */
+          case 14 : itype = UBICOM32_INSN_CALLI_B; ubicom32_extract_sfmt_calli (this, current_cpu, pc, base_insn, entire_insn); goto done;
           default : itype = UBICOM32_INSN_X_INVALID; ubicom32_extract_sfmt_empty (this, current_cpu, pc, base_insn, entire_insn);  goto done;
           }
         }
       case 1828 :
         {
-          unsigned int val = (((insn >> 29) & (1 << 2)) | ((insn >> 19) & (1 << 1)) | ((insn >> 11) & (1 << 0)));
+          unsigned int val = (((insn >> 28) & (1 << 3)) | ((insn >> 18) & (1 << 2)) | ((insn >> 11) & (3 << 0)));
           switch (val)
           {
           case 0 : /* fall through */
-          case 1 :
+          case 1 : /* fall through */
+          case 2 : /* fall through */
+          case 3 :
             {
               unsigned int val = (((insn >> 0) & (31 << 0)));
               switch (val)
@@ -55601,8 +55676,10 @@ ubicom32_scache::decode (ubicom32bf_cpu* current_cpu, PCADDR pc, ubicom32_insn_w
               default : itype = UBICOM32_INSN_X_INVALID; ubicom32_extract_sfmt_empty (this, current_cpu, pc, base_insn, entire_insn);  goto done;
               }
             }
-          case 2 : /* fall through */
-          case 3 :
+          case 4 : /* fall through */
+          case 5 : /* fall through */
+          case 6 : /* fall through */
+          case 7 :
             {
               unsigned int val = (((insn >> 0) & (31 << 0)));
               switch (val)
@@ -55642,10 +55719,12 @@ ubicom32_scache::decode (ubicom32bf_cpu* current_cpu, PCADDR pc, ubicom32_insn_w
               default : itype = UBICOM32_INSN_X_INVALID; ubicom32_extract_sfmt_empty (this, current_cpu, pc, base_insn, entire_insn);  goto done;
               }
             }
-          case 4 : /* fall through */
-          case 6 : itype = UBICOM32_INSN_CALLI; ubicom32_extract_sfmt_calli (this, current_cpu, pc, base_insn, entire_insn); goto done;
-          case 5 : /* fall through */
-          case 7 : itype = UBICOM32_INSN_LEAI; ubicom32_extract_sfmt_leai (this, current_cpu, pc, base_insn, entire_insn); goto done;
+          case 8 : /* fall through */
+          case 12 : itype = UBICOM32_INSN_CALLI; ubicom32_extract_sfmt_calli (this, current_cpu, pc, base_insn, entire_insn); goto done;
+          case 9 : /* fall through */
+          case 13 : itype = UBICOM32_INSN_LEAI; ubicom32_extract_sfmt_leai (this, current_cpu, pc, base_insn, entire_insn); goto done;
+          case 10 : /* fall through */
+          case 14 : itype = UBICOM32_INSN_CALLI_B; ubicom32_extract_sfmt_calli (this, current_cpu, pc, base_insn, entire_insn); goto done;
           default : itype = UBICOM32_INSN_X_INVALID; ubicom32_extract_sfmt_empty (this, current_cpu, pc, base_insn, entire_insn);  goto done;
           }
         }
@@ -55653,17 +55732,23 @@ ubicom32_scache::decode (ubicom32bf_cpu* current_cpu, PCADDR pc, ubicom32_insn_w
       case 1830 : /* fall through */
       case 1831 :
         {
-          unsigned int val = (((insn >> 29) & (1 << 2)) | ((insn >> 19) & (1 << 1)) | ((insn >> 11) & (1 << 0)));
+          unsigned int val = (((insn >> 28) & (1 << 3)) | ((insn >> 18) & (1 << 2)) | ((insn >> 11) & (3 << 0)));
           switch (val)
           {
           case 0 : /* fall through */
-          case 1 : itype = UBICOM32_INSN_ADD_2_D_INDIRECT_WITH_POST_INCREMENT_2_S1_INDIRECT_WITH_OFFSET_2; ubicom32_extract_sfmt_sub_2_d_indirect_with_post_increment_2_s1_indirect_with_offset_2 (this, current_cpu, pc, base_insn, entire_insn); goto done;
+          case 1 : /* fall through */
           case 2 : /* fall through */
-          case 3 : itype = UBICOM32_INSN_ADD_2_D_INDIRECT_WITH_PRE_INCREMENT_2_S1_INDIRECT_WITH_OFFSET_2; ubicom32_extract_sfmt_sub_2_d_indirect_with_pre_increment_2_s1_indirect_with_offset_2 (this, current_cpu, pc, base_insn, entire_insn); goto done;
+          case 3 : itype = UBICOM32_INSN_ADD_2_D_INDIRECT_WITH_POST_INCREMENT_2_S1_INDIRECT_WITH_OFFSET_2; ubicom32_extract_sfmt_sub_2_d_indirect_with_post_increment_2_s1_indirect_with_offset_2 (this, current_cpu, pc, base_insn, entire_insn); goto done;
           case 4 : /* fall through */
-          case 6 : itype = UBICOM32_INSN_CALLI; ubicom32_extract_sfmt_calli (this, current_cpu, pc, base_insn, entire_insn); goto done;
           case 5 : /* fall through */
-          case 7 : itype = UBICOM32_INSN_LEAI; ubicom32_extract_sfmt_leai (this, current_cpu, pc, base_insn, entire_insn); goto done;
+          case 6 : /* fall through */
+          case 7 : itype = UBICOM32_INSN_ADD_2_D_INDIRECT_WITH_PRE_INCREMENT_2_S1_INDIRECT_WITH_OFFSET_2; ubicom32_extract_sfmt_sub_2_d_indirect_with_pre_increment_2_s1_indirect_with_offset_2 (this, current_cpu, pc, base_insn, entire_insn); goto done;
+          case 8 : /* fall through */
+          case 12 : itype = UBICOM32_INSN_CALLI; ubicom32_extract_sfmt_calli (this, current_cpu, pc, base_insn, entire_insn); goto done;
+          case 9 : /* fall through */
+          case 13 : itype = UBICOM32_INSN_LEAI; ubicom32_extract_sfmt_leai (this, current_cpu, pc, base_insn, entire_insn); goto done;
+          case 10 : /* fall through */
+          case 14 : itype = UBICOM32_INSN_CALLI_B; ubicom32_extract_sfmt_calli (this, current_cpu, pc, base_insn, entire_insn); goto done;
           default : itype = UBICOM32_INSN_X_INVALID; ubicom32_extract_sfmt_empty (this, current_cpu, pc, base_insn, entire_insn);  goto done;
           }
         }
@@ -55811,63 +55896,80 @@ ubicom32_scache::decode (ubicom32bf_cpu* current_cpu, PCADDR pc, ubicom32_insn_w
         }
       case 1840 :
         {
-          unsigned int val = (((insn >> 30) & (1 << 1)) | ((insn >> 11) & (1 << 0)));
+          unsigned int val = (((insn >> 29) & (1 << 2)) | ((insn >> 11) & (3 << 0)));
           switch (val)
           {
           case 0 : /* fall through */
-          case 1 : itype = UBICOM32_INSN_ADD_2_D_INDIRECT_WITH_INDEX_2_S1_IMMEDIATE; ubicom32_extract_sfmt_sub_2_d_indirect_with_index_2_s1_immediate (this, current_cpu, pc, base_insn, entire_insn); goto done;
-          case 2 : itype = UBICOM32_INSN_CALLI; ubicom32_extract_sfmt_calli (this, current_cpu, pc, base_insn, entire_insn); goto done;
-          case 3 : itype = UBICOM32_INSN_LEAI; ubicom32_extract_sfmt_leai (this, current_cpu, pc, base_insn, entire_insn); goto done;
+          case 1 : /* fall through */
+          case 2 : /* fall through */
+          case 3 : itype = UBICOM32_INSN_ADD_2_D_INDIRECT_WITH_INDEX_2_S1_IMMEDIATE; ubicom32_extract_sfmt_sub_2_d_indirect_with_index_2_s1_immediate (this, current_cpu, pc, base_insn, entire_insn); goto done;
+          case 4 : itype = UBICOM32_INSN_CALLI; ubicom32_extract_sfmt_calli (this, current_cpu, pc, base_insn, entire_insn); goto done;
+          case 5 : itype = UBICOM32_INSN_LEAI; ubicom32_extract_sfmt_leai (this, current_cpu, pc, base_insn, entire_insn); goto done;
+          case 6 : itype = UBICOM32_INSN_CALLI_B; ubicom32_extract_sfmt_calli (this, current_cpu, pc, base_insn, entire_insn); goto done;
           default : itype = UBICOM32_INSN_X_INVALID; ubicom32_extract_sfmt_empty (this, current_cpu, pc, base_insn, entire_insn);  goto done;
           }
         }
       case 1841 :
         {
-          unsigned int val = (((insn >> 30) & (1 << 1)) | ((insn >> 11) & (1 << 0)));
+          unsigned int val = (((insn >> 29) & (1 << 2)) | ((insn >> 11) & (3 << 0)));
           switch (val)
           {
           case 0 : /* fall through */
-          case 1 : itype = UBICOM32_INSN_ADD_2_D_INDIRECT_WITH_INDEX_2_S1_DIRECT; ubicom32_extract_sfmt_sub_2_d_indirect_with_index_2_s1_direct (this, current_cpu, pc, base_insn, entire_insn); goto done;
-          case 2 : itype = UBICOM32_INSN_CALLI; ubicom32_extract_sfmt_calli (this, current_cpu, pc, base_insn, entire_insn); goto done;
-          case 3 : itype = UBICOM32_INSN_LEAI; ubicom32_extract_sfmt_leai (this, current_cpu, pc, base_insn, entire_insn); goto done;
+          case 1 : /* fall through */
+          case 2 : /* fall through */
+          case 3 : itype = UBICOM32_INSN_ADD_2_D_INDIRECT_WITH_INDEX_2_S1_DIRECT; ubicom32_extract_sfmt_sub_2_d_indirect_with_index_2_s1_direct (this, current_cpu, pc, base_insn, entire_insn); goto done;
+          case 4 : itype = UBICOM32_INSN_CALLI; ubicom32_extract_sfmt_calli (this, current_cpu, pc, base_insn, entire_insn); goto done;
+          case 5 : itype = UBICOM32_INSN_LEAI; ubicom32_extract_sfmt_leai (this, current_cpu, pc, base_insn, entire_insn); goto done;
+          case 6 : itype = UBICOM32_INSN_CALLI_B; ubicom32_extract_sfmt_calli (this, current_cpu, pc, base_insn, entire_insn); goto done;
           default : itype = UBICOM32_INSN_X_INVALID; ubicom32_extract_sfmt_empty (this, current_cpu, pc, base_insn, entire_insn);  goto done;
           }
         }
       case 1842 :
         {
-          unsigned int val = (((insn >> 29) & (1 << 2)) | ((insn >> 10) & (1 << 1)) | ((insn >> 4) & (1 << 0)));
+          unsigned int val = (((insn >> 28) & (1 << 3)) | ((insn >> 10) & (3 << 1)) | ((insn >> 4) & (1 << 0)));
           switch (val)
           {
           case 0 : /* fall through */
-          case 2 : itype = UBICOM32_INSN_ADD_2_D_INDIRECT_WITH_INDEX_2_S1_INDIRECT_WITH_POST_INCREMENT_2; ubicom32_extract_sfmt_sub_2_d_indirect_with_index_2_s1_indirect_with_post_increment_2 (this, current_cpu, pc, base_insn, entire_insn); goto done;
-          case 1 : /* fall through */
-          case 3 : itype = UBICOM32_INSN_ADD_2_D_INDIRECT_WITH_INDEX_2_S1_INDIRECT_WITH_PRE_INCREMENT_2; ubicom32_extract_sfmt_sub_2_d_indirect_with_index_2_s1_indirect_with_pre_increment_2 (this, current_cpu, pc, base_insn, entire_insn); goto done;
+          case 2 : /* fall through */
           case 4 : /* fall through */
-          case 5 : itype = UBICOM32_INSN_CALLI; ubicom32_extract_sfmt_calli (this, current_cpu, pc, base_insn, entire_insn); goto done;
-          case 6 : /* fall through */
-          case 7 : itype = UBICOM32_INSN_LEAI; ubicom32_extract_sfmt_leai (this, current_cpu, pc, base_insn, entire_insn); goto done;
+          case 6 : itype = UBICOM32_INSN_ADD_2_D_INDIRECT_WITH_INDEX_2_S1_INDIRECT_WITH_POST_INCREMENT_2; ubicom32_extract_sfmt_sub_2_d_indirect_with_index_2_s1_indirect_with_post_increment_2 (this, current_cpu, pc, base_insn, entire_insn); goto done;
+          case 1 : /* fall through */
+          case 3 : /* fall through */
+          case 5 : /* fall through */
+          case 7 : itype = UBICOM32_INSN_ADD_2_D_INDIRECT_WITH_INDEX_2_S1_INDIRECT_WITH_PRE_INCREMENT_2; ubicom32_extract_sfmt_sub_2_d_indirect_with_index_2_s1_indirect_with_pre_increment_2 (this, current_cpu, pc, base_insn, entire_insn); goto done;
+          case 8 : /* fall through */
+          case 9 : itype = UBICOM32_INSN_CALLI; ubicom32_extract_sfmt_calli (this, current_cpu, pc, base_insn, entire_insn); goto done;
+          case 10 : /* fall through */
+          case 11 : itype = UBICOM32_INSN_LEAI; ubicom32_extract_sfmt_leai (this, current_cpu, pc, base_insn, entire_insn); goto done;
+          case 12 : /* fall through */
+          case 13 : itype = UBICOM32_INSN_CALLI_B; ubicom32_extract_sfmt_calli (this, current_cpu, pc, base_insn, entire_insn); goto done;
           default : itype = UBICOM32_INSN_X_INVALID; ubicom32_extract_sfmt_empty (this, current_cpu, pc, base_insn, entire_insn);  goto done;
           }
         }
       case 1843 :
         {
-          unsigned int val = (((insn >> 30) & (1 << 1)) | ((insn >> 11) & (1 << 0)));
+          unsigned int val = (((insn >> 29) & (1 << 2)) | ((insn >> 11) & (3 << 0)));
           switch (val)
           {
           case 0 : /* fall through */
-          case 1 : itype = UBICOM32_INSN_ADD_2_D_INDIRECT_WITH_INDEX_2_S1_INDIRECT_WITH_INDEX_2; ubicom32_extract_sfmt_sub_2_d_indirect_with_index_2_s1_indirect_with_index_2 (this, current_cpu, pc, base_insn, entire_insn); goto done;
-          case 2 : itype = UBICOM32_INSN_CALLI; ubicom32_extract_sfmt_calli (this, current_cpu, pc, base_insn, entire_insn); goto done;
-          case 3 : itype = UBICOM32_INSN_LEAI; ubicom32_extract_sfmt_leai (this, current_cpu, pc, base_insn, entire_insn); goto done;
+          case 1 : /* fall through */
+          case 2 : /* fall through */
+          case 3 : itype = UBICOM32_INSN_ADD_2_D_INDIRECT_WITH_INDEX_2_S1_INDIRECT_WITH_INDEX_2; ubicom32_extract_sfmt_sub_2_d_indirect_with_index_2_s1_indirect_with_index_2 (this, current_cpu, pc, base_insn, entire_insn); goto done;
+          case 4 : itype = UBICOM32_INSN_CALLI; ubicom32_extract_sfmt_calli (this, current_cpu, pc, base_insn, entire_insn); goto done;
+          case 5 : itype = UBICOM32_INSN_LEAI; ubicom32_extract_sfmt_leai (this, current_cpu, pc, base_insn, entire_insn); goto done;
+          case 6 : itype = UBICOM32_INSN_CALLI_B; ubicom32_extract_sfmt_calli (this, current_cpu, pc, base_insn, entire_insn); goto done;
           default : itype = UBICOM32_INSN_X_INVALID; ubicom32_extract_sfmt_empty (this, current_cpu, pc, base_insn, entire_insn);  goto done;
           }
         }
       case 1844 :
         {
-          unsigned int val = (((insn >> 30) & (1 << 1)) | ((insn >> 11) & (1 << 0)));
+          unsigned int val = (((insn >> 29) & (1 << 2)) | ((insn >> 11) & (3 << 0)));
           switch (val)
           {
           case 0 : /* fall through */
-          case 1 :
+          case 1 : /* fall through */
+          case 2 : /* fall through */
+          case 3 :
             {
               unsigned int val = (((insn >> 0) & (31 << 0)));
               switch (val)
@@ -55907,8 +56009,9 @@ ubicom32_scache::decode (ubicom32bf_cpu* current_cpu, PCADDR pc, ubicom32_insn_w
               default : itype = UBICOM32_INSN_X_INVALID; ubicom32_extract_sfmt_empty (this, current_cpu, pc, base_insn, entire_insn);  goto done;
               }
             }
-          case 2 : itype = UBICOM32_INSN_CALLI; ubicom32_extract_sfmt_calli (this, current_cpu, pc, base_insn, entire_insn); goto done;
-          case 3 : itype = UBICOM32_INSN_LEAI; ubicom32_extract_sfmt_leai (this, current_cpu, pc, base_insn, entire_insn); goto done;
+          case 4 : itype = UBICOM32_INSN_CALLI; ubicom32_extract_sfmt_calli (this, current_cpu, pc, base_insn, entire_insn); goto done;
+          case 5 : itype = UBICOM32_INSN_LEAI; ubicom32_extract_sfmt_leai (this, current_cpu, pc, base_insn, entire_insn); goto done;
+          case 6 : itype = UBICOM32_INSN_CALLI_B; ubicom32_extract_sfmt_calli (this, current_cpu, pc, base_insn, entire_insn); goto done;
           default : itype = UBICOM32_INSN_X_INVALID; ubicom32_extract_sfmt_empty (this, current_cpu, pc, base_insn, entire_insn);  goto done;
           }
         }
@@ -55916,13 +56019,16 @@ ubicom32_scache::decode (ubicom32bf_cpu* current_cpu, PCADDR pc, ubicom32_insn_w
       case 1846 : /* fall through */
       case 1847 :
         {
-          unsigned int val = (((insn >> 30) & (1 << 1)) | ((insn >> 11) & (1 << 0)));
+          unsigned int val = (((insn >> 29) & (1 << 2)) | ((insn >> 11) & (3 << 0)));
           switch (val)
           {
           case 0 : /* fall through */
-          case 1 : itype = UBICOM32_INSN_ADD_2_D_INDIRECT_WITH_INDEX_2_S1_INDIRECT_WITH_OFFSET_2; ubicom32_extract_sfmt_sub_2_d_indirect_with_index_2_s1_indirect_with_offset_2 (this, current_cpu, pc, base_insn, entire_insn); goto done;
-          case 2 : itype = UBICOM32_INSN_CALLI; ubicom32_extract_sfmt_calli (this, current_cpu, pc, base_insn, entire_insn); goto done;
-          case 3 : itype = UBICOM32_INSN_LEAI; ubicom32_extract_sfmt_leai (this, current_cpu, pc, base_insn, entire_insn); goto done;
+          case 1 : /* fall through */
+          case 2 : /* fall through */
+          case 3 : itype = UBICOM32_INSN_ADD_2_D_INDIRECT_WITH_INDEX_2_S1_INDIRECT_WITH_OFFSET_2; ubicom32_extract_sfmt_sub_2_d_indirect_with_index_2_s1_indirect_with_offset_2 (this, current_cpu, pc, base_insn, entire_insn); goto done;
+          case 4 : itype = UBICOM32_INSN_CALLI; ubicom32_extract_sfmt_calli (this, current_cpu, pc, base_insn, entire_insn); goto done;
+          case 5 : itype = UBICOM32_INSN_LEAI; ubicom32_extract_sfmt_leai (this, current_cpu, pc, base_insn, entire_insn); goto done;
+          case 6 : itype = UBICOM32_INSN_CALLI_B; ubicom32_extract_sfmt_calli (this, current_cpu, pc, base_insn, entire_insn); goto done;
           default : itype = UBICOM32_INSN_X_INVALID; ubicom32_extract_sfmt_empty (this, current_cpu, pc, base_insn, entire_insn);  goto done;
           }
         }
@@ -55984,11 +56090,13 @@ ubicom32_scache::decode (ubicom32bf_cpu* current_cpu, PCADDR pc, ubicom32_insn_w
       case 1855 : itype = UBICOM32_INSN_ADD_1_D_INDIRECT_WITH_INDEX_1_S1_INDIRECT_WITH_OFFSET_1; ubicom32_extract_sfmt_sub_1_d_indirect_with_index_1_s1_indirect_with_offset_1 (this, current_cpu, pc, base_insn, entire_insn); goto done;
       case 1856 :
         {
-          unsigned int val = (((insn >> 30) & (1 << 1)) | ((insn >> 11) & (1 << 0)));
+          unsigned int val = (((insn >> 29) & (1 << 2)) | ((insn >> 11) & (3 << 0)));
           switch (val)
           {
           case 0 : /* fall through */
-          case 1 :
+          case 1 : /* fall through */
+          case 2 : /* fall through */
+          case 3 :
             {
               unsigned int val = (((insn >> 16) & (31 << 0)));
               switch (val)
@@ -56028,18 +56136,21 @@ ubicom32_scache::decode (ubicom32bf_cpu* current_cpu, PCADDR pc, ubicom32_insn_w
               default : itype = UBICOM32_INSN_X_INVALID; ubicom32_extract_sfmt_empty (this, current_cpu, pc, base_insn, entire_insn);  goto done;
               }
             }
-          case 2 : itype = UBICOM32_INSN_CALLI; ubicom32_extract_sfmt_calli (this, current_cpu, pc, base_insn, entire_insn); goto done;
-          case 3 : itype = UBICOM32_INSN_LEAI; ubicom32_extract_sfmt_leai (this, current_cpu, pc, base_insn, entire_insn); goto done;
+          case 4 : itype = UBICOM32_INSN_CALLI; ubicom32_extract_sfmt_calli (this, current_cpu, pc, base_insn, entire_insn); goto done;
+          case 5 : itype = UBICOM32_INSN_LEAI; ubicom32_extract_sfmt_leai (this, current_cpu, pc, base_insn, entire_insn); goto done;
+          case 6 : itype = UBICOM32_INSN_CALLI_B; ubicom32_extract_sfmt_calli (this, current_cpu, pc, base_insn, entire_insn); goto done;
           default : itype = UBICOM32_INSN_X_INVALID; ubicom32_extract_sfmt_empty (this, current_cpu, pc, base_insn, entire_insn);  goto done;
           }
         }
       case 1857 :
         {
-          unsigned int val = (((insn >> 30) & (1 << 1)) | ((insn >> 11) & (1 << 0)));
+          unsigned int val = (((insn >> 29) & (1 << 2)) | ((insn >> 11) & (3 << 0)));
           switch (val)
           {
           case 0 : /* fall through */
-          case 1 :
+          case 1 : /* fall through */
+          case 2 : /* fall through */
+          case 3 :
             {
               unsigned int val = (((insn >> 16) & (31 << 0)));
               switch (val)
@@ -56079,18 +56190,21 @@ ubicom32_scache::decode (ubicom32bf_cpu* current_cpu, PCADDR pc, ubicom32_insn_w
               default : itype = UBICOM32_INSN_X_INVALID; ubicom32_extract_sfmt_empty (this, current_cpu, pc, base_insn, entire_insn);  goto done;
               }
             }
-          case 2 : itype = UBICOM32_INSN_CALLI; ubicom32_extract_sfmt_calli (this, current_cpu, pc, base_insn, entire_insn); goto done;
-          case 3 : itype = UBICOM32_INSN_LEAI; ubicom32_extract_sfmt_leai (this, current_cpu, pc, base_insn, entire_insn); goto done;
+          case 4 : itype = UBICOM32_INSN_CALLI; ubicom32_extract_sfmt_calli (this, current_cpu, pc, base_insn, entire_insn); goto done;
+          case 5 : itype = UBICOM32_INSN_LEAI; ubicom32_extract_sfmt_leai (this, current_cpu, pc, base_insn, entire_insn); goto done;
+          case 6 : itype = UBICOM32_INSN_CALLI_B; ubicom32_extract_sfmt_calli (this, current_cpu, pc, base_insn, entire_insn); goto done;
           default : itype = UBICOM32_INSN_X_INVALID; ubicom32_extract_sfmt_empty (this, current_cpu, pc, base_insn, entire_insn);  goto done;
           }
         }
       case 1858 :
         {
-          unsigned int val = (((insn >> 29) & (1 << 2)) | ((insn >> 10) & (1 << 1)) | ((insn >> 4) & (1 << 0)));
+          unsigned int val = (((insn >> 28) & (1 << 3)) | ((insn >> 10) & (3 << 1)) | ((insn >> 4) & (1 << 0)));
           switch (val)
           {
           case 0 : /* fall through */
-          case 2 :
+          case 2 : /* fall through */
+          case 4 : /* fall through */
+          case 6 :
             {
               unsigned int val = (((insn >> 16) & (31 << 0)));
               switch (val)
@@ -56131,7 +56245,9 @@ ubicom32_scache::decode (ubicom32bf_cpu* current_cpu, PCADDR pc, ubicom32_insn_w
               }
             }
           case 1 : /* fall through */
-          case 3 :
+          case 3 : /* fall through */
+          case 5 : /* fall through */
+          case 7 :
             {
               unsigned int val = (((insn >> 16) & (31 << 0)));
               switch (val)
@@ -56171,20 +56287,24 @@ ubicom32_scache::decode (ubicom32bf_cpu* current_cpu, PCADDR pc, ubicom32_insn_w
               default : itype = UBICOM32_INSN_X_INVALID; ubicom32_extract_sfmt_empty (this, current_cpu, pc, base_insn, entire_insn);  goto done;
               }
             }
-          case 4 : /* fall through */
-          case 5 : itype = UBICOM32_INSN_CALLI; ubicom32_extract_sfmt_calli (this, current_cpu, pc, base_insn, entire_insn); goto done;
-          case 6 : /* fall through */
-          case 7 : itype = UBICOM32_INSN_LEAI; ubicom32_extract_sfmt_leai (this, current_cpu, pc, base_insn, entire_insn); goto done;
+          case 8 : /* fall through */
+          case 9 : itype = UBICOM32_INSN_CALLI; ubicom32_extract_sfmt_calli (this, current_cpu, pc, base_insn, entire_insn); goto done;
+          case 10 : /* fall through */
+          case 11 : itype = UBICOM32_INSN_LEAI; ubicom32_extract_sfmt_leai (this, current_cpu, pc, base_insn, entire_insn); goto done;
+          case 12 : /* fall through */
+          case 13 : itype = UBICOM32_INSN_CALLI_B; ubicom32_extract_sfmt_calli (this, current_cpu, pc, base_insn, entire_insn); goto done;
           default : itype = UBICOM32_INSN_X_INVALID; ubicom32_extract_sfmt_empty (this, current_cpu, pc, base_insn, entire_insn);  goto done;
           }
         }
       case 1859 :
         {
-          unsigned int val = (((insn >> 30) & (1 << 1)) | ((insn >> 11) & (1 << 0)));
+          unsigned int val = (((insn >> 29) & (1 << 2)) | ((insn >> 11) & (3 << 0)));
           switch (val)
           {
           case 0 : /* fall through */
-          case 1 :
+          case 1 : /* fall through */
+          case 2 : /* fall through */
+          case 3 :
             {
               unsigned int val = (((insn >> 16) & (31 << 0)));
               switch (val)
@@ -56224,18 +56344,21 @@ ubicom32_scache::decode (ubicom32bf_cpu* current_cpu, PCADDR pc, ubicom32_insn_w
               default : itype = UBICOM32_INSN_X_INVALID; ubicom32_extract_sfmt_empty (this, current_cpu, pc, base_insn, entire_insn);  goto done;
               }
             }
-          case 2 : itype = UBICOM32_INSN_CALLI; ubicom32_extract_sfmt_calli (this, current_cpu, pc, base_insn, entire_insn); goto done;
-          case 3 : itype = UBICOM32_INSN_LEAI; ubicom32_extract_sfmt_leai (this, current_cpu, pc, base_insn, entire_insn); goto done;
+          case 4 : itype = UBICOM32_INSN_CALLI; ubicom32_extract_sfmt_calli (this, current_cpu, pc, base_insn, entire_insn); goto done;
+          case 5 : itype = UBICOM32_INSN_LEAI; ubicom32_extract_sfmt_leai (this, current_cpu, pc, base_insn, entire_insn); goto done;
+          case 6 : itype = UBICOM32_INSN_CALLI_B; ubicom32_extract_sfmt_calli (this, current_cpu, pc, base_insn, entire_insn); goto done;
           default : itype = UBICOM32_INSN_X_INVALID; ubicom32_extract_sfmt_empty (this, current_cpu, pc, base_insn, entire_insn);  goto done;
           }
         }
       case 1860 :
         {
-          unsigned int val = (((insn >> 30) & (1 << 1)) | ((insn >> 11) & (1 << 0)));
+          unsigned int val = (((insn >> 29) & (1 << 2)) | ((insn >> 11) & (3 << 0)));
           switch (val)
           {
           case 0 : /* fall through */
-          case 1 :
+          case 1 : /* fall through */
+          case 2 : /* fall through */
+          case 3 :
             {
               unsigned int val = (((insn >> 11) & (3 << 5)) | ((insn >> 0) & (31 << 0)));
               switch (val)
@@ -56401,8 +56524,9 @@ ubicom32_scache::decode (ubicom32bf_cpu* current_cpu, PCADDR pc, ubicom32_insn_w
               default : itype = UBICOM32_INSN_X_INVALID; ubicom32_extract_sfmt_empty (this, current_cpu, pc, base_insn, entire_insn);  goto done;
               }
             }
-          case 2 : itype = UBICOM32_INSN_CALLI; ubicom32_extract_sfmt_calli (this, current_cpu, pc, base_insn, entire_insn); goto done;
-          case 3 : itype = UBICOM32_INSN_LEAI; ubicom32_extract_sfmt_leai (this, current_cpu, pc, base_insn, entire_insn); goto done;
+          case 4 : itype = UBICOM32_INSN_CALLI; ubicom32_extract_sfmt_calli (this, current_cpu, pc, base_insn, entire_insn); goto done;
+          case 5 : itype = UBICOM32_INSN_LEAI; ubicom32_extract_sfmt_leai (this, current_cpu, pc, base_insn, entire_insn); goto done;
+          case 6 : itype = UBICOM32_INSN_CALLI_B; ubicom32_extract_sfmt_calli (this, current_cpu, pc, base_insn, entire_insn); goto done;
           default : itype = UBICOM32_INSN_X_INVALID; ubicom32_extract_sfmt_empty (this, current_cpu, pc, base_insn, entire_insn);  goto done;
           }
         }
@@ -56410,11 +56534,13 @@ ubicom32_scache::decode (ubicom32bf_cpu* current_cpu, PCADDR pc, ubicom32_insn_w
       case 1862 : /* fall through */
       case 1863 :
         {
-          unsigned int val = (((insn >> 30) & (1 << 1)) | ((insn >> 11) & (1 << 0)));
+          unsigned int val = (((insn >> 29) & (1 << 2)) | ((insn >> 11) & (3 << 0)));
           switch (val)
           {
           case 0 : /* fall through */
-          case 1 :
+          case 1 : /* fall through */
+          case 2 : /* fall through */
+          case 3 :
             {
               unsigned int val = (((insn >> 16) & (31 << 0)));
               switch (val)
@@ -56454,8 +56580,9 @@ ubicom32_scache::decode (ubicom32bf_cpu* current_cpu, PCADDR pc, ubicom32_insn_w
               default : itype = UBICOM32_INSN_X_INVALID; ubicom32_extract_sfmt_empty (this, current_cpu, pc, base_insn, entire_insn);  goto done;
               }
             }
-          case 2 : itype = UBICOM32_INSN_CALLI; ubicom32_extract_sfmt_calli (this, current_cpu, pc, base_insn, entire_insn); goto done;
-          case 3 : itype = UBICOM32_INSN_LEAI; ubicom32_extract_sfmt_leai (this, current_cpu, pc, base_insn, entire_insn); goto done;
+          case 4 : itype = UBICOM32_INSN_CALLI; ubicom32_extract_sfmt_calli (this, current_cpu, pc, base_insn, entire_insn); goto done;
+          case 5 : itype = UBICOM32_INSN_LEAI; ubicom32_extract_sfmt_leai (this, current_cpu, pc, base_insn, entire_insn); goto done;
+          case 6 : itype = UBICOM32_INSN_CALLI_B; ubicom32_extract_sfmt_calli (this, current_cpu, pc, base_insn, entire_insn); goto done;
           default : itype = UBICOM32_INSN_X_INVALID; ubicom32_extract_sfmt_empty (this, current_cpu, pc, base_insn, entire_insn);  goto done;
           }
         }
@@ -56879,13 +57006,16 @@ ubicom32_scache::decode (ubicom32bf_cpu* current_cpu, PCADDR pc, ubicom32_insn_w
       case 1888 : /* fall through */
       case 1904 :
         {
-          unsigned int val = (((insn >> 30) & (1 << 1)) | ((insn >> 11) & (1 << 0)));
+          unsigned int val = (((insn >> 29) & (1 << 2)) | ((insn >> 11) & (3 << 0)));
           switch (val)
           {
           case 0 : /* fall through */
-          case 1 : itype = UBICOM32_INSN_ADD_2_D_INDIRECT_WITH_OFFSET_2_S1_IMMEDIATE; ubicom32_extract_sfmt_sub_2_d_indirect_with_offset_2_s1_immediate (this, current_cpu, pc, base_insn, entire_insn); goto done;
-          case 2 : itype = UBICOM32_INSN_CALLI; ubicom32_extract_sfmt_calli (this, current_cpu, pc, base_insn, entire_insn); goto done;
-          case 3 : itype = UBICOM32_INSN_LEAI; ubicom32_extract_sfmt_leai (this, current_cpu, pc, base_insn, entire_insn); goto done;
+          case 1 : /* fall through */
+          case 2 : /* fall through */
+          case 3 : itype = UBICOM32_INSN_ADD_2_D_INDIRECT_WITH_OFFSET_2_S1_IMMEDIATE; ubicom32_extract_sfmt_sub_2_d_indirect_with_offset_2_s1_immediate (this, current_cpu, pc, base_insn, entire_insn); goto done;
+          case 4 : itype = UBICOM32_INSN_CALLI; ubicom32_extract_sfmt_calli (this, current_cpu, pc, base_insn, entire_insn); goto done;
+          case 5 : itype = UBICOM32_INSN_LEAI; ubicom32_extract_sfmt_leai (this, current_cpu, pc, base_insn, entire_insn); goto done;
+          case 6 : itype = UBICOM32_INSN_CALLI_B; ubicom32_extract_sfmt_calli (this, current_cpu, pc, base_insn, entire_insn); goto done;
           default : itype = UBICOM32_INSN_X_INVALID; ubicom32_extract_sfmt_empty (this, current_cpu, pc, base_insn, entire_insn);  goto done;
           }
         }
@@ -56893,13 +57023,16 @@ ubicom32_scache::decode (ubicom32bf_cpu* current_cpu, PCADDR pc, ubicom32_insn_w
       case 1889 : /* fall through */
       case 1905 :
         {
-          unsigned int val = (((insn >> 30) & (1 << 1)) | ((insn >> 11) & (1 << 0)));
+          unsigned int val = (((insn >> 29) & (1 << 2)) | ((insn >> 11) & (3 << 0)));
           switch (val)
           {
           case 0 : /* fall through */
-          case 1 : itype = UBICOM32_INSN_ADD_2_D_INDIRECT_WITH_OFFSET_2_S1_DIRECT; ubicom32_extract_sfmt_sub_2_d_indirect_with_offset_2_s1_direct (this, current_cpu, pc, base_insn, entire_insn); goto done;
-          case 2 : itype = UBICOM32_INSN_CALLI; ubicom32_extract_sfmt_calli (this, current_cpu, pc, base_insn, entire_insn); goto done;
-          case 3 : itype = UBICOM32_INSN_LEAI; ubicom32_extract_sfmt_leai (this, current_cpu, pc, base_insn, entire_insn); goto done;
+          case 1 : /* fall through */
+          case 2 : /* fall through */
+          case 3 : itype = UBICOM32_INSN_ADD_2_D_INDIRECT_WITH_OFFSET_2_S1_DIRECT; ubicom32_extract_sfmt_sub_2_d_indirect_with_offset_2_s1_direct (this, current_cpu, pc, base_insn, entire_insn); goto done;
+          case 4 : itype = UBICOM32_INSN_CALLI; ubicom32_extract_sfmt_calli (this, current_cpu, pc, base_insn, entire_insn); goto done;
+          case 5 : itype = UBICOM32_INSN_LEAI; ubicom32_extract_sfmt_leai (this, current_cpu, pc, base_insn, entire_insn); goto done;
+          case 6 : itype = UBICOM32_INSN_CALLI_B; ubicom32_extract_sfmt_calli (this, current_cpu, pc, base_insn, entire_insn); goto done;
           default : itype = UBICOM32_INSN_X_INVALID; ubicom32_extract_sfmt_empty (this, current_cpu, pc, base_insn, entire_insn);  goto done;
           }
         }
@@ -56907,17 +57040,23 @@ ubicom32_scache::decode (ubicom32bf_cpu* current_cpu, PCADDR pc, ubicom32_insn_w
       case 1890 : /* fall through */
       case 1906 :
         {
-          unsigned int val = (((insn >> 29) & (1 << 2)) | ((insn >> 10) & (1 << 1)) | ((insn >> 4) & (1 << 0)));
+          unsigned int val = (((insn >> 28) & (1 << 3)) | ((insn >> 10) & (3 << 1)) | ((insn >> 4) & (1 << 0)));
           switch (val)
           {
           case 0 : /* fall through */
-          case 2 : itype = UBICOM32_INSN_ADD_2_D_INDIRECT_WITH_OFFSET_2_S1_INDIRECT_WITH_POST_INCREMENT_2; ubicom32_extract_sfmt_sub_2_d_indirect_with_offset_2_s1_indirect_with_post_increment_2 (this, current_cpu, pc, base_insn, entire_insn); goto done;
-          case 1 : /* fall through */
-          case 3 : itype = UBICOM32_INSN_ADD_2_D_INDIRECT_WITH_OFFSET_2_S1_INDIRECT_WITH_PRE_INCREMENT_2; ubicom32_extract_sfmt_sub_2_d_indirect_with_offset_2_s1_indirect_with_pre_increment_2 (this, current_cpu, pc, base_insn, entire_insn); goto done;
+          case 2 : /* fall through */
           case 4 : /* fall through */
-          case 5 : itype = UBICOM32_INSN_CALLI; ubicom32_extract_sfmt_calli (this, current_cpu, pc, base_insn, entire_insn); goto done;
-          case 6 : /* fall through */
-          case 7 : itype = UBICOM32_INSN_LEAI; ubicom32_extract_sfmt_leai (this, current_cpu, pc, base_insn, entire_insn); goto done;
+          case 6 : itype = UBICOM32_INSN_ADD_2_D_INDIRECT_WITH_OFFSET_2_S1_INDIRECT_WITH_POST_INCREMENT_2; ubicom32_extract_sfmt_sub_2_d_indirect_with_offset_2_s1_indirect_with_post_increment_2 (this, current_cpu, pc, base_insn, entire_insn); goto done;
+          case 1 : /* fall through */
+          case 3 : /* fall through */
+          case 5 : /* fall through */
+          case 7 : itype = UBICOM32_INSN_ADD_2_D_INDIRECT_WITH_OFFSET_2_S1_INDIRECT_WITH_PRE_INCREMENT_2; ubicom32_extract_sfmt_sub_2_d_indirect_with_offset_2_s1_indirect_with_pre_increment_2 (this, current_cpu, pc, base_insn, entire_insn); goto done;
+          case 8 : /* fall through */
+          case 9 : itype = UBICOM32_INSN_CALLI; ubicom32_extract_sfmt_calli (this, current_cpu, pc, base_insn, entire_insn); goto done;
+          case 10 : /* fall through */
+          case 11 : itype = UBICOM32_INSN_LEAI; ubicom32_extract_sfmt_leai (this, current_cpu, pc, base_insn, entire_insn); goto done;
+          case 12 : /* fall through */
+          case 13 : itype = UBICOM32_INSN_CALLI_B; ubicom32_extract_sfmt_calli (this, current_cpu, pc, base_insn, entire_insn); goto done;
           default : itype = UBICOM32_INSN_X_INVALID; ubicom32_extract_sfmt_empty (this, current_cpu, pc, base_insn, entire_insn);  goto done;
           }
         }
@@ -56925,13 +57064,16 @@ ubicom32_scache::decode (ubicom32bf_cpu* current_cpu, PCADDR pc, ubicom32_insn_w
       case 1891 : /* fall through */
       case 1907 :
         {
-          unsigned int val = (((insn >> 30) & (1 << 1)) | ((insn >> 11) & (1 << 0)));
+          unsigned int val = (((insn >> 29) & (1 << 2)) | ((insn >> 11) & (3 << 0)));
           switch (val)
           {
           case 0 : /* fall through */
-          case 1 : itype = UBICOM32_INSN_ADD_2_D_INDIRECT_WITH_OFFSET_2_S1_INDIRECT_WITH_INDEX_2; ubicom32_extract_sfmt_sub_2_d_indirect_with_offset_2_s1_indirect_with_index_2 (this, current_cpu, pc, base_insn, entire_insn); goto done;
-          case 2 : itype = UBICOM32_INSN_CALLI; ubicom32_extract_sfmt_calli (this, current_cpu, pc, base_insn, entire_insn); goto done;
-          case 3 : itype = UBICOM32_INSN_LEAI; ubicom32_extract_sfmt_leai (this, current_cpu, pc, base_insn, entire_insn); goto done;
+          case 1 : /* fall through */
+          case 2 : /* fall through */
+          case 3 : itype = UBICOM32_INSN_ADD_2_D_INDIRECT_WITH_OFFSET_2_S1_INDIRECT_WITH_INDEX_2; ubicom32_extract_sfmt_sub_2_d_indirect_with_offset_2_s1_indirect_with_index_2 (this, current_cpu, pc, base_insn, entire_insn); goto done;
+          case 4 : itype = UBICOM32_INSN_CALLI; ubicom32_extract_sfmt_calli (this, current_cpu, pc, base_insn, entire_insn); goto done;
+          case 5 : itype = UBICOM32_INSN_LEAI; ubicom32_extract_sfmt_leai (this, current_cpu, pc, base_insn, entire_insn); goto done;
+          case 6 : itype = UBICOM32_INSN_CALLI_B; ubicom32_extract_sfmt_calli (this, current_cpu, pc, base_insn, entire_insn); goto done;
           default : itype = UBICOM32_INSN_X_INVALID; ubicom32_extract_sfmt_empty (this, current_cpu, pc, base_insn, entire_insn);  goto done;
           }
         }
@@ -56939,11 +57081,13 @@ ubicom32_scache::decode (ubicom32bf_cpu* current_cpu, PCADDR pc, ubicom32_insn_w
       case 1892 : /* fall through */
       case 1908 :
         {
-          unsigned int val = (((insn >> 30) & (1 << 1)) | ((insn >> 11) & (1 << 0)));
+          unsigned int val = (((insn >> 29) & (1 << 2)) | ((insn >> 11) & (3 << 0)));
           switch (val)
           {
           case 0 : /* fall through */
-          case 1 :
+          case 1 : /* fall through */
+          case 2 : /* fall through */
+          case 3 :
             {
               unsigned int val = (((insn >> 0) & (31 << 0)));
               switch (val)
@@ -56983,8 +57127,9 @@ ubicom32_scache::decode (ubicom32bf_cpu* current_cpu, PCADDR pc, ubicom32_insn_w
               default : itype = UBICOM32_INSN_X_INVALID; ubicom32_extract_sfmt_empty (this, current_cpu, pc, base_insn, entire_insn);  goto done;
               }
             }
-          case 2 : itype = UBICOM32_INSN_CALLI; ubicom32_extract_sfmt_calli (this, current_cpu, pc, base_insn, entire_insn); goto done;
-          case 3 : itype = UBICOM32_INSN_LEAI; ubicom32_extract_sfmt_leai (this, current_cpu, pc, base_insn, entire_insn); goto done;
+          case 4 : itype = UBICOM32_INSN_CALLI; ubicom32_extract_sfmt_calli (this, current_cpu, pc, base_insn, entire_insn); goto done;
+          case 5 : itype = UBICOM32_INSN_LEAI; ubicom32_extract_sfmt_leai (this, current_cpu, pc, base_insn, entire_insn); goto done;
+          case 6 : itype = UBICOM32_INSN_CALLI_B; ubicom32_extract_sfmt_calli (this, current_cpu, pc, base_insn, entire_insn); goto done;
           default : itype = UBICOM32_INSN_X_INVALID; ubicom32_extract_sfmt_empty (this, current_cpu, pc, base_insn, entire_insn);  goto done;
           }
         }
@@ -56998,13 +57143,16 @@ ubicom32_scache::decode (ubicom32bf_cpu* current_cpu, PCADDR pc, ubicom32_insn_w
       case 1910 : /* fall through */
       case 1911 :
         {
-          unsigned int val = (((insn >> 30) & (1 << 1)) | ((insn >> 11) & (1 << 0)));
+          unsigned int val = (((insn >> 29) & (1 << 2)) | ((insn >> 11) & (3 << 0)));
           switch (val)
           {
           case 0 : /* fall through */
-          case 1 : itype = UBICOM32_INSN_ADD_2_D_INDIRECT_WITH_OFFSET_2_S1_INDIRECT_WITH_OFFSET_2; ubicom32_extract_sfmt_sub_2_d_indirect_with_offset_2_s1_indirect_with_offset_2 (this, current_cpu, pc, base_insn, entire_insn); goto done;
-          case 2 : itype = UBICOM32_INSN_CALLI; ubicom32_extract_sfmt_calli (this, current_cpu, pc, base_insn, entire_insn); goto done;
-          case 3 : itype = UBICOM32_INSN_LEAI; ubicom32_extract_sfmt_leai (this, current_cpu, pc, base_insn, entire_insn); goto done;
+          case 1 : /* fall through */
+          case 2 : /* fall through */
+          case 3 : itype = UBICOM32_INSN_ADD_2_D_INDIRECT_WITH_OFFSET_2_S1_INDIRECT_WITH_OFFSET_2; ubicom32_extract_sfmt_sub_2_d_indirect_with_offset_2_s1_indirect_with_offset_2 (this, current_cpu, pc, base_insn, entire_insn); goto done;
+          case 4 : itype = UBICOM32_INSN_CALLI; ubicom32_extract_sfmt_calli (this, current_cpu, pc, base_insn, entire_insn); goto done;
+          case 5 : itype = UBICOM32_INSN_LEAI; ubicom32_extract_sfmt_leai (this, current_cpu, pc, base_insn, entire_insn); goto done;
+          case 6 : itype = UBICOM32_INSN_CALLI_B; ubicom32_extract_sfmt_calli (this, current_cpu, pc, base_insn, entire_insn); goto done;
           default : itype = UBICOM32_INSN_X_INVALID; ubicom32_extract_sfmt_empty (this, current_cpu, pc, base_insn, entire_insn);  goto done;
           }
         }

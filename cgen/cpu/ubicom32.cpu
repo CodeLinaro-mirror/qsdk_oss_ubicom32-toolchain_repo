@@ -439,7 +439,7 @@
 ; insn-X1E: bits 15-11
 (define-normal-insn-enum insn-x1E "insn x1E opcode ext enums" () OPX1E_ f-op2
   (
-   (CALLI     #x00) (LEAI      #x01) (UNUSED_02  #x02) (UNUSED_03 #x03) 
+   (CALLI     #x00) (LEAI      #x01) (CALLI_B    #x02) (UNUSED_03 #x03) 
    (UNUSED_04 #x04) (UNUSED_05 #x05) (UNUSED_06  #x06) (UNUSED_07 #x07) 
    (UNUSED_08 #x08) (UNUSED_09 #x09) (UNUSED_0a  #x0a) (UNUSED_0b #x0b)
    (UNUSED_0c #x0c) (UNUSED_0d #x0d) (UNUSED_0e  #x0e) (UNUSED_0f #x0f)
@@ -3261,6 +3261,19 @@
      ()
      ("calli ${An},${offset16}(${Am})")
      (+ OP_X1E OPX1E_CALLI Am An offset16)
+     (sequence ((SI tmp))
+               (set tmp (add SI pc (const 4)))
+               (set pc (and SI (add SI Am offset16) (inv SI 3)))
+	       (set An tmp))
+     ()
+)
+
+; calli.b
+(dni (calli_b)
+     ("calli.b An,offset(Am)")
+     ()
+     ("calli.b ${An},${offset16}(${Am})")
+     (+ OP_X1E OPX1E_CALLI_B Am An offset16)
      (sequence ((SI tmp))
                (set tmp (add SI pc (const 4)))
                (set pc (and SI (add SI Am offset16) (inv SI 3)))

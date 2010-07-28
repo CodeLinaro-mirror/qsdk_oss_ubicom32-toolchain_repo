@@ -3617,31 +3617,39 @@ ubicom32_gdbarch_init (struct gdbarch_info info, struct gdbarch_list *arches)
       return arches->gdbarch;
     }
 
-  if (elf_flags & 0x40000000)
+  if (info.abfd)
     {
-      /* File is fdpic. */
-      printable_name = "ubicom32uclinux";
+      if (elf_flags & 0x40000000)
+	{
+	  /* File is fdpic. */
+	  printable_name = "ubicom32uclinux";
+	}
+      else
+	{
+	  elf_flags &= 0xffff;
+	  
+	  switch (elf_flags)
+	    {
+	    case 0:
+	      printable_name = "ubicom32";
+	      break;
+	    case 1:
+	      printable_name = "ubicom32dsp";
+	      break;
+	    case 2:
+	      printable_name = "ubicom32ver4";
+	      break;
+	    case 4:
+	      printable_name = "ubicom32ver5";
+	      break;
+	    }
+	}
     }
   else
     {
-      elf_flags &= 0xffff;
-
-      switch (elf_flags)
-	{
-	case 0:
-	  printable_name = "ubicom32";
-	  break;
-	case 1:
-	  printable_name = "ubicom32dsp";
-	  break;
-	case 2:
-	  printable_name = "ubicom32ver4";
-	  break;
-	case 4:
-	  printable_name = "ubicom32ver5";
-	  break;
-	}
+      printable_name = info.bfd_arch_info->printable_name;
     }
+
 
   /* hunt and find the entry that matches the printable name. */
   i = 0;
