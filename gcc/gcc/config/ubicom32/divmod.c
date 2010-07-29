@@ -172,7 +172,7 @@ long
 __modsi3 (long a, long b)
 {
 	asm volatile (
-	/* Set D5 equal to -1 if we have a negative numerator (a), and set D3
+	/* Set D5 equal to -1 if we have a negative numerator (a), and set D0
 	   equal to the absolute value of the numerator.  */
 	"	asr.4		d5, d0, #31	\n\t"
 	"	xor.4		d4, d5, d0	\n\t"
@@ -191,7 +191,7 @@ __modsi3 (long a, long b)
 
 	/* Is the divide result zero?  */
 	"	sub.4		#0, d0, d1	\n\t"
-	"	jmplo.w.f	9f		\n\t"
+	"	jmplo.w.f	8f		\n\t"
 
 	/* Find the most significant bit of the result in D2.  */
 	"	movei		d2, #-1		\n\t"
@@ -220,7 +220,7 @@ __modsi3 (long a, long b)
 	"	jmpne.w.t	3b		\n\t"
 
 	/* If necessary negate the result.  */
-	"	xor.4		d4, d5, d0	\n\t"
+	"8:	xor.4		d4, d5, d0	\n\t"
 	"	sub.4		d0, d4, d5	\n\t"
 
 	"9:	calli		a5, 0(a5)	\n\t"
