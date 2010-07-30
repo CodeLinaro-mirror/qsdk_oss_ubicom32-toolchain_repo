@@ -31,6 +31,18 @@ ubicom32_arch_compatible (const bfd_arch_info_type *a,
   if (a->bits_per_word != b->bits_per_word)
     return NULL;
 
+  if (b->mach != a->mach) {
+    if (b->mach == bfd_mach_ubicom32ver4  &&
+	strcmp("ubicom32uclinux", b->printable_name) == 0) {
+      printf("Returing 0x%08x\n", b);
+      return b;
+    } else if (a->mach == bfd_mach_ubicom32ver4  &&
+	strcmp("ubicom32uclinux", a->printable_name) == 0) {
+      printf("Returing 0x%08x\n", a);
+      return a;
+    }
+  }
+
   if (a->mach > b->mach)
     return a;
 
