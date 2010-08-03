@@ -38,20 +38,19 @@ __udivsi3 (long a, long b)
 	"	lsl.4		d2, #1, d2	\n\t"
 
 	/* Now do a long division.  */
-	"3:	sub.4		#0, d3, d1	\n\t"
-	"	jmplo.w.f	4f		\n\t"
-
-	"	sub.4		d3, d3, d1	\n\t"
-	"	or.4		d0, d0, d2	\n\t"
-
-	"4:	lsr.4		d1, d1, #1	\n\t"
+	"3:	sub.4		d4, d3, d1	\n\t"
+	"	subc		source3, d1, d1	\n\t"
+	"	merge		d3, d3, d4	\n\t"
+	"	or.4		d4, d0, d2	\n\t"
+	"	merge		d0, d0, d4	\n\t"
+	"	lsr.4		d1, d1, #1	\n\t"
 	"	lsr.4		d2, d2, #1	\n\t"
 	"	jmpne.w.t	3b		\n\t"
 
 	"9:	calli		a5, 0(a5)	\n\t"
 		:
 		:
-		: "d0", "d1", "d2", "d3"
+		: "d0", "d1", "d2", "d3", "d4", "source3"
 	);
 }
 
@@ -86,10 +85,9 @@ __umodsi3 (long a, long b)
 	"2:	lsl.4		d2, #1, d2	\n\t"
 
 	/* Now do a long division.  */
-	"3:	sub.4		d0, d0, d1	\n\t"
-	"	subc		d4, d1, d1	\n\t"
-	"	and.4		d4, d4, d1	\n\t"
-	"	add.4		d0, d0, d4	\n\t"
+	"3:	sub.4		d4, d0, d1	\n\t"
+	"	subc		source3, d1, d1	\n\t"
+	"	merge		d0, d0, d4	\n\t"
 	"	lsr.4		d1, d1, #1	\n\t"
 	"	lsr.4		d2, d2, #1	\n\t"
 	"	jmpne.w.t	3b		\n\t"
@@ -97,7 +95,7 @@ __umodsi3 (long a, long b)
 	"9:	calli		a5, 0(a5)	\n\t"
 		:
 		:
-		: "d0", "d1", "d2", "d3", "d4"
+		: "d0", "d1", "d2", "d3", "d4", "source3"
 	);
 }
 
@@ -146,13 +144,12 @@ __divsi3 (long a, long b)
 	"	lsl.4		d2, #1, d2	\n\t"
 
 	/* Now do a long division.  */
-	"3:	sub.4		#0, d3, d1	\n\t"
-	"	jmplo.w.f	4f		\n\t"
-
-	"	sub.4		d3, d3, d1	\n\t"
-	"	or.4		d0, d0, d2	\n\t"
-
-	"4:	lsr.4		d1, d1, #1	\n\t"
+	"3:	sub.4		d7, d3, d1	\n\t"
+	"	subc		source3, d1, d1	\n\t"
+	"	merge		d3, d3, d7	\n\t"
+	"	or.4		d7, d0, d2	\n\t"
+	"	merge		d0, d0, d7	\n\t"
+	"	lsr.4		d1, d1, #1	\n\t"
 	"	lsr.4		d2, d2, #1	\n\t"
 	"	jmpne.w.t	3b		\n\t"
 
@@ -164,7 +161,7 @@ __divsi3 (long a, long b)
 	"9:	calli		a5, 0(a5)	\n\t"
 		:
 		:
-		: "d0", "d1", "d2", "d3", "d4", "d5", "d6"
+		: "d0", "d1", "d2", "d3", "d4", "d5", "d6", "d7", "source3"
 	);
 }
 
@@ -211,10 +208,9 @@ __modsi3 (long a, long b)
 	"2:	lsl.4		d2, #1, d2	\n\t"
 
 	/* Now do a long division.  */
-	"3:	sub.4		d0, d0, d1	\n\t"
-	"	subc		d7, d1, d1	\n\t"
-	"	and.4		d7, d7, d1	\n\t"
-	"	add.4		d0, d0, d7	\n\t"
+	"3:	sub.4		d7, d0, d1	\n\t"
+	"	subc		source3, d1, d1	\n\t"
+	"	merge		d0, d0, d7	\n\t"
 	"	lsr.4		d1, d1, #1	\n\t"
 	"	lsr.4		d2, d2, #1	\n\t"
 	"	jmpne.w.t	3b		\n\t"
@@ -226,6 +222,6 @@ __modsi3 (long a, long b)
 	"9:	calli		a5, 0(a5)	\n\t"
 		:
 		:
-		: "d0", "d1", "d2", "d3", "d4", "d5", "d6", "d7"
+		: "d0", "d1", "d2", "d3", "d4", "d5", "d6", "d7", "source3"
 	);
 }
