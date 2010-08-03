@@ -92,6 +92,9 @@ static bfd_reloc_status_type ubicom32_elf_relocate_funcdesc
 static bfd_reloc_status_type ubicom32_elf_relocate_lo_calli
   PARAMS ((bfd *,  Elf_Internal_Rela *,   bfd_byte *, bfd_vma, int));
 
+static bfd_reloc_status_type ubicom32_elf_relocate_lo_leai
+  PARAMS ((bfd *,  Elf_Internal_Rela *,   bfd_byte *, bfd_vma, int));
+
 static void ubicom32_info_to_howto_rela
   PARAMS ((bfd *, arelent *, Elf_Internal_Rela *));
 
@@ -291,6 +294,15 @@ static reloc_howto_type ubicom32_elf_howto_table [] =
 
   /* A 16 bit absolute relocation.  */
   UBICOM32_HOWTO (R_UBICOM32_FUNCDESC_GOTOFFSET_HI, 0, 1, 16, FALSE, 0,	"R_UBICOM32_FUNCDESC_GOTOFFSET_HI", 0, 0xffff),
+
+  /* A leai 16 bit offset operand */
+  UBICOM32_HOWTO (R_UBICOM32_LO_LEAI, 0, 0, 16, FALSE, 0, "R_UBICOM32_LO_LEAI", 0x0, 0x071f071f),
+
+  /* A leai 16 bit offset operand */
+  UBICOM32_HOWTO (R_UBICOM32_GOT_LO_LEAI, 0, 0, 16, FALSE, 0, "R_UBICOM32_GOT_LO_LEAI", 0x0, 0x071f071f),
+
+  /* A leai 16 bit offset operand */
+  UBICOM32_HOWTO (R_UBICOM32_FUNCDESC_GOT_LO_LEAI, 0, 0, 16, FALSE, 0, "R_UBICOM32_FUNCDESC_GOT_LO_LEAI", 0x0, 0x071f071f),
 };
 
 /* GNU extension to record C++ vtable hierarchy */
@@ -743,6 +755,35 @@ ubicom32_elf_relocate_lo_calli (input_bfd, relhi, contents, value, bits)
   return bfd_reloc_ok;
 }
 
+bfd_reloc_status_type
+ubicom32_elf_relocate_lo_leai (input_bfd, relhi, contents, value, bits)
+     bfd *input_bfd;
+     Elf_Internal_Rela *relhi;
+     bfd_byte *contents;
+     bfd_vma value;
+     int bits;
+{
+  bfd_vma insn;
+
+  insn = bfd_get_32 (input_bfd, contents + relhi->r_offset);
+
+  value += relhi->r_addend;
+  value &= (1 << bits) - 1;
+
+  /* must split up value into 4 bit fields bits */
+  insn &= ~0x071f071f;
+  insn |= (value & 0x1f) << 0;
+  value >>= 5;
+  insn |= (value & 0x07) << 8;
+  value >>= 3;
+  insn |= (value & 0x1f) << 16;
+  value >>= 5;
+  insn |= (value & 0x07) << 24;
+
+  bfd_put_32 (input_bfd, insn, contents + relhi->r_offset);
+  return bfd_reloc_ok;
+}
+
 
 /* Set the howto pointer for a UBICOM32 ELF reloc.  */
 
@@ -898,6 +939,15 @@ ubicom32_reloc_type_lookup (abfd, code)
 
     case BFD_RELOC_VTABLE_ENTRY:
       return &ubicom32_elf_vtentry_howto;
+
+    case BFD_RELOC_UBICOM32_LO_LEAI:
+      return &ubicom32_elf_howto_table[(int)R_UBICOM32_LO_LEAI];
+
+    case BFD_RELOC_UBICOM32_GOT_LO_LEAI:
+      return &ubicom32_elf_howto_table[(int)R_UBICOM32_GOT_LO_LEAI];
+
+    case BFD_RELOC_UBICOM32_FUNCDESC_GOT_LO_LEAI:
+      return &ubicom32_elf_howto_table[(int)R_UBICOM32_FUNCDESC_GOT_LO_LEAI];
 
     default:
       /* Pacify gcc -Wall. */
@@ -1516,11 +1566,19 @@ ubicom32_elf_relocate_section (output_bfd, info, input_bfd, input_section,
 	  break;
 
 	case R_UBICOM32_LO7_CALLI:
+	case R_UBICOM32_GOT_LO7_CALLI:
+	case R_UBICOM32_FUNCDESC_GOT_LO7_CALLI:
 	  r = ubicom32_elf_relocate_lo_calli (input_bfd, rel, contents, relocation, 7);
 	  break;
 
 	case R_UBICOM32_LO16_CALLI:
 	  r = ubicom32_elf_relocate_lo_calli (input_bfd, rel, contents, relocation, 18);
+	  break;
+
+	case R_UBICOM32_LO_LEAI:
+	case R_UBICOM32_GOT_LO_LEAI:
+	case R_UBICOM32_FUNCDESC_GOT_LO_LEAI:
+	  r = ubicom32_elf_relocate_lo_leai (input_bfd, rel, contents, relocation, 16);
 	  break;
 
 	case R_UBICOM32_32:
@@ -2353,16 +2411,16 @@ static bfd_vma plt_code_seq2[] = {
 };
 
 #define NUM_PLT_CODE_WORDS (sizeof (plt_code) / sizeof (bfd_vma))
-#define LZPLT_NORMAL_SIZE (sizeof(plt_code))
+#define LZPLT_NORMAL_SIZE (NUM_PLT_CODE_WORDS * 4)
 
 #define NUM_PLT_CODE_WORDS_SEQ1 (sizeof (plt_code_seq1) / sizeof (bfd_vma))
-#define LZPLT_SIZE_SEQ1 (sizeof(plt_code_seq1))
+#define LZPLT_SIZE_SEQ1 ((NUM_PLT_CODE_WORDS_SEQ1) * 4)
 
 #define NUM_PLT_CODE_WORDS_SEQ2 (sizeof (plt_code_seq2) / sizeof (bfd_vma))
-#define LZPLT_SIZE_SEQ2 (sizeof(plt_code_seq2))
+#define LZPLT_SIZE_SEQ2 ((NUM_PLT_CODE_WORDS_SEQ2) * 4)
 
 #define NUM_PLT_TRAMPOLINE_WORDS (sizeof (plt_trampoline) / sizeof (bfd_vma))
-#define PLT_TRAMPOLINE_SIZE (sizeof(plt_trampoline))
+#define PLT_TRAMPOLINE_SIZE ((NUM_PLT_TRAMPOLINE_WORDS) * 4)
 
 //#define FUNCTION_DESCRIPTOR_SIZE 12
 #define FUNCTION_DESCRIPTOR_SIZE 8
@@ -2734,7 +2792,8 @@ ubicom32fdpic_emit_got_relocs_plt_entries (struct ubicom32fdpic_relocs_info *ent
 	dynindx = entry->d.h->dynindx;
       else
 	{
-	  if (sec->output_section
+	  if (sec 
+	      && sec->output_section
 	      && ! bfd_is_abs_section (sec->output_section)
 	      && ! bfd_is_und_section (sec->output_section))
 	    dynindx = elf_section_data (sec->output_section)->dynindx;
@@ -3009,8 +3068,12 @@ ubicom32fdpic_emit_got_relocs_plt_entries (struct ubicom32fdpic_relocs_info *ent
 	      && entry->d.h->dynindx == idx)
 	    highword = 0;
 	  else
-	    highword = ubicom32fdpic_osec_to_segment
-	      (output_bfd, sec->output_section);
+	    {
+	      if (sec)
+		highword = ubicom32fdpic_osec_to_segment (output_bfd, sec->output_section);
+	      else
+		highword = 0;
+	    }	  
 	}
 
       DPRINTF(" emit got fd_entry %d:%p lw 0x%x hw 0x%x fd_l_r_off 0x%x\n", entry->fd_entry, entry, lowword, highword, fd_lazy_rel_offset);
@@ -4935,10 +4998,10 @@ elf32_ubicom32_grok_prstatus (bfd *abfd, Elf_Internal_Note *note)
   int offset;
   unsigned int raw_size;
 
-  if (note->descsz < 256) 
+  if (note->descsz < 512) 
     {
       /* The Linux/UBICOM32 elf_prstatus struct is 252 bytes long. For jupiter this
-	 will change. The only thing we know is that the register information offset is 72 
+	 will change to 260. The only thing we know is that the register information offset is 72 
 	 and we will shrink the provided size by 72.  The other
 	 hardcoded offsets and sizes listed below (and contained within
 	 this lexical block) refer to fields in the target's elf_prstatus
@@ -5052,7 +5115,7 @@ elf32_ubicom32_grok_psinfo (bfd *abfd, Elf_Internal_Note *note)
 
 #define ELF_ARCH	 bfd_arch_ubicom32
 #define ELF_MACHINE_CODE EM_UBICOM32
-#define ELF_MAXPAGESIZE  0x1000
+#define ELF_MAXPAGESIZE  0x4000
 
 #include "elf32-target.h"
 

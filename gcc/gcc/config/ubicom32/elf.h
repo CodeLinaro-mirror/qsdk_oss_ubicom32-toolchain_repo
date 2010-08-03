@@ -20,10 +20,3 @@ crti%O%s crtbegin%O%s"
 
 #define NO_IMPLICIT_EXTERN_C
 
-/*
- * We need this to compile crtbegin/crtend. This should really be picked
- * up from elfos.h but at the moment including elfos.h causes other more
- * serous linker issues.
- */
-#define INIT_SECTION_ASM_OP	"\t.section\t.init"
-#define FINI_SECTION_ASM_OP	"\t.section\t.fini"

@@ -9054,8 +9054,9 @@ fold_builtin_strcpy (tree fndecl, tree dest, tree src, tree len)
   if (operand_equal_p (src, dest, 0))
     return fold_convert (TREE_TYPE (TREE_TYPE (fndecl)), dest);
 
-  if (optimize_function_for_size_p (cfun))
-    return NULL_TREE;
+// DJH - why on earth is this the only one of these that has this?
+//  if (optimize_function_for_size_p (cfun))
+//    return NULL_TREE;
 
   fn = implicit_built_in_decls[BUILT_IN_MEMCPY];
   if (!fn)

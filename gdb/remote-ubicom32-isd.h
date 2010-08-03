@@ -231,9 +231,15 @@ enum connection_status {
 };
 
 typedef struct addrBounds {
-  int lower;
-  int upper;
+  unsigned int lower;
+  unsigned int upper;
+  unsigned int type;
 } addrBounds_t;
+
+typedef struct rangeHiInfo {
+  unsigned int num_i_ranges;
+  unsigned int num_d_ranges;
+} rangeHiInfo_t;
 
 typedef struct FlashBlock_s {
   unsigned int blockNumber;	/* Flash block number 0 - 0xff */
@@ -282,6 +288,22 @@ struct ubicom32_cpu
   void (*read_core_fn)(struct ubicom32_cpu *cpu);	/* Function to retrive core file data */
   void (*write_core_fn)(struct ubicom32_cpu *cpu); /* Function to write state to core. */
   void (*create_register_note_data_fn)(struct ubicom32_cpu *cpu, int threadNo, void *buffer); /* Create note section entry from register data */
+  addrBounds_t *address_map;	/* CPU address map. */
+  int num_address_map_entries;		/* Number of address map_entries */
+  unsigned int dcache_control_status_reg;
+  unsigned int hrt_start, hrt_end;
+  unsigned int flash_start, flash_end;
+  unsigned int ocm_start, ocm_end;
+  unsigned int ddr_start, ddr_end;
+  void *register_info;
+  unsigned int mailbox_base, dcache_control_base, icache_control_base, timer_base, ocp_base;
+  unsigned int debug_pc;
+  int (*setupDebuggerThread_fn)(unsigned int threadNo);
+  int (*restoreDebuggerThread_fn)(unsigned int threadNo);
+  unsigned int pc_regindex;
+  unsigned int trap_cause_index;
+  rangeHiInfo_t *range_info;
+  unsigned int (*get_sdram_limit_fn)(void);
 };
 
 extern struct ubicom32_cpu *current_cpu;

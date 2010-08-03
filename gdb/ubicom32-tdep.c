@@ -40,6 +40,7 @@
 #include "ubicom32-tdep.h"
 #include "objfiles.h"
 #include "regset.h"
+#include "dwarf2-frame.h"
 
 static enum ubicom32_abi
 ubicom32_abi (struct gdbarch *gdbarch)
@@ -130,9 +131,9 @@ struct ubicom32_reg ubicom32_regs[] = {
   /* Stack pointer.  */
   { "sp", UBICOM32_SP_REGNUM, 4, &builtin_type_int32, UBICOM32_SP_REGADDR, 0 },
   /* High 16 bits of multiply accumulator.  */
-  { "mac_hi", 24, 4, &builtin_type_int32, 0xa0, REG_HIDESOME },
+  { "acc0_hi", 24, 4, &builtin_type_int32, 0xa0, REG_HIDESOME },
   /* Low 32 bits of multiply accumulator.  */
-  { "mac_lo", 25, 4, &builtin_type_int32, 0xa4, REG_HIDESOME },
+  { "acc0_lo", 25, 4, &builtin_type_int32, 0xa4, REG_HIDESOME },
   /* Rounded and clipped S16.15 image of multiply accumulator.  */
   { "mac_rc16", 26, 4, &builtin_type_int32, 0xa8, REG_HIDESOME | REG_RDONLY },
   /* 3rd source operand.  */
@@ -1468,7 +1469,7 @@ ubicom32_frame_this_id (struct frame_info *next_frame,
     }
 
   base = info->entry_sp;
-  if (base == 0)
+  if (base == 0 && (frame_relative_level (next_frame) >= 0))
     return;
 
   id = frame_id_build (base, func);
@@ -1533,7 +1534,7 @@ static const struct frame_base ubicom32_frame_base = {
 };
 
 static const struct frame_unwind *
-ubicom32_frame_p (struct frame_info *next_frame)
+ubicom32_frame_base_sniffer (struct frame_info *next_frame)
 {
   return &ubicom32_frame_unwind;
 }
@@ -1685,19 +1686,20 @@ static void
 ubicom32_extract_return_value (struct type *type, struct regcache *rcache, gdb_byte *valbuf)
 {
   int offset;
+  int len = TYPE_LENGTH (type);
   unsigned char regbuf[UBICOM32_REG_SIZE *2];
+  ULONGEST val;
 
+  gdb_assert (len <= 8);
   /* read out UBICOM32_RET_REGNUM */
-  regcache_raw_read (rcache, UBICOM32_RET_REGNUM, &regbuf[UBICOM32_REG_SIZE]);
+  regcache_cooked_read_unsigned (rcache, UBICOM32_RET_REGNUM, &val);
+  store_unsigned_integer (valbuf, UBICOM32_REG_SIZE, val);
 
-  /* read out UBICOM32_RET2_REGNUM */
-  regcache_raw_read (rcache, UBICOM32_RET2_REGNUM, regbuf);
-
-  offset = UBICOM32_REG_SIZE - TYPE_LENGTH (type);
-  if (offset < 0)
-    offset = 0;
-  memcpy (valbuf, regbuf + offset,
-	  TYPE_LENGTH (type));
+  if (len > 4) 
+    {
+      regcache_cooked_read_unsigned (rcache, UBICOM32_RET2_REGNUM, &val);
+      store_unsigned_integer (valbuf + UBICOM32_REG_SIZE, UBICOM32_REG_SIZE, val);
+    }
 }
 
 /* Store virtual-format VALBUF as a TYPE return value so that it will be
@@ -1719,11 +1721,8 @@ ubicom32_return_value (struct gdbarch *gdbarch, struct type *type,
 		       struct regcache *regcache, gdb_byte *readbuf,
 		       const gdb_byte *writebuf)
 {
-  if (TYPE_CODE (type) == TYPE_CODE_STRUCT
-      || TYPE_CODE (type) == TYPE_CODE_UNION
-      || TYPE_LENGTH (type) > 8)
-    /* Structs, unions, and anything larger than 8 bytes (2 registers)
-       goes on the stack.  */
+  if (TYPE_LENGTH (type) > 8)
+    /* Anything larger than 8 bytes (2 registers) is returned on the stack.  */
     return RETURN_VALUE_STRUCT_CONVENTION;
 
   if (readbuf)
@@ -2098,9 +2097,9 @@ struct ubicom32_reg ubicom32v3_regs[] = {
   /* Stack pointer.  */
   { "sp", UBICOM32_SP_REGNUM, 4, &builtin_type_int32, UBICOM32_SP_REGADDR, 0 },
   /* High 16 bits of multiply accumulator.  */
-  { "mac_hi", 24, 4, &builtin_type_int32, 0xa0, 0 },
+  { "acc0_hi", 24, 4, &builtin_type_int32, 0xa0, 0 },
   /* Low 32 bits of multiply accumulator.  */
-  { "mac_lo", 25, 4, &builtin_type_int32, 0xa4, 0 },
+  { "acc0_lo", 25, 4, &builtin_type_int32, 0xa4, 0 },
   /* Rounded and clipped S16.15 image of multiply accumulator.  */
   { "mac_rc16", 26, 4, &builtin_type_int32, 0xa8, REG_RDONLY },
   /* 3rd source operand.  */
@@ -2271,9 +2270,9 @@ struct ubicom32_reg ubicom32v3_ver4_regs[] = {
   /* Stack pointer.  */
   { "sp", UBICOM32_SP_REGNUM, 4, &builtin_type_int32, UBICOM32_SP_REGADDR, 0 },
   /* High 16 bits of multiply accumulator.  */
-  { "mac_hi", 24, 4, &builtin_type_int32, 0xa0, 0 },
+  { "acc0_hi", 24, 4, &builtin_type_int32, 0xa0, 0 },
   /* Low 32 bits of multiply accumulator.  */
-  { "mac_lo", 25, 4, &builtin_type_int32, 0xa4, 0 },
+  { "acc0_lo", 25, 4, &builtin_type_int32, 0xa4, 0 },
   /* Rounded and clipped S16.15 image of multiply accumulator.  */
   { "mac_rc16", 26, 4, &builtin_type_int32, 0xa8, REG_RDONLY },
   /* 3rd source operand.  */
@@ -2450,9 +2449,9 @@ struct ubicom32_reg ubicom32v3_ver5_regs[] = {
   /* Stack pointer.  */
   { "sp", UBICOM32_SP_REGNUM, 4, &builtin_type_int32, UBICOM32_SP_REGADDR, 0 },
   /* High 16 bits of multiply accumulator.  */
-  { "mac_hi", 24, 4, &builtin_type_int32, 0xa0, 0},
+  { "acc0_hi", 24, 4, &builtin_type_int32, 0xa0, 0},
   /* Low 32 bits of multiply accumulator.  */
-  { "mac_lo", 25, 4, &builtin_type_int32, 0xa4, 0 },
+  { "acc0_lo", 25, 4, &builtin_type_int32, 0xa4, 0 },
   /* Rounded and clipped S16.15 image of multiply accumulator.  */
   { "mac_rc16", 26, 4, &builtin_type_int32, 0xa8, REG_RDONLY },
   /* 3rd source operand.  */
@@ -2532,11 +2531,11 @@ struct ubicom32_reg ubicom32v3_ver5_regs[] = {
   { "mt_min_del_en", 63, 4, &builtin_type_uint32, 0x164, REG_HIDESOME },
   { "mt_break_set", 64, 4, &builtin_type_uint32, 0x168, REG_HIDESOME | REG_WRONLY },
 
-  /* 0x16c - 0x16f reserved */
+  /* 0x16c mt_fp_flush is at the end of this structure.  */
   /* Data capture address.  */
   { "dcapt", 65, 4, &builtin_type_uint32, 0x170, REG_HIDESOME },
 
-  /* 0x174 - 0x17b reserved */
+  /* 0x174 - 0x17b mt_fp_blocked and mt_fp_blocked_set are at the end of this structure. */
   /* Debugging threads active status clear register.  */
   { "mt_dbg_active_clr", 66, 4, &builtin_type_int32, 0x17c, REG_HIDESOME | REG_WRONLY },
   /* scratchpad registers */
@@ -2617,6 +2616,10 @@ struct ubicom32_reg ubicom32v3_ver5_regs[] = {
   { "d_range4_user_en", 123, 4, &builtin_type_uint32, 0x2f0, REG_HIDESOME},
   { "d_range5_user_en", 124, 4, &builtin_type_uint32, 0x2f4, REG_HIDESOME},
 
+  /* fp registers. */
+  { "mt_fp_flush", 125, 4, &builtin_type_uint32, 0x16c, REG_HIDESOME|REG_WRONLY },
+  { "mt_fp_blocked", 126, 4, &builtin_type_uint32, 0x174, REG_HIDESOME},
+  { "mt_fp_blocked_set", 127, 4, &builtin_type_uint32, 0x178, REG_HIDESOME|REG_WRONLY },
 };
 
 /* Number of registers.  */
@@ -2775,7 +2778,7 @@ enum {
 #define UBICOM32V3_FLASH_START	0x60000000
 #define UBICOM32V3_FLASH_END		0x60fffffc
 #define UBICOM32V3_PRAM_START	0x40000000
-#define UBICOM32V3_PRAM_END		0x47fffffc
+#define UBICOM32V3_PRAM_END		0x4fffffff
 #define UBICOM32V3_DATARAM_START	0x3ffc0000
 #define UBICOM32V3_DATARAM_END	0x3fffffff
 
@@ -2805,6 +2808,100 @@ ubicom32v3_frame_chain_valid (struct frame_info *fi)
   if(sp < UBICOM32V3_DATARAM_START ||
      sp > UBICOM32V3_PRAM_END)
     return 0;
+
+  /* check if the pc is valid at all */
+  if (!build_address_symbolic (pc, 0, &name, &offset, &filename, &line, &unmapped))
+    {
+      /* we got a hit */
+      if(name)
+	{
+	  if(strstr(name, UBICOM32V3_MAIN_STRING))
+	    {
+	      /* it is present */
+	      return 0;
+	    }
+	  else if(strstr(name, UBICOM32V3_MAIN_STRING2))
+	    {
+	      /* it is present */
+	      return 0;
+	    }
+	  else if(strstr(name, UBICOM32V3_MAIN_STRING3))
+	    {
+	      /* it is present */
+	      return 0;
+	    }
+	  else if(strcmp(name, UBICOM32V3_POSIX_STRING)==0)
+	    {
+	      /* it is present */
+	      return 0;
+	    }
+	  else if(strcmp(name, UBICOM32V3_LINUX_STRING)==0)
+	    {
+	      /* it is present */
+	      return 0;
+	    }
+	  else if(strcmp(name, UBICOM32V3_START_KERNEL_STRING)==0)
+	    {
+	      /* it is present */
+	      return 0;
+	    }
+	  else if(strcmp(name, UBICOM32V3_LINUX_INITRAMFS_STRING)==0)
+	    {
+	      /* it is present */
+	      return 0;
+	    }
+	  else if(strcmp(name, UBICOM32V3_LINUX_DO_IRQ_STRING)==0)
+	    {
+	      /* it is present */
+	      return 0;
+	    }
+	}
+    }
+
+  return 1;
+}
+
+#define UBICOM32V5_FLASH_START	0xb0000000
+#define UBICOM32V5_MAPPED_SPACE_END UBICOM32V5_FLASH_START
+#define UBICOM32V5_FLASH_END		0xb0ffffff
+#define UBICOM32V5_OCM_START	0xbffc0000
+#define UBICOM32V5_OCM_END	0xbfffffff
+#define UBICOM32V5_DDR_START	0xc0000000
+#define UBICOM32V5_DDR_END	0xcffffffc
+
+static int
+ubicom32v5_frame_chain_valid (struct frame_info *fi)
+{
+  int line;
+  int offset;
+  int unmapped;
+  char *filename = NULL;
+  char *name = NULL;
+  CORE_ADDR pc = frame_pc_unwind(fi);
+  CORE_ADDR sp = frame_sp_unwind(fi);
+
+  if (ubicom32_tdep_debug >= DEBUG_FRAME)
+    fprintf_unfiltered (gdb_stdlog, "ubicom32v5_frame_chain_valid pc = 0x%x sp = 0x%x\n", (unsigned int)pc, (unsigned int)sp);
+
+  if(pc < UBICOM32V5_MAPPED_SPACE_END)
+    {
+      /* pc is in mapped space. We will deal with it another day. */
+      printf_unfiltered("PC Address 0x%08x in mapped space. No support for it yet.\n", pc);
+      return 0;
+    }
+
+  if(sp < UBICOM32V5_MAPPED_SPACE_END)
+    {
+      /* sp is in mapped space. We will deal with it another day. */
+      printf_unfiltered("SP Address 0x%08x in mapped space. No support for it yet.\n", sp);
+      return 0;
+    }
+
+  if((UBICOM32V5_FLASH_END < pc) && (pc < UBICOM32V5_OCM_START))
+    {
+      /* pc is in some invalid zone */
+      return 0;
+    }
 
   /* check if the pc is valid at all */
   if (!build_address_symbolic (pc, 0, &name, &offset, &filename, &line, &unmapped))
@@ -3059,6 +3156,164 @@ ubicom32v3_remote_threads_extra_info (struct thread_info *tp)
   return bufcpy;
 }
 
+/*  Store val in buf in big-endian order.  */
+static void
+put_big_endian (int val, gdb_byte *buf)
+{
+  buf[3] = val & 0xFF;
+  buf[2] = (val >> 8) & 0xFF;
+  buf[1] = (val >> 16) & 0xFF;
+  buf[0] = (val >> 24) & 0xFF;
+}
+
+/* Stack of arguments to be pushed onto the stack in reverse order.  */
+struct saved_stack_item 
+{
+  struct saved_stack_item *prev;
+  gdb_byte *val;
+  int len;
+};
+
+static struct saved_stack_item *
+push_stack_item (struct saved_stack_item *prev, const gdb_byte *val, int len)
+{
+  struct saved_stack_item *si;
+  si = xmalloc (sizeof (struct saved_stack_item));
+  si->val = xmalloc (len);
+  si->len = len;
+  si->prev = prev;
+  memcpy (si->val, val, len);
+  return si;
+}
+
+static struct saved_stack_item *
+pop_stack_item (struct saved_stack_item *si)
+{
+  struct saved_stack_item *dead = si;
+  si = si->prev;
+  xfree (dead->val);
+  xfree (dead);
+  return si;
+}
+
+/* Save function argument in reg or on stack.  */
+#define PUT_ARG(val) 					\
+  if (argreg <= UBICOM32_LAST_ARG_REGNUM)		\
+    /* Put argument piece in register.  */		\
+    regcache_cooked_write (regcache, argreg++, val);	\
+  else							\
+    /* Push arguments on stack.  */			\
+    si = push_stack_item (si, val, UBICOM32_REG_SIZE);
+
+/* Pass arguments to target function. 
+   The first 10 words of the argument list are passed in D0-D9.  8-, 16-, 
+   and 32-bit values are passed in single registers, 64-bit values are passed 
+   in register pairs.  This includes struct values, which are passed in registers
+   if they are 64-bits or less.
+
+   Additional parameters are passsed on the stack.  */
+
+static CORE_ADDR
+ubicom32_push_dummy_call (struct gdbarch *gdbarch, struct value *function,
+			  struct regcache *regcache, CORE_ADDR bp_addr,
+			  int nargs, struct value **args, CORE_ADDR sp,
+			  int struct_return, CORE_ADDR struct_addr)
+{
+  int argreg = UBICOM32_FIRST_ARG_REGNUM;
+  int argnum;
+  struct saved_stack_item *si = NULL;
+  struct gdbarch_tdep *tdep = gdbarch_tdep (gdbarch);
+  gdb_byte word[UBICOM32_REG_SIZE];
+  CORE_ADDR got;
+
+  /* Point function return to dummy breakpoint.  */
+  regcache_cooked_write_unsigned (regcache, UBICOM32_LR_REGNUM, bp_addr);
+
+  /* If -mfdpic, set a0 to GOT pointer.  */
+  if (tdep->ubicom32_abi == UBICOM32_ABI_FDPIC)
+    {
+      got = ubicom32_fdpic_find_global_pointer (VALUE_ADDRESS(function));
+      put_big_endian (got, word);
+      regcache_cooked_write (regcache, UBICOM32_A0_REGNUM, word);
+    }
+ 
+  /* Struct return address passed in first argument register.  */
+  if (struct_return) 
+    {
+      put_big_endian (struct_addr, word);
+      regcache_cooked_write (regcache, argreg++, word);
+    }
+    
+  /* Align stack if necessary.  */
+  sp = align_down (sp, 4); 
+
+  for (argnum = 0; argnum < nargs; argnum++)
+    {
+      struct value *arg = args[argnum];
+      struct type *arg_type = check_typedef (value_type (arg));
+      int len = TYPE_LENGTH (arg_type);
+      enum type_code typecode = TYPE_CODE (arg_type);
+      const gdb_byte *val = value_contents (arg);
+      int argbytes;
+  
+      if (!(typecode == TYPE_CODE_STRUCT || typecode == TYPE_CODE_UNION)) 
+        {
+	  if (len == UBICOM32_REG_SIZE)
+	    { 
+	      /* Argument fits in one register. */
+	      /* Promotions should already have been handled.  */
+	      PUT_ARG (val);
+	    } 
+	  else if (len == 2 * UBICOM32_REG_SIZE)
+	    {
+	      /* Argument fits in register pair.  */
+	      PUT_ARG (val);
+	      PUT_ARG (val + UBICOM32_REG_SIZE);
+	    }
+        }
+      else /* (typecode == TYPE_CODE_STRUCT || typecode == TYPE_CODE_UNION) */
+        {
+	  if (len <= 2 * UBICOM32_REG_SIZE) 
+	    {
+	      for (argbytes = 0; argbytes < len; argbytes += UBICOM32_REG_SIZE)
+		{
+		  memset (word, 0, sizeof (word));
+		  memcpy (word, val + argbytes, 
+			  len > UBICOM32_REG_SIZE ? UBICOM32_REG_SIZE : len);
+		  PUT_ARG (word);
+                }
+	    }
+	  else
+	    {
+	      /* Pass struct/union larger than 8 bytes by reference. */
+	      CORE_ADDR ref = VALUE_ADDRESS(arg);
+	      if (ref == 0)
+		{
+		   /* Value is gdb generated -- push on stack before args.  */
+		   sp = align_down (sp - len, 4); 
+		   write_memory (sp, val, len);
+		   ref = sp;
+		}
+	      put_big_endian (ref, word);
+	      PUT_ARG (word);
+	    }
+        }
+    }
+
+  /* Write saved arguments to stack in reverse order.  */
+  while (si) 
+    {
+       sp -= si->len;
+       write_memory (sp, si->val, si->len);
+       si = pop_stack_item (si);
+    }
+
+  /* Set stack pointer.  */
+  regcache_cooked_write_unsigned (regcache, UBICOM32_SP_REGNUM, sp);
+
+  return sp; 
+}
+
 /* Initialize register information in GDBARCH.  */
 /* Initialize the regdisp entry for each machine. */
 static void
@@ -3158,8 +3413,13 @@ ubicom32_arch_init_common(const struct gdbarch_info *info, const char *name, enu
   set_gdbarch_decr_pc_after_break (gdbarch, 0);
   set_gdbarch_inner_than (gdbarch, core_addr_lessthan);
   set_gdbarch_skip_prologue (gdbarch, ubicom32_skip_prologue);
-  frame_unwind_append_sniffer (gdbarch, ubicom32_frame_p);
   frame_base_set_default (gdbarch, &ubicom32_frame_base);
+
+  /* Hook in the DWARF CFI frame unwinder.  */
+  frame_base_append_sniffer (gdbarch, dwarf2_frame_base_sniffer);
+  frame_unwind_append_sniffer (gdbarch, dwarf2_frame_sniffer);
+
+  frame_unwind_append_sniffer (gdbarch, ubicom32_frame_base_sniffer);
   set_gdbarch_unwind_dummy_id (gdbarch, ubicom32_unwind_dummy_id);
 
   set_gdbarch_frame_args_skip (gdbarch, 0);
@@ -3169,6 +3429,7 @@ ubicom32_arch_init_common(const struct gdbarch_info *info, const char *name, enu
   set_gdbarch_print_insn (gdbarch, print_insn_ubicom32);
   set_gdbarch_regset_from_core_section (gdbarch,
                                         ubicom32_linux_regset_from_core_section);
+  set_gdbarch_push_dummy_call (gdbarch, ubicom32_push_dummy_call);
 
   return gdbarch;
 }
@@ -3220,18 +3481,18 @@ static struct gdbarch *
 ubicom32v3_ver5_arch_init (struct gdbarch_info info, struct gdbarch_list *arches)
 {
   struct gdbarch *gdbarch;
-  gdbarch = ubicom32_arch_init_common(&info, "Ubicom32 Version 4",
+  gdbarch = ubicom32_arch_init_common(&info, "Ubicom32 Version 5",
 				      UBICOM32_ABI_FLAT);
 
   set_gdbarch_sp_regnum (gdbarch, UBICOM32V3_SP_REGNUM);
   set_gdbarch_pc_regnum (gdbarch, UBICOM32V5_PC_REGNUM);
   set_gdbarch_num_regs (gdbarch, NUM_UBICOM32V3_VER5_REGS);
   set_gdbarch_breakpoint_from_pc (gdbarch, ubicom32_breakpoint_from_pc);
-  return gdbarch;
   mt_active_regnum = UBICOM32V5_MT_ACTIVE_REGNUM;
-  mt_pri_regnum = UBICOM32V5_MT_EN_REGNUM;
-  mt_sched_regnum = UBICOM32V5_MT_PRI_REGNUM;
-  mt_en_regnum = UBICOM32V5_MT_SCHED_REGNUM;
+  mt_en_regnum = UBICOM32V5_MT_EN_REGNUM;
+  mt_pri_regnum = UBICOM32V5_MT_PRI_REGNUM;
+  mt_sched_regnum = UBICOM32V5_MT_SCHED_REGNUM;
+  return gdbarch;
 }
 
 static struct gdbarch *
@@ -3331,7 +3592,7 @@ struct ubicom32_machine machines[] = {
   { ubicom32_uclinux_regs, NUM_UBICOM32_UCLINUX_REGS, NULL, {NULL, {0, 0}},
     ubicom32_uclinux_arch_init, ubicom32_posix_frame_chain_valid,
     UBICOM32_UCLINUX_PC_REGNUM, UBICOM32V3_SP_REGNUM }, /* ubicom32 uclinux entry */
-  { ubicom32v3_ver5_regs, NUM_UBICOM32V3_VER5_REGS, NULL, {NULL, {0, 0}}, ubicom32v3_ver5_arch_init, ubicom32v3_frame_chain_valid, UBICOM32V5_PC_REGNUM, UBICOM32V3_SP_REGNUM} /* ubicom32 jupiter entry */
+  { ubicom32v3_ver5_regs, NUM_UBICOM32V3_VER5_REGS, NULL, {NULL, {0, 0}}, ubicom32v3_ver5_arch_init, ubicom32v5_frame_chain_valid, UBICOM32V5_PC_REGNUM, UBICOM32V3_SP_REGNUM} /* ubicom32 jupiter entry */
 };
 
 
@@ -3339,6 +3600,15 @@ static struct gdbarch *
 ubicom32_gdbarch_init (struct gdbarch_info info, struct gdbarch_list *arches)
 {
   int i;
+
+  int elf_flags = 0;
+  char *printable_name = NULL;
+
+  if (info.abfd) 
+    elf_flags = elf_elfheader (info.abfd)->e_flags;
+
+  printf("Flags = 0x%08x\n", elf_flags);
+
   /* Find a candidate among extant architectures.  Only one architecture so
      far, so use simple search. */
   arches = gdbarch_list_lookup_by_info (arches, &info);
@@ -3347,11 +3617,13 @@ ubicom32_gdbarch_init (struct gdbarch_info info, struct gdbarch_list *arches)
       return arches->gdbarch;
     }
 
+  printable_name = info.bfd_arch_info->printable_name;
+
   /* hunt and find the entry that matches the printable name. */
   i = 0;
   while (bfd_print_names[i])
     {
-      if (!strcmp(bfd_print_names[i], info.bfd_arch_info->printable_name))
+      if (!strcmp(bfd_print_names[i], printable_name))
 	break;
 
       i++;

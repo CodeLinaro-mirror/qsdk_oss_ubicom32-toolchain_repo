@@ -174,6 +174,13 @@ namespace ubicom32bf
       void set_h_dr (UINT index, SI value);
       void set_h_dr_internal (UINT index, SI value);
 
+      SF get_acc_fpu_32(UINT reg_no) const;
+      void set_acc_fpu_32(UINT reg_no, SF newval);
+      DF get_acc_fpu_64(UINT reg_no) const;
+      void set_acc_fpu_64(UINT reg_no, DF newval);
+      SF get_fpu_32_from_data_reg(UINT reg_no) const;
+      DF get_fpu_64_from_data_reg(UINT reg_no) const;
+
       USI  get_h_ar (UINT index) const;
       void set_h_ar (UINT index, USI value);
 
@@ -222,6 +229,28 @@ namespace ubicom32bf
       static const long CSR_PRIVILEGE_MASK = 1 << 21;
       static const long CSR_PREV_PRIVILEGE_MASK = 1 << 22;
 	    
+      // FPU Rounding modes
+      static const long UCSR_FPRM_ROUND_NEAREST = 0;
+      static const long UCSR_FPRM_ROUND_ZERO = 1;
+      static const long UCSR_FPRM_ROUND_POSITIVE = 2;
+      static const long UCSR_FPRM_ROUND_NEGATIVE = 3;
+      static const long UCSR_FPRM_SHIFT = 23;
+
+      // FPU Exception sticky bits
+      static const long UCSR_FPESB_INVALID = 1 << 15;
+      static const long UCSR_FPESB_DIV0 = 1 << 16;
+      static const long UCSR_FPESB_OVERFLOW = 1 << 17;
+      static const long UCSR_FPESB_UNDERFLOW = 1 << 18;
+      static const long UCSR_FPESB_INEXACT = 1 << 19;
+
+      // FPU Exception trap enable bits
+      static const long UCSR_FPTE_INVALID = 1 << 25;
+      static const long UCSR_FPTE_DIV0 = 1 << 26;
+      static const long UCSR_FPTE_OVERFLOW = 1 << 27;
+      static const long UCSR_FPTE_UNDERFLOW = 1 << 28;
+      static const long UCSR_FPTE_INEXACT = 1 << 29;
+      static const long UCSR_FPTE_SHIFT = 25;
+
       static const long CSR_READ_ONLY_MASK = 0x077dfff;
       USI  get_h_csr () const;
       USI  get_h_csr_c (int context) const;
@@ -694,6 +723,7 @@ namespace ubicom32bf
       virtual host_int_4 get_pc () { return (host_int_4)this->get_h_pc ();}
       int  check_mask (UINT flag_type, UINT cc);
       void finish_multiply ();
+      void side_effect(USI d_field);
       SI finish_lshift_2(SI tmp_result, USI tmp_uresult);
       UHI pixel_convert(SI truncate, SI data);
       USI pixel_blend(SI truncate, SI data, SI s2, SI src3);
@@ -739,6 +769,36 @@ namespace ubicom32bf
       {
 	return context;
       }
+
+      void setup_rounding(void);
+      void set_fpu_exception_flags(void);
+
+      SF fadds(SI source1, SF source2);
+      DF faddd(DF source1, DF source2);
+      SF fsubs(SI source1, SF source2);
+      DF fsubd(DF source1, DF source2);
+      SF fmuls(SI source1, SF source2);
+      DF fmuld(DF source1, DF source2);
+      SF fdivs(SI source1, SF source2);
+      DF fdivd(DF source1, DF source2);
+      SF fsqrts(SI source1);
+      DF fsqrtd(DF source1);
+      SF fnegs(SI source1);
+      DF fnegd(DF source1);
+      SF fabss(SI source1);
+      DF fabsd(DF source1);
+      SF fi2s(SI source1);
+      DF fi2d(SI source1);
+      SF fl2s(DF source1);
+      DF fl2d(DF source1);
+      DF fs2d(SI source1);
+      SF fd2s(DF source1);
+      SF fs2i(SI source1);
+      SF fd2i(DF source1);
+      DF fs2l(SI source1);
+      DF fd2l(DF source1);
+      SF fcmps(SI source1, SF sourcce2);
+      DF fcmpd(DF source1, DF source2);
 
       void do_syscall ();
 #if 0

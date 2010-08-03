@@ -34,7 +34,15 @@ extern enum reg_class ubicom32_preferred_reload_class (rtx, enum reg_class);
 extern int ubicom32_regno_ok_for_index_p (int, int);
 extern void ubicom32_expand_movsi (rtx *);
 extern void ubicom32_expand_addsi3 (rtx *);
-extern int ubicom32_emit_mult_sequence (rtx *);
+extern bool ubicom32_expand_scode (enum rtx_code, rtx, rtx, rtx *);
+extern bool ubicom32_expand_addcc (enum rtx_code, rtx, rtx, rtx, rtx, rtx);
+extern bool ubicom32_expand_mulsi3 (rtx *);
+extern void ubicom32_split_sne (rtx *);
+extern void ubicom32_split_seq (rtx *);
+extern void ubicom32_split_slt (rtx *);
+extern void ubicom32_split_sge (rtx *);
+extern void ubicom32_split_sltu (rtx *);
+extern void ubicom32_split_sgeu (rtx *);
 extern void ubicom32_emit_move_const_int (rtx, rtx);
 extern bool ubicom32_legitimate_constant_p (rtx);
 extern bool ubicom32_legitimate_address_p (enum machine_mode, rtx, int);
@@ -45,7 +53,7 @@ extern int ubicom32_mode_dependent_address_p (rtx);
 extern void ubicom32_output_cond_jump (rtx, rtx, rtx);
 extern void ubicom32_expand_eh_return (rtx *);
 extern enum machine_mode ubicom32_select_cc_mode (RTX_CODE, rtx, rtx);
-extern rtx ubicom32_gen_compare_reg (RTX_CODE, rtx, rtx);
+extern rtx ubicom32_gen_compare (RTX_CODE, rtx, rtx);
 extern int ubicom32_shiftable_const_int (int);
 #endif /* RTX_CODE */
 
@@ -64,7 +72,7 @@ extern int ubicom32_reg_parm_stack_space (tree);
 
 extern void asm_file_start (FILE *);
 extern void ubicom32_expand_prologue (void);
-extern void ubicom32_expand_epilogue (void);
+extern void ubicom32_expand_epilogue (bool);
 extern int ubicom32_initial_elimination_offset (int, int);
 extern int ubicom32_regno_ok_for_base_p (int, int);
 extern bool ubicom32_hard_regno_mode_ok (unsigned int, enum machine_mode);
@@ -77,4 +85,5 @@ extern int ubicom32_register_move_cost (enum machine_mode, enum reg_class,
 extern int ubicom32_memory_move_cost (enum machine_mode, enum reg_class, int);
 extern int ubicom32_address_dep_p (rtx, rtx);
 extern alias_set_type ubicom32_GOT_alias_set (void);
+extern bool ubicom32_hard_regno_rename_ok (unsigned int, unsigned int);
 

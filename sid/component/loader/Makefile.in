@@ -45,7 +45,6 @@ PRE_UNINSTALL = :
 POST_UNINSTALL = :
 build_triplet = @build@
 host_triplet = @host@
-LIBOBJDIR =
 DIST_COMMON = $(srcdir)/../../config/Makefile.docs \
 	$(srcdir)/Makefile.am $(srcdir)/Makefile.in ChangeLog
 subdir = loader
@@ -66,6 +65,9 @@ am__installdirs = "$(DESTDIR)$(pkglibdir)" "$(DESTDIR)$(pkgdatadir)"
 pkglibLTLIBRARIES_INSTALL = $(INSTALL)
 LTLIBRARIES = $(pkglib_LTLIBRARIES)
 am__DEPENDENCIES_1 =
+libVerilogLoader_la_DEPENDENCIES = $(am__DEPENDENCIES_1)
+am_libVerilogLoader_la_OBJECTS = VerilogLoader.lo
+libVerilogLoader_la_OBJECTS = $(am_libVerilogLoader_la_OBJECTS)
 libloader_la_DEPENDENCIES = $(am__DEPENDENCIES_1)
 am_libloader_la_OBJECTS = compLoader.lo elfload.lo
 libloader_la_OBJECTS = $(am_libloader_la_OBJECTS)
@@ -88,8 +90,8 @@ LTCXXCOMPILE = $(LIBTOOL) --tag=CXX --mode=compile $(CXX) $(DEFS) \
 CXXLD = $(CXX)
 CXXLINK = $(LIBTOOL) --tag=CXX --mode=link $(CXXLD) $(AM_CXXFLAGS) \
 	$(CXXFLAGS) $(AM_LDFLAGS) $(LDFLAGS) -o $@
-SOURCES = $(libloader_la_SOURCES)
-DIST_SOURCES = $(libloader_la_SOURCES)
+SOURCES = $(libVerilogLoader_la_SOURCES) $(libloader_la_SOURCES)
+DIST_SOURCES = $(libVerilogLoader_la_SOURCES) $(libloader_la_SOURCES)
 pkgdataDATA_INSTALL = $(INSTALL_DATA)
 DATA = $(pkgdata_DATA)
 ETAGS = etags
@@ -127,7 +129,6 @@ EGREP = @EGREP@
 EXEEXT = @EXEEXT@
 F77 = @F77@
 FFLAGS = @FFLAGS@
-GREP = @GREP@
 HAVE_LINKS_FALSE = @HAVE_LINKS_FALSE@
 HAVE_LINKS_TRUE = @HAVE_LINKS_TRUE@
 HAVE_SABLOTRON_FALSE = @HAVE_SABLOTRON_FALSE@
@@ -164,8 +165,6 @@ SET_MAKE = @SET_MAKE@
 SHELL = @SHELL@
 SIDTARGET_ARM_FALSE = @SIDTARGET_ARM_FALSE@
 SIDTARGET_ARM_TRUE = @SIDTARGET_ARM_TRUE@
-SIDTARGET_UBICOM32_FALSE = @SIDTARGET_UBICOM32_FALSE@
-SIDTARGET_UBICOM32_TRUE = @SIDTARGET_UBICOM32_TRUE@
 SIDTARGET_M32R_FALSE = @SIDTARGET_M32R_FALSE@
 SIDTARGET_M32R_TRUE = @SIDTARGET_M32R_TRUE@
 SIDTARGET_M68K_FALSE = @SIDTARGET_M68K_FALSE@
@@ -182,6 +181,8 @@ SIDTARGET_SH64_FALSE = @SIDTARGET_SH64_FALSE@
 SIDTARGET_SH64_TRUE = @SIDTARGET_SH64_TRUE@
 SIDTARGET_SH_FALSE = @SIDTARGET_SH_FALSE@
 SIDTARGET_SH_TRUE = @SIDTARGET_SH_TRUE@
+SIDTARGET_UBICOM32_FALSE = @SIDTARGET_UBICOM32_FALSE@
+SIDTARGET_UBICOM32_TRUE = @SIDTARGET_UBICOM32_TRUE@
 SIDTARGET_X86_FALSE = @SIDTARGET_X86_FALSE@
 SIDTARGET_X86_TRUE = @SIDTARGET_X86_TRUE@
 SIDTARGET_XSTORMY16_FALSE = @SIDTARGET_XSTORMY16_FALSE@
@@ -189,9 +190,15 @@ SIDTARGET_XSTORMY16_TRUE = @SIDTARGET_XSTORMY16_TRUE@
 STRIP = @STRIP@
 VERSION = @VERSION@
 XSLTPROC = @XSLTPROC@
+ac_ct_AR = @ac_ct_AR@
+ac_ct_AS = @ac_ct_AS@
 ac_ct_CC = @ac_ct_CC@
 ac_ct_CXX = @ac_ct_CXX@
+ac_ct_DLLTOOL = @ac_ct_DLLTOOL@
 ac_ct_F77 = @ac_ct_F77@
+ac_ct_OBJDUMP = @ac_ct_OBJDUMP@
+ac_ct_RANLIB = @ac_ct_RANLIB@
+ac_ct_STRIP = @ac_ct_STRIP@
 am__fastdepCC_FALSE = @am__fastdepCC_FALSE@
 am__fastdepCC_TRUE = @am__fastdepCC_TRUE@
 am__fastdepCXX_FALSE = @am__fastdepCXX_FALSE@
@@ -209,36 +216,28 @@ build_os = @build_os@
 build_vendor = @build_vendor@
 comp_defs = @comp_defs@
 datadir = @datadir@
-datarootdir = @datarootdir@
-docdir = @docdir@
-dvidir = @dvidir@
 exec_prefix = @exec_prefix@
 host = @host@
 host_alias = @host_alias@
 host_cpu = @host_cpu@
 host_os = @host_os@
 host_vendor = @host_vendor@
-htmldir = @htmldir@
 includedir = @includedir@
 infodir = @infodir@
 install_sh = @install_sh@
 lcd_libs = @lcd_libs@
 libdir = @libdir@
 libexecdir = @libexecdir@
-localedir = @localedir@
 localstatedir = @localstatedir@
 make_subdirs = @make_subdirs@
 mandir = @mandir@
 mkdir_p = @mkdir_p@
 oldincludedir = @oldincludedir@
-pdfdir = @pdfdir@
 prefix = @prefix@
 program_transform_name = @program_transform_name@
-psdir = @psdir@
 sbindir = @sbindir@
 sharedstatedir = @sharedstatedir@
 sidtarget_arm = @sidtarget_arm@
-sidtarget_ubicom32 = @sidtarget_ubicom32@
 sidtarget_m32r = @sidtarget_m32r@
 sidtarget_m68k = @sidtarget_m68k@
 sidtarget_mep = @sidtarget_mep@
@@ -247,6 +246,7 @@ sidtarget_mt = @sidtarget_mt@
 sidtarget_ppc = @sidtarget_ppc@
 sidtarget_sh = @sidtarget_sh@
 sidtarget_sh64 = @sidtarget_sh64@
+sidtarget_ubicom32 = @sidtarget_ubicom32@
 sidtarget_x86 = @sidtarget_x86@
 sidtarget_xstormy16 = @sidtarget_xstormy16@
 socket_libs = @socket_libs@
@@ -255,12 +255,15 @@ sysconfdir = @sysconfdir@
 target_alias = @target_alias@
 AUTOMAKE_OPTIONS = foreign
 LIBIBERTY = -L../../../libiberty/pic -L../../../libiberty -liberty
-pkglib_LTLIBRARIES = libloader.la
+pkglib_LTLIBRARIES = libloader.la libVerilogLoader.la
 pkgdata_DATA = sw-load-elf.txt
 INCLUDES = -I. -I../../include -I$(srcdir)/../../include -I$(srcdir)/../../../include
 libloader_la_SOURCES = compLoader.cxx elfload.c
 libloader_la_LDFLAGS = -module -no-undefined
 libloader_la_LIBADD = $(LIBIBERTY)
+libVerilogLoader_la_SOURCES = VerilogLoader.cxx
+libVerilogLoader_la_LDFLAGS = -module -no-undefined
+libVerilogLoader_la_LIBADD = $(LIBIBERTY)
 html_stylesheet = $(srcdir)/../component_html.xsl
 SUFFIXES = .xml .txt .html
 all: all-am
@@ -323,6 +326,8 @@ clean-pkglibLTLIBRARIES:
 	  echo "rm -f \"$${dir}/so_locations\""; \
 	  rm -f "$${dir}/so_locations"; \
 	done
+libVerilogLoader.la: $(libVerilogLoader_la_OBJECTS) $(libVerilogLoader_la_DEPENDENCIES) 
+	$(CXXLINK) -rpath $(pkglibdir) $(libVerilogLoader_la_LDFLAGS) $(libVerilogLoader_la_OBJECTS) $(libVerilogLoader_la_LIBADD) $(LIBS)
 libloader.la: $(libloader_la_OBJECTS) $(libloader_la_DEPENDENCIES) 
 	$(CXXLINK) -rpath $(pkglibdir) $(libloader_la_LDFLAGS) $(libloader_la_OBJECTS) $(libloader_la_LIBADD) $(LIBS)
 
@@ -332,6 +337,7 @@ mostlyclean-compile:
 distclean-compile:
 	-rm -f *.tab.c
 
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/VerilogLoader.Plo@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/compLoader.Plo@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/elfload.Plo@am__quote@
 

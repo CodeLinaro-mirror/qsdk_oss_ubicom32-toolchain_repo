@@ -20,12 +20,6 @@
    along with GCC; see the file COPYING3.  If not see
    <http://www.gnu.org/licenses/>.  */
 
-
-
-#define OBJECT_FORMAT_ELF
-
-/* Run-time target specifications. */
-
 /* Target CPU builtins.  */
 #define TARGET_CPU_CPP_BUILTINS()			\
   do							\
@@ -52,6 +46,22 @@ extern int ubicom32_v3;
 
 /* Nonzero if this chip supports the Ubicom32 v4 ISA.  */
 extern int ubicom32_v4;
+
+/* Nonzero if this chip supports the Ubicom32 v5 ISA.  */
+extern int ubicom32_v5;
+
+/* Which processor to generate code or schedule for. The cpu attribute
+   defines a list that mirrors this list, so changes to ubicom32.md must be
+   made at the same time.  */
+
+enum ubicom32_processor_type
+{
+  UBICOM32_V3,
+  UBICOM32_V4,
+  UBICOM32_V5
+};
+
+extern enum ubicom32_processor_type ubicom32_arch;
 
 /* This macro is a C statement to print on `stderr' a string describing the
    particular machine description choice.  Every machine description should
@@ -115,20 +125,12 @@ extern int ubicom32_v4;
    in bits.  */
 #define BIGGEST_ALIGNMENT 32
 
-/* this default to BIGGEST_ALIGNMENT unless defined       */
-/* ART: What's the correct value here? Default is (((unsigned int)1<<28)*8)*/
-#undef MAX_OFILE_ALIGNMENT
-#define MAX_OFILE_ALIGNMENT (128 * 8)
-
 /* Alignment in bits to be given to a structure bit field that follows an empty
    field such as `int : 0;'.  */
 #define EMPTY_FIELD_BOUNDARY 32
 
 /* All structures must be a multiple of 32 bits in size.  */
-#define STRUCTURE_SIZE_BOUNDARY 32
-
-/* A bit-field declared as `int' forces `int' alignment for the struct.  */
-#define PCC_BITFIELD_TYPE_MATTERS 1
+#define STRUCTURE_SIZE_BOUNDARY (TARGET_PADSTRUCT ? 32 : 8)
 
 /* For Ubicom32 we absolutely require that data be aligned with nominal
    alignment.  */
@@ -149,7 +151,7 @@ extern int ubicom32_v4;
 	|| TREE_CODE (TYPE) == UNION_TYPE				\
 	|| TREE_CODE (TYPE) == RECORD_TYPE)) ? BITS_PER_WORD : (ALIGN))
 
-#define LOCAL_ALIGNMENT(TYPE,ALIGN) DATA_ALIGNMENT(TYPE,ALIGN)
+#define LOCAL_ALIGNMENT(TYPE, ALIGN) DATA_ALIGNMENT(TYPE, ALIGN)
 
 /* For Ubicom32 we default to unsigned chars.  */
 #define DEFAULT_SIGNED_CHAR 0
@@ -160,6 +162,7 @@ extern int ubicom32_v4;
 #define D11_REGNUM 11
 #define D12_REGNUM 12
 #define D13_REGNUM 13
+#define THREAD_REGNUM 14
 #define LAST_DATA_REGNUM 15
 
 /* Machine-specific address register numbers.  */
@@ -268,12 +271,16 @@ extern int ubicom32_v4;
 
    If a register has 0 in `CALL_USED_REGISTERS', the compiler automatically
    saves it on function entry and restores it on function exit, if the register
-   is used within the function.  */
+   is used within the function.
+
+   One interesting case here is A5.  Strictly it's not actually saved when
+   we make a function call because we set it immediately before we make
+   a function call!  */
 #define CALL_USED_REGISTERS				\
   {							\
     1, 1, 1, 1, 1, 1, 1, 1,	/* d0 - d7 */		\
     1, 1, 0, 0, 0, 0, 1, 1,	/* d8 - d15 */		\
-    1, 0, 0, 1, 1, 1, 0, 1,	/* a0 - a7 */		\
+    1, 0, 0, 1, 1, 0, 0, 1,	/* a0 - a7 */		\
     1, 1,			/* acc0 hi/lo */	\
     1, 1,			/* acc1 hi/lo */	\
     1,				/* source3 */		\
@@ -319,15 +326,18 @@ extern int ubicom32_v4;
    then callee-saved address registers and finally everything else.
 
    The caller-clobbered registers are usually slightly cheaper to use because
-   there's no need to save/restore.  */
+   there's no need to save/restore.
+   
+   Note that A5 is preferred of the callee-saved registers because we can
+   often use a shorter sequence to return from functions where we use it.  */
 #define REG_ALLOC_ORDER						\
   {								\
     0, 1, 2, 3, 4,		/* d0 - d4 */			\
     5, 6, 7, 8, 9,		/* d5 - d9 */			\
     14,				/* d14 */			\
     10, 11, 12, 13,		/* d10 - d13 */			\
-    19, 20, 16, 21,		/* a3, a4, a0, a5 */		\
-    17, 18, 22,			/* a1, a2, a6 */		\
+    19, 20, 16,			/* a3, a4, a0 */		\
+    21, 22, 17, 18,		/* a5, a6, a1, a2 */		\
     24, 25,			/* acc0 hi/lo */		\
     26, 27,			/* acc0 hi/lo */		\
     28				/* source3 */			\
@@ -342,11 +352,11 @@ extern int ubicom32_v4;
    be able to indicate any hard registers that cannot hold values with some
    modes.  */
 #define HARD_REGNO_MODE_OK(REGNO, MODE) \
-  ubicom32_hard_regno_mode_ok(REGNO, MODE)
+  ubicom32_hard_regno_mode_ok (REGNO, MODE)
 
-/* We can rename most registers aside from the FDPIC register if we're using
-   FDPIC.  */
-#define HARD_REGNO_RENAME_OK(from, to) (TARGET_FDPIC ? ((to) != FDPIC_REGNUM) : 1)
+/* We can't always rename all registers!  */
+#define HARD_REGNO_RENAME_OK(FROM, TO) \
+  ubicom32_hard_regno_rename_ok (FROM, TO)
 
 /* A C expression that is nonzero if it is desirable to choose register
    allocation so as to avoid move instructions between a value of mode MODE1
@@ -370,9 +380,10 @@ enum reg_class
 {
   NO_REGS,
   DATA_REGS,
-  FDPIC_REG,
   LINK_REG,
+  SIBCALL_ADDRESS_REGS,
   ADDRESS_REGS,
+  FDPIC_REG,
   ALL_ADDRESS_REGS,
   ACC_LO_REGS,
   ACC_REGS,
@@ -395,9 +406,10 @@ enum reg_class
 {				\
   "NO_REGS",			\
   "DATA_REGS",			\
-  "FDPIC_REG",			\
   "LINK_REG",			\
+  "SIBCALL_ADDRESS_REGS",	\
   "ADDRESS_REGS",		\
+  "FDPIC_REG",			\
   "ALL_ADDRESS_REGS",		\
   "ACC_LO_REGS",		\
   "ACC_REGS",			\
@@ -424,9 +436,10 @@ enum reg_class
 {								\
   {0x00000000, 0x00000000},	/* No regs */			\
   {0x0000ffff, 0x00000000},	/* DATA_REGS */			\
-  {0x00010000, 0x00000000},	/* FDPIC_REG */			\
   {0x00200000, 0x00000000},	/* LINK_REG */			\
+  {0x00180000, 0x00000000},	/* SIBCALL_ADDRESS_REGS */	\
   {0x20fe0000, 0x00000000},	/* ADDRESS_REGS */		\
+  {0x00010000, 0x00000000},	/* FDPIC_REG */			\
   {0x20ff0000, 0x00000000},	/* ALL_ADDRESS_REGS */		\
   {0x0a000000, 0x00000000},	/* ACC_LO_REGS */		\
   {0x0f000000, 0x00000000},	/* ACC_REGS */			\
@@ -647,42 +660,6 @@ extern enum reg_class const ubicom32_regclass_map[FIRST_PSEUDO_REGISTER];
 #define FUNCTION_INCOMING_ARG(CUM, MODE, TYPE, NAMED) \
   function_incoming_arg (&CUM, MODE, TYPE, NAMED)
 
-/* A C expression for the number of words, at the beginning of an argument,
-   must be put in registers.  The value must be zero for arguments that are
-   passed entirely in registers or that are entirely pushed on the stack.
-
-   On some machines, certain arguments must be passed partially in registers
-   and partially in memory.  On these machines, typically the first N words of
-   arguments are passed in registers, and the rest on the stack.  If a
-   multi-word argument (a `double' or a structure) crosses that boundary, its
-   first few words must be passed in registers and the rest must be pushed.
-   This macro tells the compiler when this occurs, and how many of the words
-   should go in registers.
-
-   `FUNCTION_ARG' for these arguments should return the first register to be
-   used by the caller for this argument; likewise `FUNCTION_INCOMING_ARG', for
-   the called function.  */
-
-/* A C expression that indicates when an argument must be passed by reference.
-   If nonzero for an argument, a copy of that argument is made in memory and a
-   pointer to the argument is passed instead of the argument itself.  The
-   pointer is passed in whatever way is appropriate for passing a pointer to
-   that type.
-
-   On machines where `REG_PARM_STACK_SPACE' is not defined, a suitable
-   definition of this macro might be
-	#define FUNCTION_ARG_PASS_BY_REFERENCE(CUM, MODE, TYPE, NAMED)  \
-	  MUST_PASS_IN_STACK (MODE, TYPE)  */
-
-/* If defined, a C expression that indicates when it is the called function's
-   responsibility to make a copy of arguments passed by invisible reference.
-   Normally, the caller makes a copy and passes the address of the copy to the
-   routine being called.  When FUNCTION_ARG_CALLEE_COPIES is defined and is
-   nonzero, the caller does not make a copy.  Instead, it passes a pointer to
-   the "live" value.  The called function must not modify this value.  If it
-   can be determined that the value won't be modified, it need not make a copy;
-   otherwise a copy must be made.  */
-
 /* Define a data type for recording info about an argument list
    during the scan of that argument list.  This data type should
    hold all necessary information about the function itself
@@ -839,7 +816,7 @@ typedef struct ubicom32_args
    This declaration must be present, but it can be an abort if profiling is
    not implemented.  */
 
-#define FUNCTION_PROFILER(file, labelno) ubicom32_profiler(file, labelno)
+#define FUNCTION_PROFILER(FILE, LABELNO) do { } while (0)
 
 /* A C statement to output, on the stream FILE, assembler code for a block of
    data that contains the constant parts of a trampoline.  This code should not
@@ -978,13 +955,13 @@ typedef struct ubicom32_args
 
    You can check the information stored here into the `symbol_ref' in the
    definitions of the macros `GO_IF_LEGITIMATE_ADDRESS' and
-   `PRINT_OPERAND_ADDRESS'.  */
-/* On the ubicom32, the value in the address register must be
+   `PRINT_OPERAND_ADDRESS'.
+
+   On the ubicom32, the value in the address register must be
    in the same memory space/segment as the effective address.
 
    This is problematical for reload since it does not understand
    that base+index != index+base in a memory reference.  */
-
 #ifdef REG_OK_STRICT
 #define GO_IF_LEGITIMATE_ADDRESS(MODE, X, ADDR)	\
   if (ubicom32_legitimate_address_p (MODE, X, 1)) goto ADDR;
@@ -1015,7 +992,6 @@ typedef struct ubicom32_args
 
    Then check for the sum of a register and something not constant, try to
    load the other things into a register and return the sum.  */
-
 #define LEGITIMIZE_ADDRESS(X, OLDX, MODE, WIN)				\
 {									\
    rtx result = ubicom32_legitimize_address ((X), (OLDX), (MODE));	\
@@ -1080,11 +1056,8 @@ typedef struct ubicom32_args
 #define MEMORY_MOVE_COST(MODE, CLASS, IN) \
   ubicom32_memory_move_cost ((MODE), (CLASS), (IN))
 
-/* A fall-through branch is very low cost but anything that changes the PC
-   incurs a major pipeline hazard.  We don't make the full extent of this
-   hazard visible because we hope that multiple threads will absorb much
-   of the cost and so we don't want a jump being replaced with, say, 7
-   instructions.  */
+/* A fall-through branch is very low but a predicted taken branch takes 4
+   clocks and any mispredict costs 7 clocks!  */
 #define BRANCH_COST(SPEED_P, PREDICTABLE_P) \
   ((PREDICTABLE_P) ? 1 : 3)
 
@@ -1101,14 +1074,21 @@ typedef struct ubicom32_args
    same word of the structure, but to different bytes.  */
 #define SLOW_BYTE_ACCESS 0
 
-/* The number of scalar move insns which should be generated instead of a
-   string move insn or a library call.  Increasing the value will always make
-   code faster, but eventually incurs high cost in increased code size.
+/* These 2 ratios determine how many move instructions can be used before
+   we resort to calling library functions.  The idea is to avoid too much
+   code bloat!
+   
+   Conventional wisdom is that when optimizing for speed we might make this
+   higher than optimizing for size but with the Ubicom32 ISA we can do
+   memory-to-memory and constant-to-memory moves very effectively so we
+   go for a reasonably high value in all circumstances.
 
-   If you don't define this, a reasonable default is used.  */
-/* According to expr.c, a value of around 6 should minimize code size.  */
-#define MOVE_RATIO(SPEED) ((SPEED) ? 16 : 6)
-#define CLEAR_RATIO(SPEED) ((SPEED) ? 16 : 6)
+   One thing to bear in mind, especially for things like optimized memcpy()
+   and strcpy() behaviour is that it's not just the cost of the code that
+   we'd call that has to be taken into account, but also the spill costs
+   that are incurred and also the costs of any constant tables.  */
+#define MOVE_RATIO(SPEED) 16
+#define CLEAR_RATIO(SPEED) 16
 
 /* We're much better off calling a constant function address with the
    Ubicom32 architecture because we have an opcode for doing so.  Don't
@@ -1116,7 +1096,8 @@ typedef struct ubicom32_args
    into an address register.  */
 #define NO_FUNCTION_CSE
 
-#define SELECT_CC_MODE(OP, X, Y) ubicom32_select_cc_mode (OP, X, Y)
+#define SELECT_CC_MODE(OP, X, Y) \
+  ubicom32_select_cc_mode (OP, X, Y)
 
 #define REVERSIBLE_CC_MODE(MODE) 1
 
@@ -1129,13 +1110,12 @@ typedef struct ubicom32_args
 /* A C expression whose value is a string containing the assembler operation
    that should precede instructions and read-only data.  Normally `".text"' is
    right.  */
-#define TEXT_SECTION_ASM_OP "\t.section .text"
+#define TEXT_SECTION_ASM_OP "\t.section\t.text"
 
 /* A C expression whose value is a string containing the assembler operation to
    identify the following data as writable initialized data.  Normally
    `".data"' is right.  */
-#define DATA_SECTION_ASM_OP "\t.section .data"
-
+#define DATA_SECTION_ASM_OP "\t.section\t.data"
 
 /* If defined, a C expression whose value is a string containing the
    assembler operation to identify the following data as
@@ -1144,23 +1124,7 @@ typedef struct ubicom32_args
    uninitialized global data will be output in the data section if
    `-fno-common' is passed, otherwise `ASM_OUTPUT_COMMON' will be
    used.  */
-#define BSS_SECTION_ASM_OP "\t.section .bss"
-
-/* This is how we tell the assembler that a symbol is weak.  */
-
-#define ASM_WEAKEN_LABEL(FILE, NAME)	\
-  do					\
-    {					\
-      fputs ("\t.weak\t", (FILE));	\
-      assemble_name ((FILE), (NAME));	\
-      fputc ('\n', (FILE));		\
-    }					\
-  while (0)
-
-/* The Overall Framework of an Assembler File.  */
-
-#undef SET_ASM_OP
-#define SET_ASM_OP "\t.set\t"
+#define BSS_SECTION_ASM_OP "\t.section\t.bss"
 
 /* A C string constant describing how to begin a comment in the target
    assembler language.  The compiler assumes that the comment will end at the
@@ -1209,58 +1173,8 @@ typedef struct ubicom32_args
   ((OUTPUT) = (char *) alloca (strlen ((NAME)) + 10),	\
    sprintf ((OUTPUT), "%s___%d", (NAME), (LABELNO)))
 
-#define ASM_GENERATE_INTERNAL_LABEL(STRING, PREFIX, NUM)	\
-  sprintf (STRING, "*.%s%ld", PREFIX, (long)(NUM))
-/* A C statement to store into the string STRING a label whose name
-   is made from the string PREFIX and the number NUM.
-
-   This string, when output subsequently by `assemble_name', should
-   produce the output that `(*targetm.asm_out.internal_label)' would produce
-   with the same PREFIX and NUM.
-
-   If the string begins with `*', then `assemble_name' will output
-   the rest of the string unchanged.  It is often convenient for
-   `ASM_GENERATE_INTERNAL_LABEL' to use `*' in this way.  If the
-   string doesn't start with `*', then `ASM_OUTPUT_LABELREF' gets to
-   output the string, and may change it.  (Of course,
-   `ASM_OUTPUT_LABELREF' is also part of your machine description, so
-   you should know what it does on your machine.)  */
-
-/* This says how to output assembler code to declare an
-   uninitialized external linkage data object.  Under SVR4,
-   the linker seems to want the alignment of data objects
-   to depend on their types.  We do exactly that here.  */
-
-#define COMMON_ASM_OP	"\t.comm\t"
-
-#undef  ASM_OUTPUT_COMMON
-#define ASM_OUTPUT_COMMON(FILE, NAME, SIZE, ROUNDED)		\
-  do								\
-    {								\
-      fprintf ((FILE), "%s", COMMON_ASM_OP);			\
-      assemble_name ((FILE), (NAME));				\
-      fprintf ((FILE), ", %u\n", (SIZE));			\
-    }								\
-  while (0)
-
-/* This says how to output assembler code to declare an
-   uninitialized internal linkage data object.  Under SVR4,
-   the linker seems to want the alignment of data objects
-   to depend on their types.  We do exactly that here.  */
-#define LOCAL_ASM_OP	"\t.lcomm\t"
-
-#undef  ASM_OUTPUT_LOCAL
-#define ASM_OUTPUT_LOCAL(FILE, NAME, SIZE, ROUNDED)		\
-  do								\
-    {								\
-      fprintf ((FILE), "%s", LOCAL_ASM_OP);			\
-      assemble_name ((FILE), (NAME));				\
-      fprintf ((FILE), ", %u\n", (SIZE));			\
-    }								\
-  while (0)
-
 /* Globalizing directive for a label.  */
-#define GLOBAL_ASM_OP ".global\t"
+#define GLOBAL_ASM_OP "\t.global\t"
 
 /* Output the operand of an instruction.  */
 #define PRINT_OPERAND(FILE, X, CODE) \
@@ -1305,16 +1219,7 @@ typedef struct ubicom32_args
 #define ASM_OUTPUT_ADDR_VEC_ELT(STREAM, VALUE) \
   fprintf (STREAM, "\t.word .L%d\n", VALUE)
 
-/* Switch into a generic section.  */
-#define TARGET_ASM_NAMED_SECTION default_elf_asm_named_section
-
 /* Assembler Commands for Alignment.  */
-
-#define ASM_OUTPUT_SKIP(STREAM, N) fprintf (STREAM, "\t.skip %d,0\n", N)
-/* A C statement to output to the stdio stream STREAM an assembler
-   instruction to advance the location counter by NBYTES bytes.
-   Those bytes should be zero when loaded.  NBYTES will be a C
-   expression of type `int'.  */
 
 /* A C statement to output to the stdio stream STREAM an assembler command to
    advance the location counter to a multiple of 2 to the POWER bytes.  POWER
@@ -1351,7 +1256,7 @@ typedef struct ubicom32_args
 #define DEBUGGER_AUTO_OFFSET(X)						\
   ((GET_CODE (X) == PLUS ? INTVAL (XEXP (X, 1)) : 0)			\
     + (frame_pointer_needed						\
-       ? 0 : -initial_elimination_offset (FRAME_POINTER_REGNUM,		\
+       ? 0 : -ubicom32_initial_elimination_offset (FRAME_POINTER_REGNUM,\
 					  STACK_POINTER_REGNUM)))
 
 /* A C expression that returns the integer offset value for an argument having
@@ -1359,23 +1264,8 @@ typedef struct ubicom32_args
 #define DEBUGGER_ARG_OFFSET(OFFSET, X)					\
   ((GET_CODE (X) == PLUS ? OFFSET : 0)					\
     + (frame_pointer_needed						\
-       ? 0 : -initial_elimination_offset (ARG_POINTER_REGNUM,		\
+       ? 0 : -ubicom32_initial_elimination_offset (ARG_POINTER_REGNUM,	\
 					  STACK_POINTER_REGNUM)))
-
-/* A C expression that returns the type of debugging output GNU CC produces
-   when the user specifies `-g' or `-ggdb'.  Define this if you have arranged
-   for GNU CC to support more than one format of debugging output.  Currently,
-   the allowable values are `DBX_DEBUG', `SDB_DEBUG', `DWARF_DEBUG',
-   `DWARF2_DEBUG', and `XCOFF_DEBUG'.
-
-   The value of this macro only affects the default debugging output; the user
-   can always get a specific type of output by using `-gstabs', `-gcoff',
-   `-gdwarf-1', `-gdwarf-2', or `-gxcoff'.
-
-   Defined in svr4.h.
-*/
-#undef PREFERRED_DEBUGGING_TYPE
-#define PREFERRED_DEBUGGING_TYPE DWARF2_DEBUG
 
 /* Define this macro if GNU CC should produce dwarf version 2 format debugging
    output in response to the `-g' option.
@@ -1388,7 +1278,6 @@ typedef struct ubicom32_args
 
    Defined in svr4.h.  */
 
-#define DWARF2_DEBUGGING_INFO 1
 /*#define DWARF2_UNWIND_INFO 1*/
 #define DWARF2_UNWIND_INFO 0
 #define INCOMING_RETURN_ADDR_RTX gen_rtx_REG (Pmode, LINK_REGNO)
@@ -1404,9 +1293,9 @@ typedef struct ubicom32_args
    temporary by the epilogue.
 
    This must be an integer register.  */
-#define EH_RETURN_STACKADJ_REGNO	11
-#define EH_RETURN_STACKADJ_RTX		\
-	gen_rtx_REG (Pmode, EH_RETURN_STACKADJ_REGNO)
+#define EH_RETURN_STACKADJ_REGNO 11
+#define EH_RETURN_STACKADJ_RTX \
+  gen_rtx_REG (Pmode, EH_RETURN_STACKADJ_REGNO)
 
 /* The EH_RETURN_HANDLER_RTX macro returns RTL which describes the
    location used to store the address the processor should jump to
@@ -1415,9 +1304,9 @@ typedef struct ubicom32_args
    cannot be a register used as a temporary by the epilogue.
 
    This must be an address register.  */
-#define EH_RETURN_HANDLER_REGNO		18
-#define EH_RETURN_HANDLER_RTX		\
-	gen_rtx_REG (Pmode, EH_RETURN_HANDLER_REGNO)
+#define EH_RETURN_HANDLER_REGNO 18
+#define EH_RETURN_HANDLER_RTX \
+  gen_rtx_REG (Pmode, EH_RETURN_HANDLER_REGNO)
 
 /* #define DWARF2_DEBUGGING_INFO */
 
@@ -1433,11 +1322,12 @@ typedef struct ubicom32_args
 #define CASE_VECTOR_MODE Pmode
 
 /* Smallest number of different values for which it is best to use a
-   jump-table instead of a tree of conditional branches.  For most Ubicom32
-   targets this is quite small, but for the v1 architecture implementations
-   we had very little data memory and so heavily prefer the tree approach
-   rather than the jump tables.  */
-#define CASE_VALUES_THRESHOLD ubicom32_case_values_threshold
+   jump-table instead of a tree of conditional branches.  For Ubicom32
+   targets this is quite small since any mispredicted jumps are as
+   expensive as table lookups and a long sequnce of instructions
+   isn't a good idea either.  The Ubicom32 ISA also lets us do most
+   bounds checks quite cheaply too.  */
+#define CASE_VALUES_THRESHOLD 4
 
 /* Register operations within the Ubicom32 architecture always operate on
    the whole register word and not just the sub-bits required for the opcode
@@ -1510,7 +1400,7 @@ typedef struct ubicom32_args
 
 /* The svr4.h LIB_SPEC with -leval and --*group tacked on */
 
-#undef  LIB_SPEC
+#undef LIB_SPEC
 #define LIB_SPEC "--start-group -lc -leval -lgcc --end-group"
 
 #undef HAVE_GAS_SHF_MERGE
@@ -1519,103 +1409,15 @@ typedef struct ubicom32_args
 #define HANDLE_SYSV_PRAGMA 1
 #undef HANDLE_PRAGMA_PACK
 
-typedef void (*ubicom32_func_ptr) (void);
-
 /* Define builtins for selected special-purpose instructions. */
 enum ubicom32_builtins
 {
   UBICOM32_BUILTIN_UBICOM32_SWAPB_2,
-  UBICOM32_BUILTIN_UBICOM32_SWAPB_4
+  UBICOM32_BUILTIN_UBICOM32_SWAPB_4,
+  UBICOM32_BUILTIN_THREAD_POINTER,
+  UBICOM32_BUILTIN_SET_THREAD_POINTER
 };
 
 extern rtx ubicom32_compare_op0;
 extern rtx ubicom32_compare_op1;
 
-#define TYPE_ASM_OP	"\t.type\t"
-#define SIZE_ASM_OP	"\t.size\t"
-
-#define TYPE_OPERAND_FMT	"@%s"
-
-#ifndef ASM_DECLARE_RESULT
-#define ASM_DECLARE_RESULT(FILE, RESULT)
-#endif
-
-/* These macros generate the special .type and .size directives which
-   are used to set the corresponding fields of the linker symbol table
-   entries in an ELF object file under SVR4.  These macros also output
-   the starting labels for the relevant functions/objects.  */
-
-/* Write the extra assembler code needed to declare a function properly.
-   Some svr4 assemblers need to also have something extra said about the
-   function's return value.  We allow for that here.  */
-
-#ifndef ASM_DECLARE_FUNCTION_NAME
-#define ASM_DECLARE_FUNCTION_NAME(FILE, NAME, DECL)		\
-  do								\
-    {								\
-      ASM_OUTPUT_TYPE_DIRECTIVE (FILE, NAME, "function");	\
-      ASM_DECLARE_RESULT (FILE, DECL_RESULT (DECL));		\
-      ASM_OUTPUT_LABEL (FILE, NAME);				\
-    }								\
-  while (0)
-#endif
-
-
-/* Write the extra assembler code needed to declare an object properly.  */
-
-#define ASM_DECLARE_OBJECT_NAME(FILE, NAME, DECL)		\
-  do								\
-    {								\
-      HOST_WIDE_INT size;					\
-								\
-      ASM_OUTPUT_TYPE_DIRECTIVE (FILE, NAME, "object");		\
-								\
-      size_directive_output = 0;				\
-      if (!flag_inhibit_size_directive				\
-	  && (DECL) && DECL_SIZE (DECL))			\
-	{							\
-	  size_directive_output = 1;				\
-	  size = int_size_in_bytes (TREE_TYPE (DECL));		\
-	  ASM_OUTPUT_SIZE_DIRECTIVE (FILE, NAME, size);		\
-	}							\
-								\
-      ASM_OUTPUT_LABEL (FILE, NAME);				\
-    }								\
-  while (0)
-
-/* Output the size directive for a decl in rest_of_decl_compilation
-   in the case where we did not do so before the initializer.
-   Once we find the error_mark_node, we know that the value of
-   size_directive_output was set
-   by ASM_DECLARE_OBJECT_NAME when it was run for the same decl.  */
-
-#undef ASM_FINISH_DECLARE_OBJECT
-#define ASM_FINISH_DECLARE_OBJECT(FILE, DECL, TOP_LEVEL, AT_END)\
-  do								\
-    {								\
-      const char *name = XSTR (XEXP (DECL_RTL (DECL), 0), 0);	\
-      HOST_WIDE_INT size;					\
-								\
-      if (!flag_inhibit_size_directive				\
-	  && DECL_SIZE (DECL)					\
-	  && ! AT_END && TOP_LEVEL				\
-	  && DECL_INITIAL (DECL) == error_mark_node		\
-	  && !size_directive_output)				\
-	{							\
-	  size_directive_output = 1;				\
-	  size = int_size_in_bytes (TREE_TYPE (DECL));		\
-	  ASM_OUTPUT_SIZE_DIRECTIVE (FILE, name, size);		\
-	}							\
-    }								\
-  while (0)
-
-/* This is how to declare the size of a function.  */
-#ifndef ASM_DECLARE_FUNCTION_SIZE
-#define ASM_DECLARE_FUNCTION_SIZE(FILE, FNAME, DECL)		\
-  do								\
-    {								\
-      if (!flag_inhibit_size_directive)				\
-	ASM_OUTPUT_MEASURED_SIZE (FILE, FNAME);			\
-    }								\
-  while (0)
-#endif

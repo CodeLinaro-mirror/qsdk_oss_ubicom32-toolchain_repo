@@ -190,8 +190,12 @@ proc telnet_open { hostname args } {
     # we look for this here again cause it means something went wrong, and
     # it doesn't always show up in the expect in buffer till the server times out.
     if [info exists expect_out(buffer)] {
-	if [regexp "assword:|ogin:" $expect_out(buffer)] {
-	    perror "telnet: need to supply a login and password."
+	if [regexp "Last login:"  $expect_out(buffer)] {
+	  verbose "Logged in to $hostname" 3
+	} else {
+            if [regexp "assword:|ogin:" $expect_out(buffer)] {
+	      perror "telnet: need to supply a login and password."
+	    }
 	}
     }
     if { $result < 0 } {
@@ -240,4 +244,107 @@ proc telnet_binary { hostname } {
 
 proc telnet_transmit { dest file args } {
     return [standard_transmit $dest $file]
+}
+
+proc telnet_send { dest string } {
+    set shell_prompt [board_info $dest shell_prompt]
+    set result [standard_send $dest $string]
+    set output ""
+    remote_expect $dest 5 {
+	-re "$shell_prompt.*$" {
+	    append output $expect_out(buffer)
+	}
+	-re "\[\r\n\]+" {
+	    append output $expect_out(buffer)
+	    exp_continue
+	}
+	-re ".+" {
+	    append output $expect_out(buffer)
+	    exp_continue
+	}
+	timeout {
+	    warning "telnet timed out."
+        }
+	default { 
+        }
+    }
+    #  Strip sent command and prompt from output
+    regsub "^\[^\n\]*\n" $output "" output
+    regsub "$shell_prompt" $output "" output
+    return $output
+}
+
+proc telnet_exec { boardname cmd args } {
+    if { [llength $args] > 0 } {
+	set pargs [lindex $args 0]
+	if { [llength $args] > 1 } {
+	    set inp [lindex $args 1]
+	} else {
+	    set inp ""
+	}
+    } else {
+	set pargs ""
+	set inp ""
+    }
+
+    verbose "Executing $boardname:$cmd $pargs < $inp"
+
+    if [board_info $boardname exists name] {
+	set boardname [board_info $boardname name]
+    }
+
+    if [board_info $boardname exists hostname] {
+	set hostname [board_info $boardname hostname]
+    } else {
+	set hostname $boardname
+    }
+
+
+    # If there is no input, use /dev/null
+    if { $inp == "" } {
+	set inp "/dev/null"
+    }
+
+    # Execute program, capture output
+    set status [telnet_send $hostname "cat $inp | $cmd $pargs\n"]
+    if { $status != "" } {
+	# Interpret any program output as failure
+        return [list 1 $status]
+    }
+
+    # Pick up completion code
+    set output [telnet_send $hostname "echo \"XYZ\$?ZYX\"\n"]
+    regexp "XYZ(\[0-9\]*)ZYX" $output junk status
+    verbose "telnet_exec: status:$status text:$output" 4
+    if { $status == "" } {
+	return [list -1 "Couldn't parse completion code: $output."]
+    }
+    regsub "XYZ(\[0-9\]*)ZYX\n?" $output "" output
+    # Delete one trailing \n because that is what `exec' will do and we want
+    # to behave identical to it.
+    regsub "\n$" $output "" output
+    return [list [expr $status != 0] $output]
+}
+
+proc telnet_exit { proc name args body } {
+}
+
+proc telnet_close { hostname args } {
+    if [board_info $hostname exists fileid] {
+	standard_send $hostname ""
+	remote_expect $hostname 5 {
+	    -re "telnet> *$" {}
+	    default {}
+	}
+	standard_send $hostname "quit\n"
+	remote_expect $hostname 5 {
+	    -re "Connection closed." { 
+	    verbose "Telnet connection to $hostname closed."
+	    }
+	    timeout {
+		warning "Unable to close telnet connection to $hostname"
+	    }
+	}
+    }
+    return 0
 }

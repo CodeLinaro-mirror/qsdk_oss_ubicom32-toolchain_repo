@@ -481,6 +481,7 @@ md_cgen_lookup_reloc (insn, operand, fixP)
     case UBICOM32_OPERAND_D_IMM7_2:
     case UBICOM32_OPERAND_D_IMM7_4:
     case UBICOM32_OPERAND_OFFSET16:
+    case UBICOM32_OPERAND_LEAI_OFFSET16:
      /* The relocation type should be recorded in opinfo */
       if (fixP->fx_cgen.opinfo != 0)
 	return fixP->fx_cgen.opinfo;

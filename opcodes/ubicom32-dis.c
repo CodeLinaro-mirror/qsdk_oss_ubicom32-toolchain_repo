@@ -65,8 +65,13 @@ ubicom32_internal_print_insn (CGEN_CPU_DESC cd, bfd_vma pc, disassemble_info *in
 {
   if ((info)->mach <= bfd_mach_ubicom32ver4)
     (cd)->machs |= (1 << MACH_UBICOM32_OLDMOVEAI);
-  else
-    (cd)->machs |= (1 << MACH_UBICOM32_NEWMOVEAI);
+  else if ((info)->mach == bfd_mach_ubicom32ver5)
+    {
+      (cd)->machs |= (1 << MACH_UBICOM32_NEWMOVEAI);
+      (cd)->machs |= (1 << MACH_UBICOM32DSP);
+      (cd)->machs |= (1 << MACH_UBICOM32_VER4);
+    }
+
   return default_print_insn (cd, pc, info);
 }
 
@@ -140,12 +145,18 @@ print_direct_addr (CGEN_CPU_DESC cd ATTRIBUTE_UNUSED,
       /* cpu is mercury */
       cur = ubicom32_cgen_data_space_map_mercury;
     }
-  else
+
+  if((cd->machs & (1<<MACH_UBICOM32DSP)) || (cd->machs & (1<<MACH_UBICOM32_VER4)))
     {
-      /* cpu is mars */
+      /* cpu is mars/ares */
       cur = ubicom32_cgen_data_space_map_mars;
     }
 
+  if(cd->machs & (1<<MACH_UBICOM32_VER5))
+    {
+      /* cpu is jupiter */
+      cur = ubicom32_cgen_data_space_map_jupiter;
+    }
 
   //if (value > 0x3ff)
     /* XXX: some warning? */ ;
@@ -303,6 +314,30 @@ ubicom32_cgen_print_operand (CGEN_CPU_DESC cd,
     case UBICOM32_OPERAND_DSP_T_ADDSUB :
       print_keyword (cd, info, & ubicom32_cgen_opval_h_DSP_T_addsub, fields->f_dsp_T, 0);
       break;
+    case UBICOM32_OPERAND_FPU_32_S2_ACC_REG :
+      print_keyword (cd, info, & ubicom32_cgen_opval_acc_lo_names, fields->f_FPS2_reg32, 0);
+      break;
+    case UBICOM32_OPERAND_FPU_32_S2_DATA_REG :
+      print_keyword (cd, info, & ubicom32_cgen_opval_data_names, fields->f_FPS2_reg32, 0);
+      break;
+    case UBICOM32_OPERAND_FPU_32_DEST_REG :
+      print_keyword (cd, info, & ubicom32_cgen_opval_acc_lo_names, fields->f_FPD32, 0);
+      break;
+    case UBICOM32_OPERAND_FPU_64_S1_ACC_REG :
+      print_keyword (cd, info, & ubicom32_cgen_opval_acc_names, fields->f_FPS1_reg64, 0);
+      break;
+    case UBICOM32_OPERAND_FPU_64_S1_DATA_REG :
+      print_keyword (cd, info, & ubicom32_cgen_opval_data_names_even, fields->f_FPS1_reg64, 0);
+      break;
+    case UBICOM32_OPERAND_FPU_64_S2_ACC_REG :
+      print_keyword (cd, info, & ubicom32_cgen_opval_acc_names, fields->f_FPS2_reg64, 0);
+      break;
+    case UBICOM32_OPERAND_FPU_64_S2_DATA_REG :
+      print_keyword (cd, info, & ubicom32_cgen_opval_data_names_even, fields->f_FPS2_reg64, 0);
+      break;
+    case UBICOM32_OPERAND_FPU_64_DEST_REG :
+      print_keyword (cd, info, & ubicom32_cgen_opval_acc_names, fields->f_FPD64, 0);
+      break;
     case UBICOM32_OPERAND_IMM16_1 :
       print_normal (cd, info, fields->f_imm16_1, 0|(1<<CGEN_OPERAND_SIGNED), pc, length);
       break;
@@ -326,6 +361,9 @@ ubicom32_cgen_print_operand (CGEN_CPU_DESC cd,
       break;
     case UBICOM32_OPERAND_IRQ_1 :
       print_normal (cd, info, 0, 0, pc, length);
+      break;
+    case UBICOM32_OPERAND_LEAI_OFFSET16 :
+      print_normal (cd, info, fields->f_leai_o16, 0|(1<<CGEN_OPERAND_SIGNED)|(1<<CGEN_OPERAND_VIRTUAL), pc, length);
       break;
     case UBICOM32_OPERAND_MACHI :
       print_normal (cd, info, 0, 0, pc, length);

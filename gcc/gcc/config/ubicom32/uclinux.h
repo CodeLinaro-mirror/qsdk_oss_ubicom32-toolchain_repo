@@ -48,7 +48,8 @@
 
 #undef DRIVER_SELF_SPECS
 #define DRIVER_SELF_SPECS \
-  "%{!mno-fastcall:-mfastcall}"
+  "%{!mno-fastcall:-mfastcall} " \
+  "%{!mno-tls:-mtls}"
 
 /* taken from linux.h */
 /* The GNU C++ standard library requires that these macros be defined.  */

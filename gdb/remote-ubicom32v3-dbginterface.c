@@ -84,96 +84,601 @@ unsigned int restart_watchdog;
 
 unsigned int mt_sched, mt_pri;
 
-int ubicom32v3GdbIndexToRegAddrMap []={
-  0x0,0x4,0x8,0xc,		// Data registers 0 - 15
-  0x10,0x14,0x18,0x1c,
-  0x20,0x24,0x28,0x2c,
-  0x30,0x34,0x38,0x3c,
-  0x80,0x84,0x88,0x8c,		// Address registers 0 - 7
-  0x90,0x94,0x98,0x9c,
-  0xa0,0xa4,0xa8,0xac,		// mac_hi - source3
-  0xb0,0xb4,0xb8,0xbc,		// Inst_cnt - Iread_data
-  0xc0,0xc4,			// 32 int_mask0 int_mask1
-  0xd0,0xd4,0xd8,0xdc,		// 34 Thread PC trap_cause acc1_hi acc1_lo
-  0xe0,				// 38 previous PC
-
-
-				// Global registers
-  0x100, 0x104, 0x108,		// 39 Chip_id - int_stat1
-  0x114, 0x118,			// 42 int_set0 inst_set1
-  0x124, 0x128,			// 44 int_clr0 inst_clr1
-  0x134, 0x138, 0x13c,		// 46  Global Control mt_active mt_active_set
-  0x140, 0x144, 0x148, 0x14c,	// 49 mt_active clr mt_dbg_active mt_dbg_active_set mt_en
-  0x150, 0x154,	0x158, 0x15c,	// 53 mt_hpri, mt_hrt mt_break mt_break_clr
-  0x160, 0x164,	0x168,		// 57 mt_single_step, mt_min_delay_en mt_break_set
-  0x170, 0x17c,			// 60 dcapt mt_dbg_active_clr
-  0x180, 0x184, 0x188, 0x18c,	// 62 scratchpad0 - scratchpad3
-  0x1a0, 0x1a4, 0x1a8, 0x1ac,	// 66 chip_cfg mt_i_blocked mt_d_blocked mt_i_blocked_set
-  0x1b0, 0x1b4, 0x1b8, 0x1bc,	// 70 mt_d_blocked_set mt_blocked_clr mt_trap_en mt_trap
-  0x1c0, 0x1c4,			// 74 mt_trap_set mt_trap_clr
-  0x200, 0x204, 0x208,		// 76 i_range0_hi i_range1_hi i_range2_hi
-  0x220, 0x224, 0x228,		// 79 i_range0_lo i_range1_lo i_range2_lo
-  0x240, 0x244, 0x248,		// 82 i_range0_en i_range1_en i_range2_en
-  0x260, 0x264, 0x268, 0x26c,	// 85 d_range0_hi d_range1_hi d_range2_hi d_range3_hi
-  0x280, 0x284, 0x288, 0x28c,	// 89 d_range0_lo d_range1_lo d_range2_lo d_range3_lo
-  0x2a0, 0x2a4, 0x2a8, 0x2ac,	// 93 d_range0_en d_range1_en d_range2_en d_range3_en
+struct ubicom32_regs
+{
+  const char *name;		// Register name
+  int  index;			// GDB index
+  unsigned int addr;		// Direct space address for register;
 };
 
-int ubicom32v4GdbIndexToRegAddrMap []={
-  0x0,0x4,0x8,0xc,		// Data registers 0 - 15
-  0x10,0x14,0x18,0x1c,
-  0x20,0x24,0x28,0x2c,
-  0x30,0x34,0x38,0x3c,
-  0x80,0x84,0x88,0x8c,		// Address registers 0 - 7
-  0x90,0x94,0x98,0x9c,
-  0xa0,0xa4,0xa8,0xac,		// mac_hi - source3
-  0xb0,0xb4,0xb8,0xbc,		// Inst_cnt - Iread_data
-  0xc0,0xc4,			// 32 int_mask0 int_mask1
-  0xd0,0xd4,0xd8,0xdc,		// 34 Thread PC trap_cause acc1_hi acc1_lo
-  0xe0,				// 38 previous PC
+struct ubicom32_regs ubicom32v3_regs_info[] = {
+  // Mars registers
+  /* General data.  */
+  { "d0", 0, 0x0 },
+  { "d1", 1, 0x4 },
+  { "d2", 2, 0x8 },
+  { "d3", 3, 0xc },
+  { "d4", 4, 0x10 },
+  { "d5", 5, 0x14 },
+  { "d6", 6, 0x18 },
+  { "d7", 7, 0x1c },
+  { "d8", 8, 0x20 },
+  { "d9", 9, 0x24 },
+  { "d10", 10, 0x28 },
+  { "d11", 11, 0x2c },
+  { "d12", 12, 0x30 },
+  { "d13", 13, 0x34 },
+  { "d14", 14, 0x38 },
+  { "d15", 15, 0x3c },
+ /* General address.  */
+  { "a0", 16, 0x80 },
+  { "a1", 17, 0x84 },
+  { "a2", 18, 0x88 },
+  { "a3", 19, 0x8c },
+  { "a4", 20, 0x90 },
+  { "a5", 21, 0x94 },
+  { "a6", 22, 0x98 },
+  /* Stack pointer.  */
+  { "sp", 23, 0x9c },
+  /* High 16 bits of multiply accumulator.  */
+  { "acc0_hi", 24, 0xa0 },
+  /* Low 32 bits of multiply accumulator.  */
+  { "acc0_lo", 25, 0xa4 },
+  /* Rounded and clipped S16.15 image of multiply accumulator.  */
+  { "mac_rc16", 26, 0xa8 },
+  /* 3rd source operand.  */
+  { "source_3", 27,0xac },
+  /* Current thread's execution count. */
+  { "context_cnt", 28, 0xb0 },
+  /* Control/status.  */
+  { "csr", 29, 0xb4 },
+  /* Read-only status.  */
+  { "rosr", 30, 0xb8 },
+  /* Iread output.  */
+  { "iread_data", 31, 0xbc },
+  /* Low 32 bits of interrupt mask.  */
+  { "int_mask0", 32, 0xc0 },
+  /* High 32 bits of interrupt mask.  */
+  { "int_mask1", 33, 0xc4 },
+  /* Program counter.  */
+  { "pc", 34, 0xd0 },
+  { "trap_cause", 35, 0xd4 },
+  { "acc1_hi", 36, 0xd8 },
+  { "acc1_lo", 37, 0xdc },
+  { "previous_pc", 38, 0xe0 },
 
+  /* 0xd0 - 0xff  Reserved */
+  /* Chip identification.  */
+  { "chip_id", 39, 0x100 },
+  /* Low 32 bits of interrupt status.  */
+  { "int_stat0", 40, 0x104 },
+  /* High 32 bits of interrupt status.  */
+  { "int_stat1", 41, 0x108 },
 
-				// Global registers
-  0x100, 0x104, 0x108,		// 39 Chip_id - int_stat1
-  0x114, 0x118,			// 42 int_set0 inst_set1
-  0x124, 0x128,			// 44 int_clr0 inst_clr1
-  0x134, 0x138, 0x13c,		// 46  Global Control mt_active mt_active_set
-  0x140, 0x144, 0x148, 0x14c,	// 49 mt_active clr mt_dbg_active mt_dbg_active_set mt_en
-  0x150, 0x154,	0x158, 0x15c,	// 53 mt_hpri, mt_hrt mt_break mt_break_clr
-  0x160, 0x164,	0x168,		// 57 mt_single_step, mt_min_delay_en mt_break_set
-  0x170, 0x17c,			// 60 dcapt mt_dbg_active_clr
-  0x180, 0x184, 0x188, 0x18c,	// 62 scratchpad0 - scratchpad3
-  0x1a0, 0x1a4, 0x1a8, 0x1ac,	// 66 chip_cfg mt_i_blocked mt_d_blocked mt_i_blocked_set
-  0x1b0, 0x1b4, 0x1b8, 0x1bc,	// 70 mt_d_blocked_set mt_blocked_clr mt_trap_en mt_trap
-  0x1c0, 0x1c4,			// 74 mt_trap_set mt_trap_clr
-  0x200, 0x204, 0x208, 0x20c,	// 76 i_range0_hi i_range1_hi i_range2_hi i_range3_hi
-  0x220, 0x224, 0x228, 0x22c,	// 80 i_range0_lo i_range1_lo i_range2_lo i_ramge3_lo
-  0x240, 0x244, 0x248, 0x24c,	// 84 i_range0_en i_range1_en i_range2_en i_range3_en
-  0x260, 0x264, 0x268, 0x26c, 0x270,	// 88 d_range0_hi d_range1_hi d_range2_hi d_range3_hi d_range4_hi
-  0x280, 0x284, 0x288, 0x28c, 0x290,	// 93 d_range0_lo d_range1_lo d_range2_lo d_range3_lo d_range4_lo
-  0x2a0, 0x2a4, 0x2a8, 0x2ac, 0x2b0	// 98 d_range0_en d_range1_en d_range2_en d_range3_en d_range4_en
+  /* 0x10c - 0x113 Reserved */
+  /* Set bits in int_stat0.  */
+  { "int_set0", 42, 0x114 },
+  /* Set bits in int_stat1.  */
+  { "int_set1", 43, 0x118 },
+
+  /* 0x11c - 0x123 Reserved */
+  /* Clear bits in int_stat0.  */
+  { "int_clr0", 44, 0x124 },
+  /* Clear bits in int_stat1.  */
+  { "int_clr1", 45, 0x128 },
+  
+  /* 0x12c - 0x133 Reserved */
+  /* Global control.  */
+  { "global_ctrl", 46, 0x134 },
+  /* Threads active status.  */
+  { "mt_active", 47, 0x138 },
+  /* Set bits in mt_active.  */
+  { "mt_active_set", 48, 0x13c },
+  /* Clear bits in mt_active.  */
+  { "mt_active_clr", 49, 0x140 },
+  /* Debugging threads active status.  */
+  { "mt_dbg_active", 50, 0x144 },
+  /* Set bits in mt_dbg_active.  */
+  { "mt_dbg_active_set", 51, 0x148 },
+  /* Threads enabled.  */
+  { "mt_en", 52, 0x14C },
+  /* Thread priorities.  */
+  { "mt_pri", 53, 0x150 },
+  /* Thread scheduling policies.  */
+  { "mt_sched", 54, 0x154 },
+  /* Threads stopped on a break condition.  */
+  { "mt_break", 55, 0x158 },
+  /* Clear bits in mt_break.  */
+  { "mt_break_clr", 56, 0x15C },
+  /* Single-step threads.  */
+  { "mt_single_step", 57, 0x160 },
+  /* Threads with minimum delay scheduling constraing.  */
+  { "mt_min_del_en", 58, 0x164 },
+  { "mt_break_set", 59, 0x168 },
+
+  /* 0x16c - 0x16f reserved */
+  /* Data capture address.  */
+  { "dcapt", 60, 0x170 },
+
+  /* 0x174 - 0x17b reserved */
+  /* Debugging threads active status clear register.  */
+  { "mt_dbg_active_clr", 61, 0x17c },
+  /* scratchpad registers */
+  { "scratchpad0", 62, 0x180 },
+  { "scratchpad1", 63, 0x184 },
+  { "scratchpad2", 64, 0x188 },
+  { "scratchpad3", 65, 0x18c },
+
+  /* 0x190 - 0x19f Reserved */
+  { "chip_cfg", 66, 0x1a0 },
+  { "mt_i_blocked", 67, 0x1a4 },
+  { "mt_d_blocked", 68, 0x1a8 },
+  { "mt_i_blocked_set", 69, 0x1ac },
+  { "mt_d_blocked_set", 70, 0x1b0 },
+  { "mt_blocked_clr", 71, 0x1b4 },
+  { "mt_trap_en", 72, 0x1b8 },
+  { "mt_trap", 73, 0x1bc },
+  { "mt_trap_set", 74, 0x1c0 },
+  { "mt_trap_clr", 75, 0x1c4 },
+
+  /* 0x1c8-0x1FF Reserved */
+  { "i_range0_hi", 76, 0x200 },
+  { "i_range1_hi", 77, 0x204 },
+  { "i_range2_hi", 78, 0x208 },
+
+  /* 0x20c-0x21f Reserved */
+  { "i_range0_lo", 79, 0x220 },
+  { "i_range1_lo", 80, 0x224 },
+  { "i_range2_lo", 81, 0x228 },
+
+  /* 0x22c-0x23f Reserved */
+  { "i_range0_en", 82, 0x240 },
+  { "i_range1_en", 83, 0x244 },
+  { "i_range2_en", 84, 0x248 },
+  
+  /* 0x24c-0x25f Reserved */
+  { "d_range0_hi", 85, 0x260 },
+  { "d_range1_hi", 86, 0x264 },
+  { "d_range2_hi", 87, 0x268 },
+  { "d_range3_hi", 88, 0x26c },
+
+  /* 0x270-0x27f Reserved */
+  { "d_range0_lo", 89, 0x280 },
+  { "d_range1_lo", 90, 0x284 },
+  { "d_range2_lo", 91, 0x288 },
+  { "d_range3_lo", 92, 0x28c },
+  
+  /* 0x290-0x29f Reserved */
+  { "d_range0_en", 93, 0x2a0 },
+  { "d_range1_en", 94, 0x2a4 },
+  { "d_range2_en", 95, 0x2a8 },
+  { "d_range3_en", 96, 0x2ac },
 };
 
+struct ubicom32_regs ubicom32v4_regs_info[] = {
+  // Mars registers
+  /* General data.  */
+  { "d0", 0, 0x0 },
+  { "d1", 1, 0x4 },
+  { "d2", 2, 0x8 },
+  { "d3", 3, 0xc },
+  { "d4", 4, 0x10 },
+  { "d5", 5, 0x14 },
+  { "d6", 6, 0x18 },
+  { "d7", 7, 0x1c },
+  { "d8", 8, 0x20 },
+  { "d9", 9, 0x24 },
+  { "d10", 10, 0x28 },
+  { "d11", 11, 0x2c },
+  { "d12", 12, 0x30 },
+  { "d13", 13, 0x34 },
+  { "d14", 14, 0x38 },
+  { "d15", 15, 0x3c },
+ /* General address.  */
+  { "a0", 16, 0x80 },
+  { "a1", 17, 0x84 },
+  { "a2", 18, 0x88 },
+  { "a3", 19, 0x8c },
+  { "a4", 20, 0x90 },
+  { "a5", 21, 0x94 },
+  { "a6", 22, 0x98 },
+  /* Stack pointer.  */
+  { "sp", 23, 0x9c },
+  /* High 16 bits of multiply accumulator.  */
+  { "acc0_hi", 24, 0xa0 },
+  /* Low 32 bits of multiply accumulator.  */
+  { "acc0_lo", 25, 0xa4 },
+  /* Rounded and clipped S16.15 image of multiply accumulator.  */
+  { "mac_rc16", 26, 0xa8 },
+  /* 3rd source operand.  */
+  { "source_3", 27,0xac },
+  /* Current thread's execution count. */
+  { "context_cnt", 28, 0xb0 },
+  /* Control/status.  */
+  { "csr", 29, 0xb4 },
+  /* Read-only status.  */
+  { "rosr", 30, 0xb8 },
+  /* Iread output.  */
+  { "iread_data", 31, 0xbc },
+  /* Low 32 bits of interrupt mask.  */
+  { "int_mask0", 32, 0xc0 },
+  /* High 32 bits of interrupt mask.  */
+  { "int_mask1", 33, 0xc4 },
+  /* Program counter.  */
+  { "pc", 34, 0xd0 },
+  /* Chip identification.  */
+
+  { "trap_cause", 35, 0xd4 },
+  { "acc1_hi", 36, 0xd8 },
+  { "acc1_lo", 37, 0xdc },
+  { "previous_pc", 38, 0xe0 },
+
+  /* 0xd0 - 0xff  Reserved */
+  /* Chip identification.  */
+  { "chip_id", 39, 0x100 },
+  /* Low 32 bits of interrupt status.  */
+  { "int_stat0", 40, 0x104 },
+  /* High 32 bits of interrupt status.  */
+  { "int_stat1", 41, 0x108 },
+
+  /* 0x10c - 0x113 Reserved */
+  /* Set bits in int_stat0.  */
+  { "int_set0", 42, 0x114 },
+  /* Set bits in int_stat1.  */
+  { "int_set1", 43, 0x118 },
+
+  /* 0x11c - 0x123 Reserved */
+  /* Clear bits in int_stat0.  */
+  { "int_clr0", 44, 0x124 },
+  /* Clear bits in int_stat1.  */
+  { "int_clr1", 45, 0x128 },
+  
+  /* 0x12c - 0x133 Reserved */
+  /* Global control.  */
+  { "global_ctrl", 46, 0x134 },
+  /* Threads active status.  */
+  { "mt_active", 47, 0x138 },
+  /* Set bits in mt_active.  */
+  { "mt_active_set", 48, 0x13c },
+  /* Clear bits in mt_active.  */
+  { "mt_active_clr", 49, 0x140 },
+  /* Debugging threads active status.  */
+  { "mt_dbg_active", 50, 0x144 },
+  /* Set bits in mt_dbg_active.  */
+  { "mt_dbg_active_set", 51, 0x148 },
+  /* Threads enabled.  */
+  { "mt_en", 52, 0x14C },
+  /* Thread priorities.  */
+  { "mt_pri", 53, 0x150 },
+  /* Thread scheduling policies.  */
+  { "mt_sched", 54, 0x154 },
+  /* Threads stopped on a break condition.  */
+  { "mt_break", 55, 0x158 },
+  /* Clear bits in mt_break.  */
+  { "mt_break_clr", 56, 0x15C },
+  /* Single-step threads.  */
+  { "mt_single_step", 57, 0x160 },
+  /* Threads with minimum delay scheduling constraing.  */
+  { "mt_min_del_en", 58, 0x164 },
+  { "mt_break_set", 59, 0x168 },
+
+  /* 0x16c - 0x16f reserved */
+  /* Data capture address.  */
+  { "dcapt", 60, 0x170 },
+
+  /* 0x174 - 0x17b reserved */
+  /* Debugging threads active status clear register.  */
+  { "mt_dbg_active_clr", 61, 0x17c },
+  /* scratchpad registers */
+  { "scratchpad0", 62, 0x180 },
+  { "scratchpad1", 63, 0x184 },
+  { "scratchpad2", 64, 0x188 },
+  { "scratchpad3", 65, 0x18c },
+
+  /* 0x190 - 0x19f Reserved */
+  { "chip_cfg", 66, 0x1a0 },
+  { "mt_i_blocked", 67, 0x1a4 },
+  { "mt_d_blocked", 68, 0x1a8 },
+  { "mt_i_blocked_set", 69, 0x1ac },
+  { "mt_d_blocked_set", 70, 0x1b0 },
+  { "mt_blocked_clr", 71, 0x1b4 },
+  { "mt_trap_en", 72, 0x1b8 },
+  { "mt_trap", 73, 0x1bc },
+  { "mt_trap_set", 74, 0x1c0 },
+  { "mt_trap_clr", 75, 0x1c4 },
+
+  /* 0x1c8-0x1FF Reserved */
+  { "i_range0_hi", 76, 0x200 },
+  { "i_range1_hi", 77, 0x204 },
+  { "i_range2_hi", 78, 0x208 },
+  { "i_range3_hi", 79, 0x20c },
+
+  /* 0x210-0x21f Reserved */
+  { "i_range0_lo", 80, 0x220 },
+  { "i_range1_lo", 81, 0x224 },
+  { "i_range2_lo", 82, 0x228 },
+  { "i_range3_lo", 83, 0x22c },
+
+  /* 0x230-0x23f Reserved */
+  { "i_range0_en", 84, 0x240 },
+  { "i_range1_en", 85, 0x244 },
+  { "i_range2_en", 86, 0x248 },
+  { "i_range3_en", 87, 0x24c },
+  
+  /* 0x250-0x25f Reserved */
+  { "d_range0_hi", 88, 0x260 },
+  { "d_range1_hi", 89, 0x264 },
+  { "d_range2_hi", 90, 0x268 },
+  { "d_range3_hi", 91, 0x26c },
+  { "d_range4_hi", 92, 0x270 },
+
+  /* 0x274-0x27f Reserved */
+  { "d_range0_lo", 93, 0x280 },
+  { "d_range1_lo", 94, 0x284 },
+  { "d_range2_lo", 95, 0x288 },
+  { "d_range3_lo", 96, 0x28c },
+  { "d_range4_lo", 97, 0x290 },
+  
+  /* 0x294-0x29f Reserved */
+  { "d_range0_en", 98, 0x2a0 },
+  { "d_range1_en", 99, 0x2a4 },
+  { "d_range2_en", 100, 0x2a8 },
+  { "d_range3_en", 101, 0x2ac },
+  { "d_range4_en", 102, 0x2b0 },
+};
+
+struct ubicom32_regs ubicom32v5_regs_info[] = {
+  /* General data.  */
+  { "d0", 0, 0x0 },
+  { "d1", 1, 0x4 },
+  { "d2", 2, 0x8 },
+  { "d3", 3, 0xc },
+  { "d4", 4, 0x10 },
+  { "d5", 5, 0x14 },
+  { "d6", 6, 0x18 },
+  { "d7", 7, 0x1c },
+  { "d8", 8, 0x20 },
+  { "d9", 9, 0x24 },
+  { "d10", 10, 0x28 },
+  { "d11", 11, 0x2c },
+  { "d12", 12, 0x30 },
+  { "d13", 13, 0x34 },
+  { "d14", 14, 0x38 },
+  { "d15", 15, 0x3c },
+ /* General address.  */
+  { "a0", 16, 0x80 },
+  { "a1", 17, 0x84 },
+  { "a2", 18, 0x88 },
+  { "a3", 19, 0x8c },
+  { "a4", 20, 0x90 },
+  { "a5", 21, 0x94 },
+  { "a6", 22, 0x98 },
+  /* Stack pointer.  */
+  { "sp", 23, 0x9c },
+  /* High 16 bits of multiply accumulator.  */
+  { "acc0_hi", 24, 0xa0 },
+  /* Low 32 bits of multiply accumulator.  */
+  { "acc0_lo", 25, 0xa4 },
+  /* Rounded and clipped S16.15 image of multiply accumulator.  */
+  { "mac_rc16", 26, 0xa8 },
+  /* 3rd source operand.  */
+  { "source_3", 27,0xac },
+  /* Current thread's execution count. */
+  { "context_cnt", 28, 0xb0 },
+  /* Control/status.  */
+  { "csr", 29, 0xb4 },
+  /* Read-only status.  */
+  { "rosr", 30, 0xb8 },
+  /* Iread output.  */
+  { "iread_data", 31, 0xbc },
+  /* Low 32 bits of interrupt mask.  */
+  { "int_mask0", 32, 0xc0 },
+  /* High 32 bits of interrupt mask.  */
+  { "int_mask1", 33, 0xc4 },
+  { "int_mask2", 34, 0xc8 },
+
+  /* 0xc8 - 0xcf Reserved */
+  /* Program counter.  */
+  { "pc", 35, 0xd0 },
+  { "trap_cause", 36, 0xd4 },
+  { "acc1_hi", 37, 0xd8 },
+  { "acc1_lo", 38, 0xdc },
+  { "previous_pc", 39, 0xe0 },
+  { "ucsr", 40, 0xe4 },
+
+  /* 0xd0 - 0xff  Reserved */
+  /* Chip identification.  */
+  { "chip_id", 41, 0x100 },
+  /* Low 32 bits of interrupt status.  */
+  { "int_stat0", 42, 0x104 },
+  /* High 32 bits of interrupt status.  */
+  { "int_stat1", 43, 0x108 },
+  { "int_stat2", 44, 0x10c },
+
+  /* 0x110 - 0x113 Reserved */
+  /* Set bits in int_stat0.  */
+  { "int_set0", 45, 0x114 },
+  /* Set bits in int_stat1.  */
+  { "int_set1", 46, 0x118 },
+  { "int_set2", 47, 0x11c },
+
+  /* 0x120 - 0x123 Reserved */
+  /* Clear bits in int_stat0.  */
+  { "int_clr0", 48, 0x124 },
+  /* Clear bits in int_stat1.  */
+  { "int_clr1", 49, 0x128 },
+  { "int_clr2", 50, 0x12c },
+
+  /* 0x130 - 0x133 Reserved */
+  /* Global control.  */
+  { "global_ctrl", 51, 0x134 },
+  /* Threads active status.  */
+  { "mt_active", 52, 0x138 },
+  /* Set bits in mt_active.  */
+  { "mt_active_set", 53, 0x13c },
+  /* Clear bits in mt_active.  */
+  { "mt_active_clr", 54, 0x140 },
+  /* Debugging threads active status.  */
+  { "mt_dbg_active", 55, 0x144 },
+  /* Set bits in mt_dbg_active.  */
+  { "mt_dbg_active_set", 56, 0x148 },
+  /* Threads enabled.  */
+  { "mt_en", 57, 0x14C },
+  /* Thread priorities.  */
+  { "mt_pri", 58, 0x150 },
+  /* Thread scheduling policies.  */
+  { "mt_sched", 59, 0x154 },
+  /* Threads stopped on a break condition.  */
+  { "mt_break", 60, 0x158 },
+  /* Clear bits in mt_break.  */
+  { "mt_break_clr", 61, 0x15C },
+  /* Single-step threads.  */
+  { "mt_single_step", 62, 0x160 },
+  /* Threads with minimum delay scheduling constraing.  */
+  { "mt_min_del_en", 63, 0x164 },
+  { "mt_break_set", 64, 0x168 },
+
+  /* 0x16c mt_fp_flush is at the end of this structure.  */
+  /* Data capture address.  */
+  { "dcapt", 65, 0x170 },
+
+  /* 0x174 - 0x17b mt_fp_blocked and mt_fp_blocked_set are at the end of this structure. */
+  /* Debugging threads active status clear register.  */
+  { "mt_dbg_active_clr", 66, 0x17c },
+  /* scratchpad registers */
+  { "scratchpad0", 67, 0x180 },
+  { "scratchpad1", 68, 0x184 },
+  { "scratchpad2", 69, 0x188 },
+  { "scratchpad3", 70, 0x18c },
+  { "scratchpad4", 71, 0x190 },
+  { "scratchpad5", 72, 0x194 },
+  { "scratchpad6", 73, 0x198 },
+
+  /* 0x19c - 0x19f Reserved */
+  { "chip_cfg", 74, 0x1a0 },
+  { "mt_i_blocked", 75, 0x1a4 },
+  { "mt_d_blocked", 76, 0x1a8 },
+  { "mt_i_blocked_set", 77, 0x1ac },
+  { "mt_d_blocked_set", 78, 0x1b0 },
+  { "mt_blocked_clr", 79, 0x1b4 },
+  { "mt_trap_en", 80, 0x1b8 },
+  { "mt_trap", 81, 0x1bc },
+  { "mt_trap_set", 82, 0x1c0 },
+  { "mt_trap_clr", 83, 0x1c4 },
+  { "sep", 84, 0x1c8 },
+
+  /* 0x1cc-0x1FF Reserved */
+  { "i_range0_hi", 85, 0x200 },
+  { "i_range1_hi", 86, 0x204 },
+  { "i_range2_hi", 87, 0x208 },
+  { "i_range3_hi", 88, 0x20c },
+
+  /* 0x210-0x21f Reserved */
+  { "i_range0_lo", 89, 0x220 },
+  { "i_range1_lo", 90, 0x224 },
+  { "i_range2_lo", 91, 0x228 },
+  { "i_range3_lo", 92, 0x22c },
+
+  /* 0x230-0x23f Reserved */
+  { "i_range0_en", 93, 0x240 },
+  { "i_range1_en", 94, 0x244 },
+  { "i_range2_en", 95, 0x248 },
+  { "i_range3_en", 96, 0x24c },
+
+  /* 0x250-0x25f Reserved */
+  { "d_range0_hi", 97, 0x260 },
+  { "d_range1_hi", 98, 0x264 },
+  { "d_range2_hi", 99, 0x268 },
+  { "d_range3_hi", 100, 0x26c },
+  { "d_range4_hi", 101, 0x270 },
+  { "d_range5_hi", 102, 0x274 },
+
+  /* 0x278-0x27f Reserved */
+  { "d_range0_lo", 103, 0x280 },
+  { "d_range1_lo", 104, 0x284 },
+  { "d_range2_lo", 105, 0x288 },
+  { "d_range3_lo", 106, 0x28c },
+  { "d_range4_lo", 107, 0x290 },
+  { "d_range5_lo", 108, 0x294 },
+
+  /* 0x298-0x29f Reserved */
+  { "d_range0_en", 109, 0x2a0 },
+  { "d_range1_en", 110, 0x2a4 },
+  { "d_range2_en", 111, 0x2a8 },
+  { "d_range3_en", 112, 0x2ac },
+  { "d_range4_en", 113, 0x2b0 },
+  { "d_range5_en", 114, 0x2b4 },
+
+  /* 0x2b8 - 0x2bf Reserved */
+  { "i_range0_user_en", 115, 0x2c0 },
+  { "i_range1_user_en", 116, 0x2c4 },
+  { "i_range2_user_en", 117, 0x2c8 },
+  { "i_range3_user_en", 118, 0x2cc },
+
+  /* 0x2d0-0x2df Reserved */
+  { "d_range0_user_en", 119, 0x2e0 },
+  { "d_range1_user_en", 120, 0x2e4 },
+  { "d_range2_user_en", 121, 0x2e8 },
+  { "d_range3_user_en", 122, 0x2ec },
+  { "d_range4_user_en", 123, 0x2f0 },
+  { "d_range5_user_en", 124, 0x2f4 },
+
+  /* fp registers. */
+  { "mt_fp_flush", 125, 0x16c },
+  { "mt_fp_blocked", 126, 0x174 },
+  { "mt_fp_blocked_set", 127, 0x178 },
+};
+
+/*
+ * Setup the range info structures for each of the cpus.
+ */
+
+rangeHiInfo_t ubicom32v3_range_info = {3, 4};
+rangeHiInfo_t ubicom32v4_range_info = {4, 5};
+rangeHiInfo_t ubicom32v5_range_info = {4, 6};
 
 // Snaphot of the registers
 ubicom32v3Regs_t ubicom32v3Registers;
 ubicom32v4Regs_t ubicom32v4Registers;
+ubicom32v5Regs_t ubicom32v5Registers;
 int ubicom32v3gdbGetallRegs(struct ubicom32_cpu *cpu, int threadNo);
 int ubicom32v4gdbGetallRegs(struct ubicom32_cpu *cpu, int threadNo);
+int ubicom32v5gdbGetallRegs(struct ubicom32_cpu *cpu, int threadNo);
 int ubicom32v3gdbGetTPacketRegs(struct ubicom32_cpu *cpu, int threadNo);
 int ubicom32v4gdbGetTPacketRegs(struct ubicom32_cpu *cpu, int threadNo);
+int ubicom32v5gdbGetTPacketRegs(struct ubicom32_cpu *cpu, int threadNo);
 int ubicom32v3writeRegisters( int threadNo, int regIndex, int *inBuf, unsigned int length);
 int ubicom32v4writeRegisters( int threadNo, int regIndex, int *inBuf, unsigned int length);
+int ubicom32v5writeRegisters( int threadNo, int regIndex, int *inBuf, unsigned int length);
 void ubicom32v3CreateNoteRegs(struct ubicom32_cpu *cpu, int threadNo, void *buffer);
 void ubicom32v4CreateNoteRegs(struct ubicom32_cpu *cpu, int threadNo, void *buffer);
-
+void ubicom32v5CreateNoteRegs(struct ubicom32_cpu *cpu, int threadNo, void *buffer);
+int ubicom32v3setupDebuggerThread(unsigned int threadNo);
+int ubicom32v3restoreDebuggerThread(unsigned int threadNo);
+int ubicom32v5setupDebuggerThread(unsigned int threadNo);
+int ubicom32v5restoreDebuggerThread(unsigned int threadNo);
+unsigned int ubicom32v3getsdramlimit(void); 
+unsigned int ubicom32v4getsdramlimit(void); 
+unsigned int ubicom32v5getsdramlimit(void); 
 
 struct ubicom32_cpu ubicom32_cpus[] = {
-  {(void *)&ubicom32v3Registers, sizeof(ubicom32v3Registers), 10, NUM_PER_THREAD_REGS_UBI32V3, NUM_GLOBAL_REGS_UBI32V3, 0x123455aa, ubicom32v3GdbIndexToRegAddrMap,
-   ubicom32v3gdbGetallRegs, ubicom32v3gdbGetTPacketRegs, NULL, NULL, ubicom32v3writeRegisters, NULL, NULL, ubicom32v3CreateNoteRegs},
-  {(void *)&ubicom32v4Registers, sizeof(ubicom32v4Registers), 12, NUM_PER_THREAD_REGS_UBI32V3, NUM_GLOBAL_REGS_UBI32V4, 0x123455ab, ubicom32v4GdbIndexToRegAddrMap,
-   ubicom32v4gdbGetallRegs, ubicom32v4gdbGetTPacketRegs, NULL, NULL, ubicom32v4writeRegisters, NULL, NULL, ubicom32v4CreateNoteRegs},
-  { NULL, 0, 0, 0, 0, 0, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL}
+  {(void *)&ubicom32v3Registers, sizeof(ubicom32v3Registers), 10, NUM_PER_THREAD_REGS_UBI32V3, NUM_GLOBAL_REGS_UBI32V3, 0x123455aa, NULL,
+   ubicom32v3gdbGetallRegs, ubicom32v3gdbGetTPacketRegs, NULL, NULL, ubicom32v3writeRegisters, NULL, NULL, ubicom32v3CreateNoteRegs, NULL, 0, 0x0100060c,
+   0x800, 0xa00, 0x60000000, 0x61000000, 0x3ffc0000, 0x40000000, 0x40000000, 0x50000000, (void *)ubicom32v3_regs_info,
+   0x01000300, 0x01000600, 0x01000500, 0x01000100, 0x01000000, 0x01000000, ubicom32v3setupDebuggerThread, ubicom32v3restoreDebuggerThread, 34,35,
+   &ubicom32v3_range_info, ubicom32v3getsdramlimit},
+  {(void *)&ubicom32v4Registers, sizeof(ubicom32v4Registers), 12, NUM_PER_THREAD_REGS_UBI32V3, NUM_GLOBAL_REGS_UBI32V4, 0x123455ab, NULL,
+   ubicom32v4gdbGetallRegs, ubicom32v4gdbGetTPacketRegs, NULL, NULL, ubicom32v4writeRegisters, NULL, NULL, ubicom32v4CreateNoteRegs, NULL, 0, 0x0100060c,
+   0x800, 0xa00, 0x60000000, 0x61000000, 0x3ffc0000, 0x40000000, 0x40000000, 0x50000000, (void *)ubicom32v4_regs_info,
+   0x01000300, 0x01000600, 0x01000500, 0x01000100, 0x01000000, 0x01000000, ubicom32v3setupDebuggerThread, ubicom32v3restoreDebuggerThread, 34, 35,
+   &ubicom32v4_range_info, ubicom32v4getsdramlimit},
+  {(void *)&ubicom32v5Registers, sizeof(ubicom32v5Registers), 12, NUM_PER_THREAD_REGS_UBI32V5, NUM_GLOBAL_REGS_UBI32V5, 0x123455ab, NULL,
+   ubicom32v5gdbGetallRegs, ubicom32v5gdbGetTPacketRegs, NULL, NULL, ubicom32v5writeRegisters, NULL, NULL, ubicom32v5CreateNoteRegs, NULL, 0, 0xb900060c,
+   0xb8000800, 0xb8000b00, 0xb0000000, 0xb1000000, 0xbffc0000, 0xc0000000, 0xc0000000, 0xe0000000, (void *)ubicom32v5_regs_info,
+   0xb9000300, 0xb9000600, 0xb9000500, 0xb9000100, 0xb9000000, 0xb9000000, ubicom32v5setupDebuggerThread, ubicom32v5restoreDebuggerThread, 35, 36,
+   &ubicom32v5_range_info, ubicom32v5getsdramlimit},
+  { NULL, 0, 0, 0, 0, 0, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, NULL, 0, 0, 0, 0, 0, 0, NULL, NULL, 0, 0,
+    NULL, NULL}
 };
 
 struct ubicom32_cpu *current_cpu = ubicom32_cpus;
@@ -204,12 +709,14 @@ int ubicom32v3_current_thread;
 #else
 extern int ubicom32v3currentThread;
 extern int ubicom32v3_current_thread;
+extern int ubicom32DebuggerAssistantThread;
 #endif
 
 struct thread_saved_state {
   unsigned int pc;
   unsigned int d0;
   unsigned int csr;
+  unsigned int ucsr;
   unsigned int a0;
   unsigned int a1;
   unsigned int previous_pc;
@@ -234,16 +741,6 @@ struct direct_read_registers {
 
 unsigned int save_previous_pc = 0x01606138;	//move.4 scratchpad0,previous_pc
 
-#if 0
-unsigned int save_current_thread_state [] = {
-  0x01636121,  //move.4 scratchpad3,a1
-  0x01626120,  //move.4 scratchpad2,a0
-  0x0161612d,  //move.4 scratchpad1,csr
-  0x01606100,  //move.4 scratchpad0,d0
-  0xe0020006, // moveai a0, #%hi(0x01000300) (Load mailbox base address into a0
-};
-#endif
-
 unsigned int save_current_thread_state [] = {
   0x01606100,  //move.4 scratchpad0,d0
   0x01606121,  //move.4 scratchpad0,a1
@@ -255,6 +752,25 @@ unsigned int save_current_thread_state [] = {
 unsigned int restore_current_thread_state [] = {
   0x01006400,  //move.4 d0,(a0)
   0x012d6400,  //move.4 csr,(a0)
+  0x01216400,  //move.4 a1,(a0)
+  0x01206400,  //move.4 a0,(a0)
+  0xc9600003,  //movei scratchpad0,#3
+  0xc9630000,  //movei scratchpad3,#0
+};
+
+unsigned int save_current_thread_state_v5 [] = {
+  0x01606100,  //move.4 scratchpad0,d0
+  0x01606121,  //move.4 scratchpad0,a1
+  0x01606120,  //move.4 scratchpad0,a0
+  0x0160612d,  //move.4 scratchpad0,csr
+  0x01606139,  //move.4 scratchpad0,ucsr
+  0xe0020006, // moveai a0, #%hi(0x01000300) (Load mailbox base address into a0
+};
+
+unsigned int restore_current_thread_state_v5 [] = {
+  0x01006400,  //move.4 d0,(a0)
+  0x012d6400,  //move.4 csr,(a0)
+  0x01396400,  //move.4 ucsr,(a0)
   0x01216400,  //move.4 a1,(a0)
   0x01206400,  //move.4 a0,(a0)
   0xc9600003,  //movei scratchpad0,#3
@@ -344,11 +860,51 @@ unsigned int bist_sequence_2[] = {
   0xd1fffffc,	//jmpeq.t 60000120 <__pram_bist+0x2c>
 };
 
+unsigned int setcsr_from_mailbox = 0x012d9400; 	// setcsr (a0)
+
+unsigned int clearcsr = 0x012d9000; 		// setcsr #0
+
 static int fast_write_code_address;
 static int fast_read_code_address;
 
 static unsigned int iport_stat = 0;
 static int already_in_ubicom32v3StopProcessor=0;
+
+static void
+patchMoveai(unsigned int *dest, unsigned int addr)
+{
+  unsigned int moveai_mask = 0xf0e00000;
+  unsigned int offset_low_mask = 0x001fffff;
+  unsigned int offset_upper_mask = 0x01e00000;
+
+  /*
+   * Reduce address to 25 bits.
+   */
+  addr >>= 7;
+
+  *dest &= moveai_mask;
+  *dest |= (addr & offset_low_mask);
+  *dest |= ((addr & offset_upper_mask) << 3);
+}
+
+/*
+ * ubicom32PatchDebugCode()
+ * This routine is called as soon as current_cpu gets set. This routine patches the various moveai instructions 
+ * in the debug code sequences with the appopriate mailbox, icache_control, dcache_control, timer base addresses
+ * that are chip specific.
+ */
+void
+ubicom32PatchDebugCode(void)
+{
+  patchMoveai(&save_current_thread_state[4], current_cpu->mailbox_base);
+  patchMoveai(&save_current_thread_state_v5[5], current_cpu->mailbox_base);
+  patchMoveai(&mailbox_base_to_a0, current_cpu->mailbox_base);
+  patchMoveai(&manipulate_watchdog[0], current_cpu->timer_base);
+  patchMoveai(&restore_watchdog[0], current_cpu->timer_base);
+  patchMoveai(&move_dcache_base_to_a1, current_cpu->dcache_control_base);
+  patchMoveai(&move_icache_base_to_a1, current_cpu->icache_control_base);
+  patchMoveai(&move_icache_base_to_a2, current_cpu->icache_control_base);
+}
 
 int
 ubicom32v3haltMPandRreadDirectRegisters(struct direct_read_registers *direct_regs)
@@ -510,6 +1066,162 @@ ubicom32v3haltMPandRreadDirectRegisters(struct direct_read_registers *direct_reg
 }
 
 /*
+ * If threadNo is not -1 then it specifies a do not select thread.
+ */
+int
+ubicom32v3SelectDebuggerThread(unsigned int threadNo)
+{
+  struct ubicom32command_packet packet;
+  struct ubicom32command *command;
+  int count, ret;
+  unsigned int not_d_not_i = (~direct_read_regs.mt_i_blocked & ~direct_read_regs.mt_d_blocked);
+  unsigned int candidate =  (~direct_read_regs.mt_en & not_d_not_i)  & ((1 << current_cpu->num_threads) - 1);
+  unsigned int try_again = 0;
+
+ retry:
+  if (candidate == 0)
+    {
+      /*
+       * See if we can get a thread that is not D or I blocked.
+       */
+      candidate = not_d_not_i & ((1 << current_cpu->num_threads) - 1);
+
+      if (candidate == 0)
+	{
+	  if (try_again == 1)
+	    {
+	      /*
+	       * Force the highest thread to be the debugger thread if possible..
+	       */
+	      if (threadNo != (current_cpu->num_threads - 1))
+		ubicom32DebuggerAssistantThread = current_cpu->num_threads - 1;
+	      else
+		ubicom32DebuggerAssistantThread = current_cpu->num_threads - 2;
+	      
+	      printf("Forcing %d to be debugger thread. Restart may produce incorrect behavior.\n", ubicom32DebuggerAssistantThread);
+	      return 0;
+	    }
+	  else
+	    {
+	      /*
+	       * We are going to let the CPU run and try again after 0.1 seconds.
+	       */
+	      try_again = 1;
+	      ubicom32command_packet_init(&packet);
+
+	      /*
+	       * start all the threads.
+	       */
+	      count = ubicom32command_packet_append(&packet, 0, ISD_REL_MP, 0);
+
+	      /* Ship the packet down for execution */
+	      ret = ubicom32command_packet_send(&packet);
+	      if(ret)
+		return ret;
+
+	      /*
+	       *  wait for 100 ms before trying again 
+	       */
+	      usleep(100000);
+
+	      ret = ubicom32v3haltMPandRreadDirectRegisters (&direct_read_regs);
+	      if(ret)
+		return ret;
+
+	      not_d_not_i = (~direct_read_regs.mt_i_blocked & ~direct_read_regs.mt_d_blocked);
+	      candidate =  (~direct_read_regs.mt_en & not_d_not_i)  & ((1 << current_cpu->num_threads) - 1);
+	      goto retry;
+	    }
+	}
+    }
+
+  /*
+   * At this point candidate is a non zero value. Look for the highest bit set to pick the gdb thread.
+   */
+  count = (current_cpu->num_threads -1);
+  while (count)
+    {
+      if (candidate & (1 << count))
+	{
+	  if (count != threadNo)
+	    {
+	      ubicom32DebuggerAssistantThread = count;
+	      return 0;
+	    }
+	}
+      count --;
+    }
+
+  /*
+   * You can be here only if the caller has specfied a do not select thread and we cannot satisfy them.
+   * We have to hijack a thread. If threadNo + 1 is a valid thread then pick it otherwise pick threadNo - 1
+   * and let the user know that we were forced to hijack a thread.
+   */
+  if ((current_cpu->num_threads - 1) != threadNo)
+    ubicom32DebuggerAssistantThread = current_cpu->num_threads - 1;
+  else
+    ubicom32DebuggerAssistantThread = threadNo - 1;
+
+  printf("Forcing %d to be debugger thread. Restart may produce incorrect behavior.\n", ubicom32DebuggerAssistantThread);
+  return 0;
+}
+
+int
+ubicom32v3SetcsrRead(unsigned int threadNo)
+{
+  struct ubicom32command_packet packet;
+  struct ubicom32command *command;
+  int count, ret;
+  unsigned int read_csr = (threadNo << 9) | (1 << 8);
+
+  if (threadNo == ubicom32DebuggerAssistantThread)
+    return 0;
+
+  ubicom32command_packet_init(&packet);
+  count = ubicom32command_packet_append(&packet, WRITE_CHECK, ISD_WRITE_MAIL_BOX, read_csr);
+  count = ubicom32command_packet_append(&packet, IBUF_CHECK, ISD_WR_IBUF, setcsr_from_mailbox);
+
+  ret = ubicom32command_packet_send(&packet);
+  return ret;
+}
+  
+int
+ubicom32v3SetcsrWrite(unsigned int threadNo)
+{
+  struct ubicom32command_packet packet;
+  struct ubicom32command *command;
+  int count, ret;
+  unsigned int write_csr = (threadNo << 15) | (1 << 14);
+
+  if (threadNo == ubicom32DebuggerAssistantThread)
+    return 0;
+
+  ubicom32command_packet_init(&packet);
+  count = ubicom32command_packet_append(&packet, WRITE_CHECK, ISD_WRITE_MAIL_BOX, write_csr);
+  count = ubicom32command_packet_append(&packet, IBUF_CHECK, ISD_WR_IBUF, setcsr_from_mailbox);
+
+  ret = ubicom32command_packet_send(&packet);
+  return ret;
+}
+  
+int
+ubicom32v3Clearcsr(unsigned int threadNo)
+{
+  struct ubicom32command_packet packet;
+  struct ubicom32command *command;
+  int count, ret;
+
+  if (threadNo == ubicom32DebuggerAssistantThread)
+    return 0;
+
+  ubicom32command_packet_init(&packet);
+  count = ubicom32command_packet_append(&packet, IBUF_CHECK, ISD_WR_IBUF, clearcsr);
+
+  ret = ubicom32command_packet_send(&packet);
+  return ret;
+}
+  
+/*
  * ubicom32v3setupDebuggerThread(thredNo)
  * All threads are in a halted state by a HALT_MP command
  * This routine sets up a given thread as the debugger thread by a. Saving the thread's PC by reading it via a ISD_RD_MP_REG command.
@@ -531,26 +1243,26 @@ ubicom32v3setupDebuggerThread(unsigned int threadNo)
   ubicom32command_packet_init(&packet);
 
   // send down ISD_RD_MP_REG PC for this thread
-  ubicom32v3currentThread = threadNo;
-  ubicom32v3_current_thread = threadNo+1;
+  // ubicom32v3currentThread = threadNo;
+  // ubicom32v3_current_thread = threadNo+1;
 
   /* recover thread PC */
-  count = ubicom32command_packet_append(&packet, 0, ISD_RD_MP_REG, (0xd0 | ubicom32v3currentThread <<10));
+  count = ubicom32command_packet_append(&packet, 0, ISD_RD_MP_REG, (0xd0 | ubicom32DebuggerAssistantThread <<10));
   pcIndex = count;
   count = ubicom32command_packet_append(&packet, 0, ISD_NOP, 0);
 
   /* set thread PC to debug space */
-  count = ubicom32command_packet_append(&packet, 0, ISD_SET_MP_REG_ADDR, (0xd0 | ubicom32v3currentThread <<10));
-  count = ubicom32command_packet_append(&packet, 0, ISD_WR_MP_REG, 0x1000000);
+  count = ubicom32command_packet_append(&packet, 0, ISD_SET_MP_REG_ADDR, (0xd0 | ubicom32DebuggerAssistantThread <<10));
+  count = ubicom32command_packet_append(&packet, 0, ISD_WR_MP_REG, current_cpu->debug_pc);
 
   /* force the current thread to execute out of debug space */
-  count = ubicom32command_packet_append(&packet, 0, ISD_FORCE_MP, (1<< ubicom32v3currentThread));
-
-  count = ubicom32command_packet_append(&packet, 0, ISD_RD_IPORT_STAT, 0);
-  count = ubicom32command_packet_append(&packet, 0, ISD_RD_IPORT_STAT, 0);
+  count = ubicom32command_packet_append(&packet, 0, ISD_FORCE_MP, (1<< ubicom32DebuggerAssistantThread));
 
   /* Save previous PC. */
   count = ubicom32command_packet_append(&packet, IBUF_CHECK, ISD_WR_IBUF, save_previous_pc);
+
+  count = ubicom32command_packet_append(&packet, 0, ISD_RD_IPORT_STAT, 0);
+  count = ubicom32command_packet_append(&packet, 0, ISD_RD_IPORT_STAT, 0);
 
   /* retrieve contents of scratchpad0 using ISD_RD_MP_REG. Scratchpad0 has previous_pc contents */
   count = ubicom32command_packet_append(&packet, 0, ISD_RD_MP_REG, 0x180);
@@ -586,6 +1298,11 @@ ubicom32v3setupDebuggerThread(unsigned int threadNo)
   count = ubicom32command_packet_append(&packet, 0, ISD_RD_MP_REG, 0x180);
   count = ubicom32command_packet_append(&packet, 0, ISD_NOP, 0);
 
+  /* Issue setcsr #0 */
+  count = ubicom32command_packet_append(&packet, IBUF_CHECK, ISD_WR_IBUF, clearcsr);
+  count = ubicom32command_packet_append(&packet, 0, ISD_RD_IPORT_STAT, 0);
+  count = ubicom32command_packet_append(&packet, 0, ISD_RD_IPORT_STAT, 0);
+
   /* load mailbox base address into a0 */
   count = ubicom32command_packet_append(&packet, IBUF_CHECK, ISD_WR_IBUF, save_current_thread_state[4]);
 
@@ -603,7 +1320,7 @@ ubicom32v3setupDebuggerThread(unsigned int threadNo)
   // extract reply
   reply = (command->operand0<<24) | (command->operand1<<16) | (command->operand2<<8) | command->operand3;
 
-  if((reply & 0xff000000) == 0x01000000)
+  if((reply & 0xff000000) == current_cpu->debug_pc)
     {
       /* This is bad. Issue a reset and try to recover */
       extern int ubicom32v3isp_reset(void);
@@ -611,45 +1328,6 @@ ubicom32v3setupDebuggerThread(unsigned int threadNo)
       extern int ubicom32v3waitForBP(bpReason_t *);
       extern int ubicom32v3stopProcessor(void);
       ret = ubicom32v3isp_reset();
-#if 0
-      ret = ubicom32v3restartProcessor(1);
-
-      for (i=0; i< 400; i++)
-	{
-	  ret = ubicom32v3waitForBP(&reason);
-
-	  if(ret< 0)
-	    {
-	      //printf_unfiltered ("error: unable to read status\n");
-	      break;
-	    }
-
-	  if(ret == 0)
-	    {
-	      /* wait for 10 ms before trying again */
-	      usleep(10000);
-	      continue;
-	}
-	  else
-	    {
-	      break;
-	    }
-	}
-
-      //printf("Out of the loop i = %d\n", i);
-      if((i == 400) || (ret < 0))
-	{
-	  /* The processor is still running, we need to stop it. */
-	  if(already_in_ubicom32v3StopProcessor)
-	    {
-	      ret = ubicom32v3isp_reset();
-	    }
-	  else
-	    {
-	      ret = ubicom32v3stopProcessor();
-	    }
-	}
-#endif
       return ret;
     }
   else
@@ -687,172 +1365,6 @@ ubicom32v3setupDebuggerThread(unsigned int threadNo)
 
   return ret;
 }
-
-#if 0
-int
-ubicom32v3setupDebuggerThread(unsigned int threadNo)
-{
-  struct ubicom32command_packet packet;
-  struct ubicom32command *command;
-  int count, ret, i;
-  int pcIndex, d0Index, previous_pc_index;
-  unsigned int reply;
-
-  ubicom32command_packet_init(&packet);
-
-  // send down ISD_RD_MP_REG PC for this thread
-  ubicom32v3currentThread = threadNo;
-  ubicom32v3_current_thread = threadNo+1;
-
-  /* recover thread PC */
-  count = ubicom32command_packet_append(&packet, 0, ISD_RD_MP_REG, (0xd0 | ubicom32v3currentThread <<10));
-  pcIndex = count;
-  count = ubicom32command_packet_append(&packet, 0, ISD_NOP, 0);
-
-  /* set thread PC to debug space */
-  count = ubicom32command_packet_append(&packet, 0, ISD_SET_MP_REG_ADDR, (0xd0 | ubicom32v3currentThread <<10));
-  count = ubicom32command_packet_append(&packet, 0, ISD_WR_MP_REG, 0x1000000);
-
-  /* force the current thread to execute out of debug space */
-  count = ubicom32command_packet_append(&packet, 0, ISD_FORCE_MP, (1<< ubicom32v3currentThread));
-
-  count = ubicom32command_packet_append(&packet, 0, ISD_RD_IPORT_STAT, 0);
-  count = ubicom32command_packet_append(&packet, 0, ISD_RD_IPORT_STAT, 0);
-
-  /* Save previous PC. */
-  count = ubicom32command_packet_append(&packet, IBUF_CHECK, ISD_WR_IBUF, save_previous_pc);
-
-  /* retrieve contents of scratchpad0 using ISD_RD_MP_REG. Scratchpad0 has previous_pc contents */
-  count = ubicom32command_packet_append(&packet, 0, ISD_RD_MP_REG, 0x180);
-  previous_pc_index = count;
-  count = ubicom32command_packet_append(&packet, 0, ISD_NOP, 0);
-
-  /* send down the register save instructions */
-  for(i=0; i< 5; i++)
-    {
-      count = ubicom32command_packet_append(&packet, IBUF_CHECK, ISD_WR_IBUF, save_current_thread_state[i]);
-    }
-
-  /* retrieve contents of scratchpad0 using ISD_RD_MP_REG. Scratchpad0 has d0 contents */
-  count = ubicom32command_packet_append(&packet, 0, ISD_RD_MP_REG, 0x180);
-  d0Index = count;
-
-  count = ubicom32command_packet_append(&packet, 0, ISD_NOP, 0);
-
-  /* retrieve contents of scratchpad0 using ISD_RD_MP_REG. Scratchpad1 has csr contents */
-  count = ubicom32command_packet_append(&packet, 0, ISD_RD_MP_REG, 0x184);
-  count = ubicom32command_packet_append(&packet, 0, ISD_NOP, 0);
-
-  /* retrieve contents of scratchpad0 using ISD_RD_MP_REG. Scratchpad2 has a0 contents */
-  count = ubicom32command_packet_append(&packet, 0, ISD_RD_MP_REG, 0x188);
-  count = ubicom32command_packet_append(&packet, 0, ISD_NOP, 0);
-
-  /* retrieve contents of scratchpad0 using ISD_RD_MP_REG. Scratchpad3 has a1 contents */
-  count = ubicom32command_packet_append(&packet, 0, ISD_RD_MP_REG, 0x18c);
-  count = ubicom32command_packet_append(&packet, 0, ISD_NOP, 0);
-  count = ubicom32command_packet_append(&packet, 0, ISD_RD_IPORT_STAT, 0);
-  count = ubicom32command_packet_append(&packet, 0, ISD_NOP, 0);
-
-  /* ship down the packet */
-  ret = ubicom32command_packet_send(&packet);
-  if(ret)
-    return ret;
-
-  command = &packet.commands[pcIndex];
-
-  // extract reply
-  reply = (command->operand0<<24) | (command->operand1<<16) | (command->operand2<<8) | command->operand3;
-
-  if((reply & 0xff000000) == 0x01000000)
-    {
-      /* This is bad. Issue a reset and try to recover */
-      extern int ubicom32v3isp_reset(void);
-      extern int ubicom32v3restartProcessor(unsigned int);
-      extern int ubicom32v3waitForBP(bpReason_t *);
-      extern int ubicom32v3stopProcessor(void);
-      int i;
-      bpReason_t reason;
-      ret = ubicom32v3isp_reset();
-#if 0
-      ret = ubicom32v3restartProcessor(1);
-
-      for (i=0; i< 400; i++)
-	{
-	  ret = ubicom32v3waitForBP(&reason);
-
-	  if(ret< 0)
-	    {
-	      //printf_unfiltered ("error: unable to read status\n");
-	      break;
-	    }
-
-	  if(ret == 0)
-	    {
-	      /* wait for 10 ms before trying again */
-	      usleep(10000);
-	      continue;
-	}
-	  else
-	    {
-	      break;
-	    }
-	}
-
-      //printf("Out of the loop i = %d\n", i);
-      if((i == 400) || (ret < 0))
-	{
-	  /* The processor is still running, we need to stop it. */
-	  if(already_in_ubicom32v3StopProcessor)
-	    {
-	      ret = ubicom32v3isp_reset();
-	    }
-	  else
-	    {
-	      ret = ubicom32v3stopProcessor();
-	    }
-	}
-#endif
-      return ret;
-    }
-  else
-    current_thread_saved_state.pc = reply;
-
-  command = &packet.commands[previous_pc_index];
-
-  // extract previous_pc
-  reply = (command->operand0<<24) | (command->operand1<<16) | (command->operand2<<8) | command->operand3;
-  current_thread_saved_state.previous_pc = reply;
-
-  command = &packet.commands[d0Index];
-
-  // extract reply
-  reply = (command->operand0<<24) | (command->operand1<<16) | (command->operand2<<8) | command->operand3;
-  current_thread_saved_state.d0 = reply;
-
-  command++;
-  command++;
-
-  // extract reply
-  reply = (command->operand0<<24) | (command->operand1<<16) | (command->operand2<<8) | command->operand3;
-  current_thread_saved_state.csr = reply;
-
-  command++;
-  command++;
-
-  // extract reply
-  reply = (command->operand0<<24) | (command->operand1<<16) | (command->operand2<<8) | command->operand3;
-  current_thread_saved_state.a0 = reply;
-
-  command++;
-  command++;
-
-  // extract reply
-  reply = (command->operand0<<24) | (command->operand1<<16) | (command->operand2<<8) | command->operand3;
-  current_thread_saved_state.a1 = reply;
-
-  return ret;
-}
-#endif
 
 
 /*
@@ -926,13 +1438,14 @@ ubicom32v3restoreDebuggerThread(unsigned int scratch3value)
   count = ubicom32command_packet_append(&packet, 0, ISD_FORCE_MP, 0);
 
   /* set the thread PC to the saved thread pc */
-  count = ubicom32command_packet_append(&packet, 0, ISD_SET_MP_REG_ADDR, (0xd0 | ubicom32v3currentThread <<10));
+  count = ubicom32command_packet_append(&packet, 0, ISD_SET_MP_REG_ADDR, (0xd0 | ubicom32DebuggerAssistantThread <<10));
   count = ubicom32command_packet_append(&packet, 0, ISD_WR_MP_REG, current_thread_saved_state.pc);
 
   /* ship down the command */
   ret = ubicom32command_packet_send(&packet);
 
   ubicom32v3currentThread=ubicom32v3_current_thread=-1;
+  ubicom32DebuggerAssistantThread = -1;
   return ret;
 }
 
@@ -944,8 +1457,11 @@ ubicom32v3readRegisters( int threadNo,
 {
   int ret, count;
   int *regAddrMap = &current_cpu->register_map_table[regIndex];
+  struct ubicom32_regs *regInfo = (struct ubicom32_regs *) current_cpu->register_info;
   struct ubicom32command_packet packet;
   ubicom32command_packet_init(&packet);
+
+  regInfo += regIndex;
 
   /*
    * Each register read command is made up of 3 Debug Port command a) Execute move.4 scratchpad0, register
@@ -969,7 +1485,9 @@ ubicom32v3readRegisters( int threadNo,
       for(i=0; i< transferLength; i++)
 	{
 	  /* issue move.4 scratchpad0, register */
-	  count = ubicom32command_packet_append(&packet, IBUF_CHECK, ISD_WR_IBUF, (move_reg | ( *regAddrMap++>>2)));
+	  //count = ubicom32command_packet_append(&packet, IBUF_CHECK, ISD_WR_IBUF, (move_reg | ( *regAddrMap++>>2)));
+	  count = ubicom32command_packet_append(&packet, IBUF_CHECK, ISD_WR_IBUF, (move_reg | ( regInfo->addr>>2)));
+	  regInfo++;
 
 	  /* retrieve scratchpad0 contents */
 	  count = ubicom32command_packet_append(&packet, 0, ISD_RD_MP_REG, 0x180);
@@ -988,7 +1506,9 @@ ubicom32v3readRegisters( int threadNo,
 	  reply = (command->operand0<<24) | (command->operand1<<16) |
 	    (command->operand2<<8) | command->operand3;
 
-	  if(regIndex == 34)
+	  if (ubicom32DebuggerAssistantThread != threadNo)
+	    *dest++ = reply;
+	  else if(regIndex == 34)
 	    *dest++ = current_thread_saved_state.pc;
 	  else if(regIndex == 0)
 	    *dest++ = current_thread_saved_state.d0;
@@ -1023,14 +1543,15 @@ ubicom32v3writeRegisters( int threadNo,
   int ret, count;
   unsigned int i;
   struct ubicom32command_packet packet;
-  int *regAddrMap = &current_cpu->register_map_table[regIndex];
+  struct ubicom32_regs *regInfo = (struct ubicom32_regs *) current_cpu->register_info;
   ubicom32v3Regs_t *mainRegs = (ubicom32v3Regs_t *)current_cpu->registers;
-  //int *regAddrMap = &ubicom32v3GdbIndexToRegAddrMap[regIndex];
+
+  regInfo += regIndex;
 
   if(remote_ubicom32v3_state == UBICOM32V3_CORE_STOPPED)
     {
       int *ptr;
-      if(regIndex < 39)
+      if(regIndex < current_cpu->num_per_thread_regs)
 	{
 	  // Per thread registers
 	  ptr = &mainRegs->tRegs[threadNo].dr[regIndex];
@@ -1039,7 +1560,7 @@ ubicom32v3writeRegisters( int threadNo,
 	{
 	  // global registers
 	  ptr = &mainRegs->globals.chip_id;
-	  ptr += (regIndex-39);
+	  ptr += (regIndex - current_cpu->num_per_thread_regs);
 	}
       while (length--)
 	{
@@ -1049,7 +1570,7 @@ ubicom32v3writeRegisters( int threadNo,
     }
 
   ubicom32command_packet_init(&packet);
-  if(regIndex < 39)
+  if(regIndex < current_cpu->num_per_thread_regs)
     {
       // invalidate the Per Thread entry
       mainRegs->perThreadRead[threadNo]=0;
@@ -1060,6 +1581,11 @@ ubicom32v3writeRegisters( int threadNo,
       mainRegs->globalsRead=0;
     }
 
+  /* Set up the csr for register read operation */
+  ret = ubicom32v3SetcsrWrite(threadNo);
+  if(ret)
+    return ret;
+  
   /*
    * Each register write command is made up of 2. a) Write mailbox with content of the register
    * b) Execute move.4 register, (a0)
@@ -1112,7 +1638,7 @@ ubicom32v3writeRegisters( int threadNo,
 		current_thread_saved_state.csr = *inBuf++;
 		continue;
 	      }
-	    case 28:
+	    case 38:
 	      {
 		/* previous_pc is getting written */
 		current_thread_saved_state.previous_pc = *inBuf++;
@@ -1124,7 +1650,8 @@ ubicom32v3writeRegisters( int threadNo,
 		must_send = 1;
 		count = ubicom32command_packet_append(&packet, WRITE_CHECK, ISD_WRITE_MAIL_BOX,
 						  (unsigned int)(*inBuf++));
-		count = ubicom32command_packet_append(&packet, IBUF_CHECK, ISD_WR_IBUF, (move_reg | (( *regAddrMap++>>2) << 16)));
+		count = ubicom32command_packet_append(&packet, IBUF_CHECK, ISD_WR_IBUF, (move_reg | (( regInfo->addr>>2) << 16)));
+		regInfo++;
 	      }
 	    }
 	}
@@ -1138,6 +1665,11 @@ ubicom32v3writeRegisters( int threadNo,
       length = length - transferLength;
       ubicom32command_packet_init(&packet);
     }
+
+  /* Clear the csr */
+  ret = ubicom32v3Clearcsr(threadNo);
+  if(ret)
+    return (ret);
 
   return 0;
 }
@@ -1151,14 +1683,14 @@ ubicom32v4writeRegisters( int threadNo,
   int ret, count;
   unsigned int i;
   struct ubicom32command_packet packet;
-  int *regAddrMap = &current_cpu->register_map_table[regIndex];
+  struct ubicom32_regs *regInfo = (struct ubicom32_regs *) current_cpu->register_info;
   ubicom32v4Regs_t *mainRegs = (ubicom32v4Regs_t *)current_cpu->registers;
-  //int *regAddrMap = &ubicom32v3GdbIndexToRegAddrMap[regIndex];
 
+  regInfo += regIndex;
   if(remote_ubicom32v3_state == UBICOM32V3_CORE_STOPPED)
     {
       int *ptr;
-      if(regIndex < 39)
+      if(regIndex < current_cpu->num_per_thread_regs)
 	{
 	  // Per thread registers
 	  ptr = &mainRegs->tRegs[threadNo].dr[regIndex];
@@ -1167,7 +1699,7 @@ ubicom32v4writeRegisters( int threadNo,
 	{
 	  // global registers
 	  ptr = &mainRegs->globals.chip_id;
-	  ptr += (regIndex-39);
+	  ptr += (regIndex - current_cpu->num_per_thread_regs);
 	}
       while (length--)
 	{
@@ -1177,7 +1709,7 @@ ubicom32v4writeRegisters( int threadNo,
     }
 
   ubicom32command_packet_init(&packet);
-  if(regIndex < 39)
+  if(regIndex < current_cpu->num_per_thread_regs)
     {
       // invalidate the Per Thread entry
       mainRegs->perThreadRead[threadNo]=0;
@@ -1188,6 +1720,11 @@ ubicom32v4writeRegisters( int threadNo,
       mainRegs->globalsRead=0;
     }
 
+  /* Set up the csr for register read operation */
+  ret = ubicom32v3SetcsrWrite(threadNo);
+  if(ret)
+    return ret;
+  
   /*
    * Each register write command is made up of 2. a) Write mailbox with content of the register
    * b) Execute move.4 register, (a0)
@@ -1204,69 +1741,569 @@ ubicom32v4writeRegisters( int threadNo,
 
       for(i=0; i< transferLength; i++)
 	{
-	  switch(regIndex++)
+	  if (threadNo == ubicom32DebuggerAssistantThread)
 	    {
-	    case 34:
-	      {
-		/* ThreadPC is getting written */
-		current_thread_saved_state.pc = *inBuf++;
-		continue;
-	      }
-	      break;
-	    case 0:
-	      {
-		/* d0 is getting written */
-		current_thread_saved_state.d0 = *inBuf++;
-		continue;
-	      }
-	      break;
-	    case 16:
-	      {
-		/* a0 is getting written */
-		current_thread_saved_state.a0 = *inBuf++;
-		continue;
-	      }
-	      break;
-	    case 17:
-	      {
-		/* a1 is getting written */
-		current_thread_saved_state.a1 = *inBuf++;
-		continue;
-	      }
-	      break;
-	    case 29:
-	      {
-		/* csr is getting written */
-		current_thread_saved_state.csr = *inBuf++;
-		continue;
-	      }
-	    case 28:
-	      {
-		/* previous_pc is getting written */
-		current_thread_saved_state.previous_pc = *inBuf++;
-		continue;
-	      }
-	      break;
-	    default:
-	      {
-		must_send = 1;
-		count = ubicom32command_packet_append(&packet, WRITE_CHECK, ISD_WRITE_MAIL_BOX,
-						  (unsigned int)(*inBuf++));
-		count = ubicom32command_packet_append(&packet, IBUF_CHECK, ISD_WR_IBUF, (move_reg | (( *regAddrMap++>>2) << 16)));
-	      }
+	      switch(regIndex++)
+		{
+		case 34:
+		  {
+		    /* ThreadPC is getting written */
+		    current_thread_saved_state.pc = *inBuf++;
+		    continue;
+		  }
+		  break;
+		case 0:
+		  {
+		    /* d0 is getting written */
+		    current_thread_saved_state.d0 = *inBuf++;
+		    continue;
+		  }
+		  break;
+		case 16:
+		  {
+		    /* a0 is getting written */
+		    current_thread_saved_state.a0 = *inBuf++;
+		    continue;
+		  }
+		  break;
+		case 17:
+		  {
+		    /* a1 is getting written */
+		    current_thread_saved_state.a1 = *inBuf++;
+		    continue;
+		  }
+		  break;
+		case 29:
+		  {
+		    /* csr is getting written */
+		    current_thread_saved_state.csr = *inBuf++;
+		    continue;
+		  }
+		case 38:
+		  {
+		    /* previous_pc is getting written */
+		    current_thread_saved_state.previous_pc = *inBuf++;
+		    continue;
+		  }
+		  break;
+		default:
+		  {
+		    must_send = 1;
+		    count = ubicom32command_packet_append(&packet, WRITE_CHECK, ISD_WRITE_MAIL_BOX,
+							  (unsigned int)(*inBuf++));
+		    count = ubicom32command_packet_append(&packet, IBUF_CHECK, ISD_WR_IBUF, (move_reg | (( regInfo->addr>>2) << 16)));
+		    regInfo++;
+		  }
+		}
 	    }
-	}
-      // Ship the packet for processing if needed
-      if(must_send) {
-	ret = ubicom32command_packet_send(&packet);
-	if(ret)
-	  return ret;
-      }
+	  else
+	    {
+	      must_send = 1;
+	      count = ubicom32command_packet_append(&packet, WRITE_CHECK, ISD_WRITE_MAIL_BOX,
+						    (unsigned int)(*inBuf++));
+	      count = ubicom32command_packet_append(&packet, IBUF_CHECK, ISD_WR_IBUF, (move_reg | (( regInfo->addr>>2) << 16)));
+	      regInfo++;
+	      regIndex++;
+	    }
 
-      length = length - transferLength;
-      ubicom32command_packet_init(&packet);
+	  // Ship the packet for processing if needed
+	  if(must_send) {
+	    ret = ubicom32command_packet_send(&packet);
+	    if(ret)
+	      return ret;
+	  }
+
+	  length = length - transferLength;
+	  ubicom32command_packet_init(&packet);
+	}
     }
 
+  /* Clear the csr */
+  ret = ubicom32v3Clearcsr(threadNo);
+  if(ret)
+    return (ret);
+  
+  return 0;
+}
+
+/*
+ * ubicom32v5setupDebuggerThread(thredNo)
+ * All threads are in a halted state by a HALT_MP command
+ * This routine sets up a given thread as the debugger thread by a. Saving the thread's PC by reading it via a ISD_RD_MP_REG command.
+ * The thread pc is then set to point to the debug space ie PC is set to 0xb9000000 by a ISD_SET_MP_REG_ADDR command.
+ * Force the thread to run with a FORCE_MP command
+ * Save a0, a1 and ucsr by executing move.4 scratchpad3, a1; move.4 scratchpad2, a0; move.4 scratchpad2, csr via debug port
+ * Save d0 by move.4 scratchpad0, d0 and reading back scratchpad0 to host by a ISD_RD_MP_REG command.
+ * Set a0 to mailbox base by executing moveai a0, #%hi(0x01000300) via debug port
+ */
+int
+ubicom32v5setupDebuggerThread(unsigned int threadNo)
+{
+  struct ubicom32command_packet packet;
+  struct ubicom32command *command;
+  int count, ret;
+  int pcIndex, d0Index, previous_pc_index;
+  unsigned int reply;
+
+  ubicom32command_packet_init(&packet);
+
+  // send down ISD_RD_MP_REG PC for this thread
+  //ubicom32v3currentThread = threadNo;
+  //ubicom32v3_current_thread = threadNo+1;
+
+  /* recover thread PC */
+  count = ubicom32command_packet_append(&packet, 0, ISD_RD_MP_REG, (0xd0 | ubicom32DebuggerAssistantThread <<10));
+  pcIndex = count;
+  count = ubicom32command_packet_append(&packet, 0, ISD_NOP, 0);
+
+  /* set thread PC to debug space */
+  count = ubicom32command_packet_append(&packet, 0, ISD_SET_MP_REG_ADDR, (0xd0 | ubicom32DebuggerAssistantThread <<10));
+  count = ubicom32command_packet_append(&packet, 0, ISD_WR_MP_REG, current_cpu->debug_pc);
+
+  /* force the current thread to execute out of debug space */
+  count = ubicom32command_packet_append(&packet, 0, ISD_FORCE_MP, (1<< ubicom32DebuggerAssistantThread));
+
+  count = ubicom32command_packet_append(&packet, 0, ISD_RD_IPORT_STAT, 0);
+  count = ubicom32command_packet_append(&packet, 0, ISD_RD_IPORT_STAT, 0);
+
+  /* Save previous PC. */
+  count = ubicom32command_packet_append(&packet, IBUF_CHECK, ISD_WR_IBUF, save_previous_pc);
+
+  /* retrieve contents of scratchpad0 using ISD_RD_MP_REG. Scratchpad0 has previous_pc contents */
+  count = ubicom32command_packet_append(&packet, 0, ISD_RD_MP_REG, 0x180);
+  previous_pc_index = count;
+  count = ubicom32command_packet_append(&packet, 0, ISD_NOP, 0);
+
+  /* Save d0 in scratchpad0. */
+  count = ubicom32command_packet_append(&packet, IBUF_CHECK, ISD_WR_IBUF, save_current_thread_state_v5[0]);
+
+  /* retrieve contents of scratchpad0 using ISD_RD_MP_REG. Scratchpad0 has d0 contents */
+  count = ubicom32command_packet_append(&packet, 0, ISD_RD_MP_REG, 0x180);
+  d0Index = count;
+  count = ubicom32command_packet_append(&packet, 0, ISD_NOP, 0);
+
+  /* Save a1 in scratchpad0. */
+  count = ubicom32command_packet_append(&packet, IBUF_CHECK, ISD_WR_IBUF, save_current_thread_state_v5[1]);
+
+  /* retrieve contents of scratchpad0 using ISD_RD_MP_REG. Scratchpad0 has a1 contents */
+  count = ubicom32command_packet_append(&packet, 0, ISD_RD_MP_REG, 0x180);
+  count = ubicom32command_packet_append(&packet, 0, ISD_NOP, 0);
+
+  /* Save a0 in scratchpad0. */
+  count = ubicom32command_packet_append(&packet, IBUF_CHECK, ISD_WR_IBUF, save_current_thread_state_v5[2]);
+
+  /* retrieve contents of scratchpad0 using ISD_RD_MP_REG. Scratchpad0 has a0 contents */
+  count = ubicom32command_packet_append(&packet, 0, ISD_RD_MP_REG, 0x180);
+  count = ubicom32command_packet_append(&packet, 0, ISD_NOP, 0);
+
+  /* Save csr in scratchpad0. */
+  count = ubicom32command_packet_append(&packet, IBUF_CHECK, ISD_WR_IBUF, save_current_thread_state_v5[3]);
+
+  /* retrieve contents of scratchpad0 using ISD_RD_MP_REG. Scratchpad0 has ucsr contents */
+  count = ubicom32command_packet_append(&packet, 0, ISD_RD_MP_REG, 0x180);
+  count = ubicom32command_packet_append(&packet, 0, ISD_NOP, 0);
+
+  /* Save ucsr in scratchpad0. */
+  count = ubicom32command_packet_append(&packet, IBUF_CHECK, ISD_WR_IBUF, save_current_thread_state_v5[4]);
+
+  /* retrieve contents of scratchpad0 using ISD_RD_MP_REG. Scratchpad0 has ucsr contents */
+  count = ubicom32command_packet_append(&packet, 0, ISD_RD_MP_REG, 0x180);
+  count = ubicom32command_packet_append(&packet, 0, ISD_NOP, 0);
+
+  /* Issue setcsr #0 */
+  count = ubicom32command_packet_append(&packet, IBUF_CHECK, ISD_WR_IBUF, clearcsr);
+  count = ubicom32command_packet_append(&packet, 0, ISD_RD_IPORT_STAT, 0);
+  count = ubicom32command_packet_append(&packet, 0, ISD_RD_IPORT_STAT, 0);
+
+  /* load mailbox base address into a0 */
+  count = ubicom32command_packet_append(&packet, IBUF_CHECK, ISD_WR_IBUF, save_current_thread_state_v5[5]);
+
+  /* issue RD_IPORT_STAT command. */
+  count = ubicom32command_packet_append(&packet, 0, ISD_RD_IPORT_STAT, 0);
+  count = ubicom32command_packet_append(&packet, 0, ISD_NOP, 0);
+
+  /* ship down the packet */
+  ret = ubicom32command_packet_send(&packet);
+  if(ret)
+    return ret;
+
+  command = &packet.commands[pcIndex];
+
+  // extract reply
+  reply = (command->operand0<<24) | (command->operand1<<16) | (command->operand2<<8) | command->operand3;
+
+  if((reply & 0xff000000) == current_cpu->debug_pc)
+    {
+      /* This is bad. Issue a reset and try to recover */
+      extern int ubicom32v3isp_reset(void);
+      extern int ubicom32v3restartProcessor(unsigned int);
+      extern int ubicom32v3waitForBP(bpReason_t *);
+      extern int ubicom32v3stopProcessor(void);
+      ret = ubicom32v3isp_reset();
+      return ret;
+    }
+  else
+    current_thread_saved_state.pc = reply;
+
+  command = &packet.commands[previous_pc_index];
+
+  // extract previous_pc
+  reply = (command->operand0<<24) | (command->operand1<<16) | (command->operand2<<8) | command->operand3;
+  current_thread_saved_state.previous_pc = reply;
+
+  command = &packet.commands[d0Index];
+
+  // extract reply d0
+  reply = (command->operand0<<24) | (command->operand1<<16) | (command->operand2<<8) | command->operand3;
+  current_thread_saved_state.d0 = reply;
+
+  command+= 3;
+
+  // extract reply a1
+  reply = (command->operand0<<24) | (command->operand1<<16) | (command->operand2<<8) | command->operand3;
+  current_thread_saved_state.a1 = reply;
+
+  command+=3;
+
+  // extract reply a0
+  reply = (command->operand0<<24) | (command->operand1<<16) | (command->operand2<<8) | command->operand3;
+  current_thread_saved_state.a0 = reply;
+
+  command+=3;
+
+  // extract reply csr
+  reply = (command->operand0<<24) | (command->operand1<<16) | (command->operand2<<8) | command->operand3;
+  current_thread_saved_state.csr = reply;
+
+  // extract reply ucsr
+  reply = (command->operand0<<24) | (command->operand1<<16) | (command->operand2<<8) | command->operand3;
+  current_thread_saved_state.ucsr = reply;
+
+  return ret;
+}
+
+
+/*
+ * ubicom32v5restoreDebuggerThread()
+ * This routine restores the ubicom32v5currentThread back to its original state by restoring watchdog and
+ * restoring d0, csr, a0 and a1
+ * Restore d0 by writing saved value of d0 to mailbox and execute move.4 d0, (a0)
+ * restore csr by writing saved value of d0 to mailbox and execute move.4 csr, (a0)
+ * restore ucsr by writing saved value of d0 to mailbox and execute move.4 ucsr, (a0)
+ * restore a0 by writing saved value of d0 to mailbox and execute move.4 a0, (a0)
+ * restore a1 by writing saved value of d0 to mailbox and execute move.4 a1, (a0)
+ * execute FORCE_MP 0
+ * restore thread PC to saved PC via IPSD_SET_MP_REG_ADDR command
+ */
+int
+ubicom32v5restoreDebuggerThread(unsigned int scratch3value)
+{
+  struct ubicom32command_packet packet;
+  int count, ret;
+  unsigned int s3value = (scratch3value & 0xffff) | restore_current_thread_state_v5[6];
+
+  if(ubicom32v3_current_thread == -1)
+    return 0;
+
+  ubicom32command_packet_init(&packet);
+
+  /* Restore watchdog .*/
+  /* Load a1 with timer base address */
+  count = ubicom32command_packet_append(&packet, IBUF_CHECK, ISD_WR_IBUF, restore_watchdog[0]);
+
+  /* Write TKEY_VALUE 0xa1b2c3d4 to mailbox */
+  count = ubicom32command_packet_append(&packet, WRITE_CHECK, ISD_WRITE_MAIL_BOX, 0xa1b2c3d4);
+
+  /* Load tkey value from mailbox. */
+  count = ubicom32command_packet_append(&packet, IBUF_CHECK, ISD_WR_IBUF, restore_watchdog[1]);
+
+  /* Write timer increment to mailbox 0x800000 */
+  count = ubicom32command_packet_append(&packet, WRITE_CHECK, ISD_WRITE_MAIL_BOX, 0x800000);
+
+  /* Move timer increment from mailbox into d0 */
+  count = ubicom32command_packet_append(&packet, IBUF_CHECK, ISD_WR_IBUF, restore_watchdog[2]);
+
+  /* timer->wdcom = timer->mptval + increment */
+  count = ubicom32command_packet_append(&packet, IBUF_CHECK, ISD_WR_IBUF, restore_watchdog[3]);
+
+  /* timer->tkey = 0 */
+  count = ubicom32command_packet_append(&packet, IBUF_CHECK, ISD_WR_IBUF, restore_watchdog[4]);
+
+  /* write the saved  d0 value to the mailbox */
+  count = ubicom32command_packet_append(&packet, WRITE_CHECK, ISD_WRITE_MAIL_BOX, current_thread_saved_state.d0);
+  count = ubicom32command_packet_append(&packet, IBUF_CHECK, ISD_WR_IBUF, restore_current_thread_state_v5[0]);
+
+  /* write the saved  csr value to the mailbox */
+  count = ubicom32command_packet_append(&packet, WRITE_CHECK, ISD_WRITE_MAIL_BOX, current_thread_saved_state.csr);
+  count = ubicom32command_packet_append(&packet, IBUF_CHECK, ISD_WR_IBUF, restore_current_thread_state_v5[1]);
+
+  /* write the saved  ucsr value to the mailbox */
+  count = ubicom32command_packet_append(&packet, WRITE_CHECK, ISD_WRITE_MAIL_BOX, current_thread_saved_state.ucsr);
+  count = ubicom32command_packet_append(&packet, IBUF_CHECK, ISD_WR_IBUF, restore_current_thread_state_v5[2]);
+
+  /* write the saved  a1 value to the mailbox */
+  count = ubicom32command_packet_append(&packet, WRITE_CHECK, ISD_WRITE_MAIL_BOX, current_thread_saved_state.a1);
+  count = ubicom32command_packet_append(&packet, IBUF_CHECK, ISD_WR_IBUF, restore_current_thread_state_v5[3]);
+
+  /* write the saved  a0 value to the mailbox */
+  count = ubicom32command_packet_append(&packet, WRITE_CHECK, ISD_WRITE_MAIL_BOX, current_thread_saved_state.a0);
+  count = ubicom32command_packet_append(&packet, IBUF_CHECK, ISD_WR_IBUF, restore_current_thread_state_v5[4]);
+
+  /* set scratchpad0 to 1 */
+  count = ubicom32command_packet_append(&packet, IBUF_CHECK, ISD_WR_IBUF, restore_current_thread_state_v5[5]);
+
+  /* set scratchpad3 to the provided value */
+  count = ubicom32command_packet_append(&packet, IBUF_CHECK, ISD_WR_IBUF, s3value);
+
+  /* force the thread to stop */
+  count = ubicom32command_packet_append(&packet, 0, ISD_FORCE_MP, 0);
+
+  /* set the thread PC to the saved thread pc */
+  count = ubicom32command_packet_append(&packet, 0, ISD_SET_MP_REG_ADDR, (0xd0 | ubicom32DebuggerAssistantThread <<10));
+  count = ubicom32command_packet_append(&packet, 0, ISD_WR_MP_REG, current_thread_saved_state.pc);
+
+  /* ship down the command */
+  ret = ubicom32command_packet_send(&packet);
+
+  ubicom32v3currentThread=ubicom32v3_current_thread=-1;
+  ubicom32DebuggerAssistantThread = -1;
+  return ret;
+}
+
+int
+ubicom32v5readRegisters( int threadNo,
+		   int regIndex,
+		   int *dest,
+		   unsigned int length)
+{
+  int ret, count;
+  struct ubicom32_regs *regInfo = (struct ubicom32_regs *) current_cpu->register_info;
+  struct ubicom32command_packet packet;
+  ubicom32command_packet_init(&packet);
+
+  regInfo += regIndex;
+
+  /*
+   * Each register read command is made up of 3 Debug Port command a) Execute move.4 scratchpad0, register
+   * b) ISD_RD_MP_REG scratchpad0 (this moves the data to host ) c) ISD_NOP to kick the data out. (This because of the RTL bug.)
+   */
+  while(length)
+    {
+      unsigned int transferLength = (ubicom32command_packet_get_free(&packet))/3;
+      unsigned int i;
+      int transferStartIndex;
+      struct ubicom32command *command;
+      unsigned int move_reg = move_register_to_scratchpad0;
+      unsigned int reply;
+
+      if(transferLength > length)
+	transferLength = length;
+
+      // Index of the first transfer entry
+      transferStartIndex = ubicom32command_packet_get_next(&packet) + 1;
+
+      for(i=0; i< transferLength; i++)
+	{
+	  /* issue move.4 scratchpad0, register */
+	  count = ubicom32command_packet_append(&packet, IBUF_CHECK, ISD_WR_IBUF, (move_reg | ( regInfo->addr>>2)));
+	  regInfo++;
+
+	  /* retrieve scratchpad0 contents */
+	  count = ubicom32command_packet_append(&packet, 0, ISD_RD_MP_REG, 0x180);
+	  count = ubicom32command_packet_append(&packet, 0, ISD_NOP, 0);
+	}
+
+      // Ship the packet for processing
+      ret = ubicom32command_packet_send(&packet);
+      if(ret)
+	return ret;
+
+      // Move the reply data into destination buffer
+      command = &packet.commands[transferStartIndex];
+      for(i=0; i< transferLength; i++, command+= 3)
+	{
+	  reply = (command->operand0<<24) | (command->operand1<<16) |
+	    (command->operand2<<8) | command->operand3;
+
+	  if (ubicom32DebuggerAssistantThread != threadNo)
+	    *dest++ = reply;
+	  else if(regIndex == 35)
+	    *dest++ = current_thread_saved_state.pc;
+	  else if(regIndex == 0)
+	    *dest++ = current_thread_saved_state.d0;
+	  else if(regIndex == 16)
+	    *dest++ = current_thread_saved_state.a0;
+	  else if(regIndex == 17)
+	    *dest++ = current_thread_saved_state.a1;
+	  else if(regIndex == 40)
+	    *dest++ = current_thread_saved_state.csr;
+	  else if(regIndex == 39)
+	    *dest++ = current_thread_saved_state.previous_pc;
+	  else
+	    *dest++ = (int)reply;
+
+	  regIndex++;
+	}
+
+      // readjust length etc.
+      ubicom32command_packet_init(&packet);
+      length = length - transferLength;
+    }
+
+  return 0;
+}
+
+int
+ubicom32v5writeRegisters( int threadNo,
+		int regIndex,
+		int *inBuf,
+		unsigned int length)
+{
+  int ret, count;
+  unsigned int i;
+  struct ubicom32command_packet packet;
+  struct ubicom32_regs *regInfo = (struct ubicom32_regs *) current_cpu->register_info;
+  ubicom32v5Regs_t *mainRegs = (ubicom32v5Regs_t *)current_cpu->registers;
+
+  regInfo += regIndex;
+
+  if(remote_ubicom32v3_state == UBICOM32V3_CORE_STOPPED)
+    {
+      int *ptr;
+      if(regIndex < current_cpu->num_per_thread_regs)
+	{
+	  // Per thread registers
+	  ptr = &mainRegs->tRegs[threadNo].dr[regIndex];
+	}
+      else
+	{
+	  // global registers
+	  ptr = &mainRegs->globals.chip_id;
+	  ptr += (regIndex - current_cpu->num_per_thread_regs);
+	}
+      while (length--)
+	{
+	  *ptr++ = *inBuf++;
+	}
+      return 0;
+    }
+
+  ubicom32command_packet_init(&packet);
+  if(regIndex < current_cpu->num_per_thread_regs)
+    {
+      // invalidate the Per Thread entry
+      mainRegs->perThreadRead[threadNo]=0;
+    }
+  else
+    {
+      // invalidate the global entry
+      mainRegs->globalsRead=0;
+    }
+
+  /* Set up the csr for register read operation */
+  ret = ubicom32v3SetcsrWrite(threadNo);
+  if(ret)
+    return ret;
+  
+  /*
+   * Each register write command is made up of 2. a) Write mailbox with content of the register
+   * b) Execute move.4 register, (a0)
+   */
+
+  while(length)
+    {
+      unsigned int transferLength = ubicom32command_packet_get_free(&packet)/2;
+      unsigned int move_reg = move_from_mailbox_to_register;
+      unsigned int must_send=0;
+      
+      if(transferLength > length)
+	transferLength = length;
+      
+      for(i=0; i< transferLength; i++)
+	{
+	  if (threadNo == ubicom32DebuggerAssistantThread)
+	    {
+	      switch(regIndex++)
+		{
+		case 35:
+		  {
+		    /* ThreadPC is getting written */
+		    current_thread_saved_state.pc = *inBuf++;
+		    continue;
+		  }
+		  break;
+		case 0:
+		  {
+		    /* d0 is getting written */
+		    current_thread_saved_state.d0 = *inBuf++;
+		    continue;
+		  }
+		  break;
+		case 16:
+		  {
+		    /* a0 is getting written */
+		    current_thread_saved_state.a0 = *inBuf++;
+		    continue;
+		  }
+		  break;
+		case 17:
+		  {
+		    /* a1 is getting written */
+		    current_thread_saved_state.a1 = *inBuf++;
+		    continue;
+		  }
+		  break;
+		case 40:
+		  {
+		    /* csr is getting written */
+		    current_thread_saved_state.csr = *inBuf++;
+		    continue;
+		  }
+		case 39:
+		  {
+		    /* previous_pc is getting written */
+		    current_thread_saved_state.previous_pc = *inBuf++;
+		    continue;
+		  }
+		  break;
+		default:
+		  {
+		    must_send = 1;
+		    count = ubicom32command_packet_append(&packet, WRITE_CHECK, ISD_WRITE_MAIL_BOX,
+							  (unsigned int)(*inBuf++));
+		    count = ubicom32command_packet_append(&packet, IBUF_CHECK, ISD_WR_IBUF, (move_reg | (( regInfo->addr>>2) << 16)));
+		    regInfo++;
+		  }
+		}
+	    }
+	  else
+	    {
+	      must_send = 1;
+	      count = ubicom32command_packet_append(&packet, WRITE_CHECK, ISD_WRITE_MAIL_BOX,
+						    (unsigned int)(*inBuf++));
+	      count = ubicom32command_packet_append(&packet, IBUF_CHECK, ISD_WR_IBUF, (move_reg | (( regInfo->addr>>2) << 16)));
+	      regInfo++;
+	      regIndex++;
+	    }
+	  
+	  // Ship the packet for processing if needed
+	  if(must_send) 
+	    {
+	      ret = ubicom32command_packet_send(&packet);
+	      if(ret)
+		return ret;
+	    }
+	  
+	  length = length - transferLength;
+	  ubicom32command_packet_init(&packet);
+	}
+    }
+      
+  /* Clear the csr */
+  ret = ubicom32v3Clearcsr(threadNo);
+  if(ret)
+    return (ret);
+  
   return 0;
 }
 
@@ -1278,14 +2315,31 @@ int ubicom32v3gdbGetallRegs(struct ubicom32_cpu *cpu, int threadNo)
 
   if(mainRegs->perThreadRead[threadNo] ==0)
     {
+      unsigned int temp;
+
       /* get all per thread debugger registers for the given thread */
       mainRegs->perThreadRead[threadNo]=1;
 
+      /* Set up the csr for register read operation */
+      ret = ubicom32v3SetcsrRead(threadNo);
+      if(ret)
+	return ret;
+
       /* read the data register block for the given thread */
-      ret = ubicom32v3readRegisters(threadNo, 0, dptr, 39);
+      ret = ubicom32v3readRegisters(threadNo, 0, dptr, cpu->num_per_thread_regs);
       if(ret)
 	return (ret);
 
+      /* Clear the csr */
+      ret = ubicom32v3Clearcsr(threadNo);
+      if(ret)
+	return (ret);
+
+      // patch rosr
+      temp = mainRegs->tRegs[threadNo].rosr;
+      temp &= ~0x3c;
+      temp |= (threadNo<<2);
+      mainRegs->tRegs[threadNo].rosr = temp;
     }
 
   if(mainRegs->globalsRead == 0)
@@ -1371,14 +2425,31 @@ ubicom32v4gdbGetallRegs(struct ubicom32_cpu *cpu, int threadNo)
 
   if(mainRegs->perThreadRead[threadNo] ==0)
     {
+      unsigned int temp;
+
       /* get all per thread debugger registers for the given thread */
       mainRegs->perThreadRead[threadNo]=1;
 
+      /* Set up the csr for register read operation */
+      ret = ubicom32v3SetcsrRead(threadNo);
+      if(ret)
+	return ret;
+
       /* read the data register block for the given thread */
-      ret = ubicom32v3readRegisters(threadNo, 0, dptr, 39);
+      ret = ubicom32v3readRegisters(threadNo, 0, dptr, cpu->num_per_thread_regs);
       if(ret)
 	return (ret);
 
+      /* Clear the csr */
+      ret = ubicom32v3Clearcsr(threadNo);
+      if(ret)
+	return (ret);
+
+      // patch rosr
+      temp = mainRegs->tRegs[threadNo].rosr;
+      temp &= ~0x3c;
+      temp |= (threadNo<<2);
+      mainRegs->tRegs[threadNo].rosr = temp;
     }
 
   if(mainRegs->globalsRead == 0)
@@ -1456,16 +2527,157 @@ ubicom32v4gdbGetallRegs(struct ubicom32_cpu *cpu, int threadNo)
 }
 
 int
+ubicom32v5gdbGetallRegs(struct ubicom32_cpu *cpu, int threadNo)
+{
+  int ret;
+  ubicom32v5Regs_t *mainRegs = (ubicom32v5Regs_t *)cpu->registers;
+  int *dptr = &mainRegs->tRegs[threadNo].dr[0];
+
+  if(mainRegs->perThreadRead[threadNo] ==0)
+    {
+      unsigned int temp;
+
+      /* get all per thread debugger registers for the given thread */
+      mainRegs->perThreadRead[threadNo]=1;
+
+      /* Set up the csr for register read operation */
+      ret = ubicom32v3SetcsrRead(threadNo);
+      if(ret)
+	return ret;
+
+      /* read the data register block for the given thread */
+      ret = ubicom32v5readRegisters(threadNo, 0, dptr, cpu->num_per_thread_regs);
+      if(ret)
+	return (ret);
+
+      /* Clear the csr */
+      ret = ubicom32v3Clearcsr(threadNo);
+      if(ret)
+	return (ret);
+
+      // patch rosr
+      temp = mainRegs->tRegs[threadNo].rosr;
+      temp &= ~0x3c;
+      temp |= (threadNo<<2);
+      mainRegs->tRegs[threadNo].rosr = temp;
+    }
+
+  if(mainRegs->globalsRead == 0)
+    {
+      struct direct_read_registers *direct_regs = &direct_read_regs;
+
+      mainRegs->globalsRead = 1;
+
+      /* Start on the globals. Begin athe chip_id */
+      dptr = &mainRegs->globals.chip_id;
+      *dptr++ = direct_regs->chip_id;
+      *dptr++ = direct_regs->int_stat0;
+      *dptr++ = direct_regs->int_stat1;
+
+      /* read int_stat2 */
+      dptr = &mainRegs->globals.int_stat2;
+      ret = ubicom32v5readRegisters(1, 44, dptr, 1);
+      if(ret)
+	return ret;
+
+      /* read global control */
+      dptr = &mainRegs->globals.global_ctrl;
+      ret = ubicom32v5readRegisters(1, 51, dptr, 2);
+      if(ret)
+	return ret;
+
+      mt_active = direct_regs->mt_active = mainRegs->globals.mt_active;
+
+      /* read mt_dbg_active */
+      mainRegs->globals.mt_dbg_active = direct_regs->mt_dbg_active;
+
+      mainRegs->globals.mt_en = direct_regs->mt_en;
+
+      /* read mt_hpri etc */
+      dptr = &mainRegs->globals.mt_hpri;
+      ret = ubicom32v5readRegisters(1, 58, dptr, 2);
+      if(ret)
+	return ret;
+      mt_pri = mainRegs->globals.mt_hpri;
+      mt_sched = mainRegs->globals.mt_hrt;
+
+      mainRegs->globals.mt_break = direct_regs->mt_break;
+
+      dptr = &mainRegs->globals.mt_single_step;
+      ret = ubicom32v5readRegisters(1, 62, dptr, 2);
+      if(ret)
+	return ret;
+
+      dptr = &mainRegs->globals.dcapt;
+      ret = ubicom32v5readRegisters(1, 65, dptr, 1);
+      if(ret)
+	return ret;
+
+      mainRegs->globals.scratchpad0 = direct_regs->scratchpad0;
+      mainRegs->globals.scratchpad1 = direct_regs->scratchpad1;
+      mainRegs->globals.scratchpad2 = direct_regs->scratchpad2;
+      mainRegs->globals.scratchpad3 = direct_regs->scratchpad3;
+
+      /* read scratchpad4 - chip_cfg */
+      dptr = &mainRegs->globals.scratchpad4;
+      ret = ubicom32v5readRegisters(1, 71, dptr, 4);
+      if(ret)
+	return ret;
+
+      mainRegs->globals.mt_i_blocked = direct_regs->mt_i_blocked;
+      mainRegs->globals.mt_d_blocked = direct_regs->mt_d_blocked;
+
+      dptr = &mainRegs->globals.mt_trap_en;
+      ret = ubicom32v5readRegisters(1, 80, dptr, 1);
+      if(ret)
+	return ret;
+
+      mainRegs->globals.mt_trap = direct_regs->mt_trap;
+
+      dptr = &mainRegs->globals.sep;
+      ret = ubicom32v5readRegisters(1, 84, dptr, 41);
+      if(ret)
+	return ret;
+
+      dptr = &mainRegs->globals.mt_fp_blocked;
+      ret = ubicom32v5readRegisters(1, 126, dptr, 1);
+      if(ret)
+	return ret;
+    }
+
+  return 0;
+}
+
+int
 ubicom32v3gdbGetTPacketRegs(struct ubicom32_cpu *cpu, int threadNo)
 {
   //extern unsigned int  mt_active, mt_dbg_active, mt_en, mt_sched, mt_pri;
   int ret;
   ubicom32v3Regs_t *mainRegs = (ubicom32v3Regs_t *)cpu->registers;
   int *dptr;
+  unsigned int temp;
+
   /* get d0 register for the given thread */
 
   /* read the data register block for the given thread */
-  mainRegs->tRegs[threadNo].dr[0] = current_thread_saved_state.d0;
+  if (threadNo == ubicom32DebuggerAssistantThread)
+    {
+      /* read the data register block for the given thread */
+      mainRegs->tRegs[threadNo].dr[0] = current_thread_saved_state.d0;
+    }
+  else
+    {
+      /* Set up the csr for register read operation */
+      ret = ubicom32v3SetcsrRead(threadNo);
+      if(ret)
+	return ret;
+
+      /* read d0 from hardware. */
+      dptr = &mainRegs->tRegs[threadNo].dr[0];
+      ret = ubicom32v3readRegisters(threadNo, 0, dptr, 1);
+      if(ret)
+	return(ret);
+    }
 
   /* read the address a5-a7 register block */
   dptr = &mainRegs->tRegs[threadNo].ar[5];
@@ -1479,8 +2691,30 @@ ubicom32v3gdbGetTPacketRegs(struct ubicom32_cpu *cpu, int threadNo)
   if(ret)
     return ret;
 
+  // patch rosr
+  temp = mainRegs->tRegs[threadNo].rosr;
+  temp &= ~0x3c;
+  temp |= (threadNo<<2);
+  mainRegs->tRegs[threadNo].rosr = temp;
+
   /* read the thread pc */
-  mainRegs->tRegs[threadNo].threadPc = current_thread_saved_state.pc;
+  if (threadNo == ubicom32DebuggerAssistantThread)
+    {
+      /* read the data register block for the given thread */
+      mainRegs->tRegs[threadNo].threadPc = current_thread_saved_state.pc;
+    }
+  else
+    {
+      /* Clear the csr */
+      ret = ubicom32v3Clearcsr(threadNo);
+      if(ret)
+	return (ret);
+
+      dptr = &mainRegs->tRegs[threadNo].threadPc;
+      ret = ubicom32v3readRegisters(threadNo, 34, dptr, 1);
+      if(ret)
+	return ret;
+    }
 
   /* read mt_active */
   dptr = &mainRegs->globals.mt_active;
@@ -1518,10 +2752,27 @@ ubicom32v4gdbGetTPacketRegs(struct ubicom32_cpu *cpu, int threadNo)
   int ret;
   ubicom32v4Regs_t *mainRegs = (ubicom32v4Regs_t *)cpu->registers;
   int *dptr;
-  /* get d0 register for the given thread */
+  unsigned int temp;
 
-  /* read the data register block for the given thread */
-  mainRegs->tRegs[threadNo].dr[0] = current_thread_saved_state.d0;
+  /* get d0 register for the given thread */
+  if (threadNo == ubicom32DebuggerAssistantThread)
+    {
+      /* read the data register block for the given thread */
+      mainRegs->tRegs[threadNo].dr[0] = current_thread_saved_state.d0;
+    }
+  else
+    {
+      /* Set up the csr for register read operation */
+      ret = ubicom32v3SetcsrRead(threadNo);
+      if(ret)
+	return ret;
+
+      /* read d0 from hardware. */
+      dptr = &mainRegs->tRegs[threadNo].dr[0];
+      ret = ubicom32v3readRegisters(threadNo, 0, dptr, 1);
+      if(ret)
+	return(ret);
+    }
 
   /* read the address a5-a7 register block */
   dptr = &mainRegs->tRegs[threadNo].ar[5];
@@ -1535,8 +2786,30 @@ ubicom32v4gdbGetTPacketRegs(struct ubicom32_cpu *cpu, int threadNo)
   if(ret)
     return ret;
 
+  // patch rosr
+  temp = mainRegs->tRegs[threadNo].rosr;
+  temp &= ~0x3c;
+  temp |= (threadNo<<2);
+  mainRegs->tRegs[threadNo].rosr = temp;
+
   /* read the thread pc */
-  mainRegs->tRegs[threadNo].threadPc = current_thread_saved_state.pc;
+  if (threadNo == ubicom32DebuggerAssistantThread)
+    {
+      /* read the data register block for the given thread */
+      mainRegs->tRegs[threadNo].threadPc = current_thread_saved_state.pc;
+    }
+  else
+    {
+      dptr = &mainRegs->tRegs[threadNo].threadPc;
+      ret = ubicom32v3readRegisters(threadNo, 34, dptr, 1);
+      if(ret)
+	return ret;
+
+      /* Clear the csr */
+      ret = ubicom32v3Clearcsr(threadNo);
+      if(ret)
+	return (ret);
+    }
 
   /* read mt_active */
   dptr = &mainRegs->globals.mt_active;
@@ -1546,13 +2819,109 @@ ubicom32v4gdbGetTPacketRegs(struct ubicom32_cpu *cpu, int threadNo)
 
   /* read mt_dbg_active */
   dptr = &mainRegs->globals.mt_dbg_active;
-  ret = ubicom32v3readRegisters(threadNo, 51, dptr, 1);
+  ret = ubicom32v3readRegisters(threadNo, 50, dptr, 1);
   if(ret)
     return ret;
 
   /* read mt_en etc */
   dptr = &mainRegs->globals.mt_en;
   ret = ubicom32v3readRegisters(threadNo, 52, dptr, 3);
+  if(ret)
+    return ret;
+
+  // Update some of our internal copies
+
+  mt_active = (int) mainRegs->globals.mt_active;
+  mt_dbg_active = (int) mainRegs->globals.mt_dbg_active;
+  mt_en = (int) mainRegs->globals.mt_en;
+  mt_pri = (int) mainRegs->globals.mt_hpri;
+  mt_sched = (int) mainRegs->globals.mt_hrt;
+
+  return 0;
+}
+
+int
+ubicom32v5gdbGetTPacketRegs(struct ubicom32_cpu *cpu, int threadNo)
+{
+  //extern unsigned int  mt_active, mt_dbg_active, mt_en, mt_sched, mt_pri;
+  int ret;
+  ubicom32v5Regs_t *mainRegs = (ubicom32v5Regs_t *)cpu->registers;
+  int *dptr;
+  unsigned int temp;
+
+  /* get d0 register for the given thread */
+  /* get d0 register for the given thread */
+  if (threadNo == ubicom32DebuggerAssistantThread)
+    {
+      /* read the data register block for the given thread */
+      mainRegs->tRegs[threadNo].dr[0] = current_thread_saved_state.d0;
+    }
+  else
+    {
+      /* Set up the csr for register read operation */
+      ret = ubicom32v3SetcsrRead(threadNo);
+      if(ret)
+	return ret;
+  
+      /* read d0 from hardware. */
+      dptr = &mainRegs->tRegs[threadNo].dr[0];
+      ret = ubicom32v3readRegisters(threadNo, 0, dptr, 1);
+      if(ret)
+	return(ret);
+    }
+
+  /* read the address a5-a7 register block */
+  dptr = &mainRegs->tRegs[threadNo].ar[5];
+  ret = ubicom32v5readRegisters(threadNo, 21, dptr, 3);
+  if(ret)
+    return(ret);
+
+  /* read the thread rosr */
+  dptr = &mainRegs->tRegs[threadNo].rosr;
+  ret = ubicom32v5readRegisters(threadNo, 30, dptr, 1);
+  if(ret)
+    return ret;
+
+  // patch rosr
+  temp = mainRegs->tRegs[threadNo].rosr;
+  temp &= ~0x3c;
+  temp |= (threadNo<<2);
+  mainRegs->tRegs[threadNo].rosr = temp;
+
+  /* read the thread pc */
+  if (threadNo == ubicom32DebuggerAssistantThread)
+    {
+      /* read the data register block for the given thread */
+      mainRegs->tRegs[threadNo].threadPc = current_thread_saved_state.pc;
+    }
+  else
+    {
+      dptr = &mainRegs->tRegs[threadNo].threadPc;
+      ret = ubicom32v3readRegisters(threadNo, 35, dptr, 1);
+      if(ret)
+	return ret;
+
+      /* Clear the csr */
+      ret = ubicom32v3Clearcsr(threadNo);
+      if(ret)
+	return (ret);
+    }
+
+  /* read mt_active */
+  dptr = &mainRegs->globals.mt_active;
+  ret = ubicom32v5readRegisters(threadNo, 52, dptr, 1);
+  if(ret)
+    return ret;
+
+  /* read mt_dbg_active */
+  dptr = &mainRegs->globals.mt_dbg_active;
+  ret = ubicom32v5readRegisters(threadNo, 55, dptr, 1);
+  if(ret)
+    return ret;
+
+  /* read mt_en etc */
+  dptr = &mainRegs->globals.mt_en;
+  ret = ubicom32v5readRegisters(threadNo, 57, dptr, 3);
   if(ret)
     return ret;
 
@@ -1621,6 +2990,32 @@ ubicom32v3CreateNoteRegs(struct ubicom32_cpu *cpu, int threadNo, void *buffer)
   memcpy(ptr, dptr, cpu->num_global_regs * 4);
 }
 
+void
+ubicom32v5CreateNoteRegs(struct ubicom32_cpu *cpu, int threadNo, void *buffer)
+{
+  int ret;
+  ubicom32v5Regs_t *mainRegs = (ubicom32v5Regs_t *)cpu->registers;
+  int *dptr = &mainRegs->tRegs[threadNo].dr[0];
+  int *ptr = (int *)buffer;
+
+  if(mainRegs->perThreadRead[threadNo] ==0)
+    {
+      ret = ubicom32v5gdbGetallRegs(cpu, threadNo);
+    }
+
+  if(mainRegs->globalsRead == 0)
+    {
+      ret = ubicom32v5gdbGetallRegs(cpu, threadNo);
+    }
+
+  /* Now load the per thread register data into the buffer */
+  memcpy(buffer, dptr, cpu->num_per_thread_regs * 4);
+
+  /* Now load the global data into the buffer. */
+  dptr = &mainRegs->globals.chip_id;
+  ptr += cpu->num_per_thread_regs;
+  memcpy(ptr, dptr, cpu->num_global_regs * 4);
+}
 
 int
 ubicom32v3readMemory(unsigned int destAddr, unsigned int length, int *data)
@@ -1744,7 +3139,7 @@ int
 ubicom32v3StopWatchdog(void)
 {
   int watchdog_cfg;
-  int ret = ubicom32v3readMemory(0x01000110, 1, &watchdog_cfg);
+  int ret = ubicom32v3readMemory((current_cpu->timer_base + 0x10), 1, &watchdog_cfg);
 
   if(watchdog_cfg != STOP_WATCHDOG) {
     /*
@@ -1831,11 +3226,11 @@ ubicom32v3isp_force_run_cpu(unsigned int address)
   count = ubicom32command_packet_append(&packet, 0, ISD_FORCE_MP, 0);
 
   /* set the thread PC to the given address */
-  count = ubicom32command_packet_append(&packet, 0, ISD_SET_MP_REG_ADDR, (0xd0 | ubicom32v3currentThread <<10));
+  count = ubicom32command_packet_append(&packet, 0, ISD_SET_MP_REG_ADDR, (0xd0 | ubicom32DebuggerAssistantThread <<10));
   count = ubicom32command_packet_append(&packet, 0, ISD_WR_MP_REG, address);
 
   /* force the thread to run */
-  count = ubicom32command_packet_append(&packet, 0, ISD_FORCE_MP, 1 << ubicom32v3currentThread);
+  count = ubicom32command_packet_append(&packet, 0, ISD_FORCE_MP, 1 << ubicom32DebuggerAssistantThread);
   count = ubicom32command_packet_append(&packet, 0, ISD_RD_IPORT_STAT, 0);
   count = ubicom32command_packet_append(&packet, 0, ISD_RD_IPORT_STAT, 0);
 
@@ -1957,7 +3352,7 @@ ubicom32v3UltraFastReadMemoryRaw(unsigned int destAddr, unsigned int length, int
   doubleBuffer = 0;
 
   /* Force the thread to debug space */
-  ret = ubicom32v3isp_force_run_cpu(0x01000000);
+  ret = ubicom32v3isp_force_run_cpu(current_cpu->debug_pc);
 
   return 0;
 }
@@ -2060,7 +3455,7 @@ ubicom32v3UltrafastWriteMemory(unsigned int destAddr, unsigned int length, int *
   doubleBuffer = 0;
 
   /* Force the thread to debug space */
-  ubicom32v3isp_force_run_cpu(0x01000000);
+  ubicom32v3isp_force_run_cpu(current_cpu->debug_pc);
   return 0;
 }
 
@@ -2500,6 +3895,21 @@ unclog_mailbox(void)
 
   return 0;
 }
+int
+ubicom32v3createTpacketMP(unsigned int threadNo)
+{
+  // Retrieve d0, a5-a7, rosr, pc, mt_active, dbg_active, mt_enable
+  // We will need these to construct a T packet
+  int ret = current_cpu->fetch_tpacket_regs_fn(current_cpu, threadNo);
+
+  if(ret)
+    {
+      printf("error: Could not retrieve registers for thread %d\n", threadNo);
+      return ret;
+    }
+
+  return ret;
+}
 
 int
 ubicom32v3singleStep(unsigned int threadNo)
@@ -2507,29 +3917,57 @@ ubicom32v3singleStep(unsigned int threadNo)
   int ret, count;
   struct ubicom32command_packet packet;
   struct ubicom32command *command;
-  unsigned int second_thread = (threadNo == 0) ? 1: 0;
   unsigned int previous_pc = current_thread_saved_state.pc;
   unsigned int current_pc = previous_pc;
   unsigned int num_attempts = 0;
   unsigned int mt_dbg_active;
+  ubicom32v5Regs_t *mainRegs = (ubicom32v5Regs_t *)current_cpu->registers;
 
+  if(mainRegs->perThreadRead[threadNo] == 0)
+    {
+      int ret = ubicom32v3createTpacketMP(threadNo);
+      if (ret)
+	return ret;
+    }
+
+  previous_pc = current_pc = mainRegs->tRegs[threadNo].threadPc;
   single_step_thread = threadNo;
 
   memset(current_cpu->registers, 0, current_cpu->reg_area_size);
 
-  /* All the single step manipulations take place via some other thread.
-   * Restore the current thread and setup a second thread do the manipulations.
+  /* 
+   * If the thread you are single stepping is the debug assistant then you have to restore it
+   * and then select a different thread to become the debug assistant to complete the job.
    */
-  ret = ubicom32v3restoreDebuggerThread(1);
-  if(ret)
-    return ret;
-
-  while (current_pc == previous_pc)
+  if (threadNo == ubicom32DebuggerAssistantThread)
     {
-      ret = ubicom32v3setupDebuggerThread(second_thread);
+      /*
+       * We are single stepping the current assistant. Restore it and select a different assistant.
+       */
+      ret = current_cpu->restoreDebuggerThread_fn(1);
+      if(ret)
+	return ret;
+      
+      /*
+       * Request a different assistant thread.
+       */
+      ret = ubicom32v3SelectDebuggerThread(threadNo);
       if(ret)
 	return ret;
 
+      /*
+       * Get the new assistant setup.
+       */
+      ret = current_cpu->setupDebuggerThread_fn(ubicom32DebuggerAssistantThread);
+      if(ret)
+	return ret;
+    }
+
+  /*
+   * At this point the debugger assistant thread is guaranteed to be some other thread.
+   */
+  while (current_pc == previous_pc)
+    {
       ubicom32command_packet_init(&packet);
 
       /* deactivate all threads by executing movei mt_dbg_active_clr, #-1 */
@@ -2546,8 +3984,8 @@ ubicom32v3singleStep(unsigned int threadNo)
       if(ret)
 	return ret;
 
-      /* restore the second_thread registers */
-      ret = ubicom32v3restoreDebuggerThread(1);
+      /* restore the debugger assistant thread registers */
+      ret = current_cpu->restoreDebuggerThread_fn(1);
 
       ubicom32command_packet_init(&packet);
 
@@ -2591,6 +4029,23 @@ ubicom32v3singleStep(unsigned int threadNo)
 	      ret = ubicom32v3haltMPandRreadDirectRegisters (&direct_read_regs);
 	      if(ret)
 		return ret;
+
+	      /*
+	       * Request a different assistant thread.
+	       */
+	      ret = ubicom32v3SelectDebuggerThread(threadNo);
+	      if(ret)
+		return ret;
+	      
+	      /*
+	       * Get the new assistant setup.
+	       */
+	      ret = current_cpu->setupDebuggerThread_fn(ubicom32DebuggerAssistantThread);
+	      if(ret)
+		return ret;
+	      
+	      ubicom32v3currentThread = single_step_thread;
+	      ubicom32v3_current_thread = single_step_thread+1;
 	      break;
 	    }
 	}
@@ -2626,10 +4081,23 @@ ubicom32v3stopProcessor(void)
   if(ret)
     return ret;
 
+  /*
+   * At this point we have to select a thread that is going to become the
+   * debugger assistant thread. the direct_read_regs structure holds
+   * mt_en, mt_i_blocked and mt_d_blocked registers. The order of preference
+   * is to choose the highest thread that is disabled and it should not be d or i blocked. 
+   * If all threads are enabled then we pick the highest thread that is not d or i
+   * blocked. I can't find any such thread then REL_MP and try again.
+   */
+  ret = ubicom32v3SelectDebuggerThread(0xffffffff);
+  if(ret)
+    return ret;
+
   ubicom32v3currentThread = 0;
+  ubicom32v3_current_thread = 1;
 
   /* setup the debugger thread */
-  ret = ubicom32v3setupDebuggerThread(ubicom32v3currentThread);
+  ret = current_cpu->setupDebuggerThread_fn(ubicom32DebuggerAssistantThread);
 
   already_in_ubicom32v3StopProcessor = 0;
 
@@ -2646,10 +4114,10 @@ ubicom32v3stopProcessor(void)
 }
 
 /*
- * ubicom32v3restartProcessor. This will first restore the state of ubicom32v3currentThread. It will then issue REL_MP to restart all the threads.
+ * ubicom32v3restartProcessor. This will first restore the state of ubicom32DebuggerAssistantThread. It will then issue REL_MP to restart all the threads.
  */
 int
-ubicom32v3restartProcessor(unsigned int stratch3value)
+ubicom32v3restartProcessor(unsigned int scratch3value)
 {
   int ret, count;
   struct ubicom32command_packet packet;
@@ -2667,7 +4135,7 @@ ubicom32v3restartProcessor(unsigned int stratch3value)
   memset(current_cpu->registers, 0, current_cpu->reg_area_size);
 
   /* restore the currentThread registers */
-  ret = ubicom32v3restoreDebuggerThread(stratch3value);
+  ret = current_cpu->restoreDebuggerThread_fn(scratch3value);
 
   /* Restart the 2 wire interface. */
   ret = turnOn2wire();
@@ -2692,22 +4160,6 @@ ubicom32v3restartProcessor(unsigned int stratch3value)
   return ret;
 }
 
-
-int
-ubicom32v3createTpacketMP(unsigned int threadNo)
-{
-  // Retrieve d0, a5-a7, rosr, pc, mt_active, dbg_active, mt_enable
-  // We will need these to construct a T packet
-  int ret = current_cpu->fetch_tpacket_regs_fn(current_cpu, threadNo);
-
-  if(ret)
-    {
-      printf("error: Could not retrieve registers for thread %d\n", threadNo);
-      return ret;
-    }
-
-  return ret;
-}
 
 int
 ubicom32v3waitForBP(bpReason_t *reason)
@@ -2829,16 +4281,31 @@ ubicom32v3waitForBP(bpReason_t *reason)
   if(ret)
     return ret;
 
+  if (ubicom32DebuggerAssistantThread == -1)
+    {
+      /*
+       * At this point we have to select a thread that is going to become the
+       * debugger assistant thread. the direct_read_regs structure holds
+       * mt_en, mt_i_blocked and mt_d_blocked registers. The order of preference
+       * is to choose the highest thread that is disabled and it should not be d or i blocked. 
+       * If all threads are enabled then we pick the highest thread that is not d or i
+       * blocked. I can't find any such thread then REL_MP and try again.
+       */
+      ret = ubicom32v3SelectDebuggerThread(0xffffffff);
+      if(ret)
+	return ret;
+
+      ret = current_cpu->setupDebuggerThread_fn(ubicom32DebuggerAssistantThread);
+      if(ret)
+	return ret;
+    }
+
   /* analyze the cause */
   if(single_step_thread != -1 && mt_dbg_active == 0 && mt_break == 0 && mt_trap == 0)
     {
       /* Single step thread has finished execution. */
-      ret = ubicom32v3setupDebuggerThread(single_step_thread);
-      if(ret)
-	{
-	  single_step_thread = -1;
-	  return -1;
-	}
+      ubicom32v3currentThread = single_step_thread;
+      ubicom32v3_current_thread = single_step_thread+1;
 
       ubicom32command_packet_init(&packet);
       /* force mt_single_step to zero movei mt_single_step, #0 */
@@ -2869,10 +4336,9 @@ ubicom32v3waitForBP(bpReason_t *reason)
     {
       reason->reason = BREAKPOINT_HIT;
       thread_number = 0;
-      /* special purpose break point */
-      ret = ubicom32v3setupDebuggerThread(thread_number);
-      if(ret)
-	return -1;
+
+      ubicom32v3currentThread = thread_number;
+      ubicom32v3_current_thread = thread_number + 1;
 
       thread_number ++;
       if(thread_number == current_cpu->num_threads)
@@ -2894,11 +4360,13 @@ ubicom32v3waitForBP(bpReason_t *reason)
     {
       reason->reason = HALT;
       thread_number = 0;
-      /* Internal reset has happened */
-      ret = ubicom32v3setupDebuggerThread(thread_number);
 
-      /* We have to retrieve the reset reason  register in the timer block at address 0x01000084. */
-      ret = ubicom32v3readMemory(0x01000084, 1, &reason->status);
+      /* Internal reset has happened */
+      ubicom32v3currentThread = thread_number;
+      ubicom32v3_current_thread = thread_number + 1;
+
+      /* We have to retrieve the reset reason  register in the timer block at address ocp_base + 0x84. */
+      ret = ubicom32v3readMemory((current_cpu->ocp_base + 0x84), 1, &reason->status);
       if(ret)
 	return -1;
 
@@ -2918,46 +4386,6 @@ ubicom32v3waitForBP(bpReason_t *reason)
       return ubicom32v3_current_thread;
     }
 
-#if 0
-  if (mt_trap)
-    {
-      may_be_posix_gdb_event = 0;
-      while (may_be_posix_gdb_event < 100)
-	{
-	  ubicom32command_packet_init(&packet);
-	  printf("Re Read mt trap\n");
-
-	  /* read mt_trap */
-	  count = ubicom32command_packet_append(&packet, 0, ISD_RD_MP_REG, 0x1bc);
-	  command = &packet.commands[count];
-	  count = ubicom32command_packet_append(&packet, 0, ISD_NOP, 0);
-
-	  ret = ubicom32command_packet_send(&packet);
-	  if(ret)
-	    {
-	      /* some thing crapped out. Issue a reset and return control back to gdb */
-	      extern int ubicom32v3isp_reset(void);
-	      ret = ubicom32v3isp_reset();
-	      return 1;
-	    }
-
-	  mt_trap = (command->operand0<<24) | (command->operand1<<16) |
-	    (command->operand2<<8) | command->operand3;
-	  may_be_posix_gdb_event++;
-
-	  if (mt_trap == 0)
-	    {
-	      break;
-	    }
-	  else
-	    {
-	      /* Sleep 10 ms and try again. */
-	      usleep(10000);
-	    }
-	}
-    }
-#endif
-
 #ifdef DEBUG
   printf("Mt trap = 0x%x\n", mt_trap);
 #endif
@@ -2970,13 +4398,28 @@ ubicom32v3waitForBP(bpReason_t *reason)
 	{
 	  if(mt_trap & thread_mask)
 	    {
-	      ret = ubicom32v3setupDebuggerThread(thread_number);
-	      if(ret)
-		return -1;
+
+	      ubicom32v3currentThread = thread_number;
+	      ubicom32v3_current_thread = thread_number + 1;
 
 	      /* We got a hit. Bump up the mask anyway */
 	      /* We have to retrieve the trap_cause register for this thread */
-	      ret = ubicom32v3readRegisters(ubicom32v3currentThread, 35, &reason->status, 1);
+	      if (ubicom32v3currentThread != ubicom32DebuggerAssistantThread)
+		{
+		  /* Set up the csr for register read operation */
+		  ret = ubicom32v3SetcsrRead(ubicom32v3currentThread);
+		  if(ret)
+		    return ret;
+
+		  ret = ubicom32v3readRegisters(ubicom32v3currentThread, current_cpu->trap_cause_index, &reason->status, 1);
+
+		  /* Clear the csr */
+		  ret = ubicom32v3Clearcsr(ubicom32v3currentThread);
+		  if(ret)
+		    return (ret);
+		}
+	      else 
+		ret = ubicom32v3readRegisters(ubicom32v3currentThread, current_cpu->trap_cause_index, &reason->status, 1);
 
 	      /* need to clear out the trap bit for this thread */
 	      //ret = write_ibuf((clear_trap_register|thread_mask));
@@ -3017,9 +4460,8 @@ ubicom32v3waitForBP(bpReason_t *reason)
 	{
 	  if(mt_break & thread_mask)
 	    {
-	      ret = ubicom32v3setupDebuggerThread(thread_number);
-	      if(ret)
-		return -1;
+	      ubicom32v3currentThread = thread_number;
+	      ubicom32v3_current_thread = thread_number + 1;
 
 	      /* need to clear out the bit for this thread from mt_break register*/
 	      //ret = write_ibuf((clear_break_register|thread_mask));
@@ -3132,12 +4574,8 @@ ubicom32v3waitForBPNoTrap(bpReason_t *reason)
   if(single_step_thread != -1 && mt_dbg_active == 0 && mt_break == 0)
     {
       /* Single step thread has finished execution. */
-      ret = ubicom32v3setupDebuggerThread(single_step_thread);
-      if(ret)
-	{
-	  single_step_thread = -1;
-	  return -1;
-	}
+      ubicom32v3currentThread = single_step_thread;
+      ubicom32v3_current_thread = single_step_thread+1;
 
       ubicom32command_packet_init(&packet);
       /* force mt_single_step to zero movei mt_single_step, #0 */
@@ -3168,10 +4606,10 @@ ubicom32v3waitForBPNoTrap(bpReason_t *reason)
     {
       reason->reason = BREAKPOINT_HIT;
       thread_number = 0;
+
       /* special purpose break point */
-      ret = ubicom32v3setupDebuggerThread(thread_number);
-      if(ret)
-	return -1;
+      ubicom32v3currentThread = thread_number;
+      ubicom32v3_current_thread = thread_number + 1;
 
       thread_number ++;
       if(thread_number == current_cpu->num_threads)
@@ -3193,11 +4631,13 @@ ubicom32v3waitForBPNoTrap(bpReason_t *reason)
     {
       reason->reason = HALT;
       thread_number = 0;
-      /* Internal reset has happened */
-      ret = ubicom32v3setupDebuggerThread(thread_number);
 
-      /* We have to retrieve the reset reason  register in the timer block at address 0x01000084. */
-      ret = ubicom32v3readMemory(0x01000084, 1, (int *)&reason->status);
+      /* Internal reset has happened */
+      ubicom32v3currentThread = thread_number;
+      ubicom32v3_current_thread = thread_number + 1;
+
+      /* We have to retrieve the reset reason  register in the timer block at address ocp_base + 0x84. */
+      ret = ubicom32v3readMemory((current_cpu->ocp_base + 0x84), 1, (int *)&reason->status);
       if(ret)
 	return -1;
 
@@ -3225,9 +4665,9 @@ ubicom32v3waitForBPNoTrap(bpReason_t *reason)
 	{
 	  if(mt_break & thread_mask)
 	    {
-	      ret = ubicom32v3setupDebuggerThread(thread_number);
-	      if(ret)
-		return -1;
+
+	      ubicom32v3currentThread = thread_number;
+	      ubicom32v3_current_thread = thread_number + 1;
 
 	      /* need to clear out the bit for this thread from mt_break register*/
 	      //ret = write_ibuf((clear_break_register|thread_mask));
@@ -4322,6 +5762,12 @@ int ubicom32v3isp_initBackendToBootKernel( unsigned int downloader_len, int *dow
       return ret;
     }
 
+  /*
+   * These 2 lines constitute the fix for the dbg_hung problem.
+   */
+  ret = ubicom32v3singleStep(0);
+  //ret = current_cpu->setupDebuggerThread_fn(0);
+
   /* Call ubicom32v3isp_bist to run bist. */
   ret = ubicom32v3isp_bist();
   if (ret)
@@ -4378,7 +5824,7 @@ int ubicom32v3isp_initBackendToBootKernel( unsigned int downloader_len, int *dow
   /* now transfer control to the .downloader section */
   vma += 12*4;
 
-  ret = ubicom32v3writeRegisters(ubicom32v3currentThread, 34, (void *)&vma, 1);
+  ret = current_cpu->write_register_fn(ubicom32v3currentThread, current_cpu->pc_regindex, (void *)&vma, 1);
   ret= ubicom32v3restartProcessor(1);
 
   if(ret)
@@ -4571,4 +6017,88 @@ ubicom32v3pollThreads(unsigned int threadNo, char *args)
     }
 
   return ret;
+}
+
+/*
+ * This routine scans through the range_hi registers and returns the highest number
+ * that is not 0xfffffffc
+ */
+unsigned int
+ubicom32v3getsdramlimit(void) 
+{
+  ubicom32v3Regs_t *mainRegs = (ubicom32v3Regs_t *)current_cpu->registers;
+
+  unsigned int *ptr = &mainRegs->globals.i_range0_hi;
+  
+  int i;
+  unsigned int sdram_limit = current_cpu->ddr_start;
+  for(i=0; i < current_cpu->range_info->num_i_ranges; i++, ptr++) {
+    if ((*ptr >  sdram_limit) && (*ptr != 0xfffffffc))
+      sdram_limit = *ptr;
+  }
+
+  ptr = &mainRegs->globals.d_range0_hi;
+  
+  for(i=0; i < current_cpu->range_info->num_d_ranges; i++, ptr++) {
+    if ((*ptr >  sdram_limit) && (*ptr != 0xfffffffc))
+      sdram_limit = *ptr;
+  }
+  
+  return sdram_limit + 4;
+}
+
+/*
+ * This routine scans through the range_hi registers and returns the highest number
+ * that is not 0xfffffffc
+ */
+unsigned int
+ubicom32v4getsdramlimit(void) 
+{
+  ubicom32v4Regs_t *mainRegs = (ubicom32v4Regs_t *)current_cpu->registers;
+
+  unsigned int *ptr = &mainRegs->globals.i_range0_hi;
+  
+  int i;
+  unsigned int sdram_limit = current_cpu->ddr_start;
+  for(i=0; i < current_cpu->range_info->num_i_ranges; i++, ptr++) {
+    if ((*ptr >  sdram_limit) && (*ptr != 0xfffffffc))
+      sdram_limit = *ptr;
+  }
+
+  ptr = &mainRegs->globals.d_range0_hi;
+  
+  for(i=0; i < current_cpu->range_info->num_d_ranges; i++, ptr++) {
+    if ((*ptr >  sdram_limit) && (*ptr != 0xfffffffc))
+      sdram_limit = *ptr;
+  }
+  
+  return sdram_limit + 4;
+}
+
+/*
+ * This routine scans through the range_hi registers and returns the highest number
+ * that is not 0xfffffffc
+ */
+unsigned int
+ubicom32v5getsdramlimit(void) 
+{
+  ubicom32v5Regs_t *mainRegs = (ubicom32v5Regs_t *)current_cpu->registers;
+
+  unsigned int *ptr = &mainRegs->globals.i_range0_hi;
+  
+  int i;
+  unsigned int sdram_limit = current_cpu->ddr_start;
+  for(i=0; i < current_cpu->range_info->num_i_ranges; i++, ptr++) {
+    if ((*ptr >  sdram_limit) && (*ptr != 0xfffffffc))
+      sdram_limit = *ptr;
+  }
+
+  ptr = &mainRegs->globals.d_range0_hi;
+  
+  for(i=0; i < current_cpu->range_info->num_d_ranges; i++, ptr++) {
+    if ((*ptr >  sdram_limit) && (*ptr != 0xfffffffc))
+      sdram_limit = *ptr;
+  }
+  
+  return sdram_limit + 4;
 }

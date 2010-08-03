@@ -24,6 +24,7 @@ extern "C" {
 #endif
 extern int ubicom32v3currentThread;
 extern int ubicom32v3_current_thread;
+extern int ubicom32DebuggerAssistantThread;
 extern int ubicom32v3singleStep(unsigned int threadNo);
 extern int ubicom32v3stopProcessor(void);
 extern int ubicom32v3restartProcessor(unsigned int scratch3value);
@@ -73,6 +74,8 @@ extern int ubicom32v3_write_flash_bytes (unsigned int address, char *buffer, int
 extern int ubicom32v3_verify_bytes (unsigned int address, char *buffer, unsigned int length);
 extern int ubicom32v3StopWatchdog(void);
 extern int ubicom32v3RestartWatchdog(void);
+extern void ubicom32PatchDebugCode(void);
+
 #ifdef __cplusplus
 }
 #endif

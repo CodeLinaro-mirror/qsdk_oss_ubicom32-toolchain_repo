@@ -79,7 +79,34 @@
     }
 })
 
-;; Return true if operand is the uClinux FD-PIC register.
+;; Returns true if OP is either a symbol reference, a sum of a
+;; symbol reference and a constant or a constant integer.
+
+(define_predicate "ubicom32_moveai_operand"
+  (match_code "symbol_ref, label_ref, const, const_int")
+{
+  switch (GET_CODE (op))
+    {
+    case SYMBOL_REF:
+    case LABEL_REF:
+      return true;
+
+    case CONST_INT:
+      return (INTVAL (op) >= 0
+	      && INTVAL (op) <= 0x7fffffff);
+
+    case CONST:
+      op = XEXP (op, 0);
+      return ((GET_CODE (XEXP (op, 0)) == SYMBOL_REF
+	       || GET_CODE (XEXP (op, 0)) == LABEL_REF)
+	      && CONST_INT_P (XEXP (op, 1)));
+
+    default:
+      return false;
+    }
+})
+
+;; Return true if operand is the FD-PIC register.
 
 (define_predicate "ubicom32_fdpic_register_operand"
   (match_code "reg")
@@ -103,26 +130,23 @@
 })
 
 (define_predicate "ubicom32_fdpic_got_offset_operand"
-  (match_code "const")
+  (match_code "unspec")
 {
-  rtx xu;
-
   if (! TARGET_FDPIC)
     return false;
 
-  if (GET_CODE (op) != CONST)
-    return false;
-
-  xu = XEXP (op, 0);
-
-  if (GET_CODE (xu) != UNSPEC)
-    return false;
-
-  if (XINT (xu, 1) != UNSPEC_FDPIC_GOT
-      && XINT (xu, 1) != UNSPEC_FDPIC_GOT_FUNCDESC)
+  if (XINT (op, 1) != UNSPEC_FDPIC_GOT
+      && XINT (op, 1) != UNSPEC_FDPIC_GOT_FUNCDESC)
     return false;
 
   return true;
+})
+
+(define_predicate "ubicom32_lea_operand"
+  (match_code "const_int, const_double, const, mem, subreg, reg, lo_sum, unspec")
+{
+  return (ubicom32_move_operand (op, mode)
+	  || ubicom32_fdpic_got_offset_operand (op, mode));
 })
 
 (define_predicate "ubicom32_arith_operand"
@@ -215,6 +239,7 @@
   return (regno >= FIRST_PSEUDO_REGISTER 
 	  || REGNO_REG_CLASS (regno) == FDPIC_REG
 	  || REGNO_REG_CLASS (regno) == LINK_REG
+	  || REGNO_REG_CLASS (regno) == SIBCALL_ADDRESS_REGS
 	  || REGNO_REG_CLASS (regno) == ADDRESS_REGS);
 })
 
@@ -270,6 +295,7 @@
   return (regno >= FIRST_PSEUDO_REGISTER 
 	  || REGNO_REG_CLASS (regno) == FDPIC_REG
 	  || REGNO_REG_CLASS (regno) == LINK_REG
+	  || REGNO_REG_CLASS (regno) == SIBCALL_ADDRESS_REGS
 	  || REGNO_REG_CLASS (regno) == ADDRESS_REGS);
 })
 

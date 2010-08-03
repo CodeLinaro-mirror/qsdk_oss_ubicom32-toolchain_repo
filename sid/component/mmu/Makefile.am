@@ -2,11 +2,15 @@
 
 AUTOMAKE_OPTIONS = foreign
 
-pkglib_LTLIBRARIES = libmmu.la
+pkglib_LTLIBRARIES = libmmu.la libjupiterMMU.la
 
 INCLUDES = -I. -I../../include -I$(srcdir)/../../include
-libmmu_la_SOURCES = armRemap.cxx
+
+libmmu_la_SOURCES = armRemap.cxx 
 libmmu_la_LDFLAGS = -module -no-undefined
+
+libjupiterMMU_la_SOURCES = jupiterMMU.cxx
+libjupiterMMU_la_LDFLAGS = -module -no-undefined
 
 pkgdata_DATA = hw-remap_pause-arm_ref.txt
 

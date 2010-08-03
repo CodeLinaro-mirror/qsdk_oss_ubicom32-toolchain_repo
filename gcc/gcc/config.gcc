@@ -2315,30 +2315,26 @@ spu-*-elf*)
 	cxx_target_objs="${cxx_target_objs} spu-c.o"
 	;;
 ubicom32-*-elf)
-	xm_file=ubicom32/xm-ubicom32.h
-	tm_file="${tm_file} ubicom32/elf.h" # still need dbxelf.h elfos.h
-	tmake_file=ubicom32/t-ubicom32
+	tm_file="${tm_file} dbxelf.h elfos.h ubicom32/elf.h"
+	tmake_file="ubicom32/t-ubicom32 ubicom32/t-fprules-softfp soft-fp/t-softfp"
 	;;
 ubicom32-*-uclinux*)
-	xm_file=ubicom32/xm-ubicom32.h
-	tm_file="${tm_file} ubicom32/elf.h ubicom32/uclinux.h"  # still need dbxelf.h elfos.h linux.h
 	tm_defines="${tm_defines} UCLIBC_DEFAULT=1"
+	tm_file="${tm_file} dbxelf.h elfos.h ubicom32/elf.h ubicom32/uclinux.h"
+	tmake_file="ubicom32/t-ubicom32-uclinux ubicom32/t-fprules-softfp soft-fp/t-softfp"
 	extra_options="${extra_options} linux.opt"
-	tmake_file=ubicom32/t-ubicom32-uclinux
 	use_collect2=no
 	;;
 ubicom32-*-linux-uclibc)
-	xm_file=ubicom32/xm-ubicom32.h
-	tm_file="${tm_file} ubicom32/elf.h linux.h ubicom32/linux.h"  # still need dbxelf.h elfos.h
-	tmake_file="t-slibgcc-elf-ver ubicom32/t-ubicom32-linux"
+	tm_file="${tm_file} dbxelf.h elfos.h ubicom32/elf.h linux.h ubicom32/linux.h"
+	tmake_file="t-slibgcc-elf-ver ubicom32/t-ubicom32-linux ubicom32/t-fprules-softfp soft-fp/t-softfp"
 	extra_parts="crtbegin.o crtbeginS.o crtend.o crtendS.o"
 	use_collect2=no
 	;;
 ubicom32-*-linux*)
-	xm_file=ubicom32/xm-ubicom32.h
-	tm_file="${tm_file} ubicom32/elf.h linux.h ubicom32/linux.h"  # still need dbxelf.h elfos.h
-	tmake_file="t-slibgcc-elf-ver ubicom32/t-ubicom32-linux"
 	tm_defines="${tm_defines} UCLIBC_DEFAULT=1"
+	tm_file="${tm_file} dbxelf.h elfos.h ubicom32/elf.h linux.h ubicom32/linux.h"
+	tmake_file="t-slibgcc-elf-ver ubicom32/t-ubicom32-linux ubicom32/t-fprules-softfp soft-fp/t-softfp"
 	extra_parts="crtbegin.o crtbeginS.o crtend.o crtendS.o"
 	use_collect2=no
 	;;
