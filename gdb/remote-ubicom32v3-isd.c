@@ -2895,8 +2895,9 @@ user_coredump_add_reg (char *args, int from_tty)
   CORE_ADDR pt_regs_ptr = 0;
   CORE_ADDR loadmap_ptr = 0;
   CORE_ADDR pt_reg_size = 0;
+  int pr_status_size;
 
-  char pr_status[252];
+  char *pr_status = NULL;
 
   if (args == NULL)
     error (_("Usage: user-coredump-add-reg pid_ptr pt_regs_ptr loadmap_ptr sizeof pt_regs\n"));
@@ -2917,7 +2918,9 @@ user_coredump_add_reg (char *args, int from_tty)
     }
 
   if (argcnt != 4)
-    error (_("Usage: user-coredump-add-reg pid_ptr pt_regs_ptr loadmap_ptr sizeof pt_regs\n"));
+    {
+      error (_("Usage: user-coredump-add-reg pid_ptr pt_regs_ptr loadmap_ptr sizeof pt_regs\n"));
+    }
 
   /*
    * The register info is a 252 byte structure. cursig is at offset 12. We don't care. PID is at offset 24.
@@ -2929,29 +2932,35 @@ user_coredump_add_reg (char *args, int from_tty)
   loadmap_ptr = parse_and_eval_address (argv[2]);
   pt_reg_size = parse_and_eval_address (argv[3]);
 
-  memset(pr_status, 0, 252);
+  pr_status_size = 72 + 12 + pt_reg_size;
+  pr_status = malloc(pr_status_size);
+  memset(pr_status, 0, pr_status_size );
 
   /*
    * Copy pid information.
    */
   if(target_read_memory(pid_ptr, (gdb_byte *)&pr_status[24], 4)) {
+    free(pr_status);
     error("Target read bombed\n");
   }
 
   if(target_read_memory(pt_regs_ptr, (gdb_byte *)&pr_status[72], pt_reg_size)) {
+    free(pr_status);
     error("Target read bombed\n");
   }
 
   if(target_read_memory(loadmap_ptr, (gdb_byte *)&pr_status[72 + pt_reg_size], 8)) {
+    free(pr_status);
     error("Target read bombed\n");
   }
 
   /*
    * Add it to the notes section.
    */
-  usercore_note_data = elfcore_write_note(usercore_obfd, usercore_note_data, &usercore_note_size, "CORE", NT_PRSTATUS, pr_status, 252);
+  usercore_note_data = elfcore_write_note(usercore_obfd, usercore_note_data, &usercore_note_size, "CORE", NT_PRSTATUS, pr_status, pr_status_size);
 
   printf("Added data from pid 0x%08lx pt_regs 0x%08lx lmap 0x%08lx reg size %d\n", pid_ptr, pt_regs_ptr, loadmap_ptr, (int)pt_reg_size);
+  free(pr_status);
 }
 
 /* ubicom32v3_add_module_file.  */

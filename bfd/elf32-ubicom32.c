@@ -4997,8 +4997,9 @@ elf32_ubicom32_grok_prstatus (bfd *abfd, Elf_Internal_Note *note)
 {
   int offset;
   unsigned int raw_size;
+  int flags = elf_elfheader (abfd)->e_flags;
 
-  if (note->descsz < 512) 
+  if (flags & 0xffff0000) 
     {
       /* The Linux/UBICOM32 elf_prstatus struct is 252 bytes long. For jupiter this
 	 will change to 260. The only thing we know is that the register information offset is 72 
@@ -5006,7 +5007,7 @@ elf32_ubicom32_grok_prstatus (bfd *abfd, Elf_Internal_Note *note)
 	 hardcoded offsets and sizes listed below (and contained within
 	 this lexical block) refer to fields in the target's elf_prstatus
 	 struct. 
-	 The gdb backend routines that read the register infomatior will know what
+	 The gdb backend routines that read the register infomation will know what
 	 to do based on the size of the section.
       */
       

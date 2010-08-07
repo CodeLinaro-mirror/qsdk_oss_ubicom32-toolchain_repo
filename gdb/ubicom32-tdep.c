@@ -2754,6 +2754,7 @@ struct ubicom32_reg ubicom32_uclinux_regs[] = {
   { "data_addr", 39, 4, &builtin_type_uint32, 0xFF,  REG_RDONLY  },
   { "fdpic_exec", 40, 4, &builtin_type_uint32, 0xFF,  REG_RDONLY  },
   { "fdpic_interp", 41, 4, &builtin_type_uint32, 0xFF,  REG_RDONLY  },
+  { "previous_pc", 42, 4, &builtin_type_uint32, 0xFF,  REG_RDONLY  },
 
 };
 
@@ -3671,23 +3672,31 @@ ubicom32_linux_supply_gregset (const struct regset *regset,
 {
   int regi;
   int *ptr = (int *) gregs;
+  char *loadmap_ptr = (char *) gregs;
+  int core_eflags = (elf_elfheader(core_bfd)->e_flags) & 0xffff;
+  int *ptr2;
+  int previous_pc = ptr[UBICOM32_PREV_PC_IN_PTREGS];
 
-  for (regi = 0; regi < current_machine->num_regs -2;)
+  loadmap_ptr += (len - 12);
+  ptr2 = (int *)loadmap_ptr;
+
+  /*
+   * For 8k and future cpus register Data for CSR is the UCSR data in pt_regs.
+   * The core_flags contains the ISA encoding. 2 = 7K 4 = 8K.
+   */
+  if (core_eflags > 2) {
+    ptr[UBICOM32_FDPIC_CSR_REGNUM] = ptr[UBICOM32_UCSR_IN_PTREGS];
+  }
+
+  for (regi = 0; regi < current_machine->num_regs - 3;)
     {
       //swizzled_supply_register(regcache, regi, ptr++);
       regcache_raw_supply(regcache, regi++, (const void *)ptr++);
     }
 
-  /*
-   * Deal with exec_loadmap and fdpic_loadmap.
-   */
-
-#if 0
-  swizzled_supply_register(regcache, regi++, &ptr[2]);
-  swizzled_supply_register(regcache, regi++, &ptr[3]);
-#endif
-  regcache_raw_supply(regcache, regi++, (const void *)&ptr[2]);
-  regcache_raw_supply(regcache, regi++, (const void *)&ptr[3]);
+  regcache_raw_supply(regcache, regi++, (const void *)&ptr2[0]);
+  regcache_raw_supply(regcache, regi++, (const void *)&ptr2[1]);
+  regcache_raw_supply(regcache, regi++, (const void *)&previous_pc);
 }
 
 static void
@@ -3738,7 +3747,9 @@ ubicom32_linux_regset_from_core_section (struct gdbarch *gdbarch,
   extern void gdbarch_info_init (struct gdbarch_info *info);
 
   if (strcmp (sect_name, ".reg") == 0) {
-    if (sect_size < 256) {
+    int core_eflags = elf_elfheader(core_bfd)->e_flags;
+
+    if (core_eflags & 0x40000000) {
       /* Looks like a linux core dump. */
       struct gdbarch_tdep *tdep = gdbarch_tdep(current_gdbarch);
       char *arch_string = (char *)tdep->name;
@@ -3757,7 +3768,7 @@ ubicom32_linux_regset_from_core_section (struct gdbarch *gdbarch,
 
       return &ubicom32_linux_gregset;
     } else {
-      /* Look like all kernel dump. Hijack some of the current_target ops. */
+      /* Looks like a kernel dump. Hijack some of the current_target ops. */
       current_target.to_pid_to_str = ubicom32v3_thread_pid_to_str;
       current_target.to_extra_thread_info = ubicom32v3_remote_threads_extra_info;
       return &ubicom32_kernel_gregset;

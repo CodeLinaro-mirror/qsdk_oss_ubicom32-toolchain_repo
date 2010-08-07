@@ -183,11 +183,15 @@ enum {
 
 /* Special registers used by uclinux */
 enum ubicom32uclinux_gdb_regnum {
+  UBICOM32_FDPIC_CSR_REGNUM = 31,
   UBICOM32_TEXT_ADDR_REGNUM = 37,		/* not a real regnum */
   UBICOM32_TEXT_ADDR_END_REGNUM = 38,
   UBICOM32_DATA_ADDR_REGNUM = 39,
   UBICOM32_FDPIC_LOADMAP_EXEC_REGNUM = 40,
   UBICOM32_FDPIC_LOADMAP_INTERP_REGNUM = 41,
+  UBICOM32_FDPIC_PREV_PC_REGNUM = 42,
+  UBICOM32_PREV_PC_IN_PTREGS = 39,
+  UBICOM32_UCSR_IN_PTREGS = 43,
 };
 /* Register flag bits.  */
 
