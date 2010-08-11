@@ -238,6 +238,29 @@ function build_and_install_uClibc()
     make_uClibc install > log_$MULTILIB_DIR/install_log_.txt
 }
 
+function build_and_install_uClibc_v5()
+{
+    MULTILIB_DIR="$1"; shift
+    KERNEL_HEADERS="$BUILD/$KERNEL_HDR/usr/include"
+    UCLIBC_EXTRA_CFLAGS="$@"
+
+    Status "Build uClibc $MULITILIB_DIR , and CFLAGS=$@"
+    set_dir logs/$TARGET/uClibc
+    mkdir -p "$CROSS_RUNTIME"
+    mkdir -p log_$MULTILIB_DIR
+
+    # assume that $TARGET.config is in uClibc\
+    cp $UCLIBC_SRC/$TARGET-v5.config $UCLIBC_SRC/.config || error_and_exit "Couldn't copy $TARGET.config"
+    find $UCLIBC_SRC -name "*.o" -exec rm {} \;
+    make_uClibc clean > log_$MULTILIB_DIR/clean_log.txt || warn "Issue Cleaning uClibc"
+    make_uClibc       > log_$MULTILIB_DIR/build_log.txt || error_and_exit "Building uClibc"
+
+    cp $UCLIBC_SRC/.config log_$MULTILIB_DIR/v5_config
+
+    Status "Install uClibc to $CROSS_RUNTIME"
+    make_uClibc install > log_$MULTILIB_DIR/install_log_.txt
+}
+
 # Install stripped libraries into sysroot direcotory
 install_target_libs ()
 {
@@ -424,7 +447,7 @@ if $CONFIG_BUILD_UCLINUX_TOOLCHAIN; then
     if $CONFIG_BUILD_UCLINUX_UCLIBC; then
 	UCLIBC_CFLAGS="-g -O2 -mtls"
 	build_and_install_uClibc "" -DUBICOM32_ARCH_VERSION=3
-	build_and_install_uClibc march-ubicom32v5 -march=ubicom32v5 -DUBICOM32_ARCH_VERSION=5
+	build_and_install_uClibc_v5 march-ubicom32v5 -march=ubicom32v5 -DUBICOM32_ARCH_VERSION=5
 	build_and_install_uClibc march-ubicom32v4 -march=ubicom32v4 -DUBICOM32_ARCH_VERSION=4
 	build_and_install_uClibc march-ubicom32v3 -march=ubicom32v3 -DUBICOM32_ARCH_VERSION=3
 
@@ -481,7 +504,7 @@ if $CONFIG_BUILD_LINUX_TOOLCHAIN; then
 	cp -v "$UCLIBC_SRC/utils/ldconfig.host" "$INSTALL/bin/$TARGET-ldconfig" \
 	    || error_and_exit "Error Copying $TARGET-ldconfig"
 
-	build_and_install_uClibc march-ubicom32v5 -march=ubicom32v5 -DUBICOM32_ARCH_VERSION=5
+	build_and_install_uClibc_v5 march-ubicom32v5 -march=ubicom32v5 -DUBICOM32_ARCH_VERSION=5
 	build_and_install_uClibc march-ubicom32v4 -march=ubicom32v4 -DUBICOM32_ARCH_VERSION=4
 	build_and_install_uClibc march-ubicom32v3 -march=ubicom32v3 -DUBICOM32_ARCH_VERSION=3
 
