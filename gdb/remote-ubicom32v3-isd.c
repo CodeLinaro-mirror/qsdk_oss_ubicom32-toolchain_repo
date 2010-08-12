@@ -60,6 +60,7 @@
 #include "ubicom32_dongle.h"
 #include "elf-bfd.h"
 #include "ubicom32-tdep.h"
+#include "frame.h"
 
 volatile int ubicom32v3_cntrl_c_abort;
 int ubicom32v3_current_thread= -1;
@@ -2963,6 +2964,324 @@ user_coredump_add_reg (char *args, int from_tty)
   free(pr_status);
 }
 
+static void
+bail_out(char *ptr) {
+  error ("Bad Input %s. Abandon rest of input\n", ptr);
+}
+
+/*
+ * Function to change registers.
+ * The args will look like the following strings.
+ * pc: c026f328, previous_pc: c026f324
+ * D00: 00000001, D01: 973956ff, D02: 00000001, D03: c063e4b0,
+ * D04: 00000026, D05: 02d834dc, D06: d60cc700, D07: 000079b9,
+ * D08: 00000001, D09: 00000200, D10: c063e380, D11: c07fad00,
+ * D12: 0000003c, D13: 00000000, D14: 00000200, D15: 00000000,
+ * A00: 973956ff, A01: cff40c60, A02: 00000000, A03: c0473ea0,
+ * A04: cff40c60, A05: c026f478, A06: c0473ea0, A07: c033fe1c,
+ * acc0: 00001194-00000000, acc1: 00000000-00000000
+ * mac_rc16: 00000000, source3: 00000000
+ * inst_cnt: bec11f6c, csr: 00000000
+ * ucsr: 000000c4
+ */
+static void
+change_regs(char *args, int from_tty)
+{
+  char *comma_ptr;
+  char *colon_ptr;
+  char *field_begin_ptr;
+  struct regcache *current_regcache = get_current_regcache();
+  int elf_flags;
+
+  elf_flags = elf_elfheader (exec_bfd)->e_flags & 0xffff;
+
+  field_begin_ptr = args;
+
+  while(*field_begin_ptr) {
+    char *field = field_begin_ptr;
+    char reg_name_start = *field_begin_ptr++;
+    CORE_ADDR reg_value;
+    CORE_ADDR reg_value2;
+    int ret;
+    int reg_num;
+
+    /*
+     * Each register name begins with an ascii character a-zA-Z. Eliminate
+     * any junk before that.
+     */
+    if (reg_name_start < 'A')
+      continue;
+    else if (reg_name_start > 'Z' && reg_name_start < 'a')
+      continue;
+    else if (reg_name_start > 'z')
+      continue;
+
+    /*
+     * We have an ascii character.
+     */
+    switch(reg_name_start) {
+    case 'p':
+      if (strncmp(field, "pc: ", strlen("pc: "))== 0) {
+
+	field += strlen("pc: ");
+	if (sscanf(field, "%x", &reg_value) != 1) {
+	  bail_out(field - strlen("pc: "));
+	}
+
+	field += 8;
+	field_begin_ptr = field;
+
+	/*
+	 * We got the PC. Load it into the regcache.
+	 */
+	swizzled_supply_register(current_regcache, gdbarch_pc_regnum(current_gdbarch), (const void *)&reg_value);
+      } else if (strncmp(field, "previous_pc: ", strlen("previous_pc: ")) == 0) {
+	field += strlen("previous_pc: ");
+	if (sscanf(field, "%x", &reg_value) != 1) {
+	  bail_out(field + strlen("previous_pc: "));
+	}
+
+	field += 8;
+	field_begin_ptr = field;
+
+	switch(elf_flags){
+	case 1:
+	case 2:
+	  reg_num = 38;
+	  break;
+	case 4:
+	  reg_num = 39;
+	  break;
+	}
+
+	swizzled_supply_register(current_regcache, reg_num, (const void *)&reg_value);
+      } else {
+	bail_out(field);
+      }
+      break;
+    case 'D':
+      ret = sscanf(field, "D%2d: %8x", &reg_num, &reg_value);
+      field += 13;
+      field_begin_ptr = field;
+      swizzled_supply_register(current_regcache, reg_num, (const void *)&reg_value);
+      break;
+    case 'A':
+      ret = sscanf(field, "A%2d: %8x", &reg_num, &reg_value);
+      field += 13;
+      field_begin_ptr = field;
+      swizzled_supply_register(current_regcache, reg_num + 16, (const void *)&reg_value);
+      break;
+    case 'a':
+      if (strncmp(field, "acc0: ", strlen("acc0: ")) == 0) {
+	ret = sscanf(field, "acc0: %8x-%8x", &reg_value, &reg_value2);
+	if (ret != 2)
+	  bail_out(field);
+
+	swizzled_supply_register(current_regcache, 24, (const void *)&reg_value);
+	swizzled_supply_register(current_regcache, 25, (const void *)&reg_value);
+
+	field += 23;
+	field_begin_ptr = field;
+      } else if (strncmp(field, "acc1: ", strlen("acc0: ")) == 0) {
+	ret = sscanf(field, "acc1: %8x-%8x", &reg_value, &reg_value2);
+	if (ret != 2)
+	  bail_out(field);
+
+	switch(elf_flags){
+	case 1:
+	case 2:
+	  reg_num = 36;
+	  break;
+	case 4:
+	  reg_num = 37;
+	  break;
+	}
+
+	swizzled_supply_register(current_regcache, reg_num, (const void *)&reg_value);
+	swizzled_supply_register(current_regcache, reg_num + 1, (const void *)&reg_value);
+	field += 23;
+	field_begin_ptr = field;
+	return;
+      } else {
+	bail_out(field);
+      }
+      break;
+    case 'm':
+      if (strncmp(field, "mac_rc16: ", strlen("mac_rc16: "))) {
+	bail_out(field);
+      }
+
+      field += strlen("mac_rc16: ");
+      if (sscanf(field, "%x", &reg_value) != 1) {
+	bail_out(field + strlen("mac_rc16: "));
+      }
+
+      field += 8;
+      field_begin_ptr = field;
+      swizzled_supply_register(current_regcache, 26, (const void *)&reg_value);
+      break;
+    case 'c':
+      if (strncmp(field, "csr: ", strlen("csr: "))) {
+	bail_out(field);
+      }
+
+      field += strlen("csr: ");
+      if (sscanf(field, "%x", &reg_value) != 1) {
+	bail_out(field + strlen("csr: "));
+      }
+
+      field += 8;
+      field_begin_ptr = field;
+      swizzled_supply_register(current_regcache, 29, (const void *)&reg_value);
+      break;
+    case 'i':
+      if (strncmp(field, "inst_cnt: ", strlen("inst_cnt: "))) {
+	bail_out(field);
+      }
+
+      field += strlen("inst_cnt: ");
+      if (sscanf(field, "%x", &reg_value) != 1) {
+	bail_out(field + strlen("inst_cnt: "));
+      }
+
+      field += 8;
+      field_begin_ptr = field;
+      break;
+    case 'u':
+      if (strncmp(field, "ucsr: ", strlen("ucsr: "))) {
+	bail_out(field);
+      }
+
+      field += strlen("ucsr: ");
+      if (sscanf(field, "%x", &reg_value) != 1) {
+	bail_out(field + strlen("ucsr: "));
+      }
+
+      field += 8;
+      field_begin_ptr = field;
+      swizzled_supply_register(current_regcache, 40, (const void *)&reg_value);
+      break;
+    case 's':
+      if (strncmp(field, "source3: ", strlen("source3: "))) {
+	bail_out(field);
+      }
+
+      field += strlen("source3: ");
+      if (sscanf(field, "%x", &reg_value) != 1) {
+	bail_out(field + strlen("source3: "));
+      }
+
+      field += 8;
+      field_begin_ptr = field;
+      swizzled_supply_register(current_regcache, 27, (const void *)&reg_value);
+      break;
+    default:
+      bail_out(field);
+      break;
+    }
+  }
+}
+
+/*
+ * Function to change PC in current_regcache
+ *    Arguments: new_pc
+ */
+static void
+change_pc (char *args, int from_tty)
+{
+  char *arg;
+  char **argv;
+  int argcnt, i;
+  CORE_ADDR pc_value = 0;
+
+  if (args == NULL)
+    error (_("Usage: Usage: ubcom-set-pc: pc_value\n"));
+
+  dont_repeat ();
+
+  argv = buildargv (args);
+  make_cleanup_freeargv (argv);
+
+  if (argv == NULL)
+    nomem (0);
+
+  /*
+   * Find how many arguments were passed to us.
+   */
+  for (arg = argv[0], argcnt = 0; arg != NULL; arg = argv[++argcnt])
+    {
+    }
+
+  if (argcnt != 1)
+    {
+      error (_("Usage: Usage: ubcom-set-pc: pc_value\n"));
+    }
+
+  /*
+   * Extract the pc_value provided by the user.
+   */
+  pc_value = parse_and_eval_address (argv[0]);
+
+  swizzled_supply_register(get_current_regcache(), gdbarch_pc_regnum(current_gdbarch), (const void *)&pc_value);
+}
+
+/*
+ * Function to change SP in current_regcache
+ *    Arguments: new_sp
+ */
+static void
+change_sp (char *args, int from_tty)
+{
+  char *arg;
+  char **argv;
+  int argcnt, i;
+  CORE_ADDR sp_value = 0;
+
+  if (args == NULL)
+    error (_("Usage: Usage: ubcom-set-sp: sp_value\n"));
+
+  dont_repeat ();
+
+  argv = buildargv (args);
+  make_cleanup_freeargv (argv);
+
+  if (argv == NULL)
+    nomem (0);
+
+  /*
+   * Find how many arguments were passed to us.
+   */
+  for (arg = argv[0], argcnt = 0; arg != NULL; arg = argv[++argcnt])
+    {
+    }
+
+  if (argcnt != 1)
+    {
+      error (_("Usage: Usage: ubcom-set-sp: sp_value\n"));
+    }
+
+  /*
+   * Extract the sp_value provided by the user.
+   */
+  sp_value = parse_and_eval_address (argv[0]);
+
+  swizzled_supply_register(get_current_regcache(), gdbarch_sp_regnum(current_gdbarch), (const void *)&sp_value);
+
+  reinit_frame_cache();
+  get_selected_frame(NULL);
+}
+
+/*
+ * Function to change SP in current_regcache
+ *    Arguments: new_sp
+ */
+static void
+reset_frames (char *args, int from_tty)
+{
+  reinit_frame_cache();
+  get_selected_frame(NULL);
+}
+
 /* ubicom32v3_add_module_file.  */
 static void
 ubicom32v3_add_module_file (char *args, int from_tty)
@@ -3942,6 +4261,15 @@ coredump corefilename\n\
 coredump corefilename n\n\
 \tThis will dump core to a file called \"corefilename\"\n\twith nMB of sdram dump.\n\
 \tn is a number between 1 - 16 inclusive.\n");
+  add_com ("ubicom-set-pc", class_obscure, change_pc,
+	   "Modifies PC in regcache to the passed value. Usage: ubcom-set-pc: pc_value");
+  add_com ("ubicom-set-sp", class_obscure, change_sp,
+	   "Modifies SP in regcache to the passed value. Usage: ubcom-set-sp: sp_value");
+  add_com ("ubicom-set-regs", class_obscure, change_regs,
+	   "Modifies registers. The data can be cut and pasted from a trap marker. Usage: ubcom-set-regs: pc: c026f328, previous_pc: c026f324");
+  add_com ("ubicom-reset-frames", class_obscure, reset_frames,
+	   "Reinitialize frame caches. Call after ubicom-set-regs operations. Usage: ubcom-reset-frames:");
+
 #if 0
   add_com ("mstat", class_obscure, ubicom32v3_mail_status, "Printout mail box status.");
   add_com ("rdmail", class_obscure, ubicom32v3_read_mailbox, "Read data from mail box.");
