@@ -47,7 +47,7 @@
 
 ; Types of instructions (for scheduling purposes).
 
-(define_attr "type" "mul,lea,call,nop,other"
+(define_attr "type" "mul,lea,call,nop,other,fpu,fpu_divsqrt"
   (const_string "other"))
 
 ; Define instruction scheduling characteristics.  We can only issue
@@ -101,6 +101,14 @@
   3
   (and (eq_attr "arch" "ubicom32_v5")
        (eq_attr "type" "mul"))
+  "i_pipeline")
+
+; We need 4 cycles between a FPU instruction and any use of the dest
+; register.
+;
+(define_insn_reservation "ubicom32_fpu"
+  4
+  (eq_attr "type" "fpu")
   "i_pipeline")
 
 ; for ISA versions 4 and earlier, if we have an address generation
@@ -4931,4 +4939,288 @@
   "{
      operands[4] = GEN_INT (INTVAL (operands[1]) + 3);
    }")
+
+;
+;  FPU instructions
+;
+
+(define_insn "addsf3"
+  [(set (match_operand:SF 0 "ubicom32_acc_register_operand" "=h")
+        (plus:SF (match_operand:SF 1 "ubicom32_arith_operand" "rm")
+                 (match_operand:SF 2 "register_operand" "dh")))]
+  "TARGET_HARD_FLOAT"
+  "fadds\t%h0, %1, %2"
+  [(set_attr "type" "fpu")]
+)
+
+(define_insn "subsf3"
+  [(set (match_operand:SF 0 "ubicom32_acc_register_operand" "=h")
+        (minus:SF (match_operand:SF 1 "ubicom32_arith_operand" "rm")
+                  (match_operand:SF 2 "register_operand" "dh")))]
+  "TARGET_HARD_FLOAT"
+  "fsubs\t%h0, %1, %2"
+  [(set_attr "type" "fpu")]
+)
+
+(define_insn "mulsf3"
+  [(set (match_operand:SF 0 "ubicom32_acc_register_operand" "=h")
+        (mult:SF (match_operand:SF 1 "ubicom32_arith_operand" "rm")
+                 (match_operand:SF 2 "register_operand" "dh")))]
+  "TARGET_HARD_FLOAT"
+  "fmuls\t%h0, %1, %2"
+  [(set_attr "type" "fpu")]
+)
+
+(define_insn "divsf3"
+  [(set (match_operand:SF 0 "ubicom32_acc_register_operand" "=h")
+        (div:SF (match_operand:SF 1 "ubicom32_arith_operand" "rm")
+                (match_operand:SF 2 "register_operand" "dh")))]
+  "TARGET_HARD_FLOAT"
+  "fdivs\t%h0, %1, %2"
+  [(set_attr "type" "fpu_divsqrt")]
+)
+
+(define_insn "negsf2"
+  [(set (match_operand:SF 0 "ubicom32_acc_register_operand" "=h")
+	(neg:SF (match_operand:SF 1 "ubicom32_arith_operand" "rm")))]
+  "TARGET_HARD_FLOAT"
+  "fnegs\t%0, %1"
+  [(set_attr "type" "fpu")]
+)
+
+(define_insn "abssf2"
+  [(set (match_operand:SF 0 "ubicom32_acc_register_operand" "=h")
+	(abs:SF (match_operand:SF 1 "ubicom32_arith_operand" "rm")))]
+  "TARGET_HARD_FLOAT"
+  "fabss\t%0, %1"
+  [(set_attr "type" "fpu")]
+)
+
+(define_insn "sqrtsf2"
+  [(set (match_operand:SF 0 "ubicom32_acc_register_operand" "=h")
+        (sqrt:SF (match_operand:SF 1 "ubicom32_arith_operand" "rm")))]
+  "TARGET_HARD_FLOAT"
+  "fsqrts\t%h0,%1"
+  [(set_attr "type" "fpu_divsqrt")]
+)
+
+(define_expand "cmpsf"
+  [(set (reg CC_REGNO)
+        (compare (match_operand:SF 0 "ubicom32_arith_operand" "rm")
+                 (match_operand:SF 1 "register_operand" "dh")))]
+  "TARGET_HARD_FLOAT"
+  "{
+     ubicom32_compare_op0 = operands[0];
+     ubicom32_compare_op1 = operands[1];
+     DONE;
+   }"
+)
+
+(define_insn "*cmpsf"
+  [(set (reg CC_REGNO)
+        (compare (match_operand:SF 0 "ubicom32_arith_operand" "rm")
+                 (match_operand:SF 1 "register_operand" "dh")))]
+  "TARGET_HARD_FLOAT"
+  "fcmps\t%0, %1"
+)
+
+(define_insn "adddf3"
+  [(set (match_operand:DF 0 "ubicom32_acc_hi_register_operand" "=h")
+        (plus:DF (match_operand:DF 1 "ubicom32_dbl_acc_register_operand" "dh")
+                 (match_operand:DF 2 "ubicom32_dbl_acc_register_operand" "dh")))]
+  "TARGET_HARD_FLOAT"
+  "faddd\t%A0,%A1,%A2"
+  [(set_attr "type" "fpu")]
+)
+
+(define_insn "subdf3"
+  [(set (match_operand:DF 0 "ubicom32_acc_hi_register_operand" "=h")
+        (minus:DF (match_operand:DF 1 "ubicom32_dbl_acc_register_operand" "dh")
+                  (match_operand:DF 2 "ubicom32_dbl_acc_register_operand" "dh")))]
+  "TARGET_HARD_FLOAT"
+  "fsubd\t%A0,%A1,%A2"
+  [(set_attr "type" "fpu")]
+)
+
+(define_insn "muldf3"
+  [(set (match_operand:DF 0 "ubicom32_acc_hi_register_operand" "=h")
+        (mult:DF (match_operand:DF 1 "ubicom32_dbl_acc_register_operand" "dh")
+                 (match_operand:DF 2 "ubicom32_dbl_acc_register_operand" "dh")))]
+  "TARGET_HARD_FLOAT"
+  "fmuld\t%A0,%A1,%A2"
+  [(set_attr "type" "fpu")]
+)
+
+(define_insn "divdf3"
+  [(set (match_operand:DF 0 "ubicom32_acc_hi_register_operand" "=h")
+        (div:DF (match_operand:DF 1 "ubicom32_dbl_acc_register_operand" "dh")
+                (match_operand:DF 2 "ubicom32_dbl_acc_register_operand" "dh")))]
+  "TARGET_HARD_FLOAT"
+  "fdivd\t%A0,%A1,%A2"
+  [(set_attr "type" "fpu_divsqrt")]
+)
+
+(define_insn "negdf2"
+  [(set (match_operand:DF 0 "ubicom32_acc_register_operand" "=h")
+        (neg:DF (match_operand:DF 1 "ubicom32_dbl_acc_register_operand" "dh")))]
+  "TARGET_HARD_FLOAT"
+  "fnegd\\t%A0, %A1"
+  [(set_attr "type" "fpu")]
+)
+
+(define_insn "absdf2"
+  [(set (match_operand:DF 0 "ubicom32_acc_register_operand" "=h")
+        (abs:DF (match_operand:DF 1 "ubicom32_dbl_acc_register_operand" "dh")))]
+  "TARGET_HARD_FLOAT"
+  "fabsd\\t%A0, %A1"
+  [(set_attr "type" "fpu")]
+)
+
+(define_insn "sqrtdf2"
+  [(set (match_operand:DF 0 "ubicom32_acc_hi_register_operand" "=h")
+        (sqrt:DF (match_operand:DF 1 "ubicom32_dbl_acc_register_operand" "dh")))]
+  "TARGET_HARD_FLOAT"
+  "fsqrtd\t%A0,%A1"
+  [(set_attr "type" "fpu_divsqrt")]
+)
+
+(define_expand "cmpdf"
+  [(set (reg CC_REGNO)
+        (compare (match_operand:DF 0 "ubicom32_dbl_acc_register_operand" "dh")
+                 (match_operand:DF 1 "ubicom32_dbl_acc_register_operand" "dh")))]
+  "TARGET_HARD_FLOAT"
+  "{
+     ubicom32_compare_op0 = operands[0];
+     ubicom32_compare_op1 = operands[1];
+     DONE;
+   }")
+
+(define_insn "*cmpdf"
+  [(set (reg CC_REGNO)
+        (compare (match_operand:DF 0 "ubicom32_dbl_acc_register_operand" "dh")
+                 (match_operand:DF 1 "ubicom32_dbl_acc_register_operand" "dh")))]
+  "TARGET_HARD_FLOAT"
+  "fcmpd\t%A0, %A1"
+)
+
+;;
+;;  Float <==> Integer conversions
+;;
+
+(define_insn "floatsisf2"
+  [(set (match_operand:SF 0 "ubicom32_acc_register_operand" "=h")
+	(float:SF (match_operand:SI 1 "ubicom32_arith_operand" "rm")))]
+  "TARGET_HARD_FLOAT"
+  "fi2s\t%h0, %1"
+  [(set_attr "type" "fpu")]
+)
+
+(define_insn "floatsidf2"
+  [(set (match_operand:DF 0 "ubicom32_acc_register_operand" "=h")
+	(float:DF (match_operand:SI 1 "ubicom32_arith_operand" "rm")))]
+  "TARGET_HARD_FLOAT"
+  "fi2d\t%A0, %1"
+  [(set_attr "type" "fpu")]
+)
+
+(define_insn "floatdisf2"
+  [(set (match_operand:SF 0 "ubicom32_acc_register_operand" "=h")
+        (float:SF (match_operand:DI 1 "ubicom32_dbl_acc_register_operand" "dh")))]
+  "TARGET_HARD_FLOAT"
+  "fl2s\t%h0, %A1"
+  [(set_attr "type" "fpu")]
+)
+
+(define_insn "floatdidf2"
+  [(set (match_operand:DF 0 "ubicom32_acc_register_operand" "=h")
+        (float:DF (match_operand:DI 1 "ubicom32_dbl_acc_register_operand" "dh")))]
+  "TARGET_HARD_FLOAT"
+  "fl2d\t%A0, %A1"
+  [(set_attr "type" "fpu")]
+)
+
+;; TARGET_SHUTTLE_IP8K templates for s/w workaround for Shuttle.
+(define_insn "*fix_truncsfsi2_shuttle"
+  [(set (match_operand:SI 0 "ubicom32_acc_register_operand" "=h")
+        (fix:SI (match_operand:SF 1 "ubicom32_arith_operand" "rm")))]
+  "TARGET_HARD_FLOAT & TARGET_SHUTTLE_IP8K"
+  "fs2i\t%0, %1\n\tjmpt.t\t.+4"
+  [(set_attr "type" "fpu")
+   (set_attr "length" "8")]
+)
+
+(define_insn "*fix_truncdfsi2_shuttle"
+  [(set (match_operand:SI 0 "ubicom32_acc_register_operand" "=h")
+        (fix:SI (match_operand:DF 1 "ubicom32_dbl_acc_register_operand" "dh")))]
+  "TARGET_HARD_FLOAT & TARGET_SHUTTLE_IP8K"
+  "fd2i\t%h0, %A1\n\tjmpt.t\t.+4"
+  [(set_attr "type" "fpu")
+   (set_attr "length" "8")]
+)
+
+(define_insn "*fix_truncsfdi2_shuttle"
+  [(set (match_operand:DI 0 "ubicom32_acc_register_operand" "=h")
+        (fix:DI (match_operand:SF 1 "ubicom32_arith_operand" "rm")))]
+  "TARGET_HARD_FLOAT & TARGET_SHUTTLE_IP8K"
+  "fs2l\t%A0, %1\n\tjmpt.t\t.+4"
+  [(set_attr "type" "fpu")
+   (set_attr "length" "8")]
+)
+
+(define_insn "*fix_truncdfdi2_shuttle"
+  [(set (match_operand:DI 0 "ubicom32_acc_register_operand" "=h")
+        (fix:DI (match_operand:DF 1 "ubicom32_dbl_acc_register_operand" "dh")))]
+  "TARGET_HARD_FLOAT & TARGET_SHUTTLE_IP8K"
+  "fd2l\t%A0, %A1\n\tjmpt.t\t.+4"
+  [(set_attr "type" "fpu")
+   (set_attr "length" "8")]
+)
+
+(define_insn "fix_truncsfsi2"
+  [(set (match_operand:SI 0 "ubicom32_acc_register_operand" "=h")
+        (fix:SI (match_operand:SF 1 "ubicom32_arith_operand" "rm")))]
+  "TARGET_HARD_FLOAT"
+  "fs2i\t%0, %1"
+  [(set_attr "type" "fpu")]
+)
+
+(define_insn "fix_truncdfsi2"
+  [(set (match_operand:SI 0 "ubicom32_acc_register_operand" "=h")
+        (fix:SI (match_operand:DF 1 "ubicom32_dbl_acc_register_operand" "dh")))]
+  "TARGET_HARD_FLOAT"
+  "fd2i\t%h0, %A1"
+  [(set_attr "type" "fpu")]
+)
+
+(define_insn "fix_truncsfdi2"
+  [(set (match_operand:DI 0 "ubicom32_acc_register_operand" "=h")
+        (fix:DI (match_operand:SF 1 "ubicom32_arith_operand" "rm")))]
+  "TARGET_HARD_FLOAT"
+  "fs2l\t%A0, %1"
+  [(set_attr "type" "fpu")]
+)
+
+(define_insn "fix_truncdfdi2"
+  [(set (match_operand:DI 0 "ubicom32_acc_register_operand" "=h")
+        (fix:DI (match_operand:DF 1 "ubicom32_dbl_acc_register_operand" "dh")))]
+  "TARGET_HARD_FLOAT"
+  "fd2l\t%A0, %A1"
+  [(set_attr "type" "fpu")]
+)
+
+(define_insn "extendsfdf2"
+  [(set (match_operand:DF 0 "ubicom32_acc_register_operand" "=h")
+        (float_extend:DF (match_operand:SF 1 "ubicom32_arith_operand" "dm")))]
+  "TARGET_HARD_FLOAT"
+  "fs2d\t%A0, %1"
+  [(set_attr "type" "fpu")]
+)
+
+(define_insn "truncdfsf2"
+  [(set (match_operand:SF 0 "ubicom32_acc_register_operand" "=h")
+        (float_truncate:SF (match_operand:DF 1 "ubicom32_dbl_acc_register_operand" "dh")))]
+  "TARGET_HARD_FLOAT"
+  "fd2s\t%h0, %A1"
+  [(set_attr "type" "fpu")]
+)
 

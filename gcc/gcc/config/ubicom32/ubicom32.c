@@ -82,6 +82,7 @@ static int ubicom32_get_valid_offset_mask (enum machine_mode);
 static bool ubicom32_cannot_force_const_mem (rtx);
 static int ubicom32_multiply_dep_p (rtx, rtx);
 static unsigned char ubicom32_function_ok_for_sibcall (tree decl, tree exp);
+static bool ubicom32_handle_option (size_t, const char *, int);
 
 /* Nonzero if this chip supports the Ubicom32 v3 ISA.  */
 int ubicom32_v3 = 1;
@@ -170,6 +171,12 @@ const struct attribute_spec ubicom32_attribute_table[] =
 #undef TARGET_MAX_ANCHOR_OFFSET
 #define TARGET_MAX_ANCHOR_OFFSET 0x1ff
 
+#undef TARGET_DEFAULT_TARGET_FLAGS 
+#define TARGET_DEFAULT_TARGET_FLAGS TARGET_DEFAULT
+
+#undef TARGET_HANDLE_OPTION
+#define TARGET_HANDLE_OPTION ubicom32_handle_option
+
 struct gcc_target targetm = TARGET_INITIALIZER;
 
 static int prologue_epilogue_type;
@@ -189,49 +196,65 @@ enum machine_mode output_memory_reference_mode;
 
 enum reg_class const ubicom32_regclass_map[FIRST_PSEUDO_REGISTER] =
 {
-  DATA_REGS,
-  DATA_REGS,
-  DATA_REGS,
-  DATA_REGS,
-  DATA_REGS,
-  DATA_REGS,
-  DATA_REGS,
-  DATA_REGS,
-  DATA_REGS,
-  DATA_REGS,
-  DATA_REGS,
-  DATA_REGS,
-  DATA_REGS,
-  DATA_REGS,
-  DATA_REGS,
-  DATA_REGS,
-  FDPIC_REG,
-  ADDRESS_REGS,
-  ADDRESS_REGS,
-  SIBCALL_ADDRESS_REGS,
-  SIBCALL_ADDRESS_REGS,
-  LINK_REG,
-  ADDRESS_REGS,
-  ADDRESS_REGS,
-  ACC_REGS,
-  ACC_LO_REGS,
-  ACC_REGS,
-  ACC_LO_REGS,
-  SOURCE3_REG,
-  ADDRESS_REGS,
+  DATA_REGS,		/*  0 - d0  */
+  DATA_REGS,		/*  1 - d1  */
+  DATA_REGS,		/*  2 - d2  */
+  DATA_REGS,		/*  3 - d3  */
+  DATA_REGS,		/*  4 - d4  */
+  DATA_REGS,		/*  5 - d5  */
+  DATA_REGS,		/*  6 - d6  */
+  DATA_REGS,		/*  7 - d7  */
+  DATA_REGS,		/*  8 - d8  */
+  DATA_REGS,		/*  9 - d9  */
+  DATA_REGS,		/* 10 - d10 */
+  DATA_REGS,		/* 11 - d11 */
+  DATA_REGS,		/* 12 - d12 */
+  DATA_REGS,		/* 13 - d13 */
+  DATA_REGS,		/* 14 - d14 */
+  DATA_REGS,		/* 15 - d15 */
+  FDPIC_REG,		/* 16 - a0  */
+  ADDRESS_REGS,		/* 17 - a1  */
+  ADDRESS_REGS,		/* 18 - a2  */
+  SIBCALL_ADDRESS_REGS,	/* 19 - a3  */
+  SIBCALL_ADDRESS_REGS,	/* 20 - a4  */
+  LINK_REG,		/* 21 - a5  */
+  ADDRESS_REGS,		/* 22 - a6  */
+  ADDRESS_REGS,		/* 23 - a7  */
+  ACC_REGS,		/* 24 - acc0_hi */
+  ACC_LO_REGS,		/* 25 - acc0_lo */
+  ACC_REGS,		/* 26 - acc1_hi */
+  ACC_LO_REGS,		/* 27 - acc1_lo */
+  SOURCE3_REG,		/* 28 */
+  ADDRESS_REGS,		/* 29 */
   NO_REGS,			/* CC_REG must be NO_REGS */
-  SPECIAL_REGS,
-  SPECIAL_REGS,
-  SPECIAL_REGS,
-  SPECIAL_REGS,
-  SPECIAL_REGS,
-  SPECIAL_REGS,
-  SPECIAL_REGS,
-  SPECIAL_REGS
+  SPECIAL_REGS,		/* 31 */
+  SPECIAL_REGS,		/* 32 */
+  SPECIAL_REGS,		/* 33 */
+  SPECIAL_REGS,		/* 34 */
+  SPECIAL_REGS,		/* 35 */
+  SPECIAL_REGS,		/* 36 */
+  SPECIAL_REGS,		/* 37 */
+  SPECIAL_REGS		/* 38 */
 };
 
 rtx ubicom32_compare_op0;
 rtx ubicom32_compare_op1;
+
+static int force_soft_float;
+
+/* Handle options. */
+static bool
+ubicom32_handle_option (size_t code, const char *arg ATTRIBUTE_UNUSED, 
+			int value ATTRIBUTE_UNUSED)
+{
+  switch (code)
+    {
+    case OPT_msoft_float:
+      force_soft_float = 1;
+      break;
+    }
+  return true;
+}
 
 /* Handle command line option overrides.  */
 
@@ -276,6 +299,15 @@ ubicom32_override_options (void)
       ubicom32_v4 = 1;
       ubicom32_v5 = 1;
       ubicom32_arch = UBICOM32_V5;
+      if (!force_soft_float) 
+        target_flags &= ~MASK_SOFT_FLOAT;
+    }
+
+  /*  Only ubicom32ver5 can have HARD_FLOAT.  */
+  if (TARGET_HARD_FLOAT && !ubicom32_v5) 
+    {
+      warning (0, "-mhard_float invalid for -march=%s", ubicom32_arch_name);
+      target_flags |= MASK_SOFT_FLOAT;
     }
 
   if (strcmp (ubicom32_sched_rate_name, "1") == 0)
@@ -356,6 +388,20 @@ ubicom32_print_operand (FILE *file, rtx x, int code)
 {
   switch (code)
     {
+    case 'h':
+      switch (REGNO (x))
+	{
+	  case ACC0_HI_REGNUM:
+	    fprintf (file, "acc0_hi");  break;
+	  case ACC0_LO_REGNUM:
+	    fprintf (file, "acc0_lo");  break;
+	  case ACC1_HI_REGNUM:
+	    fprintf (file, "acc1_hi");  break;
+	  case ACC1_LO_REGNUM:
+	    fprintf (file, "acc1_lo");  break;
+	}
+      break;
+
     case 'A':
       /* Identify the correct accumulator to use.  */
       if (REGNO (x) == ACC0_HI_REGNUM || REGNO (x) == ACC0_LO_REGNUM)
@@ -363,7 +409,7 @@ ubicom32_print_operand (FILE *file, rtx x, int code)
       else if (REGNO (x) == ACC1_HI_REGNUM || REGNO (x) == ACC1_LO_REGNUM)
 	fprintf (file, "acc1");
       else
-	abort ();
+	fprintf (file, "%s", reg_names[REGNO (x)]);
       break;
 
     case 'b':
@@ -966,6 +1012,10 @@ ubicom32_gen_compare (enum rtx_code code, rtx x, rtx y)
       /* Must be a sub.4/subc - if necessary copy an operand into a reg.  */
       if (! ubicom32_data_register_operand (y, DImode))
 	y = copy_to_mode_reg (DImode, y);
+      break;
+
+    case SFmode:
+    case DFmode:
       break;
 
     default:
@@ -1632,6 +1682,10 @@ ubicom32_expand_sleu (rtx cmp_op0, rtx cmp_op1, rtx *operands)
 bool
 ubicom32_expand_scode (enum rtx_code code, rtx cmp_op0, rtx cmp_op1, rtx *operands)
 {
+  if (GET_MODE_CLASS (GET_MODE (cmp_op0)) == MODE_FLOAT 
+      || GET_MODE_CLASS (GET_MODE (cmp_op1)) == MODE_FLOAT)
+    return false;
+
   switch (code)
     {
     case EQ:
@@ -2989,9 +3043,9 @@ ubicom32_hard_regno_mode_ok (unsigned int regno, enum machine_mode mode)
   if (GET_MODE_CLASS (mode) == MODE_CC)
     return regno == CC_REGNUM;
 
-  /* We restrict the choice of DImode registers to only being address,
-     data or accumulator regs.  We also restrict them to only start on
-     even register numbers so we never have to worry about partial
+  /* We restrict the choice of DImode and DFmode registers to only being 
+     address, data or accumulator regs.  We also restrict them to only start
+     on even register numbers so we never have to worry about partial
      overlaps between operands in instructions.  */
   if (GET_MODE_SIZE (mode) > 4)
     {

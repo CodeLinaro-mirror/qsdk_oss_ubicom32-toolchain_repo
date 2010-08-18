@@ -353,6 +353,11 @@
 	  || REGNO_REG_CLASS (regno) == ACC_REGS);
 })
 
+;; Any ACC register (acc0_hi, acc0_lo, acc1_hi, acc1_lo)
+(define_predicate "ubicom32_acc_register_operand"
+  (and (match_operand 0 "register_operand")
+       (match_test "REGNO(op) >= FIRST_PSEUDO_REGISTER || IS_ACC_REG(op)")))
+
 (define_predicate "ubicom32_call_address_operand"
   (match_code "symbol_ref, subreg, reg")
 {
@@ -362,4 +367,14 @@
 (define_special_predicate "ubicom32_cc_register_operand"
   (and (match_code "reg")
        (match_test "REGNO (op) == CC_REGNUM")))
+
+;; Even data register or acc0_hi/acc1_hi
+(define_predicate "ubicom32_dbl_acc_register_operand"
+  (match_operand 0 "register_operand")
+{
+  return (REGNO(op) >= FIRST_PSEUDO_REGISTER)
+	  || IS_DOUBLE_REG(op)
+	  || IS_ACC_HI_REG(op);
+})
+
 
