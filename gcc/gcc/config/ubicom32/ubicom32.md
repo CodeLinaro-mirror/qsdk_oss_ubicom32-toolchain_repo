@@ -107,7 +107,7 @@
 ; register.
 ;
 (define_insn_reservation "ubicom32_fpu"
-  4
+  6
   (eq_attr "type" "fpu")
   "i_pipeline")
 
