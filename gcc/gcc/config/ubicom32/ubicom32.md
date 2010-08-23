@@ -357,8 +357,8 @@
   [(set_attr "type" "lea")])
 
 (define_insn "movsi_internal"
-  [(set (match_operand:SI 0 "nonimmediate_operand"  "=rm")
-	(match_operand:SI 1 "ubicom32_move_operand" "rmn"))]
+  [(set (match_operand:SI 0 "nonimmediate_operand"  "=a,=rm")
+	(match_operand:SI 1 "ubicom32_move_operand" "ad,rmn"))]
   ""
   "*
    {
@@ -390,7 +390,8 @@
        }
 
      return \"move.4\\t%0, %1\";
-   }")
+   }"
+  [(set_attr "type" "lea,other")])
 
 ; If we have a load of a large integer constant which does not have bits
 ; 0-7 or 31 set into an A reg then construct it with a moveai.
