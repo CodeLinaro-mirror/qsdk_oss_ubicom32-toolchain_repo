@@ -1399,18 +1399,21 @@ typedef struct ubicom32_args
    Defined in svr4.h.  */
 #undef ASM_SPEC
 #define ASM_SPEC \
-  "%{march=*:-m%*} %{!march=*:-mubicom32v4} %{mfdpic:-mfdpic}"
+  "%{march=*:-m%*} " \
+  "%{!march=*:-mubicom32v4} " \
+  "%{mfdpic:-mfdpic}"
 
-#define LINK_SPEC "\
-%{h*} %{v:-V} \
-%{b} \
-%{mfdpic:-melf32ubicom32fdpic -z text} \
-%{static:-dn -Bstatic} \
-%{shared:-G -Bdynamic} \
-%{symbolic:-Bsymbolic} \
-%{G*} \
-%{YP,*} \
-%{Qy:} %{!Qn:-Qy}"
+#define LINK_SPEC \
+  "%{h*} %{v:-V} " \
+  "%{b} " \
+  "%{mfdpic:-melf32ubicom32fdpic -z text} " \
+  "%{static:-dn -Bstatic} " \
+  "%{shared:-G -Bdynamic} " \
+  "%{symbolic:-Bsymbolic} " \
+  "%{G*} " \
+  "%{YP,*} " \
+  "%{Qy:} " \
+  "%{!Qn:-Qy}"
 
 #undef STARTFILE_SPEC
 #undef ENDFILE_SPEC
