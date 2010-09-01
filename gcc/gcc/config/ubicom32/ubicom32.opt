@@ -26,7 +26,7 @@ mtls
 Target Report Mask(UBICOM32_TLS)
 Enable trivial TLS support via D14
 
-; Hopefully we don't care, but we have this optionin case there are people
+; Hopefully we don't care, but we have this option in case there are people
 ; who are still relying on it.  It may be deleted in the future.
 mpadstruct
 Target Report RejectNegative Mask(PADSTRUCT)

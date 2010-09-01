@@ -81,6 +81,7 @@ static tree ubicom32_fold_builtin (tree, tree, bool);
 static int ubicom32_get_valid_offset_mask (enum machine_mode);
 static bool ubicom32_cannot_force_const_mem (rtx);
 static int ubicom32_multiply_dep_p (rtx, rtx);
+static int ubicom32_fpu_dep_p (rtx, rtx);
 static unsigned char ubicom32_function_ok_for_sibcall (tree decl, tree exp);
 static bool ubicom32_handle_option (size_t, const char *, int);
 
@@ -1027,6 +1028,49 @@ ubicom32_gen_compare (enum rtx_code code, rtx x, rtx y)
 			  gen_rtx_COMPARE (cc_mode, x, y)));
 
   return cc_reg;
+}
+
+/* Split OP[0] into OP[2,3] and likewise for OP[1] into OP[4,5].  */
+
+void
+ubicom32_split_operand_pair (rtx operands[6])
+{
+  switch (GET_CODE (operands[1]))
+    {
+    case REG:
+      operands[5] = gen_rtx_REG (SImode, REGNO (operands[1]) + 1);
+      operands[4] = gen_rtx_REG (SImode, REGNO (operands[1]));
+      break;
+
+    case MEM:
+      operands[5] = adjust_address (operands[1], SImode, GET_MODE_SIZE (SImode));
+      operands[4] = adjust_address (operands[1], SImode, 0);
+      break;
+
+    case CONST_INT:
+    case CONST_DOUBLE:
+      split_double (operands[1], &operands[4], &operands[5]);
+      break;
+
+    default:
+      gcc_unreachable ();
+    }
+
+  switch (GET_CODE (operands[0]))
+    {
+    case REG:
+      operands[3] = gen_rtx_REG (SImode, REGNO (operands[0]) + 1);
+      operands[2] = gen_rtx_REG (SImode, REGNO (operands[0]));
+      break;
+
+    case MEM:
+      operands[3] = adjust_address (operands[0], SImode, GET_MODE_SIZE (SImode));
+      operands[2] = adjust_address (operands[0], SImode, 0);
+      break;
+
+    default:
+      gcc_unreachable ();
+    }
 }
 
 static void
@@ -3150,6 +3194,7 @@ ubicom32_is_index_expr (enum machine_mode mode, rtx x, int strict)
 	  return satisfies_constraint_L (x);
 
 	case DImode:
+	case DFmode:
 	  return satisfies_constraint_L (x)
 		 && satisfies_constraint_L (GEN_INT (INTVAL (x) + 4));
 
@@ -3199,6 +3244,7 @@ ubicom32_is_valid_offset (enum machine_mode mode, HOST_WIDE_INT offs)
       return offs <= 508;
 
     case DImode:
+    case DFmode:
       return offs <= 504;
 
     default:
@@ -3222,6 +3268,7 @@ ubicom32_get_valid_offset_mask (enum machine_mode mode)
       return 511;
 
     case DImode:
+    case DFmode:
       return 255;
 
     default:
@@ -3298,7 +3345,8 @@ ubicom32_legitimate_address_p (enum machine_mode mode, rtx x, int strict)
        || GET_CODE (x) == PRE_DEC)
       && REG_P (XEXP (x, 0))
       && ubicom32_is_base_reg (XEXP (x, 0), strict)
-      && mode != DImode)
+      && mode != DImode
+      && mode != DFmode)
     return true;
 
   if ((GET_CODE (x) == PRE_MODIFY || GET_CODE (x) == POST_MODIFY)
@@ -3306,7 +3354,8 @@ ubicom32_legitimate_address_p (enum machine_mode mode, rtx x, int strict)
       && GET_CODE (XEXP (x, 1)) == PLUS
       && rtx_equal_p (XEXP (x, 0), XEXP (XEXP (x, 1), 0))
       && CONST_INT_P (XEXP (XEXP (x, 1), 1))
-      && mode != DImode)
+      && mode != DImode
+      && mode != DFmode)
     {
       HOST_WIDE_INT disp = INTVAL (XEXP (XEXP (x, 1), 1));
       switch (mode)
@@ -3364,7 +3413,8 @@ ubicom32_legitimate_address_p (enum machine_mode mode, rtx x, int strict)
 	  && ubicom32_is_base_reg (XEXP (x, 0), strict)
 	  && (GET_CODE (XEXP (x, 1)) == SYMBOL_REF
 	      || GET_CODE (XEXP (x, 1)) == LABEL_REF /* FIXME: wrong */)
-	  && mode != DImode)
+	  && mode != DImode
+	  && mode != DFmode)
 	return true;
     }
 
@@ -3618,7 +3668,7 @@ ubicom32_rtx_costs (rtx x, int code, int outer_code, int *total,
       return true;
 
     case MEM:
-      if (mode == DImode)
+      if (mode == DImode || mode == DFmode)
 	*total = COSTS_N_INSNS (2 + 1);
       else
         *total = COSTS_N_INSNS (1 + 1);
@@ -3644,7 +3694,9 @@ ubicom32_rtx_costs (rtx x, int code, int outer_code, int *total,
 	*total = 0;
       else
 	{
-	  if (mode == DImode)
+	  if (TARGET_HARD_FLOAT && (mode == SFmode || mode == DFmode))
+	    *total = COSTS_N_INSNS (2);
+	  else if (mode == DImode)
 	    *total = COSTS_N_INSNS (2);
 	  else
 	    *total = COSTS_N_INSNS (1);
@@ -3692,10 +3744,12 @@ ubicom32_rtx_costs (rtx x, int code, int outer_code, int *total,
 	*total = 0;
       else
 	{
-	  if (mode == DImode)
+	  if (TARGET_HARD_FLOAT && (mode == SFmode || mode == DFmode))
+	    *total = COSTS_N_INSNS (17);
+	  else if (mode == DImode)
 	    *total = COSTS_N_INSNS (600);
 	  else
-	    *total = COSTS_N_INSNS (200);
+	    *total = COSTS_N_INSNS (150);
 	}
       return true;
 
@@ -3704,7 +3758,9 @@ ubicom32_rtx_costs (rtx x, int code, int outer_code, int *total,
 	*total = 0;
       else
 	{
-	  if (! ubicom32_v4)
+	  if (TARGET_HARD_FLOAT && (mode == SFmode || mode == DFmode))
+	    *total = COSTS_N_INSNS (2);
+	  else if (! ubicom32_v4)
 	    {
 	      if (mode == DImode)
 		*total = COSTS_N_INSNS (15);
@@ -3812,126 +3868,213 @@ ubicom32_function_rodata_section (tree decl)
 static enum attr_type
 ubicom32_safe_attr_type (rtx insn)
 {
-  if (recog_memoized (insn) >= 0)
-    return get_attr_type (insn);
-  else
+  if (recog_memoized (insn) < 0)
     return TYPE_OTHER;
+
+  return get_attr_type (insn);
+}
+
+/* Return attribute nop value of insn.  */
+
+static int
+ubicom32_safe_attr_nop (rtx insn)
+{
+  enum attr_nop an;
+  if (recog_memoized (insn) < 0)
+    return 0;
+
+  an = get_attr_nop (insn);
+  return (int)an;
+}
+
+static void
+ubicom32_hazard_scan (basic_block bb, int range, int addr_pad, int mac_pad, int fpu_pad)
+{
+  rtx def_insn;
+  FOR_BB_INSNS (bb, def_insn)
+    {
+      int j;
+      rtx use_insn;
+      rtx insert_before = NULL_RTX;
+      int nop_padding;
+
+      /* Look for real instructions that have at least one more before the
+	 end of the basic block.  */
+      if (! INSN_P (def_insn))
+	continue;
+
+      if (def_insn == BB_END (bb))
+	continue;
+
+      /* Scan forward I instructions to find a possible use insn.  */
+      use_insn = def_insn;
+      for (j = 0; j < range; j++)
+        {
+	  int ilen;
+
+	  do
+	    use_insn = NEXT_INSN (use_insn);
+	  while (! INSN_P (use_insn)
+		 && ! CALL_P (use_insn)
+		 && use_insn != BB_END (bb));
+
+	  /* If we hit the end of the basic block then we're done.  */
+	  if (use_insn == BB_END (bb))
+	    {
+	      j = range + 1;
+	      break;
+	    }
+
+	  /* If we have a call instruction then it will cause all hazards
+	     to be masked and so there's no point scanning any further.  */
+	  if (CALL_P (use_insn))
+	    {
+	      j = range + 1;
+	      break;
+	    }
+
+	  /* If we have a NOP then skip forwards.  */
+	  if (ubicom32_safe_attr_type (use_insn) == TYPE_NOP)
+	    {
+	      j += ubicom32_safe_attr_nop (use_insn) - 1;
+	      continue;
+	    }
+
+	  /* If our insn is actually more than one opcode then skip forwards
+	     by the number of opcodes.  */
+	  ilen = get_attr_length (use_insn) / 4;
+	  if (ilen > 1)
+	    {
+	      j += ilen - 1;
+	      continue;
+	    }
+	}
+
+      /* If we skipped forwards past where we were looking for then we're
+         done.  */
+      if (j > range)
+	continue;
+
+      if (mac_pad > 0)
+	{
+	  if (ubicom32_multiply_dep_p (def_insn, use_insn))
+	    {
+	      insert_before = use_insn;
+	      nop_padding = mac_pad;
+	    }
+	}
+
+      if (addr_pad > 0)
+	{
+	  if (ubicom32_address_dep_p (def_insn, use_insn))
+	    {
+	      insert_before = use_insn;
+	      nop_padding = addr_pad;
+	    }
+	}
+
+      if (fpu_pad > 0)
+	{
+	  if (ubicom32_fpu_dep_p (def_insn, use_insn))
+	    {
+	      insert_before = use_insn;
+	      nop_padding = fpu_pad;
+	    }
+	}
+
+      /* If we found the need to insert a NOP then do so now.  */
+      if (insert_before)
+	{
+	  rtx prev_insn;
+	  rtx nop_rtx;
+
+	  /* Check if the instruction before the one we're going to insert
+	     is already a NOP.  If it is then we want to combine it with
+	     the new one.  */
+	  prev_insn = PREV_INSN (insert_before);
+	  if (prev_insn != NULL_RTX)
+	    {
+	      if (ubicom32_safe_attr_type (prev_insn) != TYPE_NOP)
+		prev_insn = NULL_RTX;
+	      else
+		{
+		  int prev_nop = ubicom32_safe_attr_nop (prev_insn);
+		  nop_padding += prev_nop;
+		}
+	    }
+
+	  /* Generate the correct type of nop instruction sequence.  */
+	  switch (nop_padding)
+	    {
+	    case 1:
+	      nop_rtx = gen_nop_1 ();
+	      break;
+
+	    case 2:
+	      nop_rtx = gen_nop_2 ();
+	      break;
+
+	    case 3:
+	      nop_rtx = gen_nop_3 ();
+	      break;
+
+	    case 4:
+	      nop_rtx = gen_nop_4 ();
+	      break;
+
+	    case 5:
+	      nop_rtx = gen_nop_5 ();
+	      break;
+
+	    default:
+	      gcc_unreachable();
+	    }
+
+	  /* If we had a previous NOP then delete it.  */
+	  if (prev_insn)
+	    SET_INSN_DELETED (prev_insn);
+
+	  emit_insn_before (nop_rtx, insert_before);
+	}
+    }
 }
 
 static void
 ubicom32_machine_dependent_reorg (void)
 {
   basic_block bb;
+  int addr_ext;
+  int mac_ext;
+  int fpu_ext;
+  int largest_ext;
 
   if (! ubicom32_sched_rate)
     return;
 
+  /* Compute the scanning windows for each type of hazard.  */
+  if (ubicom32_v5)
+    {
+      addr_ext = 5 / ubicom32_sched_rate;
+      mac_ext = 2 / ubicom32_sched_rate;
+      if (TARGET_HARD_FLOAT)
+        fpu_ext = 5 / ubicom32_sched_rate;
+      else
+        fpu_ext = 0;
+      largest_ext = addr_ext;
+    }
+  else
+    {
+      addr_ext = 4 / ubicom32_sched_rate;
+      mac_ext = 3 / ubicom32_sched_rate;
+      fpu_ext = 0;
+      largest_ext = addr_ext;
+    }
+
   FOR_EACH_BB (bb)
     {
-      rtx insn;
-      rtx last_insert_before = NULL_RTX;
-
-      /* Scan each instruction in the basic block.  */
-      FOR_BB_INSNS (bb, insn)
-	{
-	  rtx use_insn;
-	  rtx insert_before = NULL_RTX;
-	  bool simple_nop = false;
-	  int i;
-	  int addr_ext;
-	  int mac_ext;
-
-	  /* Look for real instructions that have at least one more before the
-	     end of the basic block.  */
-	  if (! INSN_P (insn))
-	    continue;
-
-	  if (insn == BB_END (bb))
-	    continue;
-
-	  addr_ext = 4 / ubicom32_sched_rate;
-	  mac_ext = 3 / ubicom32_sched_rate;
-
-	  /* Scan the next few instructions up to the largest hazard window
-	     that we can try to avoid.  */
-	  use_insn = insn;
-	  for (i = 0; i < addr_ext; i++)
-	    {
-	      do
-		use_insn = NEXT_INSN (use_insn);
-	      while (! INSN_P (use_insn)
-		     && ! CALL_P (use_insn)
-		     && use_insn != BB_END (bb));
-
-	      /* If this isn't an instruction then don't bother scanning
-	         it.  */
-	      if (! INSN_P (use_insn))
-		break;
-
-	      /* If we have a call instruction then it will cause all hazards
-	         to be masked and so there's no point scanning any further.  */
-	      if (CALL_P (use_insn))
-		break;
-
-	      /* If we have a large NOP then that will also prevent any
-	         hazards.  */
-	      if (ubicom32_safe_attr_type (use_insn) == TYPE_NOP)
-		break;
-
-	      /* Address hazards have the longest window so we always look
-	         for them now.  */
-	      if (ubicom32_address_dep_p (insn, use_insn))
-		{
-		  insert_before = use_insn;
-		  if (i == (addr_ext - 1))
-		    simple_nop = true;
-
-		  break;
-		}
-
-	      /* Multiply hazards don't need to be scanned quite as far.  */
-	      if (i < mac_ext)
-		{
-		  if (ubicom32_multiply_dep_p (insn, use_insn))
-		    {
-		      insert_before = use_insn;
-		      if (i == (mac_ext - 1))
-			simple_nop = true;
-
-		      break;
-		    }
-		}
-
-	      /* If this was the last instruction in the basic block then
-	         we're done.  */
-	      if (use_insn == BB_END (bb))
-		break;
-	    }
-
-	  /* If we found the need to insert a NOP then do so now.  */
-	  if (insert_before)
-	    {
-	      /* Do we need a simple NOP or a longer one?  */
-	      if (simple_nop && ! last_insert_before)
-		{
-		  emit_insn_before (gen_nop (), insert_before);
-		  last_insert_before = insert_before;
-		}
-	      else
-		{
-		  /* We're going to insert a more expensive nop so make sure that
-		     we didn't already insert a cheaper one before.  */
-		  if (last_insert_before == insert_before)
-		    {
-		      rtx del_insn;
-		      del_insn = PREV_INSN (last_insert_before);
-		      SET_INSN_DELETED (del_insn);
-		    }
-		  emit_insn_before (gen_nop_jmpt (), insert_before);
-		  last_insert_before = NULL;
-		}
-	    }
-	}
+      int i;
+      for (i = 0; i < largest_ext; i++)
+	ubicom32_hazard_scan(bb, i + 1, addr_ext - i , mac_ext - i, fpu_ext - i);
     }
 }
 
@@ -4299,10 +4442,10 @@ ubicom32_memory_move_cost (enum machine_mode mode,
 {
   /* If we're reading from memory we apply a weighting to indicate that
      the first word access is about 4x the cost of a register read while
-     a second (DImode) is about half as much again.  */
+     a second (DImode or DFmode) is about half as much again.  */
   if (in)
     {
-      if (mode == DImode)
+      if (mode == DImode || mode == DFmode)
 	return 12;
 
       return 8;
@@ -4313,7 +4456,7 @@ ubicom32_memory_move_cost (enum machine_mode mode,
      that can overflow.  This is more problematic when we're running
      multiple threads because writes from different threads can prevent
      sub-word writes from coalescing in the write buffer!  */
-  if (mode == DImode)
+  if (mode == DImode || mode == DFmode)
     return 20;
 
   return 16;
@@ -4486,8 +4629,8 @@ ubicom32_address_dep_p (rtx dep_insn, rtx insn)
   return 0;
 }
 
-/* Returns true if expression DEP_RTX sets an accumulator register via a
-   multiply that is used by instruction INSN.  */
+/* Returns true if expression DEP_RTX sets an accumulator register via an
+   integer multiply that is used by instruction INSN.  */
 
 static bool
 ubicom32_multiply_dependency_p (rtx dep_rtx, rtx insn)
@@ -4495,14 +4638,12 @@ ubicom32_multiply_dependency_p (rtx dep_rtx, rtx insn)
   rtx i_rtx;
   rtx target;
   int regno;
+  rtx dep_src;
 
   if (GET_CODE (dep_rtx) != SET)
     return false;
 
   target = SET_DEST (dep_rtx);
-
-  while (GET_CODE (target) == SUBREG)
-    target = SUBREG_REG (target);
 
   if (! REG_P (target))
     return false;
@@ -4514,7 +4655,11 @@ ubicom32_multiply_dependency_p (rtx dep_rtx, rtx insn)
       && regno != ACC1_LO_REGNUM)
     return false;
 
-  if (GET_CODE (SET_SRC (dep_rtx)) != MULT)
+  dep_src = SET_SRC (dep_rtx);
+  if (GET_CODE (dep_src) != MULT)
+    return false;
+
+  if (GET_MODE (dep_src) != SImode && GET_MODE (dep_src) != DImode)
     return false;
 
   if (regno == ACC0_LO_REGNUM)
@@ -4523,7 +4668,6 @@ ubicom32_multiply_dependency_p (rtx dep_rtx, rtx insn)
     regno = ACC1_HI_REGNUM;
 
   i_rtx = PATTERN (insn);
-
   if (refers_to_regno_p (regno, regno + 2, i_rtx, 0))
     return true;
 
@@ -4546,7 +4690,7 @@ ubicom32_multiply_dep_p (rtx dep_insn, rtx insn)
     return 1;
 
   /* If the instruction is a PARALLEL then check all of the parts for
-     possible address generation dependencies.  */
+     possible multiply dependencies.  */
   if (GET_CODE (dep_rtx) == PARALLEL)
     {
       int i;
@@ -4555,6 +4699,58 @@ ubicom32_multiply_dep_p (rtx dep_insn, rtx insn)
 	if (ubicom32_multiply_dependency_p (XVECEXP (dep_rtx, 0, i), insn))
 	  return 1;
     }
+
+  return 0;
+}
+
+/* Returns true if expression DEP_RTX sets a register via FPU operation
+   that is used by instruction INSN.  */
+
+static bool
+ubicom32_fpu_dependency_p (rtx dep_rtx, rtx insn)
+{
+  rtx i_rtx;
+  rtx target;
+  int regno;
+  int regsz;
+
+  if (GET_CODE (dep_rtx) != SET)
+    return false;
+
+  target = SET_DEST (dep_rtx);
+
+  if (! REG_P (target))
+    return false;
+
+  regno = REGNO (target);
+  regsz = GET_MODE (target) == DFmode ? 2 : 1;
+
+  i_rtx = PATTERN (insn);
+  if (refers_to_regno_p (regno, regno + regsz, i_rtx, 0))
+    return true;
+
+  return false;
+}
+
+/* Return 1 if DEP_INSN sets register used in INSN in an FPU instruction
+   that has a hazard window.  */
+
+static int
+ubicom32_fpu_dep_p (rtx dep_insn, rtx insn)
+{
+  rtx dep_rtx;
+
+  /* If DEP_INSN isn't an FPU instruction then we don't need to worry.  */
+  if (ubicom32_safe_attr_type (dep_insn) != TYPE_FPU)
+    return 0;
+
+  dep_rtx = PATTERN (dep_insn);
+
+  /* Is the instruction on which we might depend a simple set?  If yes
+     then see if we have a dependency.  */
+  if (GET_CODE (dep_rtx) == SET
+      && ubicom32_fpu_dependency_p (dep_rtx, insn))
+    return 1;
 
   return 0;
 }
