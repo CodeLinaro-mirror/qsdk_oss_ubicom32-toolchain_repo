@@ -1672,9 +1672,9 @@
 
 (define_insn "tstdi_or4_d"
   [(set (reg:CCWZ CC_REGNO)
-	(compare:CCWZ (match_operand:DI 0 "nonimmediate_operand" "d,rm")
+	(compare:CCWZ (match_operand:DI 0 "nonimmediate_operand"  "d,rm")
 		      (const_int 0)))
-   (clobber (match_scratch:SI 1					"=X, d"))]
+   (clobber (match_operand:SI 1 "ubicom32_data_register_operand" "=d, d"))]
   ""
   "*
    {
@@ -4794,6 +4794,11 @@
   [(const_int 0)]
   ""
   "")
+
+(define_insn "nop_0"
+  [(const_int 0)]
+  ""
+  "nop")
 
 (define_insn "nop_1"
   [(const_int 1)]
