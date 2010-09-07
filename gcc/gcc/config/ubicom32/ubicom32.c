@@ -3991,7 +3991,7 @@ ubicom32_hazard_scan (basic_block bb, int range, int addr_pad, int mac_pad, int 
 	  /* Check if the instruction before the one we're going to insert
 	     is already a NOP.  If it is then we want to combine it with
 	     the new one.  */
-	  prev_insn = PREV_INSN (insert_before);
+	  prev_insn = prev_real_insn (insert_before);
 	  if (prev_insn != NULL_RTX)
 	    {
 	      if (ubicom32_safe_attr_type (prev_insn) != TYPE_NOP)
