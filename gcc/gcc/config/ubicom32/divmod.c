@@ -9,7 +9,7 @@ __udivsi3 (long a, long b)
 	asm volatile (
 	"	move.4		d3, d0		\n\t"
 
-	/* Check if the denominator is zero.  If it is then quit.  We should
+	/* Check if the divisor is zero.  If it is then quit.  We should
 	   probably abort or something.  */
 	"	lsl.4		d0, d1, #0	\n\t"
 	"	jmpeq.w.f	9f		\n\t"
@@ -19,38 +19,127 @@ __udivsi3 (long a, long b)
 	"	sub.4		#0, d3, d1	\n\t"
 	"	jmplo.w.f	9f		\n\t"
 
-	/* Find the most significant bit of the result in D2.  */
-	"	movei		d2, #-1		\n\t"
+	/* We need to find how many bits the result will contain.  We do this
+	   by finding a bitmask where all trailing bits after the first set bit
+	   of both the dividend and divisor are set to ones.  We invert the mask
+	   from the divisor and anding the two together gives a block of one
+	   bits equal in size to the result.  We can then use a population count
+	   algorithm to count the number of one bits.
 
-	"1:	add.4		d2, #1, d2	\n\t"
-	"	btst		d1, #31		\n\t"
-	"	jmpne.w.f	2f		\n\t"
+	   As we don't have any good ways to work with MSbits we reverse things
+	   and work with LSbits instead.
+	   
+	   Start with the dividend.  */
+	"	bfrvrs		d7, d3, #0	\n\t"
+	"	sub.4		d8, #0, d7	\n\t"
+	"	and.4		d8, d8, d7	\n\t"
+	"	add.4		d8, #-1, d8	\n\t"
+	"	bfrvrs		d7, d1, #0	\n\t"
+	"	sub.4		d9, #0, d7	\n\t"
+	"	and.4		d9, d9, d7	\n\t"
+	"	add.4		d9, #-1, d9	\n\t"
 
-	"	lsl.4		d1, d1, #1	\n\t"
-	"	sub.4		#0, d3, d1	\n\t"
-	"	jmphs.w.t	1b		\n\t"
+	/* Invert the divisor mask and create the result mask.  */
+	"	not.4		d8, d8		\n\t"
+	"	and.4		d2, d8, d9	\n\t"
 
-	"	lsr.4		d1, d1, #1	\n\t"
+	/* Use a SWAR algorithm to do the population (ones) count.  */
+	"	lsr.4		d7, d2, #1	\n\t"
+	"	movei		d9, #0x5555	\n\t"
+	"	shmrg.2		d9, d9, d9	\n\t"
+	"	and.4		d7, d7, d9	\n\t"
+	"	sub.4		d2, d2, d7	\n\t"
+	"	lsr.4		d7, d2, #2	\n\t"
+	"	movei		d9, #0x3333	\n\t"
+	"	shmrg.2		d9, d9, d9	\n\t"
+	"	and.4		d7, d7, d9	\n\t"
+	"	and.4		d8, d2, d9	\n\t"
+	"	add.4		d2, d7, d8	\n\t"
+	"	lsr.4		d7, d2, #4	\n\t"
+	"	add.4		d2, d2, d7	\n\t"
+	"	movei		d9, #0x0f0f	\n\t"
+	"	shmrg.2		d9, d9, d9	\n\t"
+	"	and.4		d2, d2, d9	\n\t"
+	"	lsr.4		d7, d2, #8	\n\t"
+	"	add.4		d2, d2, d7	\n\t"
+	"	lsr.4		d7, d2, #16	\n\t"
+	"	add.4		d2, d2, d7	\n\t"
+	"	and.4		d2, #0x3f, d2	\n\t"
 
-	/* Set up our result in D0 and our most significant result bit in
-	   D2.  */
-	"2:	movei		d0, #0		\n\t"
-	"	lsl.4		d2, #1, d2	\n\t"
+	/* Align divisor to the upper-most bit of the result.  */
+	"	lsl.4		d1, d1, d2	\n\t"
+
+	/* We're going to unroll by a factor of 8 but we need to jump in
+	   part way through on the first iteration.  */
+	"	and.4		d9, #7, d2	\n\t"
+	"	sub.4		d9, #7, d9	\n\t"
+	"	lsl.4		d8, d9, #2	\n\t"
+	"	add.4		d9, d9, d8	\n\t"
+
+	"	call		a4, 1f		\n\t"
+
+	"1:	lea.4		a4, (a4, d9)	\n\t"
+	"	calli		a4, 8(a4)	\n\t"
 
 	/* Now do a long division.  */
-	"3:	sub.4		d4, d3, d1	\n\t"
+	"3:	sub.4		d7, d3, d1	\n\t"
 	"	subc		source3, d1, d1	\n\t"
-	"	merge		d3, d3, d4	\n\t"
-	"	or.4		d4, d0, d2	\n\t"
-	"	merge		d0, d0, d4	\n\t"
+	"	merge		d3, d3, d7	\n\t"
+	"	addc		d0, d0, d0	\n\t"
 	"	lsr.4		d1, d1, #1	\n\t"
-	"	lsr.4		d2, d2, #1	\n\t"
-	"	jmpne.w.t	3b		\n\t"
+
+	"	sub.4		d7, d3, d1	\n\t"
+	"	subc		source3, d1, d1	\n\t"
+	"	merge		d3, d3, d7	\n\t"
+	"	addc		d0, d0, d0	\n\t"
+	"	lsr.4		d1, d1, #1	\n\t"
+
+	"	sub.4		d7, d3, d1	\n\t"
+	"	subc		source3, d1, d1	\n\t"
+	"	merge		d3, d3, d7	\n\t"
+	"	addc		d0, d0, d0	\n\t"
+	"	lsr.4		d1, d1, #1	\n\t"
+
+	"	sub.4		d7, d3, d1	\n\t"
+	"	subc		source3, d1, d1	\n\t"
+	"	merge		d3, d3, d7	\n\t"
+	"	addc		d0, d0, d0	\n\t"
+	"	lsr.4		d1, d1, #1	\n\t"
+
+	"	sub.4		d7, d3, d1	\n\t"
+	"	subc		source3, d1, d1	\n\t"
+	"	merge		d3, d3, d7	\n\t"
+	"	addc		d0, d0, d0	\n\t"
+	"	lsr.4		d1, d1, #1	\n\t"
+
+	"	sub.4		d7, d3, d1	\n\t"
+	"	subc		source3, d1, d1	\n\t"
+	"	merge		d3, d3, d7	\n\t"
+	"	addc		d0, d0, d0	\n\t"
+	"	lsr.4		d1, d1, #1	\n\t"
+
+	"	sub.4		d7, d3, d1	\n\t"
+	"	subc		source3, d1, d1	\n\t"
+	"	merge		d3, d3, d7	\n\t"
+	"	addc		d0, d0, d0	\n\t"
+	"	lsr.4		d1, d1, #1	\n\t"
+
+	"	sub.4		d7, d3, d1	\n\t"
+	"	subc		source3, d1, d1	\n\t"
+	"	merge		d3, d3, d7	\n\t"
+	"	addc		d0, d0, d0	\n\t"
+	"	lsr.4		d1, d1, #1	\n\t"
+
+	/* Close the loop - do any additional blocks of 8 bits, but we're predicting
+	   that we rarely take any additional trips.  Winning for small results and
+	   doesn't lose much for large ones.  */
+	"	add.4		d2, #-8, d2	\n\t"
+	"	jmppl.w.f	3b		\n\t"
 
 	"9:	calli		a5, 0(a5)	\n\t"
 		:
 		:
-		: "d0", "d1", "d2", "d3", "d4", "source3"
+		: "d0", "d1", "d2", "d3", "d7", "d8", "d9", "a4", "source3"
 	);
 }
 
@@ -58,7 +147,7 @@ long
 __umodsi3 (long a, long b)
 {
 	asm volatile (
-	/* Check if the denominator is zero.  If it is then quit.  We should
+	/* Check if the divisor is zero.  If it is then quit.  We should
 	   probably abort or something.  */
 	"	lsl.4		d3, d1, #0	\n\t"
 	"	jmpeq.w.f	9f		\n\t"
@@ -67,35 +156,118 @@ __umodsi3 (long a, long b)
 	"	sub.4		#0, d0, d1	\n\t"
 	"	jmplo.w.f	9f		\n\t"
 
-	/* Find the most significant bit of the result in D2.  */
-	"	movei		d2, #-1		\n\t"
+	/* We need to find how many bits the result will contain.  We do this
+	   by finding a bitmask where all trailing bits after the first set bit
+	   of both the dividend and divisor are set to ones.  We invert the mask
+	   from the divisor and anding the two together gives a block of one
+	   bits equal in size to the result.  We can then use a population count
+	   algorithm to count the number of one bits.
 
-	"1:	add.4		d2, #1, d2	\n\t"
-	"	btst		d1, #31		\n\t"
-	"	jmpne.w.f	2f		\n\t"
+	   As we don't have any good ways to work with MSbits we reverse things
+	   and work with LSbits instead.
+	   
+	   Start with the dividend.  */
+	"	bfrvrs		d7, d0, #0	\n\t"
+	"	sub.4		d8, #0, d7	\n\t"
+	"	and.4		d8, d8, d7	\n\t"
+	"	add.4		d8, #-1, d8	\n\t"
+	"	bfrvrs		d7, d1, #0	\n\t"
+	"	sub.4		d9, #0, d7	\n\t"
+	"	and.4		d9, d9, d7	\n\t"
+	"	add.4		d9, #-1, d9	\n\t"
 
-	"	lsl.4		d1, d1, #1	\n\t"
-	"	sub.4		#0, d0, d1	\n\t"
-	"	jmphs.w.t	1b		\n\t"
+	/* Invert the divisor mask and create the result mask.  */
+	"	not.4		d8, d8		\n\t"
+	"	and.4		d2, d8, d9	\n\t"
 
-	"	lsr.4		d1, d1, #1	\n\t"
+	/* Use a SWAR algorithm to do the population (ones) count.  */
+	"	lsr.4		d7, d2, #1	\n\t"
+	"	movei		d9, #0x5555	\n\t"
+	"	shmrg.2		d9, d9, d9	\n\t"
+	"	and.4		d7, d7, d9	\n\t"
+	"	sub.4		d2, d2, d7	\n\t"
+	"	lsr.4		d7, d2, #2	\n\t"
+	"	movei		d9, #0x3333	\n\t"
+	"	shmrg.2		d9, d9, d9	\n\t"
+	"	and.4		d7, d7, d9	\n\t"
+	"	and.4		d8, d2, d9	\n\t"
+	"	add.4		d2, d7, d8	\n\t"
+	"	lsr.4		d7, d2, #4	\n\t"
+	"	add.4		d2, d2, d7	\n\t"
+	"	movei		d9, #0x0f0f	\n\t"
+	"	shmrg.2		d9, d9, d9	\n\t"
+	"	and.4		d2, d2, d9	\n\t"
+	"	lsr.4		d7, d2, #8	\n\t"
+	"	add.4		d2, d2, d7	\n\t"
+	"	lsr.4		d7, d2, #16	\n\t"
+	"	add.4		d2, d2, d7	\n\t"
+	"	and.4		d2, #0x3f, d2	\n\t"
 
-	/* Set up our result in D0 and our most significant result bit in
-	   D2.  */
-	"2:	lsl.4		d2, #1, d2	\n\t"
+	/* Align divisor to the upper-most bit of the result.  */
+	"	lsl.4		d1, d1, d2	\n\t"
+
+	/* We're going to unroll by a factor of 8 but we need to jump in
+	   part way through on the first iteration.  */
+	"	and.4		d9, #7, d2	\n\t"
+	"	sub.4		d9, #7, d9	\n\t"
+	"	lsl.4		d9, d9, #2	\n\t"
+
+	"	call		a4, 1f		\n\t"
+
+	"1:	lea.4		a4, (a4, d9)	\n\t"
+	"	calli		a4, 8(a4)	\n\t"
 
 	/* Now do a long division.  */
-	"3:	sub.4		d4, d0, d1	\n\t"
+	"3:	sub.4		d7, d0, d1	\n\t"
 	"	subc		source3, d1, d1	\n\t"
-	"	merge		d0, d0, d4	\n\t"
+	"	merge		d0, d0, d7	\n\t"
 	"	lsr.4		d1, d1, #1	\n\t"
-	"	lsr.4		d2, d2, #1	\n\t"
-	"	jmpne.w.t	3b		\n\t"
+
+	"	sub.4		d7, d0, d1	\n\t"
+	"	subc		source3, d1, d1	\n\t"
+	"	merge		d0, d0, d7	\n\t"
+	"	lsr.4		d1, d1, #1	\n\t"
+
+	"	sub.4		d7, d0, d1	\n\t"
+	"	subc		source3, d1, d1	\n\t"
+	"	merge		d0, d0, d7	\n\t"
+	"	lsr.4		d1, d1, #1	\n\t"
+
+	"	sub.4		d7, d0, d1	\n\t"
+	"	subc		source3, d1, d1	\n\t"
+	"	merge		d0, d0, d7	\n\t"
+	"	lsr.4		d1, d1, #1	\n\t"
+
+	"	sub.4		d7, d0, d1	\n\t"
+	"	subc		source3, d1, d1	\n\t"
+	"	merge		d0, d0, d7	\n\t"
+	"	lsr.4		d1, d1, #1	\n\t"
+
+	"	sub.4		d7, d0, d1	\n\t"
+	"	subc		source3, d1, d1	\n\t"
+	"	merge		d0, d0, d7	\n\t"
+	"	lsr.4		d1, d1, #1	\n\t"
+
+	"	sub.4		d7, d0, d1	\n\t"
+	"	subc		source3, d1, d1	\n\t"
+	"	merge		d0, d0, d7	\n\t"
+	"	lsr.4		d1, d1, #1	\n\t"
+
+	"	sub.4		d7, d0, d1	\n\t"
+	"	subc		source3, d1, d1	\n\t"
+	"	merge		d0, d0, d7	\n\t"
+	"	lsr.4		d1, d1, #1	\n\t"
+
+	/* Close the loop - do any additional blocks of 8 bits, but we're predicting
+	   that we rarely take any additional trips.  Winning for small results and
+	   doesn't lose much for large ones.  */
+	"	add.4		d2, #-8, d2	\n\t"
+	"	jmppl.w.f	3b		\n\t"
 
 	"9:	calli		a5, 0(a5)	\n\t"
 		:
 		:
-		: "d0", "d1", "d2", "d3", "d4", "source3"
+		: "d0", "d1", "d2", "d3", "d7", "d8", "d9", "a4", "source3"
 	);
 }
 
@@ -103,19 +275,19 @@ long
 __divsi3 (long a, long b)
 {
 	asm volatile (
-	/* Set D5 equal to -1 if we have a negative numerator (a), and set D3
-	   equal to the absolute value of the numerator.  */
+	/* Set D5 equal to -1 if we have a negative dividend (a), and set D3
+	   equal to the absolute value of the dividend.  */
 	"	asr.4		d5, d0, #31	\n\t"
 	"	xor.4		d4, d5, d0	\n\t"
 	"	sub.4		d3, d4, d5	\n\t"
 
-	/* Set D6 equal to -1 if we have a negative denominator (b), and set D1
-	   equal to the absolute value of the denominator.  */
+	/* Set D6 equal to -1 if we have a negative divisor (b), and set D1
+	   equal to the absolute value of the divisor.  */
 	"	asr.4		d6, d1, #31	\n\t"
 	"	xor.4		d4, d6, d1	\n\t"
 	"	sub.4		d1, d4, d6	\n\t"
 
-	/* Check if the denominator is zero.  If it is then quit.  We should
+	/* Check if the divisor is zero.  If it is then quit.  We should
 	   probably abort or something.  */
 	"	lsl.4		d0, d1, #0	\n\t"
 	"	jmpeq.w.f	9f		\n\t"
@@ -125,33 +297,122 @@ __divsi3 (long a, long b)
 	"	sub.4		#0, d3, d1	\n\t"
 	"	jmplo.w.f	9f		\n\t"
 
-	/* Find the most significant bit of the result in D2.  */
-	"	movei		d2, #-1		\n\t"
+	/* We need to find how many bits the result will contain.  We do this
+	   by finding a bitmask where all trailing bits after the first set bit
+	   of both the dividend and divisor are set to ones.  We invert the mask
+	   from the divisor and anding the two together gives a block of one
+	   bits equal in size to the result.  We can then use a population count
+	   algorithm to count the number of one bits.
 
-	"1:	add.4		d2, #1, d2	\n\t"
-	"	btst		d1, #31		\n\t"
-	"	jmpne.w.f	2f		\n\t"
+	   As we don't have any good ways to work with MSbits we reverse things
+	   and work with LSbits instead.
+	   
+	   Start with the dividend.  */
+	"	bfrvrs		d7, d3, #0	\n\t"
+	"	sub.4		d8, #0, d7	\n\t"
+	"	and.4		d8, d8, d7	\n\t"
+	"	add.4		d8, #-1, d8	\n\t"
+	"	bfrvrs		d7, d1, #0	\n\t"
+	"	sub.4		d9, #0, d7	\n\t"
+	"	and.4		d9, d9, d7	\n\t"
+	"	add.4		d9, #-1, d9	\n\t"
 
-	"	lsl.4		d1, d1, #1	\n\t"
-	"	sub.4		#0, d3, d1	\n\t"
-	"	jmphs.w.t	1b		\n\t"
+	/* Invert the divisor mask and create the result mask.  */
+	"	not.4		d8, d8		\n\t"
+	"	and.4		d2, d8, d9	\n\t"
 
-	"	lsr.4		d1, d1, #1	\n\t"
+	/* Use a SWAR algorithm to do the population (ones) count.  */
+	"	lsr.4		d7, d2, #1	\n\t"
+	"	movei		d9, #0x5555	\n\t"
+	"	shmrg.2		d9, d9, d9	\n\t"
+	"	and.4		d7, d7, d9	\n\t"
+	"	sub.4		d2, d2, d7	\n\t"
+	"	lsr.4		d7, d2, #2	\n\t"
+	"	movei		d9, #0x3333	\n\t"
+	"	shmrg.2		d9, d9, d9	\n\t"
+	"	and.4		d7, d7, d9	\n\t"
+	"	and.4		d8, d2, d9	\n\t"
+	"	add.4		d2, d7, d8	\n\t"
+	"	lsr.4		d7, d2, #4	\n\t"
+	"	add.4		d2, d2, d7	\n\t"
+	"	movei		d9, #0x0f0f	\n\t"
+	"	shmrg.2		d9, d9, d9	\n\t"
+	"	and.4		d2, d2, d9	\n\t"
+	"	lsr.4		d7, d2, #8	\n\t"
+	"	add.4		d2, d2, d7	\n\t"
+	"	lsr.4		d7, d2, #16	\n\t"
+	"	add.4		d2, d2, d7	\n\t"
+	"	and.4		d2, #0x3f, d2	\n\t"
 
-	/* Set up our result in D0 and our most significant result bit in
-	   D2.  */
-	"2:	movei		d0, #0		\n\t"
-	"	lsl.4		d2, #1, d2	\n\t"
+	/* Align divisor to the upper-most bit of the result.  */
+	"	lsl.4		d1, d1, d2	\n\t"
+
+	/* We're going to unroll by a factor of 8 but we need to jump in
+	   part way through on the first iteration.  */
+	"	and.4		d9, #7, d2	\n\t"
+	"	sub.4		d9, #7, d9	\n\t"
+	"	lsl.4		d8, d9, #2	\n\t"
+	"	add.4		d9, d9, d8	\n\t"
+
+	"	call		a4, 1f		\n\t"
+
+	"1:	lea.4		a4, (a4, d9)	\n\t"
+	"	calli		a4, 8(a4)	\n\t"
 
 	/* Now do a long division.  */
 	"3:	sub.4		d7, d3, d1	\n\t"
 	"	subc		source3, d1, d1	\n\t"
 	"	merge		d3, d3, d7	\n\t"
-	"	or.4		d7, d0, d2	\n\t"
-	"	merge		d0, d0, d7	\n\t"
+	"	addc		d0, d0, d0	\n\t"
 	"	lsr.4		d1, d1, #1	\n\t"
-	"	lsr.4		d2, d2, #1	\n\t"
-	"	jmpne.w.t	3b		\n\t"
+
+	"	sub.4		d7, d3, d1	\n\t"
+	"	subc		source3, d1, d1	\n\t"
+	"	merge		d3, d3, d7	\n\t"
+	"	addc		d0, d0, d0	\n\t"
+	"	lsr.4		d1, d1, #1	\n\t"
+
+	"	sub.4		d7, d3, d1	\n\t"
+	"	subc		source3, d1, d1	\n\t"
+	"	merge		d3, d3, d7	\n\t"
+	"	addc		d0, d0, d0	\n\t"
+	"	lsr.4		d1, d1, #1	\n\t"
+
+	"	sub.4		d7, d3, d1	\n\t"
+	"	subc		source3, d1, d1	\n\t"
+	"	merge		d3, d3, d7	\n\t"
+	"	addc		d0, d0, d0	\n\t"
+	"	lsr.4		d1, d1, #1	\n\t"
+
+	"	sub.4		d7, d3, d1	\n\t"
+	"	subc		source3, d1, d1	\n\t"
+	"	merge		d3, d3, d7	\n\t"
+	"	addc		d0, d0, d0	\n\t"
+	"	lsr.4		d1, d1, #1	\n\t"
+
+	"	sub.4		d7, d3, d1	\n\t"
+	"	subc		source3, d1, d1	\n\t"
+	"	merge		d3, d3, d7	\n\t"
+	"	addc		d0, d0, d0	\n\t"
+	"	lsr.4		d1, d1, #1	\n\t"
+
+	"	sub.4		d7, d3, d1	\n\t"
+	"	subc		source3, d1, d1	\n\t"
+	"	merge		d3, d3, d7	\n\t"
+	"	addc		d0, d0, d0	\n\t"
+	"	lsr.4		d1, d1, #1	\n\t"
+
+	"	sub.4		d7, d3, d1	\n\t"
+	"	subc		source3, d1, d1	\n\t"
+	"	merge		d3, d3, d7	\n\t"
+	"	addc		d0, d0, d0	\n\t"
+	"	lsr.4		d1, d1, #1	\n\t"
+
+	/* Close the loop - do any additional blocks of 8 bits, but we're predicting
+	   that we rarely take any additional trips.  Winning for small results and
+	   doesn't lose much for large ones.  */
+	"	add.4		d2, #-8, d2	\n\t"
+	"	jmppl.w.f	3b		\n\t"
 
 	/* If necessary negate the result.  */
 	"	xor.4		d5, d5, d6	\n\t"
@@ -161,7 +422,7 @@ __divsi3 (long a, long b)
 	"9:	calli		a5, 0(a5)	\n\t"
 		:
 		:
-		: "d0", "d1", "d2", "d3", "d4", "d5", "d6", "d7", "source3"
+		: "d0", "d1", "d2", "d3", "d4", "d5", "d6", "d7", "d8", "d9", "a4", "source3"
 	);
 }
 
@@ -169,19 +430,19 @@ long
 __modsi3 (long a, long b)
 {
 	asm volatile (
-	/* Set D5 equal to -1 if we have a negative numerator (a), and set D0
-	   equal to the absolute value of the numerator.  */
+	/* Set D5 equal to -1 if we have a negative dividend (a), and set D0
+	   equal to the absolute value of the dividend.  */
 	"	asr.4		d5, d0, #31	\n\t"
 	"	xor.4		d4, d5, d0	\n\t"
 	"	sub.4		d0, d4, d5	\n\t"
 
-	/* Set D6 equal to -1 if we have a negative denominator (b), and set D1
-	   equal to the absolute value of the denominator.  */
+	/* Set D6 equal to -1 if we have a negative divisor (b), and set D1
+	   equal to the absolute value of the divisor.  */
 	"	asr.4		d6, d1, #31	\n\t"
 	"	xor.4		d4, d6, d1	\n\t"
 	"	sub.4		d1, d4, d6	\n\t"
 
-	/* Check if the denominator is zero.  If it is then quit.  We should
+	/* Check if the divisor is zero.  If it is then quit.  We should
 	   probably abort or something.  */
 	"	lsl.4		d3, d1, #0	\n\t"
 	"	jmpeq.w.f	9f		\n\t"
@@ -190,30 +451,113 @@ __modsi3 (long a, long b)
 	"	sub.4		#0, d0, d1	\n\t"
 	"	jmplo.w.f	8f		\n\t"
 
-	/* Find the most significant bit of the result in D2.  */
-	"	movei		d2, #-1		\n\t"
+	/* We need to find how many bits the result will contain.  We do this
+	   by finding a bitmask where all trailing bits after the first set bit
+	   of both the dividend and divisor are set to ones.  We invert the mask
+	   from the divisor and anding the two together gives a block of one
+	   bits equal in size to the result.  We can then use a population count
+	   algorithm to count the number of one bits.
 
-	"1:	add.4		d2, #1, d2	\n\t"
-	"	btst		d1, #31		\n\t"
-	"	jmpne.w.f	2f		\n\t"
+	   As we don't have any good ways to work with MSbits we reverse things
+	   and work with LSbits instead.
+	   
+	   Start with the dividend.  */
+	"	bfrvrs		d7, d0, #0	\n\t"
+	"	sub.4		d8, #0, d7	\n\t"
+	"	and.4		d8, d8, d7	\n\t"
+	"	add.4		d8, #-1, d8	\n\t"
+	"	bfrvrs		d7, d1, #0	\n\t"
+	"	sub.4		d9, #0, d7	\n\t"
+	"	and.4		d9, d9, d7	\n\t"
+	"	add.4		d9, #-1, d9	\n\t"
 
-	"	lsl.4		d1, d1, #1	\n\t"
-	"	sub.4		#0, d0, d1	\n\t"
-	"	jmphs.w.t	1b		\n\t"
+	/* Invert the divisor mask and create the result mask.  */
+	"	not.4		d8, d8		\n\t"
+	"	and.4		d2, d8, d9	\n\t"
 
-	"	lsr.4		d1, d1, #1	\n\t"
+	/* Use a SWAR algorithm to do the population (ones) count.  */
+	"	lsr.4		d7, d2, #1	\n\t"
+	"	movei		d9, #0x5555	\n\t"
+	"	shmrg.2		d9, d9, d9	\n\t"
+	"	and.4		d7, d7, d9	\n\t"
+	"	sub.4		d2, d2, d7	\n\t"
+	"	lsr.4		d7, d2, #2	\n\t"
+	"	movei		d9, #0x3333	\n\t"
+	"	shmrg.2		d9, d9, d9	\n\t"
+	"	and.4		d7, d7, d9	\n\t"
+	"	and.4		d8, d2, d9	\n\t"
+	"	add.4		d2, d7, d8	\n\t"
+	"	lsr.4		d7, d2, #4	\n\t"
+	"	add.4		d2, d2, d7	\n\t"
+	"	movei		d9, #0x0f0f	\n\t"
+	"	shmrg.2		d9, d9, d9	\n\t"
+	"	and.4		d2, d2, d9	\n\t"
+	"	lsr.4		d7, d2, #8	\n\t"
+	"	add.4		d2, d2, d7	\n\t"
+	"	lsr.4		d7, d2, #16	\n\t"
+	"	add.4		d2, d2, d7	\n\t"
+	"	and.4		d2, #0x3f, d2	\n\t"
 
-	/* Set up our result in D0 and our most significant result bit in
-	   D2.  */
-	"2:	lsl.4		d2, #1, d2	\n\t"
+	/* Align divisor to the upper-most bit of the result.  */
+	"	lsl.4		d1, d1, d2	\n\t"
+
+	/* We're going to unroll by a factor of 8 but we need to jump in
+	   part way through on the first iteration.  */
+	"	and.4		d9, #7, d2	\n\t"
+	"	sub.4		d9, #7, d9	\n\t"
+	"	lsl.4		d9, d9, #2	\n\t"
+
+	"	call		a4, 1f		\n\t"
+
+	"1:	lea.4		a4, (a4, d9)	\n\t"
+	"	calli		a4, 8(a4)	\n\t"
 
 	/* Now do a long division.  */
 	"3:	sub.4		d7, d0, d1	\n\t"
 	"	subc		source3, d1, d1	\n\t"
 	"	merge		d0, d0, d7	\n\t"
 	"	lsr.4		d1, d1, #1	\n\t"
-	"	lsr.4		d2, d2, #1	\n\t"
-	"	jmpne.w.t	3b		\n\t"
+
+	"	sub.4		d7, d0, d1	\n\t"
+	"	subc		source3, d1, d1	\n\t"
+	"	merge		d0, d0, d7	\n\t"
+	"	lsr.4		d1, d1, #1	\n\t"
+
+	"	sub.4		d7, d0, d1	\n\t"
+	"	subc		source3, d1, d1	\n\t"
+	"	merge		d0, d0, d7	\n\t"
+	"	lsr.4		d1, d1, #1	\n\t"
+
+	"	sub.4		d7, d0, d1	\n\t"
+	"	subc		source3, d1, d1	\n\t"
+	"	merge		d0, d0, d7	\n\t"
+	"	lsr.4		d1, d1, #1	\n\t"
+
+	"	sub.4		d7, d0, d1	\n\t"
+	"	subc		source3, d1, d1	\n\t"
+	"	merge		d0, d0, d7	\n\t"
+	"	lsr.4		d1, d1, #1	\n\t"
+
+	"	sub.4		d7, d0, d1	\n\t"
+	"	subc		source3, d1, d1	\n\t"
+	"	merge		d0, d0, d7	\n\t"
+	"	lsr.4		d1, d1, #1	\n\t"
+
+	"	sub.4		d7, d0, d1	\n\t"
+	"	subc		source3, d1, d1	\n\t"
+	"	merge		d0, d0, d7	\n\t"
+	"	lsr.4		d1, d1, #1	\n\t"
+
+	"	sub.4		d7, d0, d1	\n\t"
+	"	subc		source3, d1, d1	\n\t"
+	"	merge		d0, d0, d7	\n\t"
+	"	lsr.4		d1, d1, #1	\n\t"
+
+	/* Close the loop - do any additional blocks of 8 bits, but we're predicting
+	   that we rarely take any additional trips.  Winning for small results and
+	   doesn't lose much for large ones.  */
+	"	add.4		d2, #-8, d2	\n\t"
+	"	jmppl.w.f	3b		\n\t"
 
 	/* If necessary negate the result.  */
 	"8:	xor.4		d4, d5, d0	\n\t"
@@ -222,6 +566,6 @@ __modsi3 (long a, long b)
 	"9:	calli		a5, 0(a5)	\n\t"
 		:
 		:
-		: "d0", "d1", "d2", "d3", "d4", "d5", "d6", "d7", "source3"
+		: "d0", "d1", "d2", "d3", "d4", "d5", "d6", "d7", "d8", "d9", "a4", "source3"
 	);
 }

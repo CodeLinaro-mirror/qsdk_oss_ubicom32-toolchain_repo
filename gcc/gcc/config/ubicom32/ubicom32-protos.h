@@ -71,6 +71,7 @@ extern int ubicom32_reg_parm_stack_space (tree);
 #endif /* TREE_CODE */
 
 extern void asm_file_start (FILE *);
+extern void ubicom32_split_operand_pair (rtx *);
 extern void ubicom32_expand_prologue (void);
 extern void ubicom32_expand_epilogue (bool);
 extern int ubicom32_initial_elimination_offset (int, int);

@@ -20,11 +20,8 @@
    along with GCC; see the file COPYING3.  If not see
    <http://www.gnu.org/licenses/>.  */
 
-/* Don't assume anything about the header files.  */
-#define NO_IMPLICIT_EXTERN_C
-
-#undef  LIB_SPEC
-#define LIB_SPEC  \
+#undef LIB_SPEC
+#define LIB_SPEC \
   "%{pthread:-lpthread} " \
   "-lc"
 
@@ -65,13 +62,14 @@
   "%{!mno-tls:-mtls}"
 
 #undef LINK_SPEC
-#define LINK_SPEC "%{mfdpic: -m elf32ubicom32fdpic -z text } %{shared} %{pie} \
-  %{static:-dn -Bstatic} \
-  %{shared:-G -Bdynamic} \
-  %{!shared: %{!static: \
-   %{rdynamic:-export-dynamic} \
-   %{!dynamic-linker:-dynamic-linker /lib/ld-uClibc.so.0}} \
-   %{static}} "
+#define LINK_SPEC \
+  "%{mfdpic: -m elf32ubicom32fdpic -z text } %{shared} %{pie} " \
+  "%{static:-dn -Bstatic} " \
+  "%{shared:-G -Bdynamic} " \
+  "%{!shared: %{!static: " \
+  "  %{rdynamic:-export-dynamic} " \
+  "  %{!dynamic-linker:-dynamic-linker /lib/ld-uClibc.so.0}} " \
+  "  %{static}}"
 
 /*
 #define MD_UNWIND_SUPPORT "config/bfin/linux-unwind.h"
