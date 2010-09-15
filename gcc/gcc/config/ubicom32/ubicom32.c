@@ -302,6 +302,7 @@ ubicom32_override_options (void)
       ubicom32_arch = UBICOM32_V5;
       if (!force_soft_float) 
         target_flags &= ~MASK_SOFT_FLOAT;
+      ubicom32_tune = TUNE_SHUTTLE_IP8K;
     }
 
   /*  Only ubicom32ver5 can have HARD_FLOAT.  */
@@ -3203,7 +3204,7 @@ ubicom32_is_index_expr (enum machine_mode mode, rtx x, int strict)
 	}
     }
 
-  if (mode != SImode && mode != HImode && mode != QImode)
+  if (mode != SFmode && mode != SImode && mode != HImode && mode != QImode)
     return false;
 
   /* Register index scaled by mode of operand: REG + REG * modesize.
