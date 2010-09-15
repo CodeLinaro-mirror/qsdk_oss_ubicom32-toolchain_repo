@@ -119,7 +119,8 @@
   (and (match_test "memory_operand (op, GET_MODE(op))")
        (ior (match_test "GET_MODE (op) == SImode")
 	    (match_test "GET_MODE (op) == DImode")
-	    (match_test "GET_MODE (op) == SFmode"))))
+	    (match_test "GET_MODE (op) == SFmode")
+	    (match_test "GET_MODE (op) == DFmode"))))
 
 (define_memory_constraint "U1"
   "An offsettable memory operand that can be used for .1 instruction."
@@ -148,7 +149,8 @@
   (and (match_test "memory_operand (op, GET_MODE(op))")
        (ior (match_test "GET_MODE (op) == SImode")
 	    (match_test "GET_MODE (op) == DImode")
-	    (match_test "GET_MODE (op) == SFmode"))
+	    (match_test "GET_MODE (op) == SFmode")
+	    (match_test "GET_MODE (op) == DFmode"))
        (match_test "GET_CODE (XEXP (op, 0)) != POST_INC")
        (match_test "GET_CODE (XEXP (op, 0)) != PRE_INC")
        (match_test "GET_CODE (XEXP (op, 0)) != POST_DEC")
