@@ -63,7 +63,7 @@ extern enum ubicom32_processor_type ubicom32_arch;
 
 /* Tune code generation for specific processors.  */
 enum tune { NONE, TUNE_SHUTTLE_IP8K };
-#define TARGET_SHUTTLE_IP8K  (ubicom32_tune == TUNE_SHUTTLE_IP8K)
+#define TARGET_SHUTTLE_IP8K (ubicom32_tune == TUNE_SHUTTLE_IP8K)
 
 /* This macro is a C statement to print on `stderr' a string describing the
    particular machine description choice.  Every machine description should
