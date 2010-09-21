@@ -3922,16 +3922,24 @@ ubicom32_hazard_scan (basic_block bb, int range, int addr_pad, int mac_pad, int 
 	  /* If we hit the end of the basic block then we're done.  */
 	  if (use_insn == BB_END (bb))
 	    {
-	      j = range + 1;
-	      break;
+	      if ((! INSN_P (use_insn)
+		   && ! CALL_P (use_insn))
+		  || j != range - 1)
+		{
+		  j = range + 1;
+		  break;
+		}
 	    }
 
 	  /* If we have a call instruction then it will cause all hazards
 	     to be masked and so there's no point scanning any further.  */
 	  if (CALL_P (use_insn))
 	    {
-	      j = range + 1;
-	      break;
+	      if (j != range - 1)
+		{
+		  j = range + 1;
+		  break;
+		}
 	    }
 
 	  /* If we have a NOP then skip forwards.  */
@@ -3946,8 +3954,11 @@ ubicom32_hazard_scan (basic_block bb, int range, int addr_pad, int mac_pad, int 
 	  ilen = get_attr_length (use_insn) / 4;
 	  if (ilen > 1)
 	    {
-	      j += ilen - 1;
-	      continue;
+	      if (j != range - 1)
+		{
+		  j += ilen - 1;
+		  continue;
+		}
 	    }
 	}
 
@@ -4560,7 +4571,7 @@ ubicom32_addr_generation_dependency_p (rtx dep_rtx, rtx insn)
   if (ubicom32_safe_attr_type (insn) == TYPE_LEA)
     {
       gcc_assert (GET_CODE (i_rtx) == SET);
-      return refers_to_regno_p (regno, regno + 1, SET_SRC (i_rtx), 0);
+      return refers_to_regno_p (regno, regno + 1, SET_SRC (i_rtx), 0) ? true : false;
     }
 
   /* If we have an RET-like instruction then we want to try
@@ -4573,7 +4584,7 @@ ubicom32_addr_generation_dependency_p (rtx dep_rtx, rtx insn)
       if (TARGET_FDPIC && regno == FDPIC_REGNUM)
 	return false;
 
-      return refers_to_regno_p (regno, regno + 1, i_rtx, 0);
+      return refers_to_regno_p (regno, regno + 1, i_rtx, 0) ? true : false;
     }
 
   /* If we have a move into an address register then we also
