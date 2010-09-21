@@ -1404,7 +1404,8 @@ typedef struct ubicom32_args
   "%{mfdpic:-mfdpic}"
 
 #define LINK_SPEC \
-  "%{h*} %{v:-V} " \
+  "%{h*} " \
+  "%{v:-V} " \
   "%{b} " \
   "%{mfdpic:-melf32ubicom32fdpic -z text} " \
   "%{static:-dn -Bstatic} " \
