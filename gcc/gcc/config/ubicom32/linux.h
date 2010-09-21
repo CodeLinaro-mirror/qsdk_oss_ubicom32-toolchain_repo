@@ -42,7 +42,8 @@
 /* taken from linux.h */
 /* The GNU C++ standard library requires that these macros be defined.  */
 #undef CPLUSPLUS_CPP_SPEC
-#define CPLUSPLUS_CPP_SPEC "-D_GNU_SOURCE %(cpp)"
+#define CPLUSPLUS_CPP_SPEC \
+  "-D_GNU_SOURCE %(cpp)"
 
 #define TARGET_OS_CPP_BUILTINS()				\
     do {							\

@@ -21,7 +21,7 @@
    <http://www.gnu.org/licenses/>.  */
 
 #undef LIB_SPEC
-#define LIB_SPEC  \
+#define LIB_SPEC \
   "%{pthread:-lpthread} " \
   "-lc"
 
@@ -36,21 +36,14 @@
   " crti%O%s crtbegin%O%s"
 
 #undef ENDFILE_SPEC
-#define ENDFILE_SPEC "crtend%O%s crtn%O%s"
-
-/* This macro applies on top of OBJECT_FORMAT_ELF and indicates that
-   we want to support both flat and ELF output.  */
-#define OBJECT_FORMAT_FLAT
-
-#undef DRIVER_SELF_SPECS
-#define DRIVER_SELF_SPECS \
-  "%{!mno-fastcall:-mfastcall} " \
-  "%{!mno-tls:-mtls}"
+#define ENDFILE_SPEC \
+  "crtend%O%s crtn%O%s"
 
 /* taken from linux.h */
 /* The GNU C++ standard library requires that these macros be defined.  */
 #undef CPLUSPLUS_CPP_SPEC
-#define CPLUSPLUS_CPP_SPEC "-D_GNU_SOURCE %(cpp)"
+#define CPLUSPLUS_CPP_SPEC \
+  "-D_GNU_SOURCE %(cpp)"
 
 #define TARGET_OS_CPP_BUILTINS()				\
     do {							\
@@ -63,4 +56,19 @@
 	builtin_assert ("system=unix");				\
 	builtin_assert ("system=posix");			\
     } while (0)
+
+/* This macro applies on top of OBJECT_FORMAT_ELF and indicates that
+   we want to support both flat and ELF output.  */
+#define OBJECT_FORMAT_FLAT
+
+#undef DRIVER_SELF_SPECS
+#define DRIVER_SELF_SPECS \
+  "%{!mno-fastcall:-mfastcall} " \
+  "%{!mno-tls:-mtls}"
+
+#undef LINK_SPEC
+#define LINK_SPEC \
+  "%{!elf2flt*:-elf2flt} " \
+  "%{static:-dn -Bstatic} " \
+  "%{shared:-G -Bdynamic} "
 
