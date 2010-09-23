@@ -3906,6 +3906,14 @@ ubicom32_hazard_scan (basic_block bb, int range, int addr_pad, int mac_pad, int 
 	     && GET_CODE (PATTERN (def_insn)) != CLOBBER))
 	continue;
 
+      /* If we have a call instruction then we're not going to see a hazard
+         from anything it defines.  Strictly this might not be completely
+	 true if we have a BTB but we have no way of knowing and usually
+	 a return value is defined at least a few instructions before any
+	 epilogue.  */
+      if (CALL_P (def_insn))
+	continue;
+
       if (def_insn == BB_END (bb))
 	continue;
 
