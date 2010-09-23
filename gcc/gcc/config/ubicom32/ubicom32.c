@@ -3901,7 +3901,9 @@ ubicom32_hazard_scan (basic_block bb, int range, int addr_pad, int mac_pad, int 
 
       /* Look for real instructions that have at least one more before the
 	 end of the basic block.  */
-      if (! INSN_P (def_insn))
+      if (! (INSN_P (def_insn)
+	     && GET_CODE (PATTERN (def_insn)) != USE
+	     && GET_CODE (PATTERN (def_insn)) != CLOBBER))
 	continue;
 
       if (def_insn == BB_END (bb))
@@ -3915,7 +3917,9 @@ ubicom32_hazard_scan (basic_block bb, int range, int addr_pad, int mac_pad, int 
 
 	  do
 	    use_insn = NEXT_INSN (use_insn);
-	  while (! INSN_P (use_insn)
+	  while (! (INSN_P (use_insn)
+		    && GET_CODE (PATTERN (use_insn)) != USE
+		    && GET_CODE (PATTERN (use_insn)) != CLOBBER)
 		 && ! CALL_P (use_insn)
 		 && use_insn != BB_END (bb));
 
@@ -4051,6 +4055,123 @@ ubicom32_hazard_scan (basic_block bb, int range, int addr_pad, int mac_pad, int 
     }
 }
 
+/* Count the number of memory refs in R.  */
+static int
+ubicom32_get_mem_refs (rtx x)
+{
+  const char *fmt;
+  int i, j;
+  int refs = 0;
+  enum rtx_code code = GET_CODE (x);
+
+  if (code == MEM)
+    return 1;
+
+  fmt = GET_RTX_FORMAT (code);
+  for (i = GET_RTX_LENGTH (code) - 1; i >= 0; i--)
+    {
+      if (fmt[i] == 'e'
+	  && ubicom32_get_mem_refs (XEXP (x, i)))
+	refs++;
+      else if (fmt[i] == 'E')
+	for (j = 0; j < XVECLEN (x, i); j++)
+	  if (ubicom32_get_mem_refs (XVECEXP (x, i, j)))
+	    refs++;
+    }
+
+  return refs;
+}
+
+static int
+ubicom32_get_overcommits_1 (rtx r)
+{
+  int reads;
+  int writes;
+
+// XXX - need to account for more than a single word write.
+  reads = ubicom32_get_mem_refs (SET_DEST (r)) ? 1 : 0;
+  writes = (MEM_P (SET_SRC (r))) ? 0 : -1;
+  return reads + writes;
+}
+
+/* Return the number of overcommits incurred by an instruction.  Overcommits
+   are the number of writes relative to reads so if we have a read and a
+   write then we return +1, if we have a read or write only we return 0 and
+   if we do neither we return -1.  */
+
+static int
+ubicom32_get_overcommits (rtx insn)
+{
+  rtx i_rtx;
+
+  i_rtx = PATTERN (insn);
+
+  /* Is the instruction on which we might depend a simple set?  If yes
+     then see if we have a dependency.  */
+  if (GET_CODE (i_rtx) == SET)
+    return ubicom32_get_overcommits_1 (i_rtx);
+
+  /* If the instruction is a PARALLEL then check all of the parts for
+     possible multiply dependencies.  */
+  if (GET_CODE (i_rtx) == PARALLEL)
+    {
+      int i;
+
+      for (i = 0; i < XVECLEN (i_rtx, 0); i++)
+	if (GET_CODE (XVECEXP (i_rtx, 0, i)) == SET)
+	  return ubicom32_get_overcommits_1 (XVECEXP (i_rtx, 0, i));
+    }
+
+  return 0;
+}
+
+static void
+ubicom32_write_buffer_scan (basic_block bb)
+{
+  rtx insn;
+  int overcommits = 0;
+  FOR_BB_INSNS (bb, insn)
+    {
+      int o;
+
+      /* If we have a call instruction then reset our counter.  */
+      if (CALL_P (insn))
+	{
+	  overcommits = 0;
+	  continue;
+	}
+
+      /* If this isn't an instruction then skip it.  */
+      if (! (INSN_P (insn)
+	     && GET_CODE (PATTERN (insn)) != USE
+	     && GET_CODE (PATTERN (insn)) != CLOBBER))
+	continue;
+
+      /* Does the current instruction cause an overcommit of the memory
+         ports?  If it does then we need to see if the write buffer is
+	 now going to be full.  */
+      o = ubicom32_get_overcommits (insn);
+      if (o >= 1)
+        {
+	  /* If we've hit the limit of the write buffer then insert
+	     a nop padding and reduce the overcommit accordingly.  */
+	  if (overcommits >= 5)
+	    {
+	      /* A 4 cycle nop is really efficient as it's done with a
+	         jmpt.t and thus only takes one real instruction.  It allows
+		 a nice amount of time for the write buffer to drain
+		 though!  */
+	      emit_insn_before (gen_nop_4 (), insn);
+	      o -= 4;
+            }
+	}
+
+      overcommits += o;
+      if (overcommits < 0)
+	overcommits = 0;
+    }
+}
+
 static void
 ubicom32_machine_dependent_reorg (void)
 {
@@ -4086,8 +4207,17 @@ ubicom32_machine_dependent_reorg (void)
     {
       int i;
       for (i = 0; i < largest_ext; i++)
-	ubicom32_hazard_scan(bb, i + 1, addr_ext - i , mac_ext - i, fpu_ext - i);
+	ubicom32_hazard_scan(bb, i + 1, addr_ext - i , mac_ext - i,
+			     fpu_ext - i);
     }
+
+  /* Ubicom32 v4 and v5 are both implemented with a write buffer that
+     can overfill at a scheduling rate of 1.  Look at whether we should
+     try to work-around that with nop padding.  */
+  if ((ubicom32_v4 || ubicom32_v5)
+      && ubicom32_sched_rate == 1)
+    FOR_EACH_BB (bb)
+      ubicom32_write_buffer_scan(bb);
 }
 
 void
@@ -4524,7 +4654,7 @@ ubicom32_reg_used_in_mem_of_rtx_p (int regno, rtx x)
 	  && ubicom32_reg_used_in_mem_of_rtx_p (regno, XEXP (x, i)))
 	return true;
 
-      else if (fmt[i] == 'E')
+      if (fmt[i] == 'E')
 	for (j = 0; j < XVECLEN (x, i); j++)
 	  if (ubicom32_reg_used_in_mem_of_rtx_p (regno, XVECEXP (x, i, j)))
 	    return true;
