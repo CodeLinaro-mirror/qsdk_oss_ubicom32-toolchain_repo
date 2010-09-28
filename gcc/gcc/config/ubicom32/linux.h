@@ -47,8 +47,6 @@
 
 #define TARGET_OS_CPP_BUILTINS()				\
     do {							\
-	builtin_define_std ("__UBICOM32__");			\
-	builtin_define_std ("__ubicom32__");			\
 	builtin_define ("__gnu_linux__");			\
 	builtin_define_std ("linux");				\
 	builtin_define_std ("unix");				\

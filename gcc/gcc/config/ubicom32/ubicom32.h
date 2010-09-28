@@ -27,6 +27,13 @@
       builtin_define_std ("__UBICOM32__");		\
       builtin_define_std ("__ubicom32__");		\
 							\
+      if (ubicom32_arch == UBICOM32_V5)			\
+	builtin_define ("__UBICOM32_V5__");		\
+      else if (ubicom32_arch == UBICOM32_V4)		\
+	builtin_define ("__UBICOM32_V4__");		\
+      else						\
+	builtin_define ("__UBICOM32_V3__");		\
+							\
       if (TARGET_FDPIC)					\
 	{						\
 	  builtin_define ("__UBICOM32_FDPIC__");	\
@@ -35,7 +42,7 @@
     }							\
   while (0)
 
-#define TARGET_DEFAULT    (MASK_SOFT_FLOAT)
+#define TARGET_DEFAULT (MASK_SOFT_FLOAT)
 
 extern int ubicom32_case_values_threshold;
 
