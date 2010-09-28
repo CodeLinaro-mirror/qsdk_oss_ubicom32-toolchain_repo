@@ -4165,12 +4165,24 @@ ubicom32_write_buffer_scan (basic_block bb)
 	     a nop padding and reduce the overcommit accordingly.  */
 	  if (overcommits >= 5)
 	    {
-	      /* A 4 cycle nop is really efficient as it's done with a
-	         jmpt.t and thus only takes one real instruction.  It allows
-		 a nice amount of time for the write buffer to drain
-		 though!  */
-	      emit_insn_before (gen_nop_4 (), insn);
-	      o -= 4;
+	      if (ubicom32_v5)
+		{
+		  /* A 4 cycle nop is really efficient as it's done with a
+		     jmpt.t and thus only takes one real instruction.  It
+		     allows a nice amount of time for the write buffer to
+		     drain though!  */
+		  emit_insn_before (gen_nop_4 (), insn);
+		  o -= 4;
+		}
+	      else
+		{
+		  /* It's not obvious why the v4 parts don't benefit from
+		     the 4 cycle nop the same way as v5 parts but that's
+		     what the measurements show.  We do this the hard
+		     way!  */
+		  emit_insn_before (gen_nop_1 (), insn);
+		  o--;
+		}
             }
 	}
 
