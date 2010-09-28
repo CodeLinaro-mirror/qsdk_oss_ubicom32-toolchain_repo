@@ -14,11 +14,14 @@ __udivsi3 (long a, long b)
 	"	lsl.4		d0, d1, #0	\n\t"
 	"	jmpeq.w.f	9f		\n\t"
 
-	/* Is the divide result zero?  */
+	/* Is the divide result zero?  We need to check this now because
+	   the next part of the algorithm relies on there being a non-zero
+	   result.  */
 	"	movei		d0, #0		\n\t"
 	"	sub.4		#0, d3, d1	\n\t"
 	"	jmplo.w.f	9f		\n\t"
 
+#ifndef __UBICOM32_V5__
 	/* We need to find how many bits the result will contain.  We do this
 	   by finding a bitmask where all trailing bits after the first set bit
 	   of both the dividend and divisor are set to ones.  We invert the mask
@@ -28,7 +31,7 @@ __udivsi3 (long a, long b)
 
 	   As we don't have any good ways to work with MSbits we reverse things
 	   and work with LSbits instead.
-	   
+
 	   Start with the dividend.  */
 	"	bfrvrs		d7, d3, #0	\n\t"
 	"	sub.4		d8, #0, d7	\n\t"
@@ -65,6 +68,34 @@ __udivsi3 (long a, long b)
 	"	lsr.4		d7, d2, #16	\n\t"
 	"	add.4		d2, d2, d7	\n\t"
 	"	and.4		d2, #0x3f, d2	\n\t"
+#else
+	/* We need to find how many bits the result will contain.  We do this
+	   by finding the MSBits of both the dividend and divisor and
+	   subtracting one from the other to form a bit shift.
+
+	   As we don't have an instruction to compute the leading zeroes we
+	   reverse the two words and compute trailing zeroes.  We don't have
+	   an instruction for that as such either but we can use the FPU!
+
+	   Start with the dividend.  */
+	"	bfrvrs		d7, d3, #0	\n\t"
+	"	sub.4		d9, #0, d7	\n\t"
+	"	and.4		d9, d9, d7	\n\t"
+	"	move.4		d8, #0		\n\t"
+	"	fl2s		acc0_lo, d8	\n\t"
+	"	bfrvrs		d7, d1, #0	\n\t"
+	"	sub.4		d9, #0, d7	\n\t"
+	"	and.4		d9, d9, d7	\n\t"
+	"	fl2s		acc1_lo, d8	\n\t"
+	"	nop				\n\t"
+	"	lsr.4		d8, acc0_lo, #23\n\t"
+	"	add.4		d8, #-127, d8	\n\t"
+	"	nop				\n\t"
+	"	nop				\n\t"
+	"	lsr.4		d9, acc1_lo, #23\n\t"
+	"	add.4		d9, #-127, d9	\n\t"
+	"	sub.4		d2, d9, d8	\n\t"
+#endif
 
 	/* Align divisor to the upper-most bit of the result.  */
 	"	lsl.4		d1, d1, d2	\n\t"
@@ -139,7 +170,12 @@ __udivsi3 (long a, long b)
 	"9:	calli		a5, 0(a5)	\n\t"
 		:
 		:
+#ifndef __UBICOM32_V5__
 		: "d0", "d1", "d2", "d3", "d7", "d8", "d9", "a4", "source3"
+#else
+		: "d0", "d1", "d2", "d3", "d7", "d8", "d9", "a4", "source3",
+		  "acc0_lo", "acc1_lo"
+#endif
 	);
 }
 
@@ -152,10 +188,13 @@ __umodsi3 (long a, long b)
 	"	lsl.4		d3, d1, #0	\n\t"
 	"	jmpeq.w.f	9f		\n\t"
 
-	/* Is the divide result zero?  */
+	/* Is the divide result zero?  We need to check this now because
+	   the next part of the algorithm relies on there being a non-zero
+	   result.  */
 	"	sub.4		#0, d0, d1	\n\t"
 	"	jmplo.w.f	9f		\n\t"
 
+#ifndef __UBICOM32_V5__
 	/* We need to find how many bits the result will contain.  We do this
 	   by finding a bitmask where all trailing bits after the first set bit
 	   of both the dividend and divisor are set to ones.  We invert the mask
@@ -165,7 +204,7 @@ __umodsi3 (long a, long b)
 
 	   As we don't have any good ways to work with MSbits we reverse things
 	   and work with LSbits instead.
-	   
+
 	   Start with the dividend.  */
 	"	bfrvrs		d7, d0, #0	\n\t"
 	"	sub.4		d8, #0, d7	\n\t"
@@ -202,6 +241,34 @@ __umodsi3 (long a, long b)
 	"	lsr.4		d7, d2, #16	\n\t"
 	"	add.4		d2, d2, d7	\n\t"
 	"	and.4		d2, #0x3f, d2	\n\t"
+#else
+	/* We need to find how many bits the result will contain.  We do this
+	   by finding the MSBits of both the dividend and divisor and
+	   subtracting one from the other to form a bit shift.
+
+	   As we don't have an instruction to compute the leading zeroes we
+	   reverse the two words and compute trailing zeroes.  We don't have
+	   an instruction for that as such either but we can use the FPU!
+
+	   Start with the dividend.  */
+	"	bfrvrs		d7, d0, #0	\n\t"
+	"	sub.4		d9, #0, d7	\n\t"
+	"	and.4		d9, d9, d7	\n\t"
+	"	move.4		d8, #0		\n\t"
+	"	fl2s		acc0_lo, d8	\n\t"
+	"	bfrvrs		d7, d1, #0	\n\t"
+	"	sub.4		d9, #0, d7	\n\t"
+	"	and.4		d9, d9, d7	\n\t"
+	"	fl2s		acc1_lo, d8	\n\t"
+	"	nop				\n\t"
+	"	lsr.4		d8, acc0_lo, #23\n\t"
+	"	add.4		d8, #-127, d8	\n\t"
+	"	nop				\n\t"
+	"	nop				\n\t"
+	"	lsr.4		d9, acc1_lo, #23\n\t"
+	"	add.4		d9, #-127, d9	\n\t"
+	"	sub.4		d2, d9, d8	\n\t"
+#endif
 
 	/* Align divisor to the upper-most bit of the result.  */
 	"	lsl.4		d1, d1, d2	\n\t"
@@ -267,7 +334,12 @@ __umodsi3 (long a, long b)
 	"9:	calli		a5, 0(a5)	\n\t"
 		:
 		:
+#ifndef __UBICOM32_V5__
 		: "d0", "d1", "d2", "d3", "d7", "d8", "d9", "a4", "source3"
+#else
+		: "d0", "d1", "d2", "d3", "d7", "d8", "d9", "a4", "source3",
+		  "acc0_lo", "acc1_lo"
+#endif
 	);
 }
 
@@ -292,11 +364,14 @@ __divsi3 (long a, long b)
 	"	lsl.4		d0, d1, #0	\n\t"
 	"	jmpeq.w.f	9f		\n\t"
 
-	/* Is the divide result zero?  */
+	/* Is the divide result zero?  We need to check this now because
+	   the next part of the algorithm relies on there being a non-zero
+	   result.  */
 	"	movei		d0, #0		\n\t"
 	"	sub.4		#0, d3, d1	\n\t"
 	"	jmplo.w.f	9f		\n\t"
 
+#ifndef __UBICOM32_V5__
 	/* We need to find how many bits the result will contain.  We do this
 	   by finding a bitmask where all trailing bits after the first set bit
 	   of both the dividend and divisor are set to ones.  We invert the mask
@@ -306,7 +381,7 @@ __divsi3 (long a, long b)
 
 	   As we don't have any good ways to work with MSbits we reverse things
 	   and work with LSbits instead.
-	   
+
 	   Start with the dividend.  */
 	"	bfrvrs		d7, d3, #0	\n\t"
 	"	sub.4		d8, #0, d7	\n\t"
@@ -343,6 +418,34 @@ __divsi3 (long a, long b)
 	"	lsr.4		d7, d2, #16	\n\t"
 	"	add.4		d2, d2, d7	\n\t"
 	"	and.4		d2, #0x3f, d2	\n\t"
+#else
+	/* We need to find how many bits the result will contain.  We do this
+	   by finding the MSBits of both the dividend and divisor and
+	   subtracting one from the other to form a bit shift.
+
+	   As we don't have an instruction to compute the leading zeroes we
+	   reverse the two words and compute trailing zeroes.  We don't have
+	   an instruction for that as such either but we can use the FPU!
+
+	   Start with the dividend.  */
+	"	bfrvrs		d7, d3, #0	\n\t"
+	"	sub.4		d9, #0, d7	\n\t"
+	"	and.4		d9, d9, d7	\n\t"
+	"	move.4		d8, #0		\n\t"
+	"	fl2s		acc0_lo, d8	\n\t"
+	"	bfrvrs		d7, d1, #0	\n\t"
+	"	sub.4		d9, #0, d7	\n\t"
+	"	and.4		d9, d9, d7	\n\t"
+	"	fl2s		acc1_lo, d8	\n\t"
+	"	nop				\n\t"
+	"	lsr.4		d8, acc0_lo, #23\n\t"
+	"	add.4		d8, #-127, d8	\n\t"
+	"	nop				\n\t"
+	"	nop				\n\t"
+	"	lsr.4		d9, acc1_lo, #23\n\t"
+	"	add.4		d9, #-127, d9	\n\t"
+	"	sub.4		d2, d9, d8	\n\t"
+#endif
 
 	/* Align divisor to the upper-most bit of the result.  */
 	"	lsl.4		d1, d1, d2	\n\t"
@@ -422,7 +525,13 @@ __divsi3 (long a, long b)
 	"9:	calli		a5, 0(a5)	\n\t"
 		:
 		:
-		: "d0", "d1", "d2", "d3", "d4", "d5", "d6", "d7", "d8", "d9", "a4", "source3"
+#ifndef __UBICOM32_V5__
+		: "d0", "d1", "d2", "d3", "d4", "d5", "d6", "d7",
+		  "d8", "d9", "a4", "source3"
+#else
+		: "d0", "d1", "d2", "d3", "d4", "d5", "d6", "d7",
+		  "d8", "d9", "a4", "source3", "acc0_lo", "acc1_lo"
+#endif
 	);
 }
 
@@ -447,10 +556,13 @@ __modsi3 (long a, long b)
 	"	lsl.4		d3, d1, #0	\n\t"
 	"	jmpeq.w.f	9f		\n\t"
 
-	/* Is the divide result zero?  */
+	/* Is the divide result zero?  We need to check this now because
+	   the next part of the algorithm relies on there being a non-zero
+	   result.  */
 	"	sub.4		#0, d0, d1	\n\t"
 	"	jmplo.w.f	8f		\n\t"
 
+#ifndef __UBICOM32_V5__
 	/* We need to find how many bits the result will contain.  We do this
 	   by finding a bitmask where all trailing bits after the first set bit
 	   of both the dividend and divisor are set to ones.  We invert the mask
@@ -460,7 +572,7 @@ __modsi3 (long a, long b)
 
 	   As we don't have any good ways to work with MSbits we reverse things
 	   and work with LSbits instead.
-	   
+
 	   Start with the dividend.  */
 	"	bfrvrs		d7, d0, #0	\n\t"
 	"	sub.4		d8, #0, d7	\n\t"
@@ -497,6 +609,34 @@ __modsi3 (long a, long b)
 	"	lsr.4		d7, d2, #16	\n\t"
 	"	add.4		d2, d2, d7	\n\t"
 	"	and.4		d2, #0x3f, d2	\n\t"
+#else
+	/* We need to find how many bits the result will contain.  We do this
+	   by finding the MSBits of both the dividend and divisor and
+	   subtracting one from the other to form a bit shift.
+
+	   As we don't have an instruction to compute the leading zeroes we
+	   reverse the two words and compute trailing zeroes.  We don't have
+	   an instruction for that as such either but we can use the FPU!
+
+	   Start with the dividend.  */
+	"	bfrvrs		d7, d0, #0	\n\t"
+	"	sub.4		d9, #0, d7	\n\t"
+	"	and.4		d9, d9, d7	\n\t"
+	"	move.4		d8, #0		\n\t"
+	"	fl2s		acc0_lo, d8	\n\t"
+	"	bfrvrs		d7, d1, #0	\n\t"
+	"	sub.4		d9, #0, d7	\n\t"
+	"	and.4		d9, d9, d7	\n\t"
+	"	fl2s		acc1_lo, d8	\n\t"
+	"	nop				\n\t"
+	"	lsr.4		d8, acc0_lo, #23\n\t"
+	"	add.4		d8, #-127, d8	\n\t"
+	"	nop				\n\t"
+	"	nop				\n\t"
+	"	lsr.4		d9, acc1_lo, #23\n\t"
+	"	add.4		d9, #-127, d9	\n\t"
+	"	sub.4		d2, d9, d8	\n\t"
+#endif
 
 	/* Align divisor to the upper-most bit of the result.  */
 	"	lsl.4		d1, d1, d2	\n\t"
@@ -566,6 +706,12 @@ __modsi3 (long a, long b)
 	"9:	calli		a5, 0(a5)	\n\t"
 		:
 		:
-		: "d0", "d1", "d2", "d3", "d4", "d5", "d6", "d7", "d8", "d9", "a4", "source3"
+#ifndef __UBICOM32_V5__
+		: "d0", "d1", "d2", "d3", "d4", "d5", "d6", "d7",
+		  "d8", "d9", "a4", "source3"
+#else
+		: "d0", "d1", "d2", "d3", "d4", "d5", "d6", "d7",
+		  "d8", "d9", "a4", "source3", "acc0_lo", "acc1_lo"
+#endif
 	);
 }
