@@ -107,6 +107,10 @@ __udivsi3 (long a, long b)
 	"	lsl.4		d8, d9, #2	\n\t"
 	"	add.4		d9, d9, d8	\n\t"
 
+#ifdef __UBICOM32_V5__
+	"	nop				\n\t"
+#endif
+
 	"	call		a4, 1f		\n\t"
 
 	"1:	lea.4		a4, (a4, d9)	\n\t"
@@ -278,6 +282,10 @@ __umodsi3 (long a, long b)
 	"	and.4		d9, #7, d2	\n\t"
 	"	sub.4		d9, #7, d9	\n\t"
 	"	lsl.4		d9, d9, #2	\n\t"
+
+#ifdef __UBICOM32_V5__
+	"	nop				\n\t"
+#endif
 
 	"	call		a4, 1f		\n\t"
 
@@ -456,6 +464,10 @@ __divsi3 (long a, long b)
 	"	sub.4		d9, #7, d9	\n\t"
 	"	lsl.4		d8, d9, #2	\n\t"
 	"	add.4		d9, d9, d8	\n\t"
+
+#ifdef __UBICOM32_V5__
+	"	nop				\n\t"
+#endif
 
 	"	call		a4, 1f		\n\t"
 
@@ -646,6 +658,10 @@ __modsi3 (long a, long b)
 	"	and.4		d9, #7, d2	\n\t"
 	"	sub.4		d9, #7, d9	\n\t"
 	"	lsl.4		d9, d9, #2	\n\t"
+
+#ifdef __UBICOM32_V5__
+	"	nop				\n\t"
+#endif
 
 	"	call		a4, 1f		\n\t"
 
