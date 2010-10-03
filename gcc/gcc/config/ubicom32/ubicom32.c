@@ -371,6 +371,15 @@ ubicom32_optimization_options (int level ATTRIBUTE_UNUSED,
   /* We have problems where DSE at the RTL level misses partial stores
      to the stack.  For now we disable it to avoid this.  */
   flag_dse = 0;
+
+#if 0
+// XXX - this really should be profitable but crashes Linux right now.
+  /* Enable section anchors by default at -O1 or higher.
+     Use 2 to distinguish from an explicit -fsection-anchors
+     given on the command line.  */
+  if (level > 0)
+    flag_section_anchors = 2;
+#endif
 }
 
 /* For FD-PIC, relocations to local or global data cannot go in read-only
