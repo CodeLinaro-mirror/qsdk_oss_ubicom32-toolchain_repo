@@ -1,4 +1,4 @@
-/* Definitions of target machine for Ubicom32-uclinux
+/* Definitions of target machine for Ubicom32-linux
 
    Copyright (C) 2000, 2001, 2002, 2003, 2004, 2005, 2006, 2007, 2008,
    2009 Free Software Foundation, Inc.
@@ -25,11 +25,6 @@
   "%{pthread:-lpthread} " \
   "-lc"
 
-#undef LINK_GCC_C_SEQUENCE_SPEC
-#define LINK_GCC_C_SEQUENCE_SPEC \
-  "%{static:--start-group} %G %L %{static:--end-group} " \
-  "%{!static: %G}"
-
 #undef STARTFILE_SPEC
 #define STARTFILE_SPEC \
   "%{!shared: %{pg|p|profile:gcrt1%O%s;pie:Scrt1%O%s;:crt1%O%s}} " \
@@ -39,21 +34,8 @@
 #define ENDFILE_SPEC \
   "%{shared|pie:crtendS%O%s;:crtend%O%s} crtn%O%s"
 
-/* taken from linux.h */
-/* The GNU C++ standard library requires that these macros be defined.  */
-#undef CPLUSPLUS_CPP_SPEC
-#define CPLUSPLUS_CPP_SPEC \
-  "-D_GNU_SOURCE %(cpp)"
-
 #define TARGET_OS_CPP_BUILTINS()				\
-    do {							\
-	builtin_define ("__gnu_linux__");			\
-	builtin_define_std ("linux");				\
-	builtin_define_std ("unix");				\
-	builtin_assert ("system=linux");			\
-	builtin_assert ("system=unix");				\
-	builtin_assert ("system=posix");			\
-    } while (0)
+  LINUX_TARGET_OS_CPP_BUILTINS()
 
 #undef DRIVER_SELF_SPECS
 #define DRIVER_SELF_SPECS \
@@ -62,7 +44,7 @@
 
 #undef LINK_SPEC
 #define LINK_SPEC \
-  "%{mfdpic: -m elf32ubicom32fdpic -z text } %{shared} %{pie} " \
+  "%{mfdpic:-m elf32ubicom32fdpic -z text } %{shared} %{pie} " \
   "%{static:-dn -Bstatic} " \
   "%{shared:-G -Bdynamic} " \
   "%{!shared: %{!static: " \
