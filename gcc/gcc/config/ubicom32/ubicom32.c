@@ -333,7 +333,13 @@ ubicom32_override_options (void)
   if (align_functions == 0 && !optimize_size)
     align_functions = 32;
 
+  /* The priority register allocator works better for the Ubicom32 ISA,
+     but newer versions of the compiler should eliminate this.  */
   flag_ira_algorithm = IRA_ALGORITHM_PRIORITY;
+
+  /* RTL sequence abstractions have been removed from later versions of
+     the compiler.  Prevent them from causing test failures now.  */
+  flag_rtl_seqabstr = 0;
 }
 
 void
