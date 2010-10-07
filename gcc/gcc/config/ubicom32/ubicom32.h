@@ -39,6 +39,8 @@
 	  builtin_define ("__UBICOM32_FDPIC__");	\
 	  builtin_define ("__FDPIC__");			\
 	}						\
+							\
+      builtin_define ("NO_TRAMPOLINES");		\
     }							\
   while (0)
 
@@ -842,44 +844,14 @@ typedef struct ubicom32_args
 
 #define FUNCTION_PROFILER(FILE, LABELNO) do { } while (0)
 
-/* A C statement to output, on the stream FILE, assembler code for a block of
-   data that contains the constant parts of a trampoline.  This code should not
-   include a label--the label is taken care of automatically.  */
-#if 0
-#define TRAMPOLINE_TEMPLATE(FILE)			\
-  do {							\
-    fprintf (FILE, "\tadd -4,sp\n");			\
-    fprintf (FILE, "\t.long 0x0004fffa\n");		\
-    fprintf (FILE, "\tmov (0,sp),a0\n");		\
-    fprintf (FILE, "\tadd 4,sp\n");			\
-    fprintf (FILE, "\tmov (13,a0),a1\n");		\
-    fprintf (FILE, "\tmov (17,a0),a0\n");		\
-    fprintf (FILE, "\tjmp (a0)\n");			\
-    fprintf (FILE, "\t.long 0\n");			\
-    fprintf (FILE, "\t.long 0\n");			\
-  } while (0)
-#endif
-
-/* A C expression for the size in bytes of the trampoline, as an integer.  */
-#define TRAMPOLINE_SIZE 0x1b
-
-/* Alignment required for trampolines, in bits.
-
-   If you don't define this macro, the value of `BIGGEST_ALIGNMENT' is used for
-   aligning trampolines.  */
-#define TRAMPOLINE_ALIGNMENT 32
+/* We don't currently support trampolines.  */
+#define TRAMPOLINE_SIZE 0
 
 /* A C statement to initialize the variable parts of a trampoline.  ADDR is an
    RTX for the address of the trampoline; FNADDR is an RTX for the address of
    the nested function; STATIC_CHAIN is an RTX for the static chain value that
    should be passed to the function when it is called.  */
-#define INITIALIZE_TRAMPOLINE(TRAMP, FNADDR, CXT)			\
-{									\
-  emit_move_insn (gen_rtx_MEM (SImode, plus_constant ((TRAMP), 0x14)),	\
-		 (CXT));						\
-  emit_move_insn (gen_rtx_MEM (SImode, plus_constant ((TRAMP), 0x18)),	\
-		 (FNADDR));						\
-}
+#define INITIALIZE_TRAMPOLINE(ADDR, FNADDR, STATIC_CHAIN)
 
 /* Ubicom32 supports pre and post increment/decrement addressing.  */
 #define HAVE_POST_INCREMENT 1
