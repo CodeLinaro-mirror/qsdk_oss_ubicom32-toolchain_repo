@@ -1537,6 +1537,10 @@
 ; to a compare is spilled to the stack and therefore can't swap the comparison in
 ; an attempt to use sub.1 more effectively.  We peephole this case here.
 ;
+; Note the REGNO check here - yes it's insane that we ever see a comparison with
+; ourself, but that's what the GCSE2 pass can do at times!
+; (see execute/20030408-1.c)
+;
 (define_peephole2
   [(set (match_operand:QI 0 "register_operand" "")
 	(match_operand:QI 1 "ubicom32_arith_operand" ""))
@@ -1550,7 +1554,8 @@
 		      (label_ref (match_operand 5 "" ""))
 		      (pc)))]
   "(peep2_reg_dead_p (2, operands[0])
-    && peep2_regno_dead_p (3, CC_REGNO))"
+    && peep2_regno_dead_p (3, CC_REGNO)
+    && REGNO (operands[0]) != REGNO (operands[3]))"
   [(set (match_dup 2)
 	(compare (match_dup 1)
 		 (match_dup 3)))
@@ -1615,6 +1620,10 @@
 ; to a compare is spilled to the stack and therefore can't swap the comparison in
 ; an attempt to use sub.2 more effectively.  We peephole this case here.
 ;
+; Note the REGNO check here - yes it's insane that we ever see a comparison with
+; ourself, but that's what the GCSE2 pass can do at times!
+; (see execute/20030408-1.c)
+;
 (define_peephole2
   [(set (match_operand:HI 0 "register_operand" "")
 	(match_operand:HI 1 "ubicom32_arith_operand" ""))
@@ -1628,7 +1637,8 @@
 		      (label_ref (match_operand 5 "" ""))
 		      (pc)))]
   "(peep2_reg_dead_p (2, operands[0])
-    && peep2_regno_dead_p (3, CC_REGNO))"
+    && peep2_regno_dead_p (3, CC_REGNO)
+    && REGNO (operands[0]) != REGNO (operands[3]))"
   [(set (match_dup 2)
 	(compare (match_dup 1)
 		 (match_dup 3)))
@@ -1734,6 +1744,10 @@
 ; to a compare is spilled to the stack and therefore can't swap the comparison in
 ; an attempt to use sub.4 more effectively.  We peephole this case here.
 ;
+; Note the REGNO check here - yes it's insane that we ever see a comparison with
+; ourself, but that's what the GCSE2 pass can do at times!
+; (see execute/20030408-1.c)
+;
 (define_peephole2
   [(set (match_operand:SI 0 "register_operand" "")
 	(match_operand:SI 1 "ubicom32_arith_operand" ""))
@@ -1747,7 +1761,8 @@
 		      (label_ref (match_operand 5 "" ""))
 		      (pc)))]
   "(peep2_reg_dead_p (2, operands[0])
-    && peep2_regno_dead_p (3, CC_REGNO))"
+    && peep2_regno_dead_p (3, CC_REGNO)
+    && REGNO (operands[0]) != REGNO (operands[3]))"
   [(set (match_dup 2)
 	(compare (match_dup 1)
 		 (match_dup 3)))
