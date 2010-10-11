@@ -829,6 +829,13 @@ ubicom32v3_wait (ptid_t ptid, struct target_waitstatus *status)
       status->value.sig = TARGET_SIGNAL_STOP;
       remote_ubicom32v3_state = UBICOM32V3_STOPPED;
       ubicom32v3_read_dcache_status();
+
+      /*
+       * Stop the watchdog.
+       */
+      ret = ubicom32v3StopWatchdog();
+      ret = ubicom32v3DisableLeakageEnable();
+
       return pid_to_ptid (ubicom32v3_current_thread);
     }
   else if((remote_ubicom32v3_state == UBICOM32V3_STOPPED) || (remote_ubicom32v3_state == UBICOM32V3_CORE_STOPPED))
@@ -836,8 +843,16 @@ ubicom32v3_wait (ptid_t ptid, struct target_waitstatus *status)
       /* Things are already stopped */
       status->kind = TARGET_WAITKIND_STOPPED;
       status->value.sig = TARGET_SIGNAL_TRAP;
-      if (remote_ubicom32v3_state != UBICOM32V3_CORE_STOPPED)
-	ubicom32v3_read_dcache_status();
+      if (remote_ubicom32v3_state != UBICOM32V3_CORE_STOPPED) 
+	{
+	  ubicom32v3_read_dcache_status();
+
+	  /*
+	   * Stop the watchdog.
+	   */
+	  ret = ubicom32v3StopWatchdog();
+	  ret = ubicom32v3DisableLeakageEnable();
+	}
       return pid_to_ptid (ubicom32v3_current_thread);
     }
 
@@ -1072,6 +1087,7 @@ ubicom32v3_resume (ptid_t ptid, int step, enum target_signal siggnal)
    * Restart watchdog.
    */
   (void) ubicom32v3RestartWatchdog();
+  (void) ubicom32v3RestoreLeakageEnable();
 
  //inferior_ptid = ptid;
 
@@ -2345,6 +2361,7 @@ ubicom32v3_erase_flash (char *args, int from_tty)
   CORE_ADDR ocm_begin;
   int offs, argcnt, ret;
   extern int restart_watchdog;
+  extern int leakage_enable;
 
   if (args == NULL)
     error (_("Usage: erase-flash start_addr length\n"));
@@ -2447,6 +2464,7 @@ ubicom32v3_erase_flash (char *args, int from_tty)
 
   /* We are clobbering the system. Wipe out the restart watchdog flag. */
   restart_watchdog = 0;
+  leakage_enable = 0;
 
   /* xxxxxxxxxxxxxxxxxxxxxxxxxx call the backed init */
   ocm_begin = ubicom32v3_lookup_symbol("__ocm_begin");
@@ -3738,6 +3756,7 @@ ubicom32v3_load (char *file, int from_tty)
   unsigned int reply;
   CORE_ADDR ocm_begin;
   extern int restart_watchdog;
+  extern int leakage_enable;
 
   if (remote_debug)
     printf_filtered ("ubicom32v3_load: %s (tty=%d)\n", file, from_tty);
@@ -3813,7 +3832,7 @@ ubicom32v3_load (char *file, int from_tty)
 
   /* We are clobbering the system. Wipe out the restart watchdog flag. */
   restart_watchdog = 0;
-
+  leakage_enable = 0;
 
   ret = ubicom32v3isp_initBackendToBootKernel(length, (unsigned int*)data, ocm_begin);
   if(ret)

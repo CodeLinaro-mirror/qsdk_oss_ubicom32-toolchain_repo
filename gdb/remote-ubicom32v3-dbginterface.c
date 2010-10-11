@@ -81,6 +81,7 @@ extern int turnOffconsole(void);
 
 extern unsigned int  rosr, pc, mt_active, mt_dbg_active, mt_en;
 unsigned int restart_watchdog;
+unsigned int leakage_enable = 0;
 
 unsigned int mt_sched, mt_pri;
 
@@ -3171,6 +3172,53 @@ ubicom32v3RestartWatchdog(void)
 }
 
 int
+ubicom32v3DisableLeakageEnable(void)
+{
+  int ret = 0;
+  if (chipID < 0x40000) {
+    return ret;
+  }
+
+  if (leakage_enable) {
+    /* Ignore this request. This is a back to back Disable request. */
+    return ret;
+  }
+
+  /* 8K + cpus. */
+  ret = ubicom32v3readMemory((current_cpu->ocp_base + 0xa0c), 1, &leakage_enable);
+
+  if(leakage_enable) {
+    /*
+     * Disable the leakage settings..
+     */
+    int data = 0;
+    ret = ubicom32v3writeMemory((current_cpu->ocp_base + 0xa0c), 1, &data);
+  }
+
+  return ret;
+}
+
+int
+ubicom32v3RestoreLeakageEnable(void)
+{
+  int ret = 0;
+  if (chipID < 0x40000) {
+    return ret;
+  }
+
+  /* 8K + cpus. */
+  if(leakage_enable) {
+    /*
+     * Disable the leakage settings..
+     */
+    ret = ubicom32v3writeMemory((current_cpu->ocp_base + 0xa0c), 1, &leakage_enable);
+  }
+
+  leakage_enable = 0;
+  return ret;
+}
+
+int
 ubicom32v3writeMemory(unsigned int destAddr, unsigned int length, int *data)
 {
   int ret, count;
@@ -4109,6 +4157,7 @@ ubicom32v3stopProcessor(void)
    * Stop the watchdog.
    */
   ret = ubicom32v3StopWatchdog();
+  ret = ubicom32v3DisableLeakageEnable();
 
   return 0;
 }
@@ -4326,6 +4375,7 @@ ubicom32v3waitForBP(bpReason_t *reason)
        * Stop the watchdog.
        */
       ret = ubicom32v3StopWatchdog();
+      ret = ubicom32v3DisableLeakageEnable();
 
       return ubicom32v3_current_thread;
     }
@@ -4352,6 +4402,7 @@ ubicom32v3waitForBP(bpReason_t *reason)
        * Stop the watchdog.
        */
       ret = ubicom32v3StopWatchdog();
+      ret = ubicom32v3DisableLeakageEnable();
 
       return ubicom32v3_current_thread;
     }
@@ -4382,6 +4433,7 @@ ubicom32v3waitForBP(bpReason_t *reason)
        * Stop the watchdog.
        */
       ret = ubicom32v3StopWatchdog();
+      ret = ubicom32v3DisableLeakageEnable();
 
       return ubicom32v3_current_thread;
     }
@@ -4440,6 +4492,7 @@ ubicom32v3waitForBP(bpReason_t *reason)
 	       * Stop the watchdog.
 	       */
 	      ret = ubicom32v3StopWatchdog();
+	      ret = ubicom32v3DisableLeakageEnable();
 
 	      return ubicom32v3_current_thread;
 	    }
@@ -4483,6 +4536,7 @@ ubicom32v3waitForBP(bpReason_t *reason)
 	       * Stop the watchdog.
 	       */
 	      ret = ubicom32v3StopWatchdog();
+	      ret = ubicom32v3DisableLeakageEnable();
 
 	      return ubicom32v3_current_thread;
 	    }
@@ -4596,6 +4650,7 @@ ubicom32v3waitForBPNoTrap(bpReason_t *reason)
        * Stop the watchdog.
        */
       ret = ubicom32v3StopWatchdog();
+      ret = ubicom32v3DisableLeakageEnable();
 
       return ubicom32v3_current_thread;
     }
@@ -4623,6 +4678,7 @@ ubicom32v3waitForBPNoTrap(bpReason_t *reason)
        * Stop the watchdog.
        */
       ret = ubicom32v3StopWatchdog();
+      ret = ubicom32v3DisableLeakageEnable();
 
       return ubicom32v3_current_thread;
     }
@@ -4653,6 +4709,7 @@ ubicom32v3waitForBPNoTrap(bpReason_t *reason)
        * Stop the watchdog.
        */
       ret = ubicom32v3StopWatchdog();
+      ret = ubicom32v3DisableLeakageEnable();
 
       return ubicom32v3_current_thread;
     }
@@ -4688,6 +4745,7 @@ ubicom32v3waitForBPNoTrap(bpReason_t *reason)
 	       * Stop the watchdog.
 	       */
 	      ret = ubicom32v3StopWatchdog();
+	      ret = ubicom32v3DisableLeakageEnable();
 
 	      return ubicom32v3_current_thread;
 	    }
@@ -4712,7 +4770,8 @@ ubicom32v3isp_detach(void)
   /*
    * Restart the watchdog.
    */
-      ret = ubicom32v3RestartWatchdog();
+  ret = ubicom32v3RestartWatchdog();
+  ret = ubicom32v3RestoreLeakageEnable();
 
   ubicom32command_packet_init(&packet);
 
@@ -4920,6 +4979,7 @@ ubicom32v3isp_reset(void)
 
   /* Reset the reset watchdog flag. */
   restart_watchdog = 0;
+  leakage_enable = 0;
 
   if(dongle_interface_status() == 0)
     {
