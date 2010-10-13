@@ -20,23 +20,14 @@
    along with GCC; see the file COPYING3.  If not see
    <http://www.gnu.org/licenses/>.  */
 
-#undef LIB_SPEC
-#define LIB_SPEC  \
-  "%{pthread:-lpthread} " \
-  "-lc"
-
-#undef LINK_GCC_C_SEQUENCE_SPEC
-#define LINK_GCC_C_SEQUENCE_SPEC \
-  "%{static:--start-group} %G %L %{static:--end-group} " \
-  "%{!static: %G}"
-
 #undef STARTFILE_SPEC
 #define STARTFILE_SPEC \
   "%{!shared: crt1%O%s}" \
   " crti%O%s crtbegin%O%s"
 
 #undef ENDFILE_SPEC
-#define ENDFILE_SPEC "crtend%O%s crtn%O%s"
+#define ENDFILE_SPEC \
+  "crtend%O%s crtn%O%s"
 
 /* This macro applies on top of OBJECT_FORMAT_ELF and indicates that
    we want to support both flat and ELF output.  */
@@ -47,20 +38,13 @@
   "%{!mno-fastcall:-mfastcall} " \
   "%{!mno-tls:-mtls}"
 
-/* taken from linux.h */
-/* The GNU C++ standard library requires that these macros be defined.  */
-#undef CPLUSPLUS_CPP_SPEC
-#define CPLUSPLUS_CPP_SPEC "-D_GNU_SOURCE %(cpp)"
+#undef LINK_SPEC
+#define LINK_SPEC \
+  "%{!elf2flt*:-elf2flt} " \
+  "%{static:-dn -Bstatic} " \
+  "%{shared:-G -Bdynamic} "
 
-#define TARGET_OS_CPP_BUILTINS()				\
-    do {							\
-	builtin_define_std ("__UBICOM32__");			\
-	builtin_define_std ("__ubicom32__");			\
-	builtin_define ("__gnu_linux__");			\
-	builtin_define_std ("linux");				\
-	builtin_define_std ("unix");				\
-	builtin_assert ("system=linux");			\
-	builtin_assert ("system=unix");				\
-	builtin_assert ("system=posix");			\
-    } while (0)
+/* We don't support shared libraries for the FLAT ELF format so
+   ensure we don't try to do this.  */
+#undef LINK_EH_SPEC
 

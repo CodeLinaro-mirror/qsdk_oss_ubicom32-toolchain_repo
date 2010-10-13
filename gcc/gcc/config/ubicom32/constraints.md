@@ -104,6 +104,15 @@
        (ior (match_test "XINT (op, 1) == UNSPEC_FDPIC_GOT")
 	    (match_test "XINT (op, 1) == UNSPEC_FDPIC_GOT_FUNCDESC"))))
 
+; A set of offsettable memory operand constraints.  These aren't actually
+; used in the compiler backend but are necessary to allow good inline
+; assembler code generation.  The 1/2/4 variants enable the inline asm code
+; to use the full extent of offsets for the various instruction sizes.
+;
+; Note that as these operand constraints do allow inc/dec/modify side
+; effects then they should only be used where there is a single use of the
+; memory operand in an instruction since two side effects are not allowed!
+
 (define_memory_constraint "T1"
   "A memory operand that can be used for .1 instruction."
   (and (match_test "memory_operand (op, GET_MODE(op))")
@@ -119,7 +128,16 @@
   (and (match_test "memory_operand (op, GET_MODE(op))")
        (ior (match_test "GET_MODE (op) == SImode")
 	    (match_test "GET_MODE (op) == DImode")
-	    (match_test "GET_MODE (op) == SFmode"))))
+	    (match_test "GET_MODE (op) == SFmode")
+	    (match_test "GET_MODE (op) == DFmode"))))
+
+; A set of offsettable memory operand constraints.  These aren't actually
+; used in the compiler backend but are necessary to allow good inline
+; assembler code generation.  The 1/2/4 variants enable the inline asm code
+; to use the full extent of offsets for the various instruction sizes while
+; the inability to use inc/dec/modify side effects ensures that the operands
+; are safe in situations where 2 uses of the  memory operand are used in a
+; single instruction.
 
 (define_memory_constraint "U1"
   "An offsettable memory operand that can be used for .1 instruction."
@@ -148,7 +166,8 @@
   (and (match_test "memory_operand (op, GET_MODE(op))")
        (ior (match_test "GET_MODE (op) == SImode")
 	    (match_test "GET_MODE (op) == DImode")
-	    (match_test "GET_MODE (op) == SFmode"))
+	    (match_test "GET_MODE (op) == SFmode")
+	    (match_test "GET_MODE (op) == DFmode"))
        (match_test "GET_CODE (XEXP (op, 0)) != POST_INC")
        (match_test "GET_CODE (XEXP (op, 0)) != PRE_INC")
        (match_test "GET_CODE (XEXP (op, 0)) != POST_DEC")

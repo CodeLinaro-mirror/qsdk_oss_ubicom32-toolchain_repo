@@ -302,6 +302,7 @@ ubicom32_override_options (void)
       ubicom32_arch = UBICOM32_V5;
       if (!force_soft_float) 
         target_flags &= ~MASK_SOFT_FLOAT;
+      ubicom32_tune = TUNE_SHUTTLE_IP8K;
     }
 
   /*  Only ubicom32ver5 can have HARD_FLOAT.  */
@@ -332,7 +333,13 @@ ubicom32_override_options (void)
   if (align_functions == 0 && !optimize_size)
     align_functions = 32;
 
+  /* The priority register allocator works better for the Ubicom32 ISA,
+     but newer versions of the compiler should eliminate this.  */
   flag_ira_algorithm = IRA_ALGORITHM_PRIORITY;
+
+  /* RTL sequence abstractions have been removed from later versions of
+     the compiler.  Prevent them from causing test failures now.  */
+  flag_rtl_seqabstr = 0;
 }
 
 void
@@ -370,6 +377,15 @@ ubicom32_optimization_options (int level ATTRIBUTE_UNUSED,
   /* We have problems where DSE at the RTL level misses partial stores
      to the stack.  For now we disable it to avoid this.  */
   flag_dse = 0;
+
+#if 0
+// XXX - this really should be profitable but crashes Linux right now.
+  /* Enable section anchors by default at -O1 or higher.
+     Use 2 to distinguish from an explicit -fsection-anchors
+     given on the command line.  */
+  if (level > 0)
+    flag_section_anchors = 2;
+#endif
 }
 
 /* For FD-PIC, relocations to local or global data cannot go in read-only
@@ -3203,7 +3219,7 @@ ubicom32_is_index_expr (enum machine_mode mode, rtx x, int strict)
 	}
     }
 
-  if (mode != SImode && mode != HImode && mode != QImode)
+  if (mode != SFmode && mode != SImode && mode != HImode && mode != QImode)
     return false;
 
   /* Register index scaled by mode of operand: REG + REG * modesize.
@@ -3900,7 +3916,17 @@ ubicom32_hazard_scan (basic_block bb, int range, int addr_pad, int mac_pad, int 
 
       /* Look for real instructions that have at least one more before the
 	 end of the basic block.  */
-      if (! INSN_P (def_insn))
+      if (! (INSN_P (def_insn)
+	     && GET_CODE (PATTERN (def_insn)) != USE
+	     && GET_CODE (PATTERN (def_insn)) != CLOBBER))
+	continue;
+
+      /* If we have a call instruction then we're not going to see a hazard
+         from anything it defines.  Strictly this might not be completely
+	 true if we have a BTB but we have no way of knowing and usually
+	 a return value is defined at least a few instructions before any
+	 epilogue.  */
+      if (CALL_P (def_insn))
 	continue;
 
       if (def_insn == BB_END (bb))
@@ -3914,23 +3940,33 @@ ubicom32_hazard_scan (basic_block bb, int range, int addr_pad, int mac_pad, int 
 
 	  do
 	    use_insn = NEXT_INSN (use_insn);
-	  while (! INSN_P (use_insn)
+	  while (! (INSN_P (use_insn)
+		    && GET_CODE (PATTERN (use_insn)) != USE
+		    && GET_CODE (PATTERN (use_insn)) != CLOBBER)
 		 && ! CALL_P (use_insn)
 		 && use_insn != BB_END (bb));
 
 	  /* If we hit the end of the basic block then we're done.  */
 	  if (use_insn == BB_END (bb))
 	    {
-	      j = range + 1;
-	      break;
+	      if ((! INSN_P (use_insn)
+		   && ! CALL_P (use_insn))
+		  || j != range - 1)
+		{
+		  j = range + 1;
+		  break;
+		}
 	    }
 
 	  /* If we have a call instruction then it will cause all hazards
 	     to be masked and so there's no point scanning any further.  */
 	  if (CALL_P (use_insn))
 	    {
-	      j = range + 1;
-	      break;
+	      if (j != range - 1)
+		{
+		  j = range + 1;
+		  break;
+		}
 	    }
 
 	  /* If we have a NOP then skip forwards.  */
@@ -3945,8 +3981,11 @@ ubicom32_hazard_scan (basic_block bb, int range, int addr_pad, int mac_pad, int 
 	  ilen = get_attr_length (use_insn) / 4;
 	  if (ilen > 1)
 	    {
-	      j += ilen - 1;
-	      continue;
+	      if (j != range - 1)
+		{
+		  j += ilen - 1;
+		  continue;
+		}
 	    }
 	}
 
@@ -4039,6 +4078,135 @@ ubicom32_hazard_scan (basic_block bb, int range, int addr_pad, int mac_pad, int 
     }
 }
 
+/* Count the number of memory refs in R.  */
+static int
+ubicom32_get_mem_refs (rtx x)
+{
+  const char *fmt;
+  int i, j;
+  int refs = 0;
+  enum rtx_code code = GET_CODE (x);
+
+  if (code == MEM)
+    return 1;
+
+  fmt = GET_RTX_FORMAT (code);
+  for (i = GET_RTX_LENGTH (code) - 1; i >= 0; i--)
+    {
+      if (fmt[i] == 'e'
+	  && ubicom32_get_mem_refs (XEXP (x, i)))
+	refs++;
+      else if (fmt[i] == 'E')
+	for (j = 0; j < XVECLEN (x, i); j++)
+	  if (ubicom32_get_mem_refs (XVECEXP (x, i, j)))
+	    refs++;
+    }
+
+  return refs;
+}
+
+static int
+ubicom32_get_overcommits_1 (rtx r)
+{
+  int reads;
+  int writes;
+
+// XXX - need to account for more than a single word write.
+  reads = ubicom32_get_mem_refs (SET_DEST (r)) ? 1 : 0;
+  writes = (MEM_P (SET_SRC (r))) ? 0 : -1;
+  return reads + writes;
+}
+
+/* Return the number of overcommits incurred by an instruction.  Overcommits
+   are the number of writes relative to reads so if we have a read and a
+   write then we return +1, if we have a read or write only we return 0 and
+   if we do neither we return -1.  */
+
+static int
+ubicom32_get_overcommits (rtx insn)
+{
+  rtx i_rtx;
+
+  i_rtx = PATTERN (insn);
+
+  /* Is the instruction on which we might depend a simple set?  If yes
+     then see if we have a dependency.  */
+  if (GET_CODE (i_rtx) == SET)
+    return ubicom32_get_overcommits_1 (i_rtx);
+
+  /* If the instruction is a PARALLEL then check all of the parts for
+     possible multiply dependencies.  */
+  if (GET_CODE (i_rtx) == PARALLEL)
+    {
+      int i;
+
+      for (i = 0; i < XVECLEN (i_rtx, 0); i++)
+	if (GET_CODE (XVECEXP (i_rtx, 0, i)) == SET)
+	  return ubicom32_get_overcommits_1 (XVECEXP (i_rtx, 0, i));
+    }
+
+  return 0;
+}
+
+static void
+ubicom32_write_buffer_scan (basic_block bb)
+{
+  rtx insn;
+  int overcommits = 0;
+  FOR_BB_INSNS (bb, insn)
+    {
+      int o;
+
+      /* If we have a call instruction then reset our counter.  */
+      if (CALL_P (insn))
+	{
+	  overcommits = 0;
+	  continue;
+	}
+
+      /* If this isn't an instruction then skip it.  */
+      if (! (INSN_P (insn)
+	     && GET_CODE (PATTERN (insn)) != USE
+	     && GET_CODE (PATTERN (insn)) != CLOBBER))
+	continue;
+
+      /* Does the current instruction cause an overcommit of the memory
+         ports?  If it does then we need to see if the write buffer is
+	 now going to be full.  */
+      o = ubicom32_get_overcommits (insn);
+      if (o >= 1)
+        {
+	  /* If we've hit the limit of the write buffer then insert
+	     a nop padding and reduce the overcommit accordingly.  */
+	  if (overcommits >= 5)
+	    {
+	      if (ubicom32_v5)
+		{
+		  /* A 4 cycle nop is really efficient as it's done with a
+		     jmpt.t and thus only takes one real instruction.  It
+		     allows a nice amount of time for the write buffer to
+		     drain though!  */
+		  emit_insn_before (gen_nop_4 (), insn);
+		  o -= 4;
+		}
+	      else
+		{
+		  /* It's not obvious why the v4 parts don't benefit from
+		     the 4 cycle nop the same way as v5 parts but that's
+		     what the measurements show.  We do this the hard
+		     way!  */
+		  emit_insn_before (gen_nop_1 (), insn);
+		  o--;
+		}
+            }
+	}
+
+      overcommits += o;
+      if (overcommits < 0)
+	overcommits = 0;
+    }
+}
+
 static void
 ubicom32_machine_dependent_reorg (void)
 {
@@ -4074,8 +4242,17 @@ ubicom32_machine_dependent_reorg (void)
     {
       int i;
       for (i = 0; i < largest_ext; i++)
-	ubicom32_hazard_scan(bb, i + 1, addr_ext - i , mac_ext - i, fpu_ext - i);
+	ubicom32_hazard_scan(bb, i + 1, addr_ext - i , mac_ext - i,
+			     fpu_ext - i);
     }
+
+  /* Ubicom32 v4 and v5 are both implemented with a write buffer that
+     can overfill at a scheduling rate of 1.  Look at whether we should
+     try to work-around that with nop padding.  */
+  if ((ubicom32_v4 || ubicom32_v5)
+      && ubicom32_sched_rate == 1)
+    FOR_EACH_BB (bb)
+      ubicom32_write_buffer_scan(bb);
 }
 
 void
@@ -4512,7 +4689,7 @@ ubicom32_reg_used_in_mem_of_rtx_p (int regno, rtx x)
 	  && ubicom32_reg_used_in_mem_of_rtx_p (regno, XEXP (x, i)))
 	return true;
 
-      else if (fmt[i] == 'E')
+      if (fmt[i] == 'E')
 	for (j = 0; j < XVECLEN (x, i); j++)
 	  if (ubicom32_reg_used_in_mem_of_rtx_p (regno, XVECEXP (x, i, j)))
 	    return true;
@@ -4559,7 +4736,7 @@ ubicom32_addr_generation_dependency_p (rtx dep_rtx, rtx insn)
   if (ubicom32_safe_attr_type (insn) == TYPE_LEA)
     {
       gcc_assert (GET_CODE (i_rtx) == SET);
-      return refers_to_regno_p (regno, regno + 1, SET_SRC (i_rtx), 0);
+      return refers_to_regno_p (regno, regno + 1, SET_SRC (i_rtx), 0) ? true : false;
     }
 
   /* If we have an RET-like instruction then we want to try
@@ -4572,7 +4749,7 @@ ubicom32_addr_generation_dependency_p (rtx dep_rtx, rtx insn)
       if (TARGET_FDPIC && regno == FDPIC_REGNUM)
 	return false;
 
-      return refers_to_regno_p (regno, regno + 1, i_rtx, 0);
+      return refers_to_regno_p (regno, regno + 1, i_rtx, 0) ? true : false;
     }
 
   /* If we have a move into an address register then we also
