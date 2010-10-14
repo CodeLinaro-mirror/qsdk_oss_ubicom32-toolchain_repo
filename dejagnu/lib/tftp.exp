@@ -41,9 +41,11 @@ proc tftp_download { dest srcfile destfile } {
 
     # Have target use tftp to fetch the file, move to desired location, 
     # and make executable.
-    remote_send $dest "tftp -g -r $filename $tftp_host\n"
-    remote_send $dest "mv $filename $destfile\n"
-    remote_send $dest "chmod +x $destfile\n"
+    set res [remote_send $dest "tftp -g -r $filename $tftp_host\n"]
+    if { [string compare $filename $destfile] != 0 } {
+	remote_send $dest "mv $filename $destfile\n"
+    }
+    set res [remote_send $dest "chmod +x $destfile\n"]
     return $destfile
 }
 
@@ -54,18 +56,21 @@ proc tftp_file { dest op args } {
 	set tftp_root [board_info $dest tftp_root]
 
 	#  Remove path and process id suffix from filename
-	set result [regexp {((/[^/]+)+)/(.*)\..*$} $args match path dummy filename ]
+	if { [string first $args /] != -1 } {
+	    set result [regexp {((/[^/]+)+)/(.*)\..*$} $args match path dummy filename ]
+	} else {
+	    set filename $args
+	}
 
-    if { [board_info $dest tftp_connect] == "ssh" } {
-	#  Remove file from tftp server: tftp_host:/tftpboot
-	set result [standard_file $tftp_host delete $tftp_root/$filename]
-    } else {
-	#  Remove file from /tftpboot on localhost
-	set result [standard_file "localhost" delete $tftp_root/$filename]
+	if { [board_info $dest tftp_connect] == "ssh" } {
+	    #  Remove file from tftp server: tftp_host:/tftpboot
+	    set result [standard_file $tftp_host delete $tftp_root/$filename]
+	} else {
+	    #  Remove file from /tftpboot on localhost
+	    set result [standard_file "localhost" delete $tftp_root/$filename]
+	}
+	remote_send $dest "rm $filename\n"
     }
-    }
-
-    standard_file $dest $op $args
 }
 
 proc tftp_upload { dest srcfile destfile } {

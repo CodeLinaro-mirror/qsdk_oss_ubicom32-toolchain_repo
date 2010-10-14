@@ -230,14 +230,14 @@ proc gdbserver_start { options arguments } {
     # that it will get a SIGHUP.  Doing it this way could also allow us to
     # get at the inferior's input or output if necessary, and means that we
     # don't need to redirect output.
-    expect_background {
-	-i $server_spawn_id
-	full_buffer { }
-	eof {
-	    # The spawn ID is already closed now (but not yet waited for).
-	    wait -i $expect_out(spawn_id)
-	}
-    }
+#    expect_background {
+#	-i $server_spawn_id
+#	full_buffer { }
+#	eof {
+#	    # The spawn ID is already closed now (but not yet waited for).
+#	    wait -i $expect_out(spawn_id)
+#	}
+#    }
 
     return [list $protocol $gdbport]
 }

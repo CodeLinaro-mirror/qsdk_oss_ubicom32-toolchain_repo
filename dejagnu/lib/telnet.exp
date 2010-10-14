@@ -325,22 +325,54 @@ proc telnet_exec { boardname cmd args } {
 proc telnet_exit { proc name args body } {
 }
 
-proc telnet_close { hostname args } {
-    if [board_info $hostname exists fileid] {
-	standard_send $hostname ""
-	remote_expect $hostname 5 {
+proc telnet_close { host args } {
+    if [board_info ${host} exists fileid] {
+	standard_send $host ""
+	remote_expect $host 5 {
 	    -re "telnet> *$" {}
 	    default {}
 	}
-	standard_send $hostname "quit\n"
-	remote_expect $hostname 5 {
-	    -re "Connection closed." { 
-	    verbose "Telnet connection to $hostname closed."
+	standard_send $host "q\n"
+	remote_expect $host 5 {
+	    -re "Connection closed.*$" { 
+		verbose "Telnet connection to $host closed."
+	    }
+	    default {}
+	    eof {
+		verbose "Telnet connection to $host closed by eof."
 	    }
 	    timeout {
-		warning "Unable to close telnet connection to $hostname"
+		warning "Unable to close telnet connection to $host"
 	    }
 	}
     }
+
+    if [board_info ${host} exists fileid] {
+	unset_currtarget_info fileid
+    }
+
     return 0
+}
+
+proc telnet_spawn { dest commandline } {
+    
+    set file [lindex $commandline 0]
+
+    set cmd [split $file "/"]
+    set cmdname [lindex $cmd end]
+
+    set commandline [lrange $commandline 1 end]
+    set commandline [linsert $commandline 0 $cmdname]
+
+    # Close and re-open telnet connection in case it is hung. 
+    # Kill any currently running copy of command (eg. gdbserver).
+#    telnet_close $dest ""
+    set spawn_id [telnet_open $dest ""]
+    telnet_send $dest "killall $cmdname\n"
+
+    remote_download $dest $file
+
+    standard_send $dest "./$commandline &\n"
+
+    return $spawn_id
 }
