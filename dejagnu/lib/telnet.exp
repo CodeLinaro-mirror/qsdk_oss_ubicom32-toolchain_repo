@@ -307,10 +307,6 @@ proc telnet_exec { boardname cmd args } {
 
     # Execute program, capture output
     set status [telnet_send $hostname "cat $inp | $cmd $pargs\n"]
-    if { $status != "" } {
-	# Interpret any program output as failure
-        return [list 1 $status]
-    }
 
     # Pick up completion code
     set output [telnet_send $hostname "echo \"XYZ\$?ZYX\"\n"]
