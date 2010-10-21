@@ -396,7 +396,8 @@
   [(set_attr "type" "lea,other")])
 
 ; If we have a load of a large integer constant which does not have bits
-; 0-7 or 31 set into an A reg then construct it with a moveai.
+; 0-7 set into an A reg then construct it with a moveai.  Note that for
+; ISA v4 or earlier we can't have bit 31 set either.
 ;
 ; Note that we have to be careful not to match anything that matches
 ; something we can do in a single instruction!  There aren't many such
@@ -405,10 +406,10 @@
 (define_peephole2
   [(set (match_operand:SI 0 "ubicom32_address_register_operand" "")
 	(match_operand:SI 1 "const_int_operand" ""))]
-  "(! (INTVAL (operands[1]) & 0x8000007f)
-    && ((INTVAL (operands[1]) >= 0x8000
-	 && INTVAL (operands[1]) < 0xff80)
-	|| INTVAL (operands[1]) >= 0x10000))"
+  "(! (INTVAL (operands[1]) & (ubicom32_v5 ? 0x7f : 0x8000007f))
+    && (((0xffffffff & INTVAL (operands[1])) >= 0x8000
+	 && (0xffffffff & INTVAL (operands[1])) < 0xff80)
+	|| (0xffffffff & INTVAL (operands[1])) >= 0x10000))"
   [(set (match_dup 0)
 	(high:SI (match_dup 1)))]
   "")
@@ -733,8 +734,9 @@
      operands[4] = gen_lowpart (HImode, operands[1]);
    }")
 
-; If we have a load of a large integer constant which does not have bit 31
-; set into an A reg then construct it with a moveai/lea.1 pair.
+; If we have a load of a large integer constant into an A reg then construct
+; it with a moveai/lea.1 pair.  Note that for ISA v4 or earlier we can't have
+; bit 31 set either.
 ;
 ; Note that we have to be careful not to match anything that matches
 ; something we can do in a single instruction!  There aren't many such
@@ -743,10 +745,10 @@
 (define_peephole2
   [(set (match_operand:SI 0 "ubicom32_address_register_operand" "")
 	(match_operand:SI 1 "const_int_operand" ""))]
-  "(! (INTVAL (operands[1]) & 0x80000000)
-    && ((INTVAL (operands[1]) >= 0x8000
-	 && INTVAL (operands[1]) < 0xff80)
-	|| INTVAL (operands[1]) >= 0x10000))"
+  "(! (INTVAL (operands[1]) & (ubicom32_v5 ? 0x0 : 0x80000000))
+    && (((0xffffffff & INTVAL (operands[1])) >= 0x8000
+	 && (0xffffffff & INTVAL (operands[1])) < 0xff80)
+	|| (0xffffffff & INTVAL (operands[1])) >= 0x10000))"
   [(set (match_dup 0)
 	(high:SI (match_dup 1)))
    (set (match_dup 0)

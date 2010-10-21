@@ -92,6 +92,11 @@
       return true;
 
     case CONST_INT:
+      /* For v4 and earlier we can only handle 31 bits but
+         we can handle the full 32 bits for v5.  */
+      if (ubicom32_v5)
+	return true;
+
       return (INTVAL (op) >= 0
 	      && INTVAL (op) <= 0x7fffffff);
 
