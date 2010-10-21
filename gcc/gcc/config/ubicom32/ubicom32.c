@@ -507,12 +507,12 @@ ubicom32_print_operand (FILE *file, rtx x, int code)
 
     case 'd':
       /* Bit operations we need bit numbers. */
-      fprintf (file, "%d", exact_log2 (INTVAL (x)));
+      fprintf (file, "%d", exact_log2 (0xffffffff & INTVAL (x)));
       break;
 
     case 'D':
       /* Bit operations we need bit numbers. */
-      fprintf (file, "%d", exact_log2 (~ INTVAL (x)));
+      fprintf (file, "%d", exact_log2 (0xffffffff & ~INTVAL (x)));
       break;
 
     case 'E':
@@ -3620,7 +3620,7 @@ ubicom32_rtx_costs (rtx x, int code, int outer_code, int *total,
 
       /* Bit clearing costs nothing  */
       if (outer_code == AND
-	  && exact_log2 (~INTVAL (x)) != -1)
+	  && exact_log2 (0xffffffff & ~INTVAL (x)) != -1)
 	{
 	  *total = 0;
 	  return true;
@@ -3636,7 +3636,7 @@ ubicom32_rtx_costs (rtx x, int code, int outer_code, int *total,
 
       /* Bit setting costs nothing.  */
       if (outer_code == IOR
-	  && exact_log2 (INTVAL (x)) != -1)
+	  && exact_log2 (0xffffffff & INTVAL (x)) != -1)
 	{
 	  *total = 0;
 	  return true;
