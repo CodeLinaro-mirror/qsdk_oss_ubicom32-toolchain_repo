@@ -45,3 +45,4 @@ expedite:pc,sp,a5
 32:data_addr
 32:exec_fdpic
 32:interp_fdpic
+32:previous_pc
