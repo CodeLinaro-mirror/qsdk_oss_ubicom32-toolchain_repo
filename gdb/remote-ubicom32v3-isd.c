@@ -234,7 +234,7 @@ ubicom32v3_thread_alive (ptid_t ptid)
 
 #define MAGIC_NULL_PID 42000
 
-static char *ubi32cpus[] = {"ubicom32v2", "ubicom32v3", "ubicom32v4"};
+static char *ubi32cpus[] = {"ubicom32***Unknown Version***", "ubicom32v3", "ubicom32v4", "ubicom32v5"};
 
 /* ubicom32v3_open
    Usage: target remote <ip_addr>:<ip_port>
@@ -249,10 +249,27 @@ ubicom32v3_open (char *args, int from_tty)
   extern int chipID;
   char *file;
   int elf_flags = -1;
+  int ubi32cpus_index = 0;
 
   if (exec_bfd)
     {
       elf_flags = elf_elfheader (exec_bfd)->e_flags & 0xffff;
+    }
+
+  if (elf_flags != -1)
+    {
+      switch(elf_flags)
+	{
+	case 1:
+	  ubi32cpus_index = 1;
+	  break;
+	case 2:
+	  ubi32cpus_index = 2;
+	  break;
+	case 4:
+	  ubi32cpus_index = 3;
+	  break;
+	}
     }
 
   if (remote_debug)
@@ -314,7 +331,7 @@ ubicom32v3_open (char *args, int from_tty)
 	      else
 		slash_location++;
 
-	      printf_unfiltered ("\nWarning Mismatch:\n\tFile \"%s\" has been built for %s.\n\tTarget cpu is ubicom32v3.\n\n", slash_location, ubi32cpus[elf_flags]);
+	      printf_unfiltered ("\nWarning Mismatch:\n\tFile \"%s\" has been built for %s.\n\tTarget cpu is ubicom32v3.\n\n", slash_location, ubi32cpus[ubi32cpus_index]);
 	    }
 	}
 
@@ -340,7 +357,7 @@ ubicom32v3_open (char *args, int from_tty)
 	      else
 		slash_location++;
 
-	      printf_unfiltered ("\nWarning Mismatch:\n\tFile \"%s\" has been built for %s.\n\tTarget cpu is ubicom32v4.\n\n", slash_location, ubi32cpus[elf_flags]);
+	      printf_unfiltered ("\nWarning Mismatch:\n\tFile \"%s\" has been built for %s.\n\tTarget cpu is ubicom32v4.\n\n", slash_location, ubi32cpus[ubi32cpus_index]);
 	    }
 	}
 
@@ -365,7 +382,7 @@ ubicom32v3_open (char *args, int from_tty)
 	      else
 		slash_location++;
 
-	      printf_unfiltered ("\nWarning Mismatch:\n\tFile \"%s\" has been built for %s.\n\tTarget cpu is ubicom32v5.\n\n", slash_location, ubi32cpus[elf_flags]);
+	      printf_unfiltered ("\nWarning Mismatch:\n\tFile \"%s\" has been built for %s.\n\tTarget cpu is ubicom32v5.\n\n", slash_location, ubi32cpus[ubi32cpus_index]);
 	    }
 	}
 
@@ -830,12 +847,6 @@ ubicom32v3_wait (ptid_t ptid, struct target_waitstatus *status)
       remote_ubicom32v3_state = UBICOM32V3_STOPPED;
       ubicom32v3_read_dcache_status();
 
-      /*
-       * Stop the watchdog.
-       */
-      ret = ubicom32v3StopWatchdog();
-      ret = ubicom32v3DisableLeakageEnable();
-
       return pid_to_ptid (ubicom32v3_current_thread);
     }
   else if((remote_ubicom32v3_state == UBICOM32V3_STOPPED) || (remote_ubicom32v3_state == UBICOM32V3_CORE_STOPPED))
@@ -1083,12 +1094,6 @@ ubicom32v3_resume (ptid_t ptid, int step, enum target_signal siggnal)
 
   dcache_status = 0;
 
-  /*
-   * Restart watchdog.
-   */
-  (void) ubicom32v3RestartWatchdog();
-  (void) ubicom32v3RestoreLeakageEnable();
-
  //inferior_ptid = ptid;
 
   if (step)
@@ -1122,6 +1127,13 @@ ubicom32v3_resume (ptid_t ptid, int step, enum target_signal siggnal)
     {
       /* let everything run */
       int ret;
+
+      /*
+       * Restart watchdog.
+       */
+      (void) ubicom32v3RestartWatchdog();
+      (void) ubicom32v3RestoreLeakageEnable();
+
       ret= ubicom32v3restartProcessor(1);
 
       /*
