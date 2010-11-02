@@ -3002,7 +3002,7 @@ machine_register_name (struct gdbarch *gdbarch, int num)
 
 /* If REGNUM != -1, display only that register.  Otherwise, display all
    registers if ALL and an interesting subset otherwise.  */
-static void
+static void __attribute__((optimize(0)))
 machine_do_registers_info (struct gdbarch *gdbarch,
 			struct ui_file *file,
 			struct frame_info *frame,
