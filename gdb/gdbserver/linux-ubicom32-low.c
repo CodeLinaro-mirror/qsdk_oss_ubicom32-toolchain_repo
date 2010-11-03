@@ -51,6 +51,7 @@ static int ubicom32_regmap[] =
     PT_PC,	  			/* 36 */
     PT_TEXT_ADDR, PT_TEXT_END_ADDR, PT_DATA_ADDR, /* 37, 38, 39 */
     PT_EXEC_FDPIC_LOADMAP, PT_INTERP_FDPIC_LOADMAP,/* 40, 41 */
+    PT_PREVIOUS_PC,				   /* 42 */
   };
 
 #define UBICOM32_NUM_REGS (sizeof( ubicom32_regmap) / sizeof( ubicom32_regmap[0]))
@@ -58,6 +59,10 @@ static int ubicom32_regmap[] =
 static int
 ubicom32_cannot_store_register (int regno)
 {
+  if (regno == 42) {
+    return 0;
+  }
+
   if (regno >= 29) {
     if (regno > 36) {
       return 1;

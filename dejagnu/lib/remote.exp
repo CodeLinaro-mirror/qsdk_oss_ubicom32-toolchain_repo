@@ -866,7 +866,8 @@ proc standard_spawn { dest commandline } {
     if ![board_info $dest exists username] {
         set rsh_useropts ""
     } else {
-        set rsh_useropts "-l $username"
+	set username [board_info $dest username]
+        set rsh_useropts "-l$username"
     }
 
     if [board_info $dest exists hostname] {

@@ -396,7 +396,8 @@
   [(set_attr "type" "lea,other")])
 
 ; If we have a load of a large integer constant which does not have bits
-; 0-7 or 31 set into an A reg then construct it with a moveai.
+; 0-7 set into an A reg then construct it with a moveai.  Note that for
+; ISA v4 or earlier we can't have bit 31 set either.
 ;
 ; Note that we have to be careful not to match anything that matches
 ; something we can do in a single instruction!  There aren't many such
@@ -405,10 +406,10 @@
 (define_peephole2
   [(set (match_operand:SI 0 "ubicom32_address_register_operand" "")
 	(match_operand:SI 1 "const_int_operand" ""))]
-  "(! (INTVAL (operands[1]) & 0x8000007f)
-    && ((INTVAL (operands[1]) >= 0x8000
-	 && INTVAL (operands[1]) < 0xff80)
-	|| INTVAL (operands[1]) >= 0x10000))"
+  "(! (INTVAL (operands[1]) & (ubicom32_v5 ? 0x7f : 0x8000007f))
+    && (((0xffffffff & INTVAL (operands[1])) >= 0x8000
+	 && (0xffffffff & INTVAL (operands[1])) < 0xff80)
+	|| (0xffffffff & INTVAL (operands[1])) >= 0x10000))"
   [(set (match_dup 0)
 	(high:SI (match_dup 1)))]
   "")
@@ -419,7 +420,7 @@
 (define_peephole2
   [(set (match_operand:SI 0 "nonimmediate_operand" "")
 	(match_operand:SI 1 "const_int_operand" ""))]
-  "(exact_log2 (INTVAL (operands[1])) > 14
+  "(exact_log2 (0xffffffff & INTVAL (operands[1])) > 14
     && peep2_regno_dead_p (0, CC_REGNO))"
   [(parallel
      [(set (match_dup 0)
@@ -434,7 +435,7 @@
 (define_peephole2
   [(set (match_operand:SI 0 "nonimmediate_operand" "")
 	(match_operand:SI 1 "const_int_operand" ""))]
-  "(exact_log2 (~INTVAL (operands[1])) > 14
+  "(exact_log2 (0xffffffff & ~INTVAL (operands[1])) > 14
     && peep2_regno_dead_p (0, CC_REGNO))"
   [(parallel
      [(set (match_dup 0)
@@ -733,8 +734,9 @@
      operands[4] = gen_lowpart (HImode, operands[1]);
    }")
 
-; If we have a load of a large integer constant which does not have bit 31
-; set into an A reg then construct it with a moveai/lea.1 pair.
+; If we have a load of a large integer constant into an A reg then construct
+; it with a moveai/lea.1 pair.  Note that for ISA v4 or earlier we can't have
+; bit 31 set either.
 ;
 ; Note that we have to be careful not to match anything that matches
 ; something we can do in a single instruction!  There aren't many such
@@ -743,10 +745,10 @@
 (define_peephole2
   [(set (match_operand:SI 0 "ubicom32_address_register_operand" "")
 	(match_operand:SI 1 "const_int_operand" ""))]
-  "(! (INTVAL (operands[1]) & 0x80000000)
-    && ((INTVAL (operands[1]) >= 0x8000
-	 && INTVAL (operands[1]) < 0xff80)
-	|| INTVAL (operands[1]) >= 0x10000))"
+  "(! (INTVAL (operands[1]) & (ubicom32_v5 ? 0x0 : 0x80000000))
+    && (((0xffffffff & INTVAL (operands[1])) >= 0x8000
+	 && (0xffffffff & INTVAL (operands[1])) < 0xff80)
+	|| (0xffffffff & INTVAL (operands[1])) >= 0x10000))"
   [(set (match_dup 0)
 	(high:SI (match_dup 1)))
    (set (match_dup 0)
@@ -3400,7 +3402,7 @@
 
 	 /* Is this a bclr?  */
 	 if (CONST_INT_P (operands[2])
-	     && exact_log2 (~INTVAL (operands[2])) != -1)
+	     && exact_log2 (0xffffffff & ~INTVAL (operands[2])) != -1)
 	   break;
 
 	 /* Must be an and.4  */
@@ -3465,7 +3467,7 @@
 	(and:SI (match_operand:SI 1 "ubicom32_arith_operand" "%rmI")
 		(match_operand:SI 2 "const_int_operand"	        "n")))
    (clobber (reg:CC CC_REGNO))]
-  "(exact_log2 (~INTVAL (operands[2])) != -1)"
+  "(exact_log2 (0xffffffff & ~INTVAL (operands[2])) != -1)"
   "bclr\\t%0, %1, #%D2")
 
 (define_insn "andsi3_and4"
@@ -3531,7 +3533,7 @@
 	  (and:SI (match_operand:SI 2 "nonimmediate_operand" "")
 		  (match_dup 0))
 	  (const_int 0)))]
-  "(exact_log2 (INTVAL (operands[1])) != -1
+  "(exact_log2 (0xffffffff & INTVAL (operands[1])) != -1
     && peep2_reg_dead_p (2, operands[0]))"
   [(set (reg:CCWZ CC_REGNO)
 	(compare:CCWZ
@@ -3541,7 +3543,7 @@
 	    (match_dup 3))
 	  (const_int 0)))]
   "{
-     operands[3] = GEN_INT (exact_log2 (INTVAL (operands[1])));
+     operands[3] = GEN_INT (0xffffffff & exact_log2 (INTVAL (operands[1])));
    }")
 
 (define_expand "anddi3"
@@ -3668,7 +3670,7 @@
        {
 	 /* Is this a bset?  */
 	 if (CONST_INT_P (operands[2])
-	     && exact_log2 (INTVAL (operands[2])) != -1)
+	     && exact_log2 (0xffffffff & INTVAL (operands[2])) != -1)
 	   break;
 
 	 /* Must be an or.4  */
@@ -3686,7 +3688,7 @@
   	(ior:SI (match_operand:SI 1 "ubicom32_arith_operand" "%rmI")
 		(match_operand 2 "const_int_operand"	        "n")))
    (clobber (reg:CC CC_REGNO))]
-  "(exact_log2 (INTVAL (operands[2])) != -1)"
+  "(exact_log2 (0xffffffff & INTVAL (operands[2])) != -1)"
   "bset\\t%0, %1, #%d2")
 
 (define_insn "iorsi3_or4"

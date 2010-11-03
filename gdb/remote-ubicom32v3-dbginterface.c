@@ -983,6 +983,9 @@ ubicom32v3haltMPandRreadDirectRegisters(struct direct_read_registers *direct_reg
   count = ubicom32command_packet_append(&packet, 0, ISD_RD_MP_REG, 0x1bc);
   count = ubicom32command_packet_append(&packet, 0, ISD_NOP, 0);
 
+  // Write 1 to RST_HALT_MP_EN
+  count = ubicom32command_packet_append(&packet, 0, ISD_WR_RST_HALT_MP_EN, 1);
+
   /* ship down the packet */
   ret = ubicom32command_packet_send(&packet);
   if(ret)
@@ -4278,6 +4281,11 @@ ubicom32v3waitForBP(bpReason_t *reason)
       return 0;
     }
 
+#ifdef DEBUG
+  printf ("NR mt_dbg_active = 0x%x mt_break = 0x%x mt_trap = 0x%x dbg_halt_mp = 0x%x\n",
+	  mt_dbg_active, mt_break, mt_trap, dbg_halt_mp);
+#endif
+
   if (mt_trap)
     {
       may_be_posix_gdb_event = 0;
@@ -4370,12 +4378,6 @@ ubicom32v3waitForBP(bpReason_t *reason)
       printf ("SS mt_dbg_active = 0x%x mt_break = 0x%x mt_trap = 0x%x dbg_halt_mp = 0x%x\n",
 			 mt_dbg_active, mt_break, mt_trap, dbg_halt_mp);
 #endif
-
-      /*
-       * Stop the watchdog.
-       */
-      ret = ubicom32v3StopWatchdog();
-      ret = ubicom32v3DisableLeakageEnable();
 
       return ubicom32v3_current_thread;
     }

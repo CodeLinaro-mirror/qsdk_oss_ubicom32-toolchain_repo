@@ -1,5 +1,29 @@
-Compiler to-do list 20101007
+Compiler to-do list 20101012
 ----------------------------
+
+* Implement builtins for all opcodes
+
+This will enable very low-level code to be written without resorting to inline asm that can't be scheduled.
+
+* Implement builtins for spinlock operations
+
+Enable a pass that will remove redundant unlock/relock pairs that don't do anything for the Ubicom32 pipeline design.
+
+* Look at implementing sync operations
+
+Low level sync ops to help OS kernel implementations.
+
+* Implement DImode ashift by const1
+
+Implement this as an add.4/addc pair to save an instruction.
+
+* Implement DImode shifts that might benefit from SHFTD
+
+Not sure which ones can use this but it should be winning.
+
+* Don't rely on generic splitters for DImode shifts
+
+May be able to improve codegen by using ISA-specific shift conversions that split late.
 
 * Implement trampolines
 
