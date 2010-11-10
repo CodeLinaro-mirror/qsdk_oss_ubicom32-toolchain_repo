@@ -3758,6 +3758,76 @@ static const CGEN_IBASE ubicom32_cgen_insn_table[MAX_INSNS] =
     UBICOM32_INSN_SYNC_D_INDIRECT_WITH_PRE_INCREMENT_4, "sync-d-indirect-with-pre-increment-4", "sync", 32,
     { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
   },
+/* inval ${d-direct-addr} */
+  {
+    UBICOM32_INSN_INVAL_D_DIRECT, "inval-d-direct", "inval", 32,
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+  },
+/* inval #${d-imm8} */
+  {
+    UBICOM32_INSN_INVAL_D_IMMEDIATE_4, "inval-d-immediate-4", "inval", 32,
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+  },
+/* inval (${d-An},${d-r}) */
+  {
+    UBICOM32_INSN_INVAL_D_INDIRECT_WITH_INDEX_4, "inval-d-indirect-with-index-4", "inval", 32,
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+  },
+/* inval ${d-imm7-4}(${d-An}) */
+  {
+    UBICOM32_INSN_INVAL_D_INDIRECT_WITH_OFFSET_4, "inval-d-indirect-with-offset-4", "inval", 32,
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+  },
+/* inval (${d-An}) */
+  {
+    UBICOM32_INSN_INVAL_D_INDIRECT_4, "inval-d-indirect-4", "inval", 32,
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+  },
+/* inval (${d-An})${d-i4-4}++ */
+  {
+    UBICOM32_INSN_INVAL_D_INDIRECT_WITH_POST_INCREMENT_4, "inval-d-indirect-with-post-increment-4", "inval", 32,
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+  },
+/* inval ${d-i4-4}(${d-An})++ */
+  {
+    UBICOM32_INSN_INVAL_D_INDIRECT_WITH_PRE_INCREMENT_4, "inval-d-indirect-with-pre-increment-4", "inval", 32,
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+  },
+/* flushni ${d-direct-addr} */
+  {
+    UBICOM32_INSN_FLUSHNI_D_DIRECT, "flushni-d-direct", "flushni", 32,
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+  },
+/* flushni #${d-imm8} */
+  {
+    UBICOM32_INSN_FLUSHNI_D_IMMEDIATE_4, "flushni-d-immediate-4", "flushni", 32,
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+  },
+/* flushni (${d-An},${d-r}) */
+  {
+    UBICOM32_INSN_FLUSHNI_D_INDIRECT_WITH_INDEX_4, "flushni-d-indirect-with-index-4", "flushni", 32,
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+  },
+/* flushni ${d-imm7-4}(${d-An}) */
+  {
+    UBICOM32_INSN_FLUSHNI_D_INDIRECT_WITH_OFFSET_4, "flushni-d-indirect-with-offset-4", "flushni", 32,
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+  },
+/* flushni (${d-An}) */
+  {
+    UBICOM32_INSN_FLUSHNI_D_INDIRECT_4, "flushni-d-indirect-4", "flushni", 32,
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+  },
+/* flushni (${d-An})${d-i4-4}++ */
+  {
+    UBICOM32_INSN_FLUSHNI_D_INDIRECT_WITH_POST_INCREMENT_4, "flushni-d-indirect-with-post-increment-4", "flushni", 32,
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+  },
+/* flushni ${d-i4-4}(${d-An})++ */
+  {
+    UBICOM32_INSN_FLUSHNI_D_INDIRECT_WITH_PRE_INCREMENT_4, "flushni-d-indirect-with-pre-increment-4", "flushni", 32,
+    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+  },
 /* flush ${d-direct-addr} */
   {
     UBICOM32_INSN_FLUSH_D_DIRECT, "flush-d-direct", "flush", 32,
@@ -16642,16 +16712,6 @@ static const CGEN_IBASE ubicom32_cgen_insn_table[MAX_INSNS] =
   {
     UBICOM32_INSN_FCMPD_ACC_DATA, "fcmpd_acc_data", "fcmpd", 32,
     { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
-  },
-/* __unused__00_11 */
-  {
-    UBICOM32_INSN_UNUSED_00_11, "unused.00_11", "__unused__00_11", 32,
-    { 0|A(NO_DIS), { { { (1<<MACH_BASE), 0 } } } }
-  },
-/* __unused__00_16 */
-  {
-    UBICOM32_INSN_UNUSED_00_16, "unused.00_16", "__unused__00_16", 32,
-    { 0|A(NO_DIS), { { { (1<<MACH_BASE), 0 } } } }
   },
 /* __unused__02_04 */
   {
