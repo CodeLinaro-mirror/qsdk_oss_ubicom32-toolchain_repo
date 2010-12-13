@@ -7,18 +7,28 @@ long
 __udivsi3 (long a, long b)
 {
 	asm volatile (
-	"	move.4		d3, d0		\n\t"
+	/* See if our divisor is 0 or 1.  If it's either of these then we
+	   take a fast-path to exit.  */
+	"	add.4		#0, #-2, d1	\n\t"
+	"	jmpcc.w.f	8f		\n\t"
 
-	/* Check if the divisor is zero.  If it is then quit.  We should
-	   probably abort or something.  */
-	"	lsl.4		d0, d1, #0	\n\t"
-	"	jmpeq.w.f	9f		\n\t"
+	"	move.4		d3, d0		\n\t"
 
 	/* Is the divide result zero?  We need to check this now because
 	   the next part of the algorithm relies on there being a non-zero
 	   result.  */
 	"	movei		d0, #0		\n\t"
-	"	sub.4		#0, d3, d1	\n\t"
+	"	sub.4		d2, d3, d1	\n\t"
+	"	jmplo.w.f	8f		\n\t"
+
+	/*
+	 * Now we do an early-out optimization.  Lots of divides end up with
+	 * a result of 1 and we can check for this really easily.  If we
+	 * do have such a result then we bypass a huge amount of work which
+	 * will on average more than compensate for slowing the other cases
+	 * by two instructions.
+	 */
+	"	sub.4		#0, d2, d1	\n\t"
 	"	jmplo.w.f	9f		\n\t"
 
 #ifndef __UBICOM32_V5__
@@ -97,9 +107,6 @@ __udivsi3 (long a, long b)
 	"	sub.4		d2, d9, d8	\n\t"
 #endif
 
-	/* Align divisor to the upper-most bit of the result.  */
-	"	lsl.4		d1, d1, d2	\n\t"
-
 	/* We're going to unroll by a factor of 8 but we need to jump in
 	   part way through on the first iteration.  */
 	"	and.4		d9, #7, d2	\n\t"
@@ -107,10 +114,10 @@ __udivsi3 (long a, long b)
 	"	lsl.4		d8, d9, #2	\n\t"
 	"	add.4		d9, d9, d8	\n\t"
 
-#ifdef __UBICOM32_V5__
-	"	nop				\n\t"
-#endif
+	/* Align divisor to the upper-most bit of the result.  */
+	"	lsl.4		d1, d1, d2	\n\t"
 
+	/* Jump into our partially unrolled long division body.  */
 	"	call		a4, 1f		\n\t"
 
 	"1:	lea.4		a4, (a4, d9)	\n\t"
@@ -171,7 +178,11 @@ __udivsi3 (long a, long b)
 	"	add.4		d2, #-8, d2	\n\t"
 	"	jmppl.w.f	3b		\n\t"
 
-	"9:	calli		a5, 0(a5)	\n\t"
+	"8:	calli		a5, 0(a5)	\n\t"
+
+	/* Special case exit path for the result being 1.  */
+	"9:	movei		d0, #1		\n\t"
+	"	calli		a5, 0(a5)	\n\t"
 		:
 		:
 #ifndef __UBICOM32_V5__
@@ -274,19 +285,16 @@ __umodsi3 (long a, long b)
 	"	sub.4		d2, d9, d8	\n\t"
 #endif
 
-	/* Align divisor to the upper-most bit of the result.  */
-	"	lsl.4		d1, d1, d2	\n\t"
-
 	/* We're going to unroll by a factor of 8 but we need to jump in
 	   part way through on the first iteration.  */
 	"	and.4		d9, #7, d2	\n\t"
 	"	sub.4		d9, #7, d9	\n\t"
 	"	lsl.4		d9, d9, #2	\n\t"
 
-#ifdef __UBICOM32_V5__
-	"	nop				\n\t"
-#endif
+	/* Align divisor to the upper-most bit of the result.  */
+	"	lsl.4		d1, d1, d2	\n\t"
 
+	/* Jump into our partially unrolled long division body.  */
 	"	call		a4, 1f		\n\t"
 
 	"1:	lea.4		a4, (a4, d9)	\n\t"
@@ -355,6 +363,11 @@ long
 __divsi3 (long a, long b)
 {
 	asm volatile (
+	/* See if our divisor is 0 or 1.  If it's either of these then we
+	   take a fast-path to exit.  */
+	"	add.4		#0, #-2, d1	\n\t"
+	"	jmpcc.w.f	8f		\n\t"
+
 	/* Set D5 equal to -1 if we have a negative dividend (a), and set D3
 	   equal to the absolute value of the dividend.  */
 	"	asr.4		d5, d0, #31	\n\t"
@@ -367,16 +380,21 @@ __divsi3 (long a, long b)
 	"	xor.4		d4, d6, d1	\n\t"
 	"	sub.4		d1, d4, d6	\n\t"
 
-	/* Check if the divisor is zero.  If it is then quit.  We should
-	   probably abort or something.  */
-	"	lsl.4		d0, d1, #0	\n\t"
-	"	jmpeq.w.f	9f		\n\t"
-
 	/* Is the divide result zero?  We need to check this now because
 	   the next part of the algorithm relies on there being a non-zero
 	   result.  */
 	"	movei		d0, #0		\n\t"
-	"	sub.4		#0, d3, d1	\n\t"
+	"	sub.4		d2, d3, d1	\n\t"
+	"	jmplo.w.f	8f		\n\t"
+
+	/*
+	 * Now we do an early-out optimization.  Lots of divides end up with
+	 * a result of +/-1 and we can check for this really easily.  If we
+	 * do have such a result then we bypass a huge amount of work which
+	 * will on average more than compensate for slowing the other cases
+	 * by two instructions.
+	 */
+	"	sub.4		#0, d2, d1	\n\t"
 	"	jmplo.w.f	9f		\n\t"
 
 #ifndef __UBICOM32_V5__
@@ -455,9 +473,6 @@ __divsi3 (long a, long b)
 	"	sub.4		d2, d9, d8	\n\t"
 #endif
 
-	/* Align divisor to the upper-most bit of the result.  */
-	"	lsl.4		d1, d1, d2	\n\t"
-
 	/* We're going to unroll by a factor of 8 but we need to jump in
 	   part way through on the first iteration.  */
 	"	and.4		d9, #7, d2	\n\t"
@@ -465,10 +480,10 @@ __divsi3 (long a, long b)
 	"	lsl.4		d8, d9, #2	\n\t"
 	"	add.4		d9, d9, d8	\n\t"
 
-#ifdef __UBICOM32_V5__
-	"	nop				\n\t"
-#endif
+	/* Align divisor to the upper-most bit of the result.  */
+	"	lsl.4		d1, d1, d2	\n\t"
 
+	/* Jump into our partially unrolled long division body.  */
 	"	call		a4, 1f		\n\t"
 
 	"1:	lea.4		a4, (a4, d9)	\n\t"
@@ -531,10 +546,18 @@ __divsi3 (long a, long b)
 
 	/* If necessary negate the result.  */
 	"	xor.4		d5, d5, d6	\n\t"
-	"	xor.4		d4, d5, d0	\n\t"
+	"	xor.4		d4, d0, d5	\n\t"
 	"	sub.4		d0, d4, d5	\n\t"
 
-	"9:	calli		a5, 0(a5)	\n\t"
+	"8:	calli		a5, 0(a5)	\n\t"
+
+	/* Special case exit path for the result being +/-1.  We have a fixed result
+	   of +1 from the unsigned inner body of the divide but we may need to negate
+	   that.  */
+	"9:	xor.4		d5, d5, d6	\n\t"
+	"	xor.4		d4, #1, d5	\n\t"
+	"	sub.4		d0, d4, d5	\n\t"
+	"	calli		a5, 0(a5)	\n\t"
 		:
 		:
 #ifndef __UBICOM32_V5__
@@ -650,19 +673,16 @@ __modsi3 (long a, long b)
 	"	sub.4		d2, d9, d8	\n\t"
 #endif
 
-	/* Align divisor to the upper-most bit of the result.  */
-	"	lsl.4		d1, d1, d2	\n\t"
-
 	/* We're going to unroll by a factor of 8 but we need to jump in
 	   part way through on the first iteration.  */
 	"	and.4		d9, #7, d2	\n\t"
 	"	sub.4		d9, #7, d9	\n\t"
 	"	lsl.4		d9, d9, #2	\n\t"
 
-#ifdef __UBICOM32_V5__
-	"	nop				\n\t"
-#endif
+	/* Align divisor to the upper-most bit of the result.  */
+	"	lsl.4		d1, d1, d2	\n\t"
 
+	/* Jump into our partially unrolled long division body.  */
 	"	call		a4, 1f		\n\t"
 
 	"1:	lea.4		a4, (a4, d9)	\n\t"
@@ -716,7 +736,7 @@ __modsi3 (long a, long b)
 	"	jmppl.w.f	3b		\n\t"
 
 	/* If necessary negate the result.  */
-	"8:	xor.4		d4, d5, d0	\n\t"
+	"8:	xor.4		d4, d0, d5	\n\t"
 	"	sub.4		d0, d4, d5	\n\t"
 
 	"9:	calli		a5, 0(a5)	\n\t"
