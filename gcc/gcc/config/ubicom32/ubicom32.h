@@ -1035,7 +1035,8 @@ typedef struct ubicom32_args
   ubicom32_legitimate_constant_p ((X))
 
 /* Moves between registers are pretty-much single instructions for
-   Ubicom32.  */
+   Ubicom32 but moves into address regs can be expensive if they
+   trigger hazards.  */
 #define REGISTER_MOVE_COST(MODE, CLASS1, CLASS2) \
   ubicom32_register_move_cost ((MODE), (CLASS1), (CLASS2))
 
@@ -1412,10 +1413,15 @@ typedef struct ubicom32_args
 /* Define builtins for selected special-purpose instructions. */
 enum ubicom32_builtins
 {
+  UBICOM32_BUILTIN_UBICOM32_PREFETCH,
   UBICOM32_BUILTIN_UBICOM32_SWAPB_2,
   UBICOM32_BUILTIN_UBICOM32_SWAPB_4,
   UBICOM32_BUILTIN_THREAD_POINTER,
-  UBICOM32_BUILTIN_SET_THREAD_POINTER
+  UBICOM32_BUILTIN_SET_THREAD_POINTER,
+  UBICOM32_BUILTIN_SPINLOCK_LOCK,
+  UBICOM32_BUILTIN_SPINLOCK_UNLOCK,
+  UBICOM32_BUILTIN_SPINLOCK_TRY_LOCK,
+  UBICOM32_BUILTIN_SPINLOCK_IS_LOCKED
 };
 
 extern rtx ubicom32_compare_op0;

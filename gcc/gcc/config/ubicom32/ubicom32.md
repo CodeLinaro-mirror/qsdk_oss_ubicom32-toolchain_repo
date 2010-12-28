@@ -37,7 +37,11 @@
    (UNSPEC_EXTZV 3)])
 
 (define_constants
-  [(UNSPECV_SET_THREAD_POINTER 0)])
+  [(UNSPECV_SET_THREAD_POINTER 0)
+   (UNSPECV_SPINLOCK_LOCK 1)
+   (UNSPECV_SPINLOCK_UNLOCK 2)
+   (UNSPECV_SPINLOCK_TRY_LOCK 3)
+   (UNSPECV_SPINLOCK_IS_LOCKED 4)])
 
 ; Processor type.  This attribute must exactly match the
 ; ubicom32_processor_type enumeration in ubicom32.h.
@@ -1016,7 +1020,7 @@
 	   (match_operator 3 "ubicom32_compare_operator"
 	     [(match_dup 0)
 	      (const_int 0)]))
-      (set (match_operand 4 "ubicom32_address_register_operand" "")
+      (set (match_operand:SI 4 "ubicom32_address_register_operand" "")
 	   (match_dup 0))])]
   "(peep2_reg_dead_p (2, operands[0])
     && (GET_MODE (operands[2]) == CCWZNmode
@@ -2561,7 +2565,7 @@
 ;
 (define_peephole2
   [(set (match_operand:SI 0 "ubicom32_data_register_operand" "")
-  	(match_operand 1 "const_int_operand" ""))
+  	(match_operand:SI 1 "const_int_operand" ""))
    (set (match_operand:SI 2 "nonimmediate_operand" "")
 	(plus:SI (match_operand:SI 3 "ubicom32_address_register_operand" "")
 		 (match_dup 0)))]
@@ -2582,7 +2586,7 @@
 (define_peephole2
   [(match_scratch:SI 3 "d")
    (set (reg:SI AUX_DATA_REGNO)
-  	(match_operand 0 "const_int_operand" ""))
+  	(match_operand:SI 0 "const_int_operand" ""))
    (set (match_operand:SI 1 "nonimmediate_operand" "")
 	(plus:SI (match_operand:SI 2 "ubicom32_address_register_operand" "")
 		 (reg:SI AUX_DATA_REGNO)))]
@@ -5295,4 +5299,49 @@
 ;  "(ubicom32_v5 && satisfies_constraint_L (operands[1]))"
 ;  "prefetch\\t%E1(%0)"
 ;  [(set_attr "type" "call")])
+
+; Spinlock builtins
+;
+(define_insn "spinlock_lock"
+  [(unspec_volatile [(match_operand:SI 0 "memory_operand"    "m")
+		     (match_operand:SI 1 "const_int_operand" "M")]
+		    UNSPECV_SPINLOCK_LOCK)
+   (clobber (reg:CC CC_REGNO))]
+  ""
+  "bset\\t%0, %0, %1\;jmpne.w.f\\t.-4"
+  [(set_attr "length" "8")])
+
+(define_insn "spinlock_unlock"
+  [(unspec_volatile [(match_operand:SI 0 "memory_operand"    "m")
+		     (match_operand:SI 1 "const_int_operand" "M")]
+		    UNSPECV_SPINLOCK_UNLOCK)
+   (clobber (reg:CC CC_REGNO))]
+  ""
+  "bclr\\t%0, %0, %1")
+
+; In the future we really want to split this (not at expand time though)
+; to improve our fall-through case.
+;
+(define_insn "spinlock_try_lock"
+  [(set (match_operand:SI 0 "nonimmediate_operand"	       "=&rm")
+	(unspec_volatile [(match_operand:SI 1 "memory_operand"    "m")
+			  (match_operand:SI 2 "const_int_operand" "M")]
+			 UNSPECV_SPINLOCK_TRY_LOCK))
+   (clobber (reg:CC CC_REGNO))]
+  ""
+  "move.4\\t%0, #0\;bset\\t%1, %1, %2\;jmpne.w.f\\t.+8\;move.4\\t%0, #1"
+  [(set_attr "length" "16")])
+
+; We really want to handle operand 2 being 0 or 31 a special cases here
+; because we can do them in one instruction each.
+;
+(define_insn "spinlock_is_locked"
+  [(set (match_operand:SI 0 "nonimmediate_operand"	       "=&rm")
+	(unspec_volatile [(match_operand:SI 1 "memory_operand"    "m")
+			  (match_operand:SI 2 "const_int_operand" "M")]
+			 UNSPECV_SPINLOCK_IS_LOCKED))
+   (clobber (reg:CC CC_REGNO))]
+  ""
+  "lsr.4\\t%0, %1, %2\;and.4\\t%0, #1, %0"
+  [(set_attr "length" "16")])
 
