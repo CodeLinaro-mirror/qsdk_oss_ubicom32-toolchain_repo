@@ -2910,7 +2910,75 @@ user_coredump_add_virtual_mem (char *args, int from_tty)
 
   minfo->mem_sec = mem_sec;
 }
- 
+
+void
+create_ptregs_from_live_registers (gdb_byte *destination)
+{
+  int current_eflags = (elf_elfheader(exec_bfd)->e_flags) &0xffff;
+
+  if (core_bfd == 0) {
+    if (current_eflags == 2) {
+      ubicom32v4Regs_t *mainRegs = (ubicom32v4Regs_t *)current_cpu->registers;
+      int *iptr;
+
+      /* Copy d0 - mac_rc16 */
+      memcpy(destination, &mainRegs->tRegs[ubicom32v3currentThread].dr[0], (16 + 8 + 3) * 4);
+      destination += (16 + 8 + 3) * 4;
+
+      /* Copy acc1_hi and acc1_lo */
+      memcpy(destination, &mainRegs->tRegs[ubicom32v3currentThread].acc1_hi, 2 * 4);
+      destination += 2 * 4;
+
+      iptr = (int *)destination;
+      *iptr++ = mainRegs->tRegs[ubicom32v3currentThread].source3;
+      iptr++;
+      *iptr++ = mainRegs->tRegs[ubicom32v3currentThread].csr;
+
+      /* skip over all the way to trap_cause */
+      iptr += 3;
+
+      *iptr++ = mainRegs->tRegs[ubicom32v3currentThread].trap_cause;
+      *iptr++ = mainRegs->tRegs[ubicom32v3currentThread].threadPc;
+      iptr++;
+      iptr++;
+      *iptr++ = mainRegs->tRegs[ubicom32v3currentThread].previous_pc;
+    } else {
+      ubicom32v5Regs_t *mainRegs = (ubicom32v5Regs_t *)current_cpu->registers;
+      int *iptr;
+
+      /* Copy d0 - mac_rc16 */
+      memcpy(destination, &mainRegs->tRegs[ubicom32v3currentThread].dr[0], (16 + 8 + 3) * 4);
+      destination += (16 + 8 + 3) * 4;
+
+      /* Copy acc1_hi and acc1_lo */
+      memcpy(destination, &mainRegs->tRegs[ubicom32v3currentThread].acc1_hi, 2 * 4);
+      destination += 2 * 4;
+
+      iptr = (int *)destination;
+      *iptr++ = mainRegs->tRegs[ubicom32v3currentThread].source3;
+      iptr++;
+      *iptr++ = mainRegs->tRegs[ubicom32v3currentThread].csr;
+
+      /* skip over all the way to trap_cause */
+      iptr += 3;
+
+      *iptr++ = mainRegs->tRegs[ubicom32v3currentThread].trap_cause;
+      *iptr++ = mainRegs->tRegs[ubicom32v3currentThread].threadPc;
+      iptr++;
+      iptr++;
+      *iptr++ = mainRegs->tRegs[ubicom32v3currentThread].previous_pc;
+
+      /* skip over all the way to ucsr */
+      iptr += 3;
+      *iptr++ = mainRegs->tRegs[ubicom32v3currentThread].ucsr;
+    }
+  } else {
+    /* We have to read stuff out of the regcache. Everything is based on GDB register numbers.*/
+    extern void create_ptreags_from_regcache (gdb_byte *destination, struct regcache *regcache);
+
+    create_ptreags_from_regcache (destination, get_current_regcache());
+  }
+}
 
 /*
  * Functiont to add register information to core file.
@@ -2975,9 +3043,14 @@ user_coredump_add_reg (char *args, int from_tty)
     error("Target read bombed\n");
   }
 
-  if(target_read_memory(pt_regs_ptr, (gdb_byte *)&pr_status[72], pt_reg_size)) {
-    free(pr_status);
-    error("Target read bombed\n");
+  if (pt_regs_ptr) {
+      if(target_read_memory(pt_regs_ptr, (gdb_byte *)&pr_status[72], pt_reg_size)) {
+	free(pr_status);
+	error("Target read bombed\n");
+      }
+  } else {
+    /* user live registers. */
+    create_ptregs_from_live_registers((gdb_byte *)&pr_status[72]);
   }
 
   if(target_read_memory(loadmap_ptr, (gdb_byte *)&pr_status[72 + pt_reg_size], 8)) {
