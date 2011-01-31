@@ -5300,10 +5300,14 @@
 ;  "prefetch\\t%E1(%0)"
 ;  [(set_attr "type" "call")])
 
-; Spinlock builtins
+; Spinlock builtins.
+;
+; Note that these patterns need to use "o" constraints because they
+; actually reference the same memory location twice in the assembler
+; output.
 ;
 (define_insn "spinlock_lock"
-  [(unspec_volatile [(match_operand:SI 0 "memory_operand"    "m")
+  [(unspec_volatile [(match_operand:SI 0 "memory_operand"    "o")
 		     (match_operand:SI 1 "const_int_operand" "M")]
 		    UNSPECV_SPINLOCK_LOCK)
    (clobber (reg:CC CC_REGNO))]
@@ -5312,7 +5316,7 @@
   [(set_attr "length" "8")])
 
 (define_insn "spinlock_unlock"
-  [(unspec_volatile [(match_operand:SI 0 "memory_operand"    "m")
+  [(unspec_volatile [(match_operand:SI 0 "memory_operand"    "o")
 		     (match_operand:SI 1 "const_int_operand" "M")]
 		    UNSPECV_SPINLOCK_UNLOCK)
    (clobber (reg:CC CC_REGNO))]
@@ -5324,7 +5328,7 @@
 ;
 (define_insn "spinlock_try_lock"
   [(set (match_operand:SI 0 "nonimmediate_operand"	       "=&rm")
-	(unspec_volatile [(match_operand:SI 1 "memory_operand"    "m")
+	(unspec_volatile [(match_operand:SI 1 "memory_operand"    "o")
 			  (match_operand:SI 2 "const_int_operand" "M")]
 			 UNSPECV_SPINLOCK_TRY_LOCK))
    (clobber (reg:CC CC_REGNO))]
@@ -5337,7 +5341,7 @@
 ;
 (define_insn "spinlock_is_locked"
   [(set (match_operand:SI 0 "nonimmediate_operand"	       "=&rm")
-	(unspec_volatile [(match_operand:SI 1 "memory_operand"    "m")
+	(unspec_volatile [(match_operand:SI 1 "memory_operand"    "o")
 			  (match_operand:SI 2 "const_int_operand" "M")]
 			 UNSPECV_SPINLOCK_IS_LOCKED))
    (clobber (reg:CC CC_REGNO))]
