@@ -1,1 +1,1 @@
-linux-2.6.28
+linux-2.6.36-android
