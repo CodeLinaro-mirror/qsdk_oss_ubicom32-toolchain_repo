@@ -1,5 +1,13 @@
-Compiler to-do list 20101012
+Compiler to-do list 20101210
 ----------------------------
+
+* Implement fast-path for modsi3 and umodsi3 where the divide result is +/-1.
+
+We have this for divsi3/udivsi3 already.
+
+* Look at implementing bypass in modsi3 and umodsi3 for divide by 1.
+
+Speeds up an interesting case.
 
 * Implement builtins for all opcodes
 

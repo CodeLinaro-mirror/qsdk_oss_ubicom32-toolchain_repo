@@ -1506,6 +1506,230 @@ ubicom32_frame_prev_register (struct frame_info *next_frame,
 				optimizedp, lvalp, addrp, realnump, bufferp);
 }
 
+#if 0
+/* I we ever figure out how to read regs turn this on. */
+/* Given a GDB frame, determine the address of the calling function's
+   frame.  This will be used to create a new GDB frame struct.  */
+static void
+ubicom32_regs_frame_this_id (struct frame_info *next_frame,
+			     void **this_prologue_cache,
+			     struct frame_id *this_id)
+{
+  struct ubicom32_unwind_cache *info = (struct ubicom32_unwind_cache *) (*this_prologue_cache);
+  CORE_ADDR base;
+  CORE_ADDR func;
+  struct frame_id id;
+  struct value *val;
+  int ret, len;
+  char *memstr;
+  unsigned int reg_data[16];
+  struct cleanup *cleanups;
+  int i, j;
+  CORE_ADDR sp = frame_sp_unwind(next_frame);
+  CORE_ADDR pc = frame_pc_unwind(next_frame);
+
+  extern unsigned int ubicom32v3_lookup_symbol (char *name);
+  if (ubicom32_tdep_debug >= DEBUG_FRAME)
+    {
+      fprintf_unfiltered (gdb_stdlog, "ubicom32_regs_frame_this_id\n");
+    }
+
+  val = parse_and_eval("regs->pc");
+
+  if (info == NULL)
+    {
+      info = FRAME_OBSTACK_ZALLOC (struct ubicom32_unwind_cache);
+      (*this_prologue_cache) = info;
+      info->saved_regs = trad_frame_alloc_saved_regs (next_frame);
+    }
+
+
+  if (!memfile)
+    memfile = mem_fileopen ();
+  else
+    ui_file_rewind (memfile);
+
+  ret = value_print(val, memfile, 'x', Val_pretty_default);
+  memstr = ui_file_xstrdup (memfile, &len);
+  cleanups = make_cleanup (xfree, memstr);
+
+  sscanf(memstr, "0x%x", &func);
+
+  /* Get the sp from regs structure. */
+  val = parse_and_eval("regs->an[7]");
+  ui_file_rewind (memfile);
+
+  ret = value_print(val, memfile, 'x', Val_pretty_default);
+  memstr = ui_file_xstrdup (memfile, &len);
+  cleanups = make_cleanup (xfree, memstr);
+
+  sscanf(memstr, "0x%x", &base);
+
+  id = frame_id_build (base, func);
+  *this_id = id;
+
+  /* Extract all the dn registers. */
+  val = parse_and_eval("regs->dn");
+  ui_file_rewind (memfile);
+
+  ret = value_print(val, memfile, 'x', Val_pretty_default);
+  memstr = ui_file_xstrdup (memfile, &len);
+  cleanups = make_cleanup (xfree, memstr);
+
+  sscanf(memstr, "{0x%x, 0x%x, 0x%x, 0x%x, 0x%x, 0x%x, 0x%x, 0x%x, 0x%x, 0x%x, 0x%x, 0x%x, 0x%x, 0x%x, 0x%x, 0x%x}", 
+	 &reg_data[0],
+	 &reg_data[1],
+	 &reg_data[2],
+	 &reg_data[3],
+	 &reg_data[4],
+	 &reg_data[5],
+	 &reg_data[6],
+	 &reg_data[7],
+	 &reg_data[8],
+	 &reg_data[9],
+	 &reg_data[10],
+	 &reg_data[11],
+	 &reg_data[12],
+	 &reg_data[13],
+	 &reg_data[14],
+	 &reg_data[15]);
+
+  /* Load all the data info storage area. */
+  for (i = 0; i < 16; i++)
+    {
+      trad_frame_set_value (info->saved_regs, i, reg_data[i]);
+    }
+
+  /* Extract all the an registers. */
+  val = parse_and_eval("regs->an");
+  ui_file_rewind (memfile);
+
+  ret = value_print(val, memfile, 'x', Val_pretty_default);
+  memstr = ui_file_xstrdup (memfile, &len);
+  cleanups = make_cleanup (xfree, memstr);
+
+  sscanf(memstr, "{0x%x, 0x%x, 0x%x, 0x%x, 0x%x, 0x%x, 0x%x, 0x%x}", 
+	 &reg_data[0],
+	 &reg_data[1],
+	 &reg_data[2],
+	 &reg_data[3],
+	 &reg_data[4],
+	 &reg_data[5],
+	 &reg_data[6],
+	 &reg_data[7]);
+
+  /* Load an registers into frame. */
+  for(i=0, j = 16; i< 8; i++, j++)
+    {
+      trad_frame_set_value (info->saved_regs, j, reg_data[i]);
+    }
+
+  /* Deal with PC. */
+  trad_frame_set_value (info->saved_regs, current_machine->pc_regnum, func);
+}
+
+static void
+ubicom32_regs_frame_prev_register (struct frame_info *next_frame,
+			  void **this_prologue_cache,
+			  int regnum, int *optimizedp,
+			  enum lval_type *lvalp, CORE_ADDR *addrp,
+			  int *realnump, gdb_byte *bufferp)
+{
+  struct ubicom32_unwind_cache *info = (struct ubicom32_unwind_cache *) (*this_prologue_cache);
+
+  if (ubicom32_tdep_debug >= DEBUG_FRAME)
+    fprintf_unfiltered (gdb_stdlog, "\nubicom32_regs_frame_prev_register\n\n");
+
+  trad_frame_get_prev_register (next_frame, info->saved_regs, regnum,
+				optimizedp, lvalp, addrp, realnump, bufferp);
+}
+#endif
+
+/* Given a GDB frame, determine the address of the calling function's
+   frame.  This will be used to create a new GDB frame struct.  */
+static void
+ubicom32_sig_frame_this_id (struct frame_info *next_frame,
+			     void **this_prologue_cache,
+			     struct frame_id *this_id)
+{
+  struct ubicom32_unwind_cache *info = (struct ubicom32_unwind_cache *) (*this_prologue_cache);
+  CORE_ADDR sp = frame_sp_unwind(next_frame);
+  CORE_ADDR base;
+  CORE_ADDR func;
+  struct frame_id id;
+  int ret, len;
+  unsigned int reg_data[40];
+  int i, j;
+  int elf_flags = elf_elfheader(exec_bfd)->e_flags;
+
+  /*
+   * Adjust sp beyond the signal_trampoline code.
+   */
+  sp += (8*4);
+
+  /*
+   * Read back 40 words from the stack.
+   */
+  for(base = sp, i = 0; i < 40; i++, base += 4)
+    {
+      reg_data[i] = read_memory_integer(base, 4);
+    }
+
+  if ((elf_flags & 0xffff) > 2)
+    {
+      /* Read UCSR and replace the CSR value with it. */
+      int ucsr_data = read_memory_integer ((sp + UBICOM32_PT_REGS_UCSR * 4), 4);
+
+      reg_data[UBICOM32_PT_REGS_CSR] = ucsr_data;
+    }
+
+  if (ubicom32_tdep_debug >= DEBUG_FRAME)
+    {
+      fprintf_unfiltered (gdb_stdlog, "ubicom32_sig_frame_this_id\n");
+    }
+  if (info == NULL)
+    {
+      info = FRAME_OBSTACK_ZALLOC (struct ubicom32_unwind_cache);
+      (*this_prologue_cache) = info;
+      info->saved_regs = trad_frame_alloc_saved_regs (next_frame);
+    }
+
+  /*
+   * Supply registers from D0 to PC.
+   */
+  for (i = 0; i <= UBICOM32_PT_REGS_PC ; i++)
+    {
+      trad_frame_set_value (info->saved_regs, i, reg_data[i]);
+    }
+
+  /*
+   * Supply previous PC.
+   */
+  trad_frame_set_value (info->saved_regs, UBICOM32_FDPIC_PREV_PC_REGNUM, reg_data[UBICOM32_PT_REGS_PREVIOUS_PC]);
+
+  func = reg_data[UBICOM32_PT_REGS_PC];
+  base = reg_data[UBICOM32_PT_REGS_SP];
+
+  id = frame_id_build (base, func);
+  *this_id = id;
+}
+
+static void
+ubicom32_sig_frame_prev_register (struct frame_info *next_frame,
+			  void **this_prologue_cache,
+			  int regnum, int *optimizedp,
+			  enum lval_type *lvalp, CORE_ADDR *addrp,
+			  int *realnump, gdb_byte *bufferp)
+{
+  struct ubicom32_unwind_cache *info = (struct ubicom32_unwind_cache *) (*this_prologue_cache);
+
+  if (ubicom32_tdep_debug >= DEBUG_FRAME)
+    fprintf_unfiltered (gdb_stdlog, "\nubicom32_sig_frame_prev_register\n\n");
+
+  trad_frame_get_prev_register (next_frame, info->saved_regs, regnum,
+				optimizedp, lvalp, addrp, realnump, bufferp);
+}
+
 static CORE_ADDR
 ubicom32_frame_base_address (struct frame_info *next_frame, void **this_cache)
 {
@@ -1526,6 +1750,21 @@ static const struct frame_unwind ubicom32_frame_unwind = {
   ubicom32_frame_prev_register
 };
 
+#if 0
+/* I we ever figure out how to read regs turn this on. */
+static const struct frame_unwind ubicom32_regs_frame_unwind = {
+  NORMAL_FRAME,
+  ubicom32_regs_frame_this_id,
+  ubicom32_regs_frame_prev_register
+};
+#endif
+
+static const struct frame_unwind ubicom32_sig_frame_unwind = {
+  SIGTRAMP_FRAME,
+  ubicom32_sig_frame_this_id,
+  ubicom32_sig_frame_prev_register
+};
+
 static const struct frame_base ubicom32_frame_base = {
   &ubicom32_frame_unwind,
   ubicom32_frame_base_address,
@@ -1533,10 +1772,104 @@ static const struct frame_base ubicom32_frame_base = {
   ubicom32_frame_base_address
 };
 
+static int
+ubicom32_has_regs_frame (struct frame_info *fi)
+{
+  int line;
+  int offset;
+  int unmapped;
+  char *filename = NULL;
+  char *name = NULL;
+  CORE_ADDR pc = frame_pc_unwind(fi);
+  CORE_ADDR sp = frame_sp_unwind(fi);
+  struct cleanup *cleanups;
+
+  /* check if the pc is valid at all */
+  if (!build_address_symbolic (pc, 0, &name, &offset, &filename, &line, &unmapped))
+    {
+      /* we got a hit */
+      if(name)
+	{
+	  if(strstr(name, "do_trap"))
+	    {
+	      return 1;
+	    }
+	  else if(strstr(name, "do_IRQ"))
+	    {
+	      return 1;
+	    }
+	  else if(strstr(name, "do_page_fault"))
+	    {
+	      return 1;
+	    }
+	}
+    }
+
+  return 0;
+}
+
+/*
+ * If there is ever a changes in arch/ubicom32/includ/asm/unistd.h to _NR_rt_sigreturn then this
+ * define must be changed also.
+ */
+#define __NR_rt_sigreturn	173
+
+static int sigtramp_code[2] = { 0x01247103, 0xf0a00080};
+
+static int
+ubicom32_is_sig_frame (struct frame_info *fi)
+{
+  CORE_ADDR pc = frame_pc_unwind(fi);
+  CORE_ADDR sp = frame_sp_unwind(fi);
+  int stack_data;
+
+  stack_data = read_memory_integer(sp, 4);
+  if (stack_data != __NR_rt_sigreturn)
+    return 0;
+
+  stack_data = read_memory_integer(sp + 4, 4);
+  if (stack_data != 0 && stack_data != 1)
+    return 0;
+
+  stack_data = read_memory_integer(sp + 8, 4);
+  if (stack_data != sigtramp_code[0])
+    return 0;
+
+  stack_data = read_memory_integer(sp + 12, 4);
+  if (stack_data != sigtramp_code[1])
+    return 0;
+
+  return 1;
+}
+
 static const struct frame_unwind *
 ubicom32_frame_base_sniffer (struct frame_info *next_frame)
 {
-  return &ubicom32_frame_unwind;
+  const struct frame_unwind *fm;
+  int elf_flags = elf_elfheader(exec_bfd)->e_flags;
+
+  if (elf_flags & EF_UBICOM32_FDPIC)
+    {
+      if (ubicom32_is_sig_frame(next_frame))
+	{
+	  return &ubicom32_sig_frame_unwind;
+	}
+    }
+
+#if 0
+  /* I we ever figure out how to get hold of regs turn this on. */
+  else if(ubicom32_has_regs_frame(next_frame))
+    {
+      printf("Needs regs frames\n");
+      return &ubicom32_regs_frame_unwind;
+    }
+#endif
+
+  fm = dwarf2_frame_sniffer(next_frame);
+  if (fm)
+    return fm;
+  else
+    return &ubicom32_frame_unwind;
 }
 
 /* ubicom32_unwind_pc.  */
@@ -2880,6 +3213,7 @@ ubicom32v5_frame_chain_valid (struct frame_info *fi)
   char *name = NULL;
   CORE_ADDR pc = frame_pc_unwind(fi);
   CORE_ADDR sp = frame_sp_unwind(fi);
+  struct cleanup *cleanups;
 
   if (ubicom32_tdep_debug >= DEBUG_FRAME)
     fprintf_unfiltered (gdb_stdlog, "ubicom32v5_frame_chain_valid pc = 0x%x sp = 0x%x\n", (unsigned int)pc, (unsigned int)sp);
@@ -3418,7 +3752,7 @@ ubicom32_arch_init_common(const struct gdbarch_info *info, const char *name, enu
 
   /* Hook in the DWARF CFI frame unwinder.  */
   frame_base_append_sniffer (gdbarch, dwarf2_frame_base_sniffer);
-  frame_unwind_append_sniffer (gdbarch, dwarf2_frame_sniffer);
+  //frame_unwind_append_sniffer (gdbarch, dwarf2_frame_sniffer);
 
   frame_unwind_append_sniffer (gdbarch, ubicom32_frame_base_sniffer);
   set_gdbarch_unwind_dummy_id (gdbarch, ubicom32_unwind_dummy_id);
@@ -3697,6 +4031,71 @@ ubicom32_linux_supply_gregset (const struct regset *regset,
   regcache_raw_supply(regcache, regi++, (const void *)&ptr2[0]);
   regcache_raw_supply(regcache, regi++, (const void *)&ptr2[1]);
   regcache_raw_supply(regcache, regi++, (const void *)&previous_pc);
+}
+
+void
+create_ptreags_from_regcache (gdb_byte *destination, struct regcache *regcache)
+{
+  int i;
+  char *regs = malloc(4);
+  int core_eflags = elf_elfheader(core_bfd)->e_flags & 0xffff;
+
+  /* Copy d0 - mac_rc16 */
+  for (i = 0; i < 27; i++) {
+    /* pull the data from regcache */
+    regcache_raw_collect (regcache, i, regs);
+
+    memcpy(destination, regs, 4);
+    destination += 4;
+  }
+
+  /* Copy acc1hi and acc1lo */
+  regcache_raw_collect (regcache, (current_machine->pc_regnum + 2), regs);
+
+  memcpy(destination, regs, 4);
+  destination += 4;
+
+  regcache_raw_collect (regcache, (current_machine->pc_regnum + 3), regs);
+  memcpy(destination, regs, 4);
+
+  destination += 4;
+
+  /* Copy source 3 */
+  regcache_raw_collect (regcache, 27, regs);
+  memcpy(destination, regs, 4);
+
+  destination += 8;
+
+  regcache_raw_collect (regcache, 29, regs);
+
+  memcpy(destination, regs, 4);
+
+  destination += 16;
+
+  /* Get trap_cause */
+  regcache_raw_collect (regcache, (current_machine->pc_regnum + 1), regs);
+  memcpy(destination, regs, 4);
+
+  destination += 4;
+
+  /* Get PC */
+  regcache_raw_collect (regcache, (current_machine->pc_regnum ), regs);
+  memcpy(destination, regs, 4);
+
+  destination += 12;
+
+  /* Get previous PC. */
+  regcache_raw_collect (regcache, (current_machine->pc_regnum + 4), regs);
+  memcpy(destination, regs, 4);
+
+  destination += 16;
+
+  if (core_eflags > 2) {
+    /* 8k + Get UCSR */
+    regcache_raw_collect (regcache, 40, regs);
+
+    memcpy(destination, regs, 4);
+  }
 }
 
 static void

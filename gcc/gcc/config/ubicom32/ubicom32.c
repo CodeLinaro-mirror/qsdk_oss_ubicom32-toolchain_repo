@@ -227,7 +227,7 @@ enum reg_class const ubicom32_regclass_map[FIRST_PSEUDO_REGISTER] =
   ACC_LO_REGS,		/* 27 - acc1_lo */
   SOURCE3_REG,		/* 28 */
   ADDRESS_REGS,		/* 29 */
-  NO_REGS,			/* CC_REG must be NO_REGS */
+  NO_REGS,		/* CC_REG must be NO_REGS */
   SPECIAL_REGS,		/* 31 */
   SPECIAL_REGS,		/* 32 */
   SPECIAL_REGS,		/* 33 */
@@ -267,7 +267,7 @@ ubicom32_override_options (void)
   if (strcmp (ubicom32_arch_name, "ubicom32v1") == 0)
     {
       /* If we have a version 1 architecture then we want to avoid using jump
-         tables.  */
+	 tables.  */
       ubicom32_v3 = 0;
       ubicom32_v4 = 0;
       ubicom32_v5 = 0;
@@ -301,7 +301,7 @@ ubicom32_override_options (void)
       ubicom32_v5 = 1;
       ubicom32_arch = UBICOM32_V5;
       if (!force_soft_float) 
-        target_flags &= ~MASK_SOFT_FLOAT;
+	target_flags &= ~MASK_SOFT_FLOAT;
       ubicom32_tune = TUNE_SHUTTLE_IP8K;
     }
 
@@ -687,7 +687,7 @@ ubicom32_print_operand_address (FILE *file, rtx addr)
 	    fputs (reg_names[REGNO (base)], file);
 	  }
  	else if (GET_CODE (index) == MULT
- 	         || REG_P (index))
+ 		 || REG_P (index))
 	  {
  	    if (GET_CODE (index) == MULT)
  	      index = XEXP (index, 0);
@@ -1198,7 +1198,7 @@ ubicom32_expand_addsi3 (rtx *operands)
   if (can_create_pseudo_p ())
     {
       /* If we have a non-data reg for operand 1 then prefer that over
-         a CONST_INT in operand 2.  */
+	 a CONST_INT in operand 2.  */
       if (! ubicom32_data_register_operand (operands[1], GET_MODE (operands[1]))
 	  && CONST_INT_P (operands[2]))
 	operands[2] = copy_to_mode_reg (SImode, operands[2]);
@@ -1215,7 +1215,7 @@ ubicom32_expand_addsi3 (rtx *operands)
   if (! can_create_pseudo_p ())
     {
       /* Reload doesn't know about the flags register, and doesn't know that
-         it doesn't want to clobber it.  We can only do this with PLUS.  */
+	 it doesn't want to clobber it.  We can only do this with PLUS.  */
       emit_insn (op);
     }
   else
@@ -1325,7 +1325,7 @@ ubicom32_expand_mulsi3 (rtx *operands)
 	return false;
 
       if (!ubicom32_data_register_operand (operands[1], GET_MODE (operands[1])))
-        {
+	{
 	  rtx op1;
 
 	  op1 = gen_reg_rtx (SImode);
@@ -2146,8 +2146,8 @@ ubicom32_emit_move_const_int (rtx dest, rtx imm)
       /* Emit shorter sequence for signed 7-bit quantities.  */
       if (satisfies_constraint_I (imm))
 	{
-          output_asm_insn ("move.4\t%0, %1", xoperands);
-          return;
+	  output_asm_insn ("move.4\t%0, %1", xoperands);
+	  return;
 	}
 
       /* Special case for pushing constants.  */
@@ -2642,7 +2642,7 @@ ubicom32_expand_epilogue (bool sibcall)
   if (ubicom32_naked_function_p ())
     {
       emit_jump_insn (gen_return_internal (gen_rtx_REG (SImode,
-						        LINK_REGNO)));
+							LINK_REGNO)));
       return;
     }
 
@@ -2805,7 +2805,7 @@ ubicom32_handle_fndecl_attribute (tree *node, tree name,
    The value is a register class; perhaps CLASS, or perhaps another, smaller
    class.  On many machines, the following definition is safe:
 
-        #define PREFERRED_RELOAD_CLASS(X,CLASS) CLASS
+	#define PREFERRED_RELOAD_CLASS(X,CLASS) CLASS
 
    Sometimes returning a more restrictive class makes better code.  For
    example, on the 68000, when X is an integer constant that is in range for a
@@ -3117,7 +3117,7 @@ ubicom32_hard_regno_mode_ok (unsigned int regno, enum machine_mode mode)
 	case ACC_REGS:
 	  return (regno & 1) == 0;
 
-        default:
+	default:
 	  return false;
 	}
     }
@@ -3607,7 +3607,7 @@ ubicom32_rtx_costs (rtx x, int code, int outer_code, int *total,
     {
     case CONST_INT:
       /* Very short constants often fold into instructions so
-         we pretend that they don't cost anything!  This is
+	 we pretend that they don't cost anything!  This is
 	 really important as regards zero values as otherwise
 	 the compiler has a nasty habit of wanting to reuse
 	 zeroes that are in regs but that tends to pessimize
@@ -3643,7 +3643,7 @@ ubicom32_rtx_costs (rtx x, int code, int outer_code, int *total,
 	}
 
       /* Larger constants that can be loaded via movei aren't too
-         bad.  If we're just doing a set they cost nothing extra.  */
+	 bad.  If we're just doing a set they cost nothing extra.  */
       if (satisfies_constraint_N (x))
 	{
 	  if (mode == DImode)
@@ -3653,10 +3653,36 @@ ubicom32_rtx_costs (rtx x, int code, int outer_code, int *total,
 	  return true;
 	}
 
+      /* This might be an address literal which we can load via moveai.
+	 This doesn't work that well as an accurate measure because we can
+	 only load address registers this way so we weight it slightly
+	 more expensive than we might otherwise want to.  */
+      if (mode == SImode
+	  && (((ubicom32_v5 ? 0xffffff80 : 0x7fffff80) & INTVAL (x))
+	      == (0xffffffff & INTVAL (x))))
+	{
+	  *total = COSTS_N_INSNS (1) + 1;
+	  return true;
+	}
+
+      /* This might be something we can load via a moveai/lea.1 pair.  This
+	 doesn't work that well as an accurate measure because we can only
+	 load this way if we have a spare address register so we weight it
+	 slightly more expensive than we might otherwise want to.  */
+      if (mode == SImode)
+	{
+	  if (ubicom32_v5
+	      || ((0x7fffffff & INTVAL (x)) == INTVAL (x)))
+	    *total = COSTS_N_INSNS (2) + 1;
+	  else
+	    *total = COSTS_N_INSNS (3);
+	  return true;
+	}
+
       if (mode == DImode)
 	*total = COSTS_N_INSNS (5);
       else
-        *total = COSTS_N_INSNS (3);
+	*total = COSTS_N_INSNS (3);
       return true;
 
     case CONST_DOUBLE:
@@ -3687,7 +3713,7 @@ ubicom32_rtx_costs (rtx x, int code, int outer_code, int *total,
       if (mode == DImode || mode == DFmode)
 	*total = COSTS_N_INSNS (2 + 1);
       else
-        *total = COSTS_N_INSNS (1 + 1);
+	*total = COSTS_N_INSNS (1 + 1);
       return true;
 
     case IF_THEN_ELSE:
@@ -3728,7 +3754,7 @@ ubicom32_rtx_costs (rtx x, int code, int outer_code, int *total,
 	     In general anything with a bit offset of 0 can be handled either
 	     way and costs one ihstruction, but bfextu operations with a
 	     non-zero offset require an extra register load first.  */
-          if (INTVAL (XEXP (x, 2)) == 0)
+	  if (INTVAL (XEXP (x, 2)) == 0)
 	    *total = COSTS_N_INSNS (1);
 	  else
 	    *total = COSTS_N_INSNS (2);
@@ -3760,12 +3786,14 @@ ubicom32_rtx_costs (rtx x, int code, int outer_code, int *total,
 	*total = 0;
       else
 	{
-	  if (TARGET_HARD_FLOAT && (mode == SFmode || mode == DFmode))
-	    *total = COSTS_N_INSNS (17);
+	  if (TARGET_HARD_FLOAT && mode == SFmode)
+	    *total = COSTS_N_INSNS (18);
+	  if (TARGET_HARD_FLOAT && mode == DFmode)
+	    *total = COSTS_N_INSNS (33);
 	  else if (mode == DImode)
 	    *total = COSTS_N_INSNS (600);
 	  else
-	    *total = COSTS_N_INSNS (150);
+	    *total = COSTS_N_INSNS (135);
 	}
       return true;
 
@@ -3922,7 +3950,7 @@ ubicom32_hazard_scan (basic_block bb, int range, int addr_pad, int mac_pad, int 
 	continue;
 
       /* If we have a call instruction then we're not going to see a hazard
-         from anything it defines.  Strictly this might not be completely
+	 from anything it defines.  Strictly this might not be completely
 	 true if we have a BTB but we have no way of knowing and usually
 	 a return value is defined at least a few instructions before any
 	 epilogue.  */
@@ -3935,7 +3963,7 @@ ubicom32_hazard_scan (basic_block bb, int range, int addr_pad, int mac_pad, int 
       /* Scan forward I instructions to find a possible use insn.  */
       use_insn = def_insn;
       for (j = 0; j < range; j++)
-        {
+	{
 	  int ilen;
 
 	  do
@@ -3990,7 +4018,7 @@ ubicom32_hazard_scan (basic_block bb, int range, int addr_pad, int mac_pad, int 
 	}
 
       /* If we skipped forwards past where we were looking for then we're
-         done.  */
+	 done.  */
       if (j > range)
 	continue;
 
@@ -4171,11 +4199,11 @@ ubicom32_write_buffer_scan (basic_block bb)
 	continue;
 
       /* Does the current instruction cause an overcommit of the memory
-         ports?  If it does then we need to see if the write buffer is
+	 ports?  If it does then we need to see if the write buffer is
 	 now going to be full.  */
       o = ubicom32_get_overcommits (insn);
       if (o >= 1)
-        {
+	{
 	  /* If we've hit the limit of the write buffer then insert
 	     a nop padding and reduce the overcommit accordingly.  */
 	  if (overcommits >= 5)
@@ -4198,7 +4226,7 @@ ubicom32_write_buffer_scan (basic_block bb)
 		  emit_insn_before (gen_nop_1 (), insn);
 		  o--;
 		}
-            }
+	    }
 	}
 
       overcommits += o;
@@ -4225,9 +4253,9 @@ ubicom32_machine_dependent_reorg (void)
       addr_ext = 5 / ubicom32_sched_rate;
       mac_ext = 2 / ubicom32_sched_rate;
       if (TARGET_HARD_FLOAT)
-        fpu_ext = 5 / ubicom32_sched_rate;
+	fpu_ext = 5 / ubicom32_sched_rate;
       else
-        fpu_ext = 0;
+	fpu_ext = 0;
       largest_ext = addr_ext;
     }
   else
@@ -4278,9 +4306,9 @@ ubicom32_output_cond_jump (rtx insn, rtx cond, rtx target)
       || cc_mode == CCWZNmode)
     {
       if (mostly_false_jump)
-        output_asm_insn ("jmp%b1.w.f\t%0", xoperands);
+	output_asm_insn ("jmp%b1.w.f\t%0", xoperands);
       else
-        output_asm_insn ("jmp%b1.w.t\t%0", xoperands);
+	output_asm_insn ("jmp%b1.w.t\t%0", xoperands);
       return;
     }
 
@@ -4289,9 +4317,9 @@ ubicom32_output_cond_jump (rtx insn, rtx cond, rtx target)
       || cc_mode == CCSZNmode)
     {
       if (mostly_false_jump)
-        output_asm_insn ("jmp%b1.s.f\t%0", xoperands);
+	output_asm_insn ("jmp%b1.s.f\t%0", xoperands);
       else
-        output_asm_insn ("jmp%b1.s.t\t%0", xoperands);
+	output_asm_insn ("jmp%b1.s.t\t%0", xoperands);
       return;
     }
 
@@ -4323,37 +4351,52 @@ ubicom32_return_addr_rtx (int count, rtx frame ATTRIBUTE_UNUSED)
 static void
 ubicom32_init_builtins (void)
 {
-  tree endlink;
-  tree short_unsigned_endlink;
-  tree unsigned_endlink;
+  tree vptr_type_node;
   tree short_unsigned_ftype_short_unsigned;
   tree unsigned_ftype_unsigned;
-  tree ftype;
+  tree void_ftype_vptr_unsigned;
+  tree unsigned_ftype_vptr_unsigned;
+  tree ptr_ftype_void;
+  tree void_ftype_ptr;
   tree decl;
 
-  endlink = void_list_node;
-
-  short_unsigned_endlink
-    = tree_cons (NULL_TREE, short_unsigned_type_node, endlink);
-
-  unsigned_endlink
-    = tree_cons (NULL_TREE, unsigned_type_node, endlink);
+  vptr_type_node
+    = build_pointer_type (build_type_variant (void_type_node, 0, 1));
 
   short_unsigned_ftype_short_unsigned
-    = build_function_type (short_unsigned_type_node, short_unsigned_endlink);
-
+    = build_function_type_list (short_unsigned_type_node,
+				short_unsigned_type_node,
+				NULL_TREE);
   unsigned_ftype_unsigned
-    = build_function_type (unsigned_type_node, unsigned_endlink);
+    = build_function_type_list (unsigned_type_node,
+				unsigned_type_node,
+				NULL_TREE);
+  ptr_ftype_void
+    = build_function_type_list (ptr_type_node,
+				void_list_node,
+				NULL_TREE);
+  void_ftype_ptr
+    = build_function_type_list (void_type_node,
+				ptr_type_node,
+				NULL_TREE);
+  void_ftype_vptr_unsigned
+    = build_function_type_list (void_type_node,
+				vptr_type_node,
+				unsigned_type_node,
+				NULL_TREE);
+  unsigned_ftype_vptr_unsigned
+    = build_function_type_list (unsigned_type_node,
+				vptr_type_node,
+				unsigned_type_node,
+				NULL_TREE);
 
-  /* Initialise the byte swap function. */
+  /* Initialise the byte swap functions. */
   add_builtin_function ("__builtin_ubicom32_swapb_2",
   			short_unsigned_ftype_short_unsigned,
 			UBICOM32_BUILTIN_UBICOM32_SWAPB_2,
 			BUILT_IN_MD,
 			NULL,
 			NULL_TREE);
-
-  /* Initialise the byte swap function. */
   add_builtin_function ("__builtin_ubicom32_swapb_4",
   			unsigned_ftype_unsigned,
 			UBICOM32_BUILTIN_UBICOM32_SWAPB_4,
@@ -4362,57 +4405,243 @@ ubicom32_init_builtins (void)
 			NULL_TREE);
 
   /* Initialize the thread pointer functions.  */
-  ftype = build_function_type (ptr_type_node, void_list_node);
   decl = add_builtin_function ("__builtin_thread_pointer",
-			       ftype,
+			       ptr_ftype_void,
 			       UBICOM32_BUILTIN_THREAD_POINTER,
 			       BUILT_IN_MD,
 			       NULL,
 			       NULL_TREE);
   TREE_NOTHROW (decl) = 1;
 
-  ftype = build_function_type_list (void_type_node, ptr_type_node, NULL_TREE);
-  decl = add_builtin_function ("__builtin_set_thread_pointer",
-			       ftype,
-			       UBICOM32_BUILTIN_SET_THREAD_POINTER,
-			       BUILT_IN_MD,
-			       NULL,
-			       NULL_TREE);
+  add_builtin_function ("__builtin_set_thread_pointer",
+			void_ftype_ptr,
+			UBICOM32_BUILTIN_SET_THREAD_POINTER,
+			BUILT_IN_MD,
+			NULL,
+			NULL_TREE);
+
+  /* Initialize the spinlock functions.  */
+  add_builtin_function ("__builtin_ubicom32_spinlock_lock",
+			void_ftype_vptr_unsigned,
+			UBICOM32_BUILTIN_SPINLOCK_LOCK,
+			BUILT_IN_MD,
+			NULL,
+			NULL_TREE);
+  add_builtin_function ("__builtin_ubicom32_spinlock_unlock",
+			void_ftype_vptr_unsigned,
+			UBICOM32_BUILTIN_SPINLOCK_UNLOCK,
+			BUILT_IN_MD,
+			NULL,
+			NULL_TREE);
+  add_builtin_function ("__builtin_ubicom32_spinlock_try_lock",
+			unsigned_ftype_vptr_unsigned,
+			UBICOM32_BUILTIN_SPINLOCK_TRY_LOCK,
+			BUILT_IN_MD,
+			NULL,
+			NULL_TREE);
+  add_builtin_function ("__builtin_ubicom32_spinlock_is_locked",
+			unsigned_ftype_vptr_unsigned,
+			UBICOM32_BUILTIN_SPINLOCK_IS_LOCKED,
+			BUILT_IN_MD,
+			NULL,
+			NULL_TREE);
 }
 
-/* Given a builtin function taking 2 operands (i.e., target + source),
+/* Given a builtin function taking one target operand and one source operand,
    emit the RTL for the underlying instruction. */
 static rtx
-ubicom32_expand_builtin_2op (enum insn_code icode, tree arglist, rtx target)
+ubicom32_expand_builtin_1t_1s (enum insn_code icode, tree exp, rtx target)
 {
   tree arg0;
-  rtx op0, pat;
-  enum machine_mode tmode, mode0;
+  rtx op0;
+  rtx pat;
+  enum machine_mode tmode;
+  enum machine_mode mode0;
 
   /* Grab the incoming argument and emit its RTL. */
-  arg0 = TREE_VALUE (arglist);
-  op0 = expand_expr (arg0, NULL_RTX, VOIDmode, 0);
+  arg0 = CALL_EXPR_ARG (exp, 0);
+  op0 = expand_normal (arg0);
 
   /* Determine the modes of the instruction operands. */
   tmode = insn_data[icode].operand[0].mode;
   mode0 = insn_data[icode].operand[1].mode;
+
+  /* If there isn't a suitable target, emit a target register. */
+  if (! target
+      || GET_MODE (target) != tmode
+      || !(*insn_data[icode].operand[0].predicate) (target, tmode))
+    target = gen_reg_rtx (tmode);
 
   /* Ensure that the incoming argument RTL is in a register of the
      correct mode. */
   if (!(*insn_data[icode].operand[1].predicate) (op0, mode0))
     op0 = copy_to_mode_reg (mode0, op0);
 
+  /* Emit and return the new instruction. */
+  pat = GEN_FCN (icode) (target, op0);
+  if (!pat)
+    return NULL_RTX;
+  emit_insn (pat);
+
+  return target;
+}
+
+/* Given a builtin function taking two source operands and one target operands,
+   emit the RTL for the underlying instruction. */
+static rtx
+ubicom32_expand_builtin_1t_2s (enum insn_code icode, tree exp, rtx target)
+{
+  tree arg0;
+  tree arg1;
+  rtx op0;
+  rtx op1;
+  rtx pat;
+  enum machine_mode tmode;
+  enum machine_mode mode0;
+  enum machine_mode mode1;
+
+  /* Grab the incoming argument and emit its RTL. */
+  arg0 = CALL_EXPR_ARG (exp, 0);
+  arg1 = CALL_EXPR_ARG (exp, 1);
+  op0 = expand_normal (arg0);
+  op1 = expand_normal (arg1);
+
+  /* Determine the modes of the instruction operands. */
+  tmode = insn_data[icode].operand[0].mode;
+  mode0 = insn_data[icode].operand[1].mode;
+  mode1 = insn_data[icode].operand[2].mode;
+
   /* If there isn't a suitable target, emit a target register. */
-  if (target == 0
+  if (! target
       || GET_MODE (target) != tmode
       || !(*insn_data[icode].operand[0].predicate) (target, tmode))
     target = gen_reg_rtx (tmode);
 
+  /* Ensure that the incoming argument RTL is in a register of the
+     correct mode. */
+  if (!(*insn_data[icode].operand[1].predicate) (op0, mode0))
+    op0 = copy_to_mode_reg (mode0, op0);
+  if (!(*insn_data[icode].operand[2].predicate) (op1, mode1))
+    op1 = copy_to_mode_reg (mode1, op1);
+
   /* Emit and return the new instruction. */
-  pat = GEN_FCN (icode) (target, op0);
+  pat = GEN_FCN (icode) (target, op0, op1);
   if (!pat)
-    return 0;
+    return NULL_RTX;
   emit_insn (pat);
+
+  return target;
+}
+
+/* Expand the RTL for spinlock operations that do not return any value.  */
+static rtx
+ubicom32_expand_builtin_spinlock_0t_2s (enum insn_code icode, tree exp)
+{
+  tree arg0;
+  tree arg1;
+  rtx op0;
+  rtx op1;
+  rtx pat;
+  enum machine_mode mode1;
+  rtx op0_reg;
+  rtx seq_start;
+
+  /* Grab the incoming argument and emit its RTL. */
+  arg0 = CALL_EXPR_ARG (exp, 0);
+  arg1 = CALL_EXPR_ARG (exp, 1);
+  op1 = expand_normal (arg1);
+
+  /* Determine the modes of the instruction operands. */
+  mode1 = insn_data[icode].operand[1].mode;
+
+  /* Check our lock bit position is of the correct type.  */
+  if (!(*insn_data[icode].operand[1].predicate) (op1, mode1))
+    return NULL_RTX;
+
+  /* Make a place to hold the lock address.  */
+  op0_reg = gen_reg_rtx (Pmode);
+
+  seq_start = get_last_insn ();
+
+  /* Emit and return the new instruction. */
+  pat = GEN_FCN (icode) (gen_rtx_MEM (Pmode, op0_reg), op1);
+  if (!pat)
+    return NULL_RTX;
+  emit_insn (pat);
+
+  /* Now that we are assured of success, expand the source.  */
+  start_sequence ();
+  op0 = expand_expr (arg0, op0_reg, ptr_mode, EXPAND_NORMAL);
+  if (op0 != op0_reg)
+    emit_move_insn (op0_reg, op0);
+  pat = get_insns ();
+  end_sequence ();
+
+  if (seq_start)
+    emit_insn_after (pat, seq_start);
+  else
+    emit_insn_before (pat, get_insns ());
+
+  return const0_rtx;
+}
+
+/* Expand the RTL for spinlock operations that do return a value.  */
+static rtx
+ubicom32_expand_builtin_spinlock_1t_2s (enum insn_code icode, tree exp,
+					rtx target)
+{
+  tree arg0;
+  tree arg1;
+  rtx op0;
+  rtx op1;
+  rtx pat;
+  enum machine_mode tmode;
+  enum machine_mode mode1;
+  rtx op0_reg;
+  rtx seq_start;
+
+  /* Grab the incoming argument and emit its RTL. */
+  arg0 = CALL_EXPR_ARG (exp, 0);
+  arg1 = CALL_EXPR_ARG (exp, 1);
+  op1 = expand_normal (arg1);
+
+  /* Determine the modes of the instruction operands. */
+  tmode = insn_data[icode].operand[0].mode;
+  mode1 = insn_data[icode].operand[2].mode;
+
+  /* If there isn't a suitable target, emit a target register. */
+  if (! target
+      || GET_MODE (target) != tmode
+      || !(*insn_data[icode].operand[0].predicate) (target, tmode))
+    target = gen_reg_rtx (tmode);
+
+  /* Check our lock bit position is of the correct type.  */
+  if (!(*insn_data[icode].operand[2].predicate) (op1, mode1))
+    return NULL_RTX;
+
+  /* Make a place to hold the lock address.  */
+  op0_reg = gen_reg_rtx (Pmode);
+
+  seq_start = get_last_insn ();
+
+  /* Emit and return the new instruction. */
+  pat = GEN_FCN (icode) (target, gen_rtx_MEM (Pmode, op0_reg), op1);
+  if (!pat)
+    return NULL_RTX;
+  emit_insn (pat);
+
+  /* Now that we are assured of success, expand the source.  */
+  start_sequence ();
+  op0 = expand_expr (arg0, op0_reg, ptr_mode, EXPAND_NORMAL);
+  if (op0 != op0_reg)
+    emit_move_insn (op0_reg, op0);
+  pat = get_insns ();
+  end_sequence ();
+
+  if (seq_start)
+    emit_insn_after (pat, seq_start);
+  else
+    emit_insn_before (pat, get_insns ());
 
   return target;
 }
@@ -4424,17 +4653,16 @@ ubicom32_expand_builtin (tree exp, rtx target, rtx subtarget ATTRIBUTE_UNUSED,
 			 int ignore ATTRIBUTE_UNUSED)
 {
   tree fndecl = TREE_OPERAND (CALL_EXPR_FN (exp), 0);
-  tree arglist = CALL_EXPR_ARGS (exp);
   int fcode = DECL_FUNCTION_CODE (fndecl);
   rtx arg;
 
   switch (fcode)
     {
     case UBICOM32_BUILTIN_UBICOM32_SWAPB_2:
-      return ubicom32_expand_builtin_2op (CODE_FOR_bswaphi, arglist, target);
+      return ubicom32_expand_builtin_1t_1s (CODE_FOR_bswaphi, exp, target);
 
     case UBICOM32_BUILTIN_UBICOM32_SWAPB_4:
-      return ubicom32_expand_builtin_2op (CODE_FOR_bswapsi, arglist, target);
+      return ubicom32_expand_builtin_1t_1s (CODE_FOR_bswapsi, exp, target);
 
     case UBICOM32_BUILTIN_THREAD_POINTER:
       if (!target || !register_operand (target, Pmode))
@@ -4448,6 +4676,22 @@ ubicom32_expand_builtin (tree exp, rtx target, rtx subtarget ATTRIBUTE_UNUSED,
 	arg = copy_to_mode_reg (Pmode, arg);
       emit_insn (gen_movsi_set_thread_pointer (arg));
       return const0_rtx;
+
+    case UBICOM32_BUILTIN_SPINLOCK_LOCK:
+      return ubicom32_expand_builtin_spinlock_0t_2s (CODE_FOR_spinlock_lock,
+						     exp);
+
+    case UBICOM32_BUILTIN_SPINLOCK_UNLOCK:
+      return ubicom32_expand_builtin_spinlock_0t_2s (CODE_FOR_spinlock_unlock,
+						     exp);
+
+    case UBICOM32_BUILTIN_SPINLOCK_TRY_LOCK:
+      return ubicom32_expand_builtin_spinlock_1t_2s (CODE_FOR_spinlock_try_lock,
+						     exp, target);
+
+    case UBICOM32_BUILTIN_SPINLOCK_IS_LOCKED:
+      return ubicom32_expand_builtin_spinlock_1t_2s (CODE_FOR_spinlock_is_locked,
+						     exp, target);
 
     default:
       gcc_unreachable();
@@ -4521,6 +4765,10 @@ ubicom32_fold_builtin (tree fndecl, tree arglist, bool ignore ATTRIBUTE_UNUSED)
 
     case UBICOM32_BUILTIN_THREAD_POINTER:
     case UBICOM32_BUILTIN_SET_THREAD_POINTER:
+    case UBICOM32_BUILTIN_SPINLOCK_LOCK:
+    case UBICOM32_BUILTIN_SPINLOCK_UNLOCK:
+    case UBICOM32_BUILTIN_SPINLOCK_TRY_LOCK:
+    case UBICOM32_BUILTIN_SPINLOCK_IS_LOCKED:
     default:
       return NULL;
     }
@@ -4623,9 +4871,9 @@ ubicom32_memory_move_cost (enum machine_mode mode,
   if (in)
     {
       if (mode == DImode || mode == DFmode)
-	return 12;
+	return COSTS_N_INSNS (3);
 
-      return 8;
+      return COSTS_N_INSNS (2);
     }
 
   /* For writes to memory we apply a higher weighting than for reads
@@ -4634,24 +4882,39 @@ ubicom32_memory_move_cost (enum machine_mode mode,
      multiple threads because writes from different threads can prevent
      sub-word writes from coalescing in the write buffer!  */
   if (mode == DImode || mode == DFmode)
-    return 20;
+    return COSTS_N_INSNS (5);
 
-  return 16;
+  return COSTS_N_INSNS (4);
 }
 
 /* Return the cost of moving data from a register in class CLASS1 to
    one in class CLASS2.
 
-   It is not required that the cost always equal 2 when FROM is the same as TO;
-   on some machines it is expensive to move between registers if they are not
-   general registers.  */
-
+   Moves into address registers from anything other than data or
+   other address registers can be expensive because they can
+   trigger address hazards.  */
 int
 ubicom32_register_move_cost (enum machine_mode mode ATTRIBUTE_UNUSED,
 			     enum reg_class class1 ATTRIBUTE_UNUSED,
 			     enum reg_class class2 ATTRIBUTE_UNUSED)
 {
-  return 2;
+#if 0
+  /* Moves into address registers from anything other than data or
+     other address registers can be expensive because they can
+     trigger address hazards.  */
+  if ((class2 == ADDRESS_REGS
+       || class2 == SIBCALL_ADDRESS_REGS
+       || class2 == LINK_REG
+       || class2 == FDPIC_REG)
+      && class1 != DATA_REGS
+      && class1 != ADDRESS_REGS
+      && class1 != SIBCALL_ADDRESS_REGS
+      && class1 != LINK_REG
+      && class1 != FDPIC_REG)
+    return 3;
+#endif
+
+  return COSTS_N_INSNS (1);
 }
 
 /* Returns true if register REGNO is used for forming
