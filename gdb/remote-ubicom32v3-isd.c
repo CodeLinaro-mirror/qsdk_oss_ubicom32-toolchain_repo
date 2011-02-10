@@ -2974,9 +2974,9 @@ create_ptregs_from_live_registers (gdb_byte *destination)
     }
   } else {
     /* We have to read stuff out of the regcache. Everything is based on GDB register numbers.*/
-    extern void create_ptreags_from_regcache (gdb_byte *destination, struct regcache *regcache);
+    extern void create_ptregs_from_regcache (gdb_byte *destination, struct regcache *regcache);
 
-    create_ptreags_from_regcache (destination, get_current_regcache());
+    create_ptregs_from_regcache (destination, get_current_regcache());
   }
 }
 
