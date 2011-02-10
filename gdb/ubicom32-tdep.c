@@ -1846,9 +1846,8 @@ static const struct frame_unwind *
 ubicom32_frame_base_sniffer (struct frame_info *next_frame)
 {
   const struct frame_unwind *fm;
-  int elf_flags = elf_elfheader(exec_bfd)->e_flags;
 
-  if (elf_flags & EF_UBICOM32_FDPIC)
+  if (exec_bfd && (elf_elfheader(exec_bfd)->e_flags & EF_UBICOM32_FDPIC))
     {
       if (ubicom32_is_sig_frame(next_frame))
 	{
@@ -4034,7 +4033,7 @@ ubicom32_linux_supply_gregset (const struct regset *regset,
 }
 
 void
-create_ptreags_from_regcache (gdb_byte *destination, struct regcache *regcache)
+create_ptregs_from_regcache (gdb_byte *destination, struct regcache *regcache)
 {
   int i;
   char *regs = malloc(4);
