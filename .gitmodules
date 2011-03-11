@@ -4,3 +4,6 @@
 [submodule "uClibc"]
 	path = uClibc
 	url = gitserver.scenix.com:/home/scm/central/uClinux/uClinux_uClibc.git
+[submodule "linux-2.6.36-android"]
+	path = linux-2.6.36-android
+	url = gitserver.scenix.com:/home/scm/central/kernel/ubicom/v2.6.36-android-ubi.git
