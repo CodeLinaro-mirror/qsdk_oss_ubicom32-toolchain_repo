@@ -2669,11 +2669,18 @@ close_user_coredump (char *args, int from_tty)
   bfd_map_over_sections (usercore_obfd, make_output_phdrs, NULL);
 
   if (usercore_note_data != NULL && usercore_note_size != 0) {
+    if (usercore_note_sec == NULL) {
+      error("Note section does not exist.  Perhaps no memory was dumped?\n");
+    }
+  
     /*
-     * Before we do anything get the note section established and put away into to core and zero its pointers.
+     * Before we do anything get the note section established and put away 
+     * into to core and zero its pointers.
      */
-    if (!bfd_set_section_contents (usercore_obfd, usercore_note_sec, usercore_note_data, 0, usercore_note_size))
+    if (!bfd_set_section_contents (usercore_obfd, usercore_note_sec, 
+				   usercore_note_data, 0, usercore_note_size)) {
       warning (_("writing note section (%s)"), bfd_errmsg (bfd_get_error ()));
+    }
     
     usercore_note_data = NULL;
     usercore_note_size = 0;
