@@ -463,6 +463,7 @@ update_current_target (void)
       INHERIT (to_find_memory_regions, t);
       INHERIT (to_make_corefile_notes, t);
       INHERIT (to_get_thread_local_address, t);
+      INHERIT (to_translate_address, t);
       /* Do not inherit to_read_description.  */
       INHERIT (to_magic, t);
       /* Do not inherit to_memory_map.  */
@@ -1107,6 +1108,10 @@ target_xfer_partial (struct target_ops *ops,
   LONGEST retval;
 
   gdb_assert (ops->to_xfer_partial != NULL);
+
+  /* Translate address if needed.  */
+  if (object == TARGET_OBJECT_MEMORY && ops->to_translate_address)
+    offset = ops->to_translate_address (ops, offset);
 
   /* If this is a memory transfer, let the memory-specific code
      have a look at it instead.  Memory transfers are more

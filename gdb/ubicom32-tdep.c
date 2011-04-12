@@ -42,6 +42,9 @@
 #include "regset.h"
 #include "dwarf2-frame.h"
 
+extern struct target_ops ubicom32v3_core_ops;
+extern CORE_ADDR ubicom32v5_translate_address (struct target_ops *ops, CORE_ADDR addr);
+
 static enum ubicom32_abi
 ubicom32_abi (struct gdbarch *gdbarch)
 {
@@ -248,6 +251,8 @@ struct ubicom32_machine
   int (*frame_chain_valid) (struct frame_info *fi); /* Frame chain valid function. */
   unsigned int pc_regnum;	/* Index for PC register */
   unsigned int sp_regnum;	/* Index for SP register */
+  CORE_ADDR (*translate_address) (struct target_ops *ops, CORE_ADDR addr); /* Translation fcn.  */
+  
 };
 
 struct ubicom32_machine *current_machine;
@@ -3217,20 +3222,6 @@ ubicom32v5_frame_chain_valid (struct frame_info *fi)
   if (ubicom32_tdep_debug >= DEBUG_FRAME)
     fprintf_unfiltered (gdb_stdlog, "ubicom32v5_frame_chain_valid pc = 0x%x sp = 0x%x\n", (unsigned int)pc, (unsigned int)sp);
 
-  if(pc < UBICOM32V5_MAPPED_SPACE_END)
-    {
-      /* pc is in mapped space. We will deal with it another day. */
-      printf_unfiltered("PC Address 0x%08x in mapped space. No support for it yet.\n", pc);
-      return 0;
-    }
-
-  if(sp < UBICOM32V5_MAPPED_SPACE_END)
-    {
-      /* sp is in mapped space. We will deal with it another day. */
-      printf_unfiltered("SP Address 0x%08x in mapped space. No support for it yet.\n", sp);
-      return 0;
-    }
-
   if((UBICOM32V5_FLASH_END < pc) && (pc < UBICOM32V5_OCM_START))
     {
       /* pc is in some invalid zone */
@@ -3915,18 +3906,18 @@ char *bfd_print_names[] = {
 };
 
 struct ubicom32_machine machines[] = {
-  { ubicom32_regs, NUM_UBICOM32_REGS, NULL, {NULL, {0, 0}}, ubicom32_arch_init, ubicom32_frame_chain_valid, UBICOM32_PC_REGNUM, UBICOM32_SP_REGNUM}, /* ubicom32 mercury entry */
-  { ubicom32v3_regs, NUM_UBICOM32V3_REGS, NULL, {NULL, {0, 0}}, ubicom32v3_arch_init, ubicom32v3_frame_chain_valid, UBICOM32V3_PC_REGNUM, UBICOM32V3_SP_REGNUM}, /* ubicom32 mars entry */
-  { ubicom32v3_ver4_regs, NUM_UBICOM32V3_VER4_REGS, NULL, {NULL, {0, 0}}, ubicom32v3_ver4_arch_init, ubicom32v3_frame_chain_valid, UBICOM32V3_PC_REGNUM, UBICOM32V3_SP_REGNUM}, /* ubicom32 ares entry */
+  { ubicom32_regs, NUM_UBICOM32_REGS, NULL, {NULL, {0, 0}}, ubicom32_arch_init, ubicom32_frame_chain_valid, UBICOM32_PC_REGNUM, UBICOM32_SP_REGNUM, NULL}, /* ubicom32 mercury entry */
+  { ubicom32v3_regs, NUM_UBICOM32V3_REGS, NULL, {NULL, {0, 0}}, ubicom32v3_arch_init, ubicom32v3_frame_chain_valid, UBICOM32V3_PC_REGNUM, UBICOM32V3_SP_REGNUM, NULL}, /* ubicom32 mars entry */
+  { ubicom32v3_ver4_regs, NUM_UBICOM32V3_VER4_REGS, NULL, {NULL, {0, 0}}, ubicom32v3_ver4_arch_init, ubicom32v3_frame_chain_valid, UBICOM32V3_PC_REGNUM, UBICOM32V3_SP_REGNUM, NULL}, /* ubicom32 ares entry */
   /* ipPOSIX */
   { ubicom32_posix_regs, NUM_UBICOM32_POSIX_REGS, NULL, {NULL, {0, 0}},
     ubicom32_posix_arch_init, ubicom32_posix_frame_chain_valid,
-    UBICOM32_POSIX_PC_REGNUM, UBICOM32V3_SP_REGNUM }, /* ubicom32 posix entry */
+    UBICOM32_POSIX_PC_REGNUM, UBICOM32V3_SP_REGNUM, NULL}, /* ubicom32 posix entry */
   /* Linux without mmu */
   { ubicom32_uclinux_regs, NUM_UBICOM32_UCLINUX_REGS, NULL, {NULL, {0, 0}},
     ubicom32_uclinux_arch_init, ubicom32_posix_frame_chain_valid,
-    UBICOM32_UCLINUX_PC_REGNUM, UBICOM32V3_SP_REGNUM }, /* ubicom32 uclinux entry */
-  { ubicom32v3_ver5_regs, NUM_UBICOM32V3_VER5_REGS, NULL, {NULL, {0, 0}}, ubicom32v3_ver5_arch_init, ubicom32v5_frame_chain_valid, UBICOM32V5_PC_REGNUM, UBICOM32V3_SP_REGNUM} /* ubicom32 jupiter entry */
+    UBICOM32_UCLINUX_PC_REGNUM, UBICOM32V3_SP_REGNUM, NULL}, /* ubicom32 uclinux entry */
+  { ubicom32v3_ver5_regs, NUM_UBICOM32V3_VER5_REGS, NULL, {NULL, {0, 0}}, ubicom32v3_ver5_arch_init, ubicom32v5_frame_chain_valid, UBICOM32V5_PC_REGNUM, UBICOM32V3_SP_REGNUM, ubicom32v5_translate_address} /* ubicom32 jupiter entry */
 };
 
 
@@ -3940,8 +3931,6 @@ ubicom32_gdbarch_init (struct gdbarch_info info, struct gdbarch_list *arches)
 
   if (info.abfd) 
     elf_flags = elf_elfheader (info.abfd)->e_flags;
-
-  printf("Flags = 0x%08x\n", elf_flags);
 
   /* Find a candidate among extant architectures.  Only one architecture so
      far, so use simple search. */
@@ -3964,7 +3953,12 @@ ubicom32_gdbarch_init (struct gdbarch_info info, struct gdbarch_list *arches)
     }
 
   if (bfd_print_names[i])
-    current_machine = &machines[i];
+    {
+      current_machine = &machines[i];
+      /* Set address translation routine for core files.  
+         Target is handled in ubicom32v3_open().  */
+      core_ops.to_translate_address = current_machine->translate_address;
+    }
   else
     error("Unable to find a machine entry that matches the selected bfd.");
 
