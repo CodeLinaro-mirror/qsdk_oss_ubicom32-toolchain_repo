@@ -1876,6 +1876,230 @@ ubicom32_frame_base_sniffer (struct frame_info *next_frame)
     return &ubicom32_frame_unwind;
 }
 
+#define NO_PT_REG_MAP 	-1
+/* Map gdb register number to position in pt_regs.   IP8K only.  */
+static int pt_reg_map[] =
+{
+  /* UBICOM32_D0_REGNUM =   0 */  UBICOM32_PT_REGS_D0,
+  /* UBICOM32_D1_REGNUM =   1 */  UBICOM32_PT_REGS_D1,
+  /* UBICOM32_D2_REGNUM =   2 */  UBICOM32_PT_REGS_D2,
+  /* UBICOM32_D3_REGNUM =   3 */  UBICOM32_PT_REGS_D3,
+  /* UBICOM32_D4_REGNUM =   4 */  UBICOM32_PT_REGS_D4,
+  /* UBICOM32_D5_REGNUM =   5 */  UBICOM32_PT_REGS_D5,
+  /* UBICOM32_D6_REGNUM =   6 */  UBICOM32_PT_REGS_D6,
+  /* UBICOM32_D7_REGNUM =   7 */  UBICOM32_PT_REGS_D7,
+  /* UBICOM32_D8_REGNUM =   8 */  UBICOM32_PT_REGS_D8,
+  /* UBICOM32_D9_REGNUM =   9 */  UBICOM32_PT_REGS_D9,
+  /* UBICOM32_D10_REGNUM = 10 */  UBICOM32_PT_REGS_D10,
+  /* UBICOM32_D11_REGNUM = 11 */  UBICOM32_PT_REGS_D11,
+  /* UBICOM32_D12_REGNUM = 12 */  UBICOM32_PT_REGS_D12,
+  /* UBICOM32_D13_REGNUM = 13 */  UBICOM32_PT_REGS_D13,
+  /* UBICOM32_D14_REGNUM = 14 */  UBICOM32_PT_REGS_D14,
+  /* UBICOM32_D15_REGNUM = 15 */  UBICOM32_PT_REGS_D15,
+  /* UBICOM32_A0_REGNUM =  16 */  UBICOM32_PT_REGS_A0,
+  /* UBICOM32_A1_REGNUM =  17 */  UBICOM32_PT_REGS_A1,
+  /* UBICOM32_A2_REGNUM =  18 */  UBICOM32_PT_REGS_A2,
+  /* UBICOM32_A3_REGNUM =  19 */  UBICOM32_PT_REGS_A3,
+  /* UBICOM32_A4_REGNUM =  20 */  UBICOM32_PT_REGS_A4,
+  /* UBICOM32_A5_REGNUM =  21 */  UBICOM32_PT_REGS_A5,
+  /* UBICOM32_A6_REGNUM =  22 */  UBICOM32_PT_REGS_A6,
+  /* UBICOM32_A7_REGNUM =  23 */  UBICOM32_PT_REGS_A7,
+  /* acc0_hi 		= 24 */ UBICOM32_PT_REGS_ACC0HI,
+  /* acc0_lo 		= 25 */ UBICOM32_PT_REGS_ACC0LO,
+  /* mac_rc16 		= 26 */ UBICOM32_PT_REGS_MAC_RC16,
+  /* source_3 		= 27 */ UBICOM32_PT_REGS_SOURCE3,
+  /* context_cnt 	= 28 */ NO_PT_REG_MAP,
+  /* csr 		= 29 */ UBICOM32_PT_REGS_CSR,
+  /* UBICOM32_ROSR_REGNUM = 30 */ NO_PT_REG_MAP,
+  /* iread_data 	= 31 */ NO_PT_REG_MAP,
+  /* int_mask0 		= 32 */ UBICOM32_PT_REGS_INT_MASK0,
+  /* int_mask1 		= 33 */ UBICOM32_PT_REGS_INT_MASK1,
+  /* 			= 34 */ NO_PT_REG_MAP,
+  /* UBICOM32V5_PC_REGNUM = 35 */ UBICOM32_PT_REGS_PC,
+  /* trap_cause 	= 36 */ NO_PT_REG_MAP,
+  /* acc1_hi 		= 37 */ UBICOM32_PT_REGS_ACC1HI,
+  /* acc1_lo 		= 38 */ UBICOM32_PT_REGS_ACC1LO,
+  /* previous_pc 	= 39 */ UBICOM32_PT_REGS_PREVIOUS_PC,
+  /* ucsr 		= 40 */ UBICOM32_PT_REGS_UCSR,
+  /* int_clr1 		= 41 */ NO_PT_REG_MAP,
+  /* global_ctrl 	= 42 */ NO_PT_REG_MAP,
+  /* mt_active_set 	= 43 */ NO_PT_REG_MAP,
+  /* mt_active_clr 	= 44 */ NO_PT_REG_MAP,
+  /* UBICOM32_MT_ACTIVE_REGNUM	= 45 */ NO_PT_REG_MAP,
+  /* global_ctrl 	= 46 */ NO_PT_REG_MAP,
+  /* mt_active_set 	= 47 */ NO_PT_REG_MAP,
+  /* mt_active_clr 	= 48 */ NO_PT_REG_MAP,
+  /* mt_dbg_active 	= 49 */ NO_PT_REG_MAP,
+  /* mt_dbg_active_set 	= 50 */ NO_PT_REG_MAP,
+  /* mt_dbg_active_set 	= 51 */ NO_PT_REG_MAP,
+  /* UBICOM32V3_MT_EN_REGNUM = 52 */ NO_PT_REG_MAP,
+  /* UBICOM32V3_MT_PRI_REGNUM = 53 */ NO_PT_REG_MAP,
+  /* UBICOM32V3_MT_SCHED_REGNUM = 54 */ NO_PT_REG_MAP,
+  /* mt_break 		= 55 */ NO_PT_REG_MAP,
+  /* mt_break_clr 	= 56 */ NO_PT_REG_MAP,
+  /* mt_single_step 	= 57 */ NO_PT_REG_MAP,
+  /* mt_min_del_en 	= 58 */ NO_PT_REG_MAP,
+  /* mt_break_set 	= 59 */ NO_PT_REG_MAP,
+  /* dcapt 		= 60 */ NO_PT_REG_MAP,
+  /* mt_dbg_active_clr 	= 61 */ NO_PT_REG_MAP,
+  /* scratchpad0 	= 62 */ NO_PT_REG_MAP,
+  /* scratchpad1 	= 63 */ NO_PT_REG_MAP,
+  /* scratchpad2 	= 64 */ NO_PT_REG_MAP,
+  /* scratchpad3 	= 65 */ NO_PT_REG_MAP,
+  /* mt_dbg_active_clr 	= 66 */ NO_PT_REG_MAP,
+  /* mt_i_blocked 	= 67 */ NO_PT_REG_MAP,
+  /* mt_d_blocked 	= 68 */ NO_PT_REG_MAP,
+  /* mt_i_blocked_set 	= 69 */ NO_PT_REG_MAP,
+  /* mt_d_blocked_set 	= 70 */ NO_PT_REG_MAP,
+  /* mt_blocked_clr 	= 71 */ NO_PT_REG_MAP,
+  /* mt_trap_en 	= 72 */ NO_PT_REG_MAP,
+  /* mt_trap 		= 73 */ NO_PT_REG_MAP,
+  /* chip_cfg 		= 74 */ NO_PT_REG_MAP,
+  /* mt_i_blocked 	= 75 */ NO_PT_REG_MAP,
+  /* mt_d_blocked 	= 76 */ NO_PT_REG_MAP,
+  /* mt_i_blocked_set 	= 77 */ NO_PT_REG_MAP,
+  /* mt_d_blocked_set 	= 78 */ NO_PT_REG_MAP,
+  /* mt_blocked_clr 	= 79 */ NO_PT_REG_MAP,
+  /* mt_trap_en 	= 80 */ NO_PT_REG_MAP,
+  /* mt_trap 		= 81 */ NO_PT_REG_MAP,
+  /* mt_trap_set 	= 82 */ NO_PT_REG_MAP,
+  /* mt_trap_clr 	= 83 */ NO_PT_REG_MAP,
+  /* sep 		= 84 */ NO_PT_REG_MAP,
+  /* i_range0_hi 	= 85 */ NO_PT_REG_MAP,
+  /* i_range1_hi 	= 85 */ NO_PT_REG_MAP,
+  /* i_range2_hi 	= 86 */ NO_PT_REG_MAP,
+  /* i_range3_hi 	= 87 */ NO_PT_REG_MAP,
+  /* i_range0_lo 	= 88 */ NO_PT_REG_MAP,
+  /* i_range1_lo 	= 89 */ NO_PT_REG_MAP,
+  /* i_range2_lo 	= 90 */ NO_PT_REG_MAP,
+  /* i_range3_lo 	= 91 */ NO_PT_REG_MAP,
+  /* i_range0_en 	= 92 */ NO_PT_REG_MAP,
+  /* i_range1_en 	= 93 */ NO_PT_REG_MAP,
+  /* i_range2_en 	= 94 */ NO_PT_REG_MAP,
+  /* i_range3_en 	= 95 */ NO_PT_REG_MAP,
+  /* d_range0_hi 	= 96 */ NO_PT_REG_MAP,
+  /* d_range1_hi 	= 97 */ NO_PT_REG_MAP,
+  /* d_range2_hi 	= 98 */ NO_PT_REG_MAP,
+  /* d_range3_hi 	= 99 */ NO_PT_REG_MAP,
+  /* d_range4_hi 	= 100 */ NO_PT_REG_MAP,
+  /* d_range5_hi 	= 101 */ NO_PT_REG_MAP,
+  /* d_range0_lo 	= 102 */ NO_PT_REG_MAP,
+  /* d_range1_lo 	= 103 */ NO_PT_REG_MAP,
+  /* d_range2_lo 	= 104 */ NO_PT_REG_MAP,
+  /* d_range3_lo 	= 105 */ NO_PT_REG_MAP,
+  /* d_range4_lo 	= 106 */ NO_PT_REG_MAP,
+  /* d_range5_lo 	= 107 */ NO_PT_REG_MAP,
+  /* d_range0_en 	= 108 */ NO_PT_REG_MAP,
+  /* d_range1_en 	= 109 */ NO_PT_REG_MAP,
+  /* d_range2_en 	= 110 */ NO_PT_REG_MAP,
+  /* d_range3_en 	= 111 */ NO_PT_REG_MAP,
+  /* d_range4_en 	= 112 */ NO_PT_REG_MAP,
+  /* d_range5_en 	= 113 */ NO_PT_REG_MAP,
+  /* i_range0_user_en 	= 114 */ NO_PT_REG_MAP,
+  /* i_range1_user_en 	= 115 */ NO_PT_REG_MAP,
+  /* i_range2_user_en 	= 116 */ NO_PT_REG_MAP,
+  /* i_range3_user_en 	= 117 */ NO_PT_REG_MAP,
+  /* d_range0_user_en 	= 118 */ NO_PT_REG_MAP,
+  /* d_range1_user_en 	= 119 */ NO_PT_REG_MAP,
+  /* d_range2_user_en 	= 120 */ NO_PT_REG_MAP,
+  /* d_range3_user_en 	= 121 */ NO_PT_REG_MAP,
+  /* d_range4_user_en 	= 122 */ NO_PT_REG_MAP,
+  /* d_range5_user_en 	= 123 */ NO_PT_REG_MAP,
+  /* mt_fp_flush 	= 124 */ NO_PT_REG_MAP,
+  /* mt_fp_blocked 	= 125 */ NO_PT_REG_MAP,
+  /* mt_fp_blocked_set 	= 126 */ NO_PT_REG_MAP,
+};
+
+static void
+ubicom32_kernel_prev_register (struct frame_info *next_frame,
+			  void **this_prologue_cache,
+			  int regnum, int *optimizedp,
+			  enum lval_type *lvalp, CORE_ADDR *addrp,
+			  int *realnump, gdb_byte *bufferp)
+{
+  struct ubicom32_unwind_cache *info;
+  CORE_ADDR pt_regs_addr;
+  unsigned int value;
+
+  info = ubicom32_parse_prologue (next_frame, this_prologue_cache);
+  /* pt_regs structure is pushed on the stack.  Stack pointer at entry
+     points to the start of the struct.  */
+  pt_regs_addr = info->entry_sp;
+  
+  if (pt_reg_map[regnum] != NO_PT_REG_MAP)
+    {
+      value = read_memory_integer (pt_regs_addr + pt_reg_map[regnum] * 4, 4);
+      *optimizedp = 0;
+      *lvalp = not_lval;
+      *addrp = 0;
+      *realnump = -1;
+      if (bufferp != NULL)
+        store_unsigned_integer (bufferp, 4, value);
+    }
+  else 
+    ubicom32_frame_prev_register (next_frame, this_prologue_cache, regnum, 
+				  optimizedp, lvalp, addrp, realnump, bufferp);
+}
+
+static const struct frame_unwind ubicom32_kernel_unwind = {
+  NORMAL_FRAME,
+  ubicom32_frame_this_id,
+  ubicom32_kernel_prev_register
+};
+
+struct kernel_address
+{
+  CORE_ADDR start;
+  CORE_ADDR end;
+};
+static struct kernel_address *kernel_address_list;
+
+static char *kernel_function_list[] = {"do_IRQ", "do_trap", "do_page_fault", NULL};
+ 
+static void
+init_kernel_function_list (void)
+{
+  int count;
+  struct minimal_symbol *msym;
+
+  for (count = 0; kernel_function_list[count]; count++) 
+   ;
+
+  kernel_address_list = (struct kernel_address *)xmalloc ((count+1) * sizeof (struct kernel_address));
+  kernel_address_list[count].start = NULL;
+  for (count = 0; kernel_function_list[count]; count++)
+    {
+      msym = lookup_minimal_symbol (kernel_function_list[count], NULL, NULL);
+      if (msym)
+        kernel_address_list[count].start = SYMBOL_VALUE (msym);
+        kernel_address_list[count].end = SYMBOL_VALUE (msym) + msym->size;
+    }
+}
+
+static const struct frame_unwind *
+ubicom32_kernel_sniffer (struct frame_info *next_frame)
+{
+  struct kernel_address *paddr;
+  CORE_ADDR pc = frame_pc_unwind (next_frame);
+
+  if (pc == NULL)
+    return NULL;
+
+  if (kernel_address_list == NULL)
+    init_kernel_function_list ();
+  
+  for (paddr = kernel_address_list; paddr->start; paddr++)
+    {
+
+      if (pc >= paddr->start && pc < paddr->end)
+	{
+	  return &ubicom32_kernel_unwind;
+	}
+    }
+  
+  return NULL;
+}
+
 /* ubicom32_unwind_pc.  */
 static CORE_ADDR
 ubicom32_unwind_pc (struct gdbarch *gdbarch, struct frame_info *next_frame)
@@ -3740,11 +3964,15 @@ ubicom32_arch_init_common(const struct gdbarch_info *info, const char *name, enu
   set_gdbarch_skip_prologue (gdbarch, ubicom32_skip_prologue);
   frame_base_set_default (gdbarch, &ubicom32_frame_base);
 
+  /* Install sniffer for linux kernel entry points.  */
+  frame_unwind_append_sniffer (gdbarch, ubicom32_kernel_sniffer);
+
   /* Hook in the DWARF CFI frame unwinder.  */
   frame_base_append_sniffer (gdbarch, dwarf2_frame_base_sniffer);
   //frame_unwind_append_sniffer (gdbarch, dwarf2_frame_sniffer);
 
   frame_unwind_append_sniffer (gdbarch, ubicom32_frame_base_sniffer);
+
   set_gdbarch_unwind_dummy_id (gdbarch, ubicom32_unwind_dummy_id);
 
   set_gdbarch_frame_args_skip (gdbarch, 0);
