@@ -2025,7 +2025,7 @@ ubicom32_kernel_prev_register (struct frame_info *next_frame,
   /* pt_regs structure is pushed on the stack.  Stack pointer at entry
      points to the start of the struct.  */
   pt_regs_addr = info->entry_sp;
-  
+
   if (pt_reg_map[regnum] != NO_PT_REG_MAP)
     {
       value = read_memory_integer (pt_regs_addr + pt_reg_map[regnum] * 4, 4);
@@ -3336,7 +3336,6 @@ enum {
 #define UBICOM32V3_LINUX_STRING "system_call"
 #define UBICOM32V3_START_KERNEL_STRING "start_kernel"
 #define UBICOM32V3_LINUX_INITRAMFS_STRING "__initramfs_start"
-#define UBICOM32V3_LINUX_DO_IRQ_STRING "do_IRQ"
 #define UBICOM32V3_FLASH_START	0x60000000
 #define UBICOM32V3_FLASH_END		0x60fffffc
 #define UBICOM32V3_PRAM_START	0x40000000
@@ -3408,11 +3407,6 @@ ubicom32v3_frame_chain_valid (struct frame_info *fi)
 	      return 0;
 	    }
 	  else if(strcmp(name, UBICOM32V3_LINUX_INITRAMFS_STRING)==0)
-	    {
-	      /* it is present */
-	      return 0;
-	    }
-	  else if(strcmp(name, UBICOM32V3_LINUX_DO_IRQ_STRING)==0)
 	    {
 	      /* it is present */
 	      return 0;
@@ -3489,11 +3483,6 @@ ubicom32v5_frame_chain_valid (struct frame_info *fi)
 	      return 0;
 	    }
 	  else if(strcmp(name, UBICOM32V3_LINUX_INITRAMFS_STRING)==0)
-	    {
-	      /* it is present */
-	      return 0;
-	    }
-	  else if(strcmp(name, UBICOM32V3_LINUX_DO_IRQ_STRING)==0)
 	    {
 	      /* it is present */
 	      return 0;
