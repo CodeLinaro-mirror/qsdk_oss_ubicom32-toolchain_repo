@@ -2070,9 +2070,10 @@ init_kernel_function_list (void)
   for (count = 0; kernel_function_list[count]; count++)
     {
       msym = lookup_minimal_symbol (kernel_function_list[count], NULL, NULL);
-      if (msym)
+      if (msym != NULL) {
         kernel_address_list[count].start = SYMBOL_VALUE (msym);
         kernel_address_list[count].end = SYMBOL_VALUE (msym) + msym->size;
+      }
     }
 }
 
