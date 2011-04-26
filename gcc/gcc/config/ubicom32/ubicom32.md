@@ -753,7 +753,7 @@
   [(match_scratch:SI 2 "a")
    (set (match_operand:SI 0 "nonimmediate_operand" "")
 	(match_operand:SI 1 "const_int_operand" ""))]
-  "! satisfies_constraint_I (operands[1])
+  "! satisfies_constraint_N (operands[1])
    && ! (INTVAL (operands[1]) & (ubicom32_v5 ? 0x0 : 0x80000000))
    && (((0xffffffff & INTVAL (operands[1])) >= 0x8000
 	&& (0xffffffff & INTVAL (operands[1])) < 0xff80)
