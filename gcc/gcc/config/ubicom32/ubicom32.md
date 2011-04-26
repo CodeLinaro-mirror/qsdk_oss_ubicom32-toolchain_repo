@@ -5340,7 +5340,7 @@
 ; because we can do them in one instruction each.
 ;
 (define_insn "spinlock_is_locked"
-  [(set (match_operand:SI 0 "nonimmediate_operand"	       "=&rm")
+  [(set (match_operand:SI 0 "ubicom32_data_register_operand"    "=&d")
 	(unspec_volatile [(match_operand:SI 1 "memory_operand"   "U4")
 			  (match_operand:SI 2 "const_int_operand" "M")]
 			 UNSPECV_SPINLOCK_IS_LOCKED))
