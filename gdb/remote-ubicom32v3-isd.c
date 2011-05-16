@@ -364,6 +364,7 @@ ubicom32v3_open (char *args, int from_tty)
 
       break;
     case 0x40000:
+    case 0x40001:
       current_cpu = &ubicom32_cpus[2];
       current_cpu->supply_register_fn = ubicom32v5_supply_registers;
       current_cpu->supply_tpacket_regs_fn = ubicom32v5_tpacket_supply_registers;
