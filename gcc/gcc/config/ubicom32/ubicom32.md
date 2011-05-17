@@ -1971,8 +1971,8 @@
   "#"
   ""
   [(parallel
-     [(set (reg:CCW CC_REGNO)
-	   (compare:CCW
+     [(set (reg:CCWZN CC_REGNO)
+	   (compare:CCWZN
 	     (minus:SI (const_int 0)
 		       (match_dup 1))
 	     (const_int 0)))
@@ -2861,7 +2861,7 @@
   ""
   "sub.4\\t%0, %1, %2")
 
-(define_insn "subsi3_ccw"
+(define_insn "subsi3_ccwzn"
   [(set (reg CC_REGNO)
 	(compare
 	  (minus:SI (match_operand:SI 1 "ubicom32_arith_operand"       "rmI")
@@ -2870,7 +2870,7 @@
    (set (match_operand:SI 0 "nonimmediate_operand"		       "=rm")
 	(minus:SI (match_dup 1)
 		  (match_dup 2)))]
-  "ubicom32_match_cc_mode(insn, CCWmode)"
+  "ubicom32_match_cc_mode(insn, CCWZNmode)"
   "sub.4\\t%0, %1, %2")
 
 (define_insn "subsi3_subc"
@@ -2884,7 +2884,7 @@
   ""
   "subc\\t%0, %1, %2")
 
-(define_insn "subsi3_subc_ccw"
+(define_insn "subsi3_subc_ccwzn"
   [(set (reg CC_REGNO)
 	(compare
 	  (minus:SI
@@ -2899,7 +2899,7 @@
 		    (match_dup 2))
 	  (gtu:SI (reg:CC CC_REGNO)
 		  (const_int 0))))]
-  "ubicom32_match_cc_mode(insn, CCWmode)"
+  "ubicom32_match_cc_mode(insn, CCWZNmode)"
   "subc\\t%0, %1, %2")
 
 ; We construct a 64-bit add from 32-bit operations.  Note that we use the
@@ -2927,7 +2927,7 @@
    }"
   [(set_attr "length" "8")])
 
-(define_insn "subdi3_ccwz"
+(define_insn "subdi3_ccwzn"
   [(set (reg CC_REGNO)
 	(compare
 	  (minus:DI (match_operand:DI 1 "ubicom32_arith_operand"       "rmI, 0,rmI,rI")
