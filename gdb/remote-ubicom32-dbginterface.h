@@ -418,6 +418,8 @@ typedef struct ubicom32v5GlobalRegs {
   int mt_fp_flush;		// 125 W
   int mt_fp_blocked;		// 126 R
   int mt_fp_blocked_set;	// 127 W
+  int mt_btb_en;		// 128 RW
+  int btb_ctrl;			// 129 RW
 } ubicom32v5GlobalRegs_t;
 
 #define NUM_GLOBAL_REGS_UBI32V5 sizeof(ubicom32v5GlobalRegs_t)/sizeof(int)
@@ -471,7 +473,9 @@ typedef struct ubicom32v5MMU {
   unsigned int bus_st1;		// 0x44
   unsigned int bus_st2;		// 0x48
   unsigned int bus_st3;		// 0x4c
-  unsigned int dummy[44];	// 0x50-0xfc
+  unsigned int bus_st4;		// 0x50
+  unsigned int bus_st5;		// 0x54
+  unsigned int dummy[42];	// 0x58-0xfc
   mmu_thread_t thread[12];	// 0x100-0x1bc
 } ubicom32v5MMU_t;
 

@@ -635,6 +635,10 @@ struct ubicom32_regs ubicom32v5_regs_info[] = {
   { "mt_fp_flush", 125, 0x16c },
   { "mt_fp_blocked", 126, 0x174 },
   { "mt_fp_blocked_set", 127, 0x178 },
+
+  /* btb registers. */
+  { "mt_btb_en", 128, 0x1cc },
+  { "btb_ctrl", 129, 0x1d0 },
 };
 
 /*
@@ -2654,6 +2658,18 @@ ubicom32v5gdbGetallRegs(struct ubicom32_cpu *cpu, int threadNo)
       ret = ubicom32v5readRegisters(1, 126, dptr, 1);
       if(ret)
 	return ret;
+
+      if (chipID >= 0x40001) {
+	dptr = &mainRegs->globals.mt_btb_en;
+	ret = ubicom32v5readRegisters(1, 128, dptr, 1);
+	if(ret)
+	  return ret;
+
+	dptr = &mainRegs->globals.btb_ctrl;
+	ret = ubicom32v5readRegisters(1, 129, dptr, 1);
+	if(ret)
+	  return ret;
+      }
     }
 
   return 0;
@@ -6222,6 +6238,8 @@ ubicom32v5ReadMMU (void)
       swap_endian (ubicom32v5mmu.bus_st1);
       swap_endian (ubicom32v5mmu.bus_st2);
       swap_endian (ubicom32v5mmu.bus_st3);
+      swap_endian (ubicom32v5mmu.bus_st4);
+      swap_endian (ubicom32v5mmu.bus_st5);
 
       for (i = 0; i < 12; i++)
 	{

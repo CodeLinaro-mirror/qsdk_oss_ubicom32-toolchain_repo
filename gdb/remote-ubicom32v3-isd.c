@@ -435,6 +435,7 @@ ubicom32v3_open (char *args, int from_tty)
 	  ptr = "ubicom32ver4";
 	  break;
 	case 0x40000:
+	case 0x40001:
 	  ptr = "ubicom32ver5";
 	  break;
 	}
@@ -481,6 +482,7 @@ ubicom32v3_open (char *args, int from_tty)
 	    }
 	  break;
 	case 0x40000:
+	case 0x40001:
 	  if (strcmp(arch_string, "Ubicom32 Version 5"))
 	    {
 	      /* Architecture mismatch. We need to go find the "ubicom32ver4" arch. */
@@ -1846,6 +1848,7 @@ ubicom32v3_cache_dump()
 	  }
       }
     case 0x40000:
+    case 0x40001:
       {
 	/* Set up the header of a IP&k with 16k Dcache and 16k Icache. */
 	cache_header.dcache_tag_entries = 2048;
@@ -2141,7 +2144,7 @@ ubicom32v3_core_dump (char *args, int from_tty)
   bfd_set_section_vma (obfd, ddr_sec, begin);
   bfd_section_lma (obfd, ddr_sec) = 0; /* ??? bfd_set_section_lma?  */
 
-  if (chipID == 0x40000)
+  if (chipID >= 0x40000)
     {
       bfd_set_section_size (obfd, mmu_sec, UBICOM32V5_MMU_SIZE);
       bfd_set_section_vma (obfd, mmu_sec, UBICOM32V5_MMU);
@@ -2299,7 +2302,7 @@ ubicom32v3_core_dump (char *args, int from_tty)
       ubicom32v3_show_load_progress_default(NULL, 0, 0, progress, total_size);
     }
   
-  if (chipID == 0x40000)
+  if (chipID >= 0x40000)
     {
       /* Write MMU data.  */
       printf_unfiltered("Dumping MMU.\n");
@@ -4370,6 +4373,8 @@ ubicom32v5_info_mmu (char *addr_exp, int from_tty)
 		     ubicom32v5mmu.tlb_idx, ubicom32v5mmu.entryw0, ubicom32v5mmu.entryw1, ubicom32v5mmu.status);
   printf_unfiltered ("  bus_st0  = 0x%8.8x, bus_st1   = 0x%8.8x, bus_st2   = 0x%8.8x, bus_st3   = 0x%8.8x\n",
 		     ubicom32v5mmu.bus_st0, ubicom32v5mmu.bus_st1, ubicom32v5mmu.bus_st2, ubicom32v5mmu.bus_st3);
+  printf_unfiltered ("  bus_st4  = 0x%8.8x, bus_st5   = 0x%8.8x\n",
+		     ubicom32v5mmu.bus_st4, ubicom32v5mmu.bus_st5);
 
   printf_unfiltered ("   thread    pgd       asids    asid_cmp  asid_mask\n");
   for (thread = 0; thread < 12; thread++)
