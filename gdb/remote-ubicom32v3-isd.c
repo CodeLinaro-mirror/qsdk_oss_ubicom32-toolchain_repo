@@ -4169,6 +4169,11 @@ ubicom32v3_insert_breakpoint (struct bp_target_info *bp_tgt)
   memcpy((void *)&bpToSend, (void *)bp, bp_tgt->placed_size);
   cptr[3] =  (0xff);
 
+  if (ubicom32v3_ops.to_translate_address != NULL)
+    {
+      addr = ubicom32v3_ops.to_translate_address(&ubicom32v3_ops, addr);
+    }
+
   /* make sure the address is in the PRAM space. XXXXXX May change in the future */
   if(addr >= current_cpu->ocm_start &&
      current_cpu->ddr_end > addr)
@@ -4207,6 +4212,11 @@ ubicom32v3_remove_breakpoint (struct bp_target_info *bp_tgt)
   int *iptr = (int *)prev_contents;
 
   cptr[3] = 0xff;
+
+  if (ubicom32v3_ops.to_translate_address != NULL)
+    {
+      addr = ubicom32v3_ops.to_translate_address(&ubicom32v3_ops, addr);
+    }
 
   /* make sure the address is a breakpointable address */
   if(addr >= current_cpu->ocm_start &&
