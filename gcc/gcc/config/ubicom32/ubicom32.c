@@ -527,14 +527,16 @@ ubicom32_print_operand (FILE *file, rtx x, int code)
 	{
 	  switch (XINT (x, 1))
 	    {
-	    case UNSPEC_FDPIC_GOT:
+	    case UNSPEC_FDPIC_GOT_1:
+	    case UNSPEC_FDPIC_GOT_4:
 	      fprintf (file, "%%got_lo(");
 	      ubicom32_print_operand_address (file, XVECEXP (x, 0, 0));
 	      fprintf (file, ")");
 	      break;
 
-	    case UNSPEC_FDPIC_GOT_FUNCDESC:
-	      fprintf (file, "%%got_funcdesc_lo(");
+	    case UNSPEC_FDPIC_FUNCDESC_GOT_1:
+	    case UNSPEC_FDPIC_FUNCDESC_GOT_4:
+	      fprintf (file, "%%funcdesc_got_lo(");
 	      ubicom32_print_operand_address (file, XVECEXP (x, 0, 0));
 	      fprintf (file, ")");
 	      break;
@@ -591,14 +593,16 @@ ubicom32_print_operand (FILE *file, rtx x, int code)
 	case UNSPEC:
 	  switch (XINT (x, 1))
 	    {
-	    case UNSPEC_FDPIC_GOT:
+	    case UNSPEC_FDPIC_GOT_1:
+	    case UNSPEC_FDPIC_GOT_4:
 	      fprintf (file, "#%%got_lo(");
 	      ubicom32_print_operand_address (file, XVECEXP (x, 0, 0));
 	      fprintf (file, ")");
 	      break;
 
-	    case UNSPEC_FDPIC_GOT_FUNCDESC:
-	      fprintf (file, "#%%got_funcdesc_lo(");
+	    case UNSPEC_FDPIC_FUNCDESC_GOT_1:
+	    case UNSPEC_FDPIC_FUNCDESC_GOT_4:
+	      fprintf (file, "#%%funcdesc_got_lo(");
 	      ubicom32_print_operand_address (file, XVECEXP (x, 0, 0));
 	      fprintf (file, ")");
 	      break;
@@ -1006,7 +1010,7 @@ ubicom32_gen_compare (enum rtx_code code, rtx x, rtx y)
 	 16-bit operands.  */
       if (register_operand (x, SImode)
 	  && CONST_INT_P (y)
-	  && satisfies_constraint_N (y))
+	  && satisfies_constraint_N1 (y))
 	break;
 
       /* We can handle some limited compares with zero.  */
@@ -2198,7 +2202,7 @@ ubicom32_emit_move_const_int (rtx dest, rtx imm)
   if (! REG_P (dest))
     abort ();
 
-  if (satisfies_constraint_N (imm))
+  if (satisfies_constraint_N1 (imm))
     {
       output_asm_insn ("movei\t%0, %1", xoperands);
       return;
@@ -2837,13 +2841,13 @@ ubicom32_preferred_reload_class (rtx x, enum reg_class rclass)
 	}
     }
 
-  /* GOT-based references are handled as UNSPECs.  We want put these in a
-     DATA_REGS register because they're used in conjunction with an address
+  /* GOT-based references are handled as UNSPECs.  We want put the _1 versions
+     in a DATA_REGS register because they're used in conjunction with an address
      register to form an address.  */
   if (GET_CODE (x) == UNSPEC)
     {
-      if (XINT (x, 1) == UNSPEC_FDPIC_GOT
-	  || XINT (x, 1) == UNSPEC_FDPIC_GOT_FUNCDESC)
+      if (XINT (x, 1) == UNSPEC_FDPIC_GOT_1
+	  || XINT (x, 1) == UNSPEC_FDPIC_FUNCDESC_GOT_1)
 	return DATA_REGS;
     }
 
@@ -3644,7 +3648,7 @@ ubicom32_rtx_costs (rtx x, int code, int outer_code, int *total,
 
       /* Larger constants that can be loaded via movei aren't too
 	 bad.  If we're just doing a set they cost nothing extra.  */
-      if (satisfies_constraint_N (x))
+      if (satisfies_constraint_N1 (x))
 	{
 	  if (mode == DImode)
 	    *total = COSTS_N_INSNS (2);
@@ -4274,10 +4278,10 @@ ubicom32_machine_dependent_reorg (void)
 			     fpu_ext - i);
     }
 
-  /* Ubicom32 v4 and v5 are both implemented with a write buffer that
+  /* Ubicom32 v3, v4 and v5 are both implemented with a write buffer that
      can overfill at a scheduling rate of 1.  Look at whether we should
      try to work-around that with nop padding.  */
-  if ((ubicom32_v4 || ubicom32_v5)
+  if ((ubicom32_v3 || ubicom32_v4 || ubicom32_v5)
       && ubicom32_sched_rate == 1)
     FOR_EACH_BB (bb)
       ubicom32_write_buffer_scan(bb);

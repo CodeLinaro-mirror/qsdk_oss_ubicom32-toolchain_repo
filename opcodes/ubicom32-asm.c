@@ -1118,7 +1118,7 @@ parse_imm16 (CGEN_CPU_DESC cd,
   else if (strncasecmp (*strp, "%got_hi(", strlen("%got_hi(")) == 0)
     {
       *strp += strlen("%got_hi(");
-      errmsg = cgen_parse_address (cd, strp, opindex, BFD_RELOC_UBICOM32_GOTOFFSET_HI,
+      errmsg = cgen_parse_address (cd, strp, opindex, BFD_RELOC_UBICOM32_GOT_HI,
 				   &result_type, &value);
       if (**strp != ')')
 	return _("missing `)'");
@@ -1129,10 +1129,11 @@ parse_imm16 (CGEN_CPU_DESC cd,
       *valuep = value;
       return errmsg;
     }
-  else if (strncasecmp (*strp, "%got_funcdesc_hi(", strlen("%got_funcdesc_hi(")) == 0)
+  else if ((strncasecmp (*strp, "%funcdesc_got_hi(", strlen("%funcdesc_got_hi(")) == 0)
+	   || (strncasecmp (*strp, "%got_funcdesc_hi(", strlen("%got_funcdesc_hi(")) == 0))
     {
-      *strp += strlen("%got_funcdesc_hi(");
-      errmsg = cgen_parse_address (cd, strp, opindex, BFD_RELOC_UBICOM32_FUNCDESC_GOTOFFSET_HI,
+      *strp += strlen("%funcdesc_got_hi(");
+      errmsg = cgen_parse_address (cd, strp, opindex, BFD_RELOC_UBICOM32_FUNCDESC_GOT_HI,
 				   &result_type, &value);
       if (**strp != ')')
 	return _("missing `)'");
@@ -1160,7 +1161,7 @@ parse_imm16 (CGEN_CPU_DESC cd,
   else if (strncasecmp (*strp, "%got_lo(", strlen("%got_lo(")) == 0)
     {
       *strp += strlen("%got_lo(");
-      errmsg = cgen_parse_address (cd, strp, opindex, BFD_RELOC_UBICOM32_GOTOFFSET_LO,
+      errmsg = cgen_parse_address (cd, strp, opindex, BFD_RELOC_UBICOM32_GOT_LO,
 				   &result_type, &value);
       if (**strp != ')')
 	return _("missing `)'");
@@ -1171,10 +1172,11 @@ parse_imm16 (CGEN_CPU_DESC cd,
       *valuep = value;
       return errmsg;
     }
-  else if (strncasecmp (*strp, "%got_funcdesc_lo(", strlen("%got_funcdesc_lo(")) == 0)
+  else if ((strncasecmp (*strp, "%funcdesc_got_lo(", strlen("%funcdesc_got_lo(")) == 0)
+	   || (strncasecmp (*strp, "%got_funcdesc_lo(", strlen("%got_funcdesc_lo(")) == 0))
     {
-      *strp += strlen("%got_funcdesc_lo(");
-      errmsg = cgen_parse_address (cd, strp, opindex, BFD_RELOC_UBICOM32_FUNCDESC_GOTOFFSET_LO,
+      *strp += strlen("%funcdesc_got_lo(");
+      errmsg = cgen_parse_address (cd, strp, opindex, BFD_RELOC_UBICOM32_FUNCDESC_GOT_LO,
 				   &result_type, &value);
       if (**strp != ')')
 	return _("missing `)'");
@@ -1456,7 +1458,7 @@ parse_offset16 (CGEN_CPU_DESC cd,
   if ((long)value > 131071 || (long)value < -131072)
     return _("16-bit calli offset out of range");
 
-  *valuep = value & 0x0003fffc; /* address is actually 18 bits before shift */
+  *valuep = value & 0x0003fffc; /* offset is actually 18 bits before shift */
   return NULL;
 }
 
@@ -1474,7 +1476,7 @@ parse_leai_offset16 (CGEN_CPU_DESC cd,
   if (strncasecmp (*strp, "%lo(", 4) == 0)
     {
       *strp += 4;
-      errmsg = cgen_parse_address (cd, strp, opindex, BFD_RELOC_UBICOM32_LO_LEAI,
+      errmsg = cgen_parse_address (cd, strp, opindex, BFD_RELOC_UBICOM32_LO7_LEAI,
 				   &result_type, &value);
       if (errmsg != NULL)
         return errmsg;
@@ -1484,7 +1486,7 @@ parse_leai_offset16 (CGEN_CPU_DESC cd,
       ++*strp;
 
       if (result_type == CGEN_PARSE_OPERAND_RESULT_NUMBER)
-        *valuep = value & 0xffff;
+        *valuep = value & 0x7c;
 
       return NULL;
     }
@@ -1525,16 +1527,36 @@ parse_leai_offset16 (CGEN_CPU_DESC cd,
       return NULL;
     }
 
+  if (strncasecmp (*strp, "%lo18(", 6) == 0)
+    {
+      *strp += 6;
+      errmsg = cgen_parse_address (cd, strp, opindex, BFD_RELOC_UBICOM32_LO16_LEAI,
+				   &result_type, &value);
+      if (errmsg != NULL)
+        return errmsg;
+
+      if (**strp != ')')
+	return _("missing `)'");
+      ++*strp;
+
+      if (result_type == CGEN_PARSE_OPERAND_RESULT_NUMBER)
+        *valuep = value & 0x0003fffc;
+
+      return NULL;
+    }
+
   errmsg = cgen_parse_signed_integer (cd, strp, opindex, &value);
   if (errmsg != NULL)
     return errmsg;
 
-  /* ensure calli constant within limits. */
+  /* ensure leai constant within limits and is multiple of 4 */
+  if (value & 0x3)
+    return _("leai offset must be multiple of 4");
 
-  if ((long)value > 32767 || (long)value < -32768)
+  if ((long)value > 131071 || (long)value < -131072)
     return _("16-bit leai offset out of range");
 
-  *valuep = value & 0x000ffff; /*offset is 1 bits. */
+  *valuep = value & 0x0003fffc; /* address is actually 18 bits before shift */
   return NULL;
 }
 

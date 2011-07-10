@@ -78,10 +78,15 @@
   (and (match_code "const_int")
        (match_test "(ival >= 0) && (ival <= 31)")))
 
-(define_constraint "N"
+(define_constraint "N1"
   "A signed 16 bit constant value."
   (and (match_code "const_int")
        (match_test "(ival >= -32768) && (ival <= 32767)")))
+
+(define_constraint "N4"
+  "A signed 16 bit constant value shifted << 2."
+  (and (match_code "const_int")
+       (match_test "(ival >= -131072) && (ival <= 131071) && ((ival & 3) == 0)")))
 
 (define_constraint "O"
   "An exact bitmask of contiguous 1 bits starting at bit 0."
@@ -97,12 +102,19 @@
   "A symbolic reference."
   (match_code "symbol_ref"))
 
-(define_constraint "Y"
-  "An FD-PIC symbolic reference."
+(define_constraint "Y1"
+  "An FD-PIC GOT index."
   (and (match_test "TARGET_FDPIC")
        (match_test "GET_CODE (op) == UNSPEC")
-       (ior (match_test "XINT (op, 1) == UNSPEC_FDPIC_GOT")
-	    (match_test "XINT (op, 1) == UNSPEC_FDPIC_GOT_FUNCDESC"))))
+       (ior (match_test "XINT (op, 1) == UNSPEC_FDPIC_GOT_1")
+	    (match_test "XINT (op, 1) == UNSPEC_FDPIC_FUNCDESC_GOT_1"))))
+
+(define_constraint "Y4"
+  "An FD-PIC GOT index."
+  (and (match_test "TARGET_FDPIC")
+       (match_test "GET_CODE (op) == UNSPEC")
+       (ior (match_test "XINT (op, 1) == UNSPEC_FDPIC_GOT_4")
+	    (match_test "XINT (op, 1) == UNSPEC_FDPIC_FUNCDESC_GOT_4"))))
 
 ; A set of offsettable memory operand constraints.  These aren't actually
 ; used in the compiler backend but are necessary to allow good inline

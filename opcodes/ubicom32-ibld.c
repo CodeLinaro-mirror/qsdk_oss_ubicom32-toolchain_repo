@@ -764,6 +764,7 @@ ubicom32_cgen_insert_operand (CGEN_CPU_DESC cd,
       break;
     case UBICOM32_OPERAND_LEAI_OFFSET16 :
       {
+        fields->f_leai_o16 = ((int) (fields->f_leai_o16) >> (2));
 {
   FLD (f_o15_13) = ((((unsigned int) (FLD (f_leai_o16)) >> (13))) & (7));
   FLD (f_o12_8) = ((((unsigned int) (FLD (f_leai_o16)) >> (8))) & (31));
@@ -1189,6 +1190,7 @@ ubicom32_cgen_extract_operand (CGEN_CPU_DESC cd,
 {
   FLD (f_leai_o16) = ((FLD (f_o4_0)) | (((((FLD (f_o15_13)) << (13))) | (((((FLD (f_o12_8)) << (8))) | (((FLD (f_o7_5)) << (5))))))));
 }
+        fields->f_leai_o16 = ((fields->f_leai_o16) << (2));
       }
       break;
     case UBICOM32_OPERAND_MACHI :

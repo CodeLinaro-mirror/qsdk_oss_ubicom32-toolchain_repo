@@ -31,10 +31,12 @@
    (CC_REGNO       30)])
 
 (define_constants
-  [(UNSPEC_FDPIC_GOT 0)
-   (UNSPEC_FDPIC_GOT_FUNCDESC 1)
-   (UNSPEC_FDPIC_DESC 2)
-   (UNSPEC_EXTZV 3)])
+  [(UNSPEC_FDPIC_DESC 0)
+   (UNSPEC_FDPIC_GOT_1 1)
+   (UNSPEC_FDPIC_FUNCDESC_GOT_1 2)
+   (UNSPEC_FDPIC_GOT_4 3)
+   (UNSPEC_FDPIC_FUNCDESC_GOT_4 4)
+   (UNSPEC_EXTZV 5)])
 
 (define_constants
   [(UNSPECV_SET_THREAD_POINTER 0)
@@ -753,7 +755,7 @@
   [(match_scratch:SI 2 "a")
    (set (match_operand:SI 0 "nonimmediate_operand" "")
 	(match_operand:SI 1 "const_int_operand" ""))]
-  "! satisfies_constraint_N (operands[1])
+  "! satisfies_constraint_N1 (operands[1])
    && ! (INTVAL (operands[1]) & (ubicom32_v5 ? 0x0 : 0x80000000))
    && (((0xffffffff & INTVAL (operands[1])) >= 0x8000
 	&& (0xffffffff & INTVAL (operands[1])) < 0xff80)
@@ -910,10 +912,18 @@
   "")
 
 (define_insn "movsi_fdpic_got_offset"
-  [(set (match_operand:SI 0 "ubicom32_data_register_operand"   "=d")
-	(match_operand:SI 1 "ubicom32_fdpic_got_offset_operand" "Y"))]
+  [(set (match_operand:SI 0 "ubicom32_data_register_operand"	  "=d")
+	(match_operand:SI 1 "ubicom32_fdpic_got_1_offset_operand" "Y1"))]
   ""
   "movei\\t%0, %1")
+
+(define_insn "addsi3_fdpic_got_offset"
+  [(set (match_operand:SI 0 "ubicom32_address_register_operand"		   "=a")
+	(plus:SI (match_operand:SI 1 "ubicom32_address_register_operand"    "a")
+		 (match_operand:SI 2 "ubicom32_fdpic_got_4_offset_operand" "Y4")))]
+  "(ubicom32_v5)"
+  "leai\\t%0, %E2(%1)"
+  [(set_attr "type" "lea")])
 
 ; For FD-PIC descriptors we want to enable the early RTL passes to
 ; recognize the descriptors as being invariants in order to maximize
@@ -926,9 +936,9 @@
 	(unspec:SI [(match_operand:SI 1 "" "")
 		    (match_operand:SI 2 "ubicom32_fdpic_register_operand" "Z")]
 		   UNSPEC_FDPIC_DESC))]
-  "TARGET_FDPIC"
+  "(! ubicom32_v5 && TARGET_FDPIC)"
   "#"
-  ""
+  "(! ubicom32_v5)"
   [(set (match_dup 3)
 	(match_dup 4))
    (set (match_dup 0)
@@ -940,9 +950,9 @@
 
      if (GET_CODE (operands[1]) == SYMBOL_REF
 	 && SYMBOL_REF_FUNCTION_P (operands[1]))
-       unspec = UNSPEC_FDPIC_GOT_FUNCDESC;
+       unspec = UNSPEC_FDPIC_FUNCDESC_GOT_1;
      else
-       unspec = UNSPEC_FDPIC_GOT;
+       unspec = UNSPEC_FDPIC_GOT_1;
 
      operands[3] = gen_reg_rtx (SImode);
      operands[4] = gen_rtx_UNSPEC (Pmode, gen_rtvec (1, operands[1]), unspec);
@@ -953,39 +963,36 @@
      set_mem_alias_set (operands[5], ubicom32_GOT_alias_set ());
    }")
 
-; This version is commented out until we get an LEAI instruction!
+; FD-PIC descriptor load for v5 ISA and later.
 ;
-;(define_insn_and_split "movsi_fdpic_desc"
-;  [(set (match_operand:SI 0 "nonimmediate_operand"			"=rm")
-;	(unspec:SI [(match_operand:SI 1 "" "")
-;		    (match_operand:SI 2 "ubicom32_fdpic_register_operand" "Z")]
-;		   UNSPEC_FDPIC_DESC))]
-;  "TARGET_FDPIC"
-;  "#"
-;  ""
-;  [(set (match_dup 3)
-;  	(plus:SI (match_dup 2)
-;		 (match_dup 4)))
-;   (set (match_dup 0)
-;	(match_dup 5))]
-;  "{
-;     int unspec;
-;     rtx got_offs_scaled;
-;     rtx plus_scaled;
-;
-;     if (GET_CODE (operands[1]) == SYMBOL_REF
-;	 && SYMBOL_REF_FUNCTION_P (operands[1]))
-;       unspec = UNSPEC_FDPIC_GOT_FUNCDESC;
-;     else
-;       unspec = UNSPEC_FDPIC_GOT;
-;
-;     operands[3] = gen_reg_rtx (SImode);
-;     operands[4] = gen_rtx_UNSPEC (Pmode, gen_rtvec (1, operands[1]), unspec);
-;
-;     operands[5] = gen_const_mem (Pmode, operands[3]);
-;     set_mem_alias_set (operands[5], ubicom32_GOT_alias_set ());
-;   }"
-;  [(set_attr "type" "lea")])
+(define_insn_and_split "movsi_fdpic_desc_v5"
+  [(set (match_operand:SI 0 "nonimmediate_operand"			"=rm")
+	(unspec:SI [(match_operand:SI 1 "" "")
+		    (match_operand:SI 2 "ubicom32_fdpic_register_operand" "Z")]
+		   UNSPEC_FDPIC_DESC))]
+  "(ubicom32_v5 && TARGET_FDPIC)"
+  "#"
+  "(ubicom32_v5)"
+  [(set (match_dup 3)
+	(plus:SI (match_dup 2)
+		 (match_dup 4)))
+   (set (match_dup 0)
+	(match_dup 5))]
+  "{
+     int unspec;
+
+     if (GET_CODE (operands[1]) == SYMBOL_REF
+	 && SYMBOL_REF_FUNCTION_P (operands[1]))
+       unspec = UNSPEC_FDPIC_FUNCDESC_GOT_4;
+     else
+       unspec = UNSPEC_FDPIC_GOT_4;
+
+     operands[3] = gen_reg_rtx (SImode);
+     operands[4] = gen_rtx_UNSPEC (Pmode, gen_rtvec (1, operands[1]), unspec);
+
+     operands[5] = gen_const_mem (Pmode, operands[3]);
+     set_mem_alias_set (operands[5], ubicom32_GOT_alias_set ());
+   }")
 
 (define_insn "movsi_set_thread_pointer"
   [(unspec_volatile [(match_operand:SI 0 "ubicom32_arith_operand" "rmI")]
@@ -1615,7 +1622,7 @@
 (define_insn "cmphi_cmpi"
   [(set (reg CC_REGNO)
 	(compare (match_operand:HI 0 "nonimmediate_operand" "rm")
-		 (match_operand 1 "const_int_operand"	     "N")))]
+		 (match_operand 1 "const_int_operand"	    "N1")))]
   ""
   "cmpi\\t%0, %1")
 
@@ -1739,8 +1746,8 @@
 (define_insn "cmpsi_cmpi"
   [(set (reg CC_REGNO)
 	(compare (match_operand:SI 0 "register_operand" "r")
-		 (match_operand 1 "const_int_operand"   "N")))]
-  "(satisfies_constraint_N (operands[1]))"
+		 (match_operand 1 "const_int_operand"  "N1")))]
+  "(satisfies_constraint_N1 (operands[1]))"
   "cmpi\\t%0, %1")
 
 (define_insn "cmpsi_sub4"
@@ -2027,9 +2034,9 @@
 ; Pattern used to implement the core of the sltu and sgtu emulations.
 ;
 (define_insn_and_split "sltu_1"
-  [(set (match_operand:SI 0 "nonimmediate_operand"	      "=&rm")
-	(ltu:SI (match_operand:SI 1 "ubicom32_arith_operand"   "rmI")
-		(match_operand:SI 2 "ubicom32_compare_operand" "rmN")))
+  [(set (match_operand:SI 0 "nonimmediate_operand"	       "=&rm")
+	(ltu:SI (match_operand:SI 1 "ubicom32_arith_operand"    "rmI")
+		(match_operand:SI 2 "ubicom32_compare_operand" "rmN1")))
    (clobber (reg:CC CC_REGNO))]
   ""
   "#"
@@ -2056,10 +2063,10 @@
   [(set_attr "length" "12")])
 
 (define_insn_and_split "sltu_neg"
-  [(set (match_operand:SI 0 "nonimmediate_operand"	        "=&rm")
+  [(set (match_operand:SI 0 "nonimmediate_operand"	         "=&rm")
 	(neg:SI
-	  (ltu:SI (match_operand:SI 1 "ubicom32_arith_operand"   "rmI")
-		  (match_operand:SI 2 "ubicom32_compare_operand" "rmN"))))
+	  (ltu:SI (match_operand:SI 1 "ubicom32_arith_operand"    "rmI")
+		  (match_operand:SI 2 "ubicom32_compare_operand" "rmN1"))))
    (clobber (reg:CC CC_REGNO))]
   ""
   "#"
@@ -2083,9 +2090,9 @@
 ; Pattern used to implement the core of the sgeu and sleu emulations.
 ;
 (define_insn_and_split "sgeu_1"
-  [(set (match_operand:SI 0 "nonimmediate_operand"	       "=rm")
-	(geu:SI (match_operand:SI 1 "ubicom32_arith_operand"   "rmI")
-		(match_operand:SI 2 "ubicom32_compare_operand" "rmN")))
+  [(set (match_operand:SI 0 "nonimmediate_operand"	        "=rm")
+	(geu:SI (match_operand:SI 1 "ubicom32_arith_operand"    "rmI")
+		(match_operand:SI 2 "ubicom32_compare_operand" "rmN1")))
    (clobber (reg:CC CC_REGNO))]
   ""
   "#"
@@ -2111,9 +2118,9 @@
 ; Pattern used to implement the core of the slt and sgt emulations.
 ;
 (define_insn_and_split "slt_1"
-  [(set (match_operand:SI 0 "nonimmediate_operand"	     "=&rm")
-	(lt:SI (match_operand:SI 1 "ubicom32_arith_operand"   "rmI")
-	       (match_operand:SI 2 "ubicom32_compare_operand" "rmN")))
+  [(set (match_operand:SI 0 "nonimmediate_operand"	      "=&rm")
+	(lt:SI (match_operand:SI 1 "ubicom32_arith_operand"    "rmI")
+	       (match_operand:SI 2 "ubicom32_compare_operand" "rmN1")))
    (clobber (reg:CC CC_REGNO))]
   ""
   "#"
@@ -2177,9 +2184,9 @@
 ; Pattern used to implement the core of the sge and sle emulations.
 ;
 (define_insn_and_split "sge_1"
-  [(set (match_operand:SI 0 "nonimmediate_operand"	     "=&rm")
-	(ge:SI (match_operand:SI 1 "ubicom32_arith_operand"   "rmI")
-	       (match_operand:SI 2 "ubicom32_compare_operand" "rmN")))
+  [(set (match_operand:SI 0 "nonimmediate_operand"	      "=&rm")
+	(ge:SI (match_operand:SI 1 "ubicom32_arith_operand"    "rmI")
+	       (match_operand:SI 2 "ubicom32_compare_operand" "rmN1")))
    (clobber (reg:CC CC_REGNO))]
   ""
   "#"
@@ -2463,7 +2470,7 @@
 	(plus:SI (match_operand:SI 1 "nonimmediate_operand"  "%a,  a,  a,  a,  a,rm,  d")
 		 (match_operand:SI 2 "ubicom32_move_operand"  "L,  K,  J,  P,  d, d,rmI")))
    (clobber (reg:CC CC_REGNO))]
-  ""
+  "(! ubicom32_v5)"
   "@
    #
    #
@@ -2472,7 +2479,31 @@
    #
    add.4\\t%0, %1, %2
    add.4\\t%0, %2, %1"
-  "(reload_completed
+  "(! ubicom32_v5
+    && reload_completed
+    && ubicom32_address_register_operand (operands[1], GET_MODE (operands[1])))"
+  [(set (match_dup 0)
+	(plus:SI (match_dup 1)
+		 (match_dup 2)))]
+  "")
+
+(define_insn_and_split "addsi3_1v5"
+  [(set (match_operand:SI 0 "nonimmediate_operand"	   "=!rm,!rm,!rm,!rm,!a,!rm,rm, rm")
+	(plus:SI (match_operand:SI 1 "nonimmediate_operand"  "%a,  a,  a,  a, a,  a,rm,  d")
+		 (match_operand:SI 2 "ubicom32_move_operand"  "L,  K,  J,  P,N4,  d, d,rmI")))
+   (clobber (reg:CC CC_REGNO))]
+  "(ubicom32_v5)"
+  "@
+   #
+   #
+   #
+   #
+   #
+   #
+   add.4\\t%0, %1, %2
+   add.4\\t%0, %2, %1"
+  "(ubicom32_v5
+    && reload_completed
     && ubicom32_address_register_operand (operands[1], GET_MODE (operands[1])))"
   [(set (match_dup 0)
 	(plus:SI (match_dup 1)
@@ -2507,7 +2538,7 @@
   [(set (match_operand:SI 0 "nonimmediate_operand"			"=rm,rm,rm,rm,rm,rm")
 	(plus:SI (match_operand:SI 1 "ubicom32_address_register_operand" "%a, a, a, a, a, a")
 		 (match_operand:SI 2 "ubicom32_move_operand"		  "L, K, J, P, d, n")))]
-  ""
+  "(! ubicom32_v5)"
   "@
    lea.4\\t%0, %E2(%1)
    lea.2\\t%0, %E2(%1)
@@ -2515,7 +2546,8 @@
    pdec\\t%0, %n2(%1)
    lea.1\\t%0, (%1,%2)
    #"
-  "(reload_completed
+  "(! ubicom32_v5
+    && reload_completed
     && ! satisfies_constraint_L (operands[2])
     && ! satisfies_constraint_K (operands[2])
     && ! satisfies_constraint_J (operands[2])
@@ -2529,35 +2561,35 @@
   ""
   [(set_attr "type" "lea,lea,lea,lea,lea,other")])
 
-; This version is commented out until we get an LEAI instruction.
-;
-;(define_insn_and_split "addsi3_2"
-;  [(set (match_operand:SI 0 "nonimmediate_operand"			"=rm,rm,rm,rm,rm, a,rm")
-;	(plus:SI (match_operand:SI 1 "ubicom32_address_register_operand" "%a, a, a, a, a, a, a")
-;		 (match_operand:SI 2 "ubicom32_lea_operand"		  "L, K, J, P, d,nY,nY")))]
-;  ""
-;  "@
-;   lea.4\\t%0, %E2(%1)
-;   lea.2\\t%0, %E2(%1)
-;   lea.1\\t%0, %E2(%1)
-;   pdec\\t%0, %n2(%1)
-;   lea.1\\t%0, (%1,%2)
-;   leai\\t%0, %E2(%1)
-;   #"
-;  "(reload_completed
-;    && ! satisfies_constraint_L (operands[2])
-;    && ! satisfies_constraint_K (operands[2])
-;    && ! satisfies_constraint_J (operands[2])
-;    && ! satisfies_constraint_P (operands[2])
-;    && ! ubicom32_data_register_operand (operands[2], GET_MODE (operands[2]))
-;    && ! ubicom32_address_register_operand (operands[0], GET_MODE (operands[0])))"
-;  [(set (reg:SI AUX_DATA_REGNO)
-;  	(match_dup 2))
-;   (set (match_dup 0)
-;	(plus:SI (match_dup 1)
-;		 (reg:SI AUX_DATA_REGNO)))]
-;  ""
-;  [(set_attr "type" "lea,lea,lea,lea,lea,lea,other")])
+(define_insn_and_split "addsi3_2v5"
+  [(set (match_operand:SI 0 "nonimmediate_operand"			"=rm,rm,rm,rm, a,rm,rm")
+	(plus:SI (match_operand:SI 1 "ubicom32_address_register_operand" "%a, a, a, a, a, a, a")
+		 (match_operand:SI 2 "ubicom32_move_operand"		  "L, K, J, P,N4, d, n")))]
+  "(ubicom32_v5)"
+  "@
+   lea.4\\t%0, %E2(%1)
+   lea.2\\t%0, %E2(%1)
+   lea.1\\t%0, %E2(%1)
+   pdec\\t%0, %n2(%1)
+   leai\\t%0, %E2(%1)
+   lea.1\\t%0, (%1,%2)
+   #"
+  "(ubicom32_v5
+    && reload_completed
+    && ! satisfies_constraint_L (operands[2])
+    && ! satisfies_constraint_K (operands[2])
+    && ! satisfies_constraint_J (operands[2])
+    && ! satisfies_constraint_P (operands[2])
+    && ! ubicom32_data_register_operand (operands[2], GET_MODE (operands[2]))
+    && ! (satisfies_constraint_N4 (operands[2])
+	  && ubicom32_address_register_operand (operands[0], GET_MODE (operands[0]))))"
+  [(set (reg:SI AUX_DATA_REGNO)
+  	(match_dup 2))
+   (set (match_dup 0)
+	(plus:SI (match_dup 1)
+		 (reg:SI AUX_DATA_REGNO)))]
+  ""
+  [(set_attr "type" "lea,lea,lea,lea,lea,lea,other")])
 
 ; We can find situations where we have and add that is split early but that
 ; after the postreload pass can be remerged!  One such example is in the

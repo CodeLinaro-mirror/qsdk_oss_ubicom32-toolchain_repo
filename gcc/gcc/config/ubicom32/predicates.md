@@ -134,24 +134,30 @@
 	  || REGNO_REG_CLASS (regno) == FDPIC_REG);
 })
 
-(define_predicate "ubicom32_fdpic_got_offset_operand"
+(define_predicate "ubicom32_fdpic_got_1_offset_operand"
   (match_code "unspec")
 {
   if (! TARGET_FDPIC)
     return false;
 
-  if (XINT (op, 1) != UNSPEC_FDPIC_GOT
-      && XINT (op, 1) != UNSPEC_FDPIC_GOT_FUNCDESC)
+  if (XINT (op, 1) != UNSPEC_FDPIC_GOT_1
+      && XINT (op, 1) != UNSPEC_FDPIC_FUNCDESC_GOT_1)
     return false;
 
   return true;
 })
 
-(define_predicate "ubicom32_lea_operand"
-  (match_code "const_int, const_double, const, mem, subreg, reg, lo_sum, unspec")
+(define_predicate "ubicom32_fdpic_got_4_offset_operand"
+  (match_code "unspec")
 {
-  return (ubicom32_move_operand (op, mode)
-	  || ubicom32_fdpic_got_offset_operand (op, mode));
+  if (! TARGET_FDPIC)
+    return false;
+
+  if (XINT (op, 1) != UNSPEC_FDPIC_GOT_4
+      && XINT (op, 1) != UNSPEC_FDPIC_FUNCDESC_GOT_4)
+    return false;
+
+  return true;
 })
 
 (define_predicate "ubicom32_arith_operand"
@@ -187,7 +193,7 @@
  return (ubicom32_move_operand (op, mode)
 	  && ! ubicom32_symbolic_address_operand (op, mode)
 	  && (! CONST_INT_P (op)
-	      || satisfies_constraint_N (op)));
+	      || satisfies_constraint_N1 (op)));
 })
 
 (define_predicate "ubicom32_compare_operator"
