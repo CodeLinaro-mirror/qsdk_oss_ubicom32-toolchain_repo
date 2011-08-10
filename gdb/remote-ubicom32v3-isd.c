@@ -3515,7 +3515,8 @@ ubicom32v3_add_module_file (char *args, int from_tty)
 
   for (s = loadfile_bfd->sections; s; s = s->next)
     {
-      if (strncmp(s->name, ".text", strlen(".text")) == 0)
+      if (strncmp(s->name, ".text", strlen(".text")) == 0 ||
+	  strncmp(s->name, ".exit.text", strlen(".exit.text")) == 0)
 	{
 	  /* .text section. */
 	  num_text ++;
@@ -3538,6 +3539,12 @@ ubicom32v3_add_module_file (char *args, int from_tty)
 	  /* .data section. */
 	  num_data ++;
 	}
+#ifdef UBICOM32_DEBUG_MODULE_LOAD
+      else
+	{
+	  printf("Ignored section %s\n", s->name);
+	}
+#endif
     }
 
   dyn_data_addr = dyn_text_addr;
@@ -3550,7 +3557,8 @@ ubicom32v3_add_module_file (char *args, int from_tty)
 
   for (s = loadfile_bfd->sections; s; s = s->next)
     {
-      if (strncmp(s->name, ".text", strlen(".text")) == 0)
+      if (strncmp(s->name, ".text", strlen(".text")) == 0 ||
+	  strncmp(s->name, ".exit.text", strlen(".exit.text")) == 0)
 	{
 	  /* .text section. */
 	  section_addrs->other[section_index].name = strdup(s->name);
