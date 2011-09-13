@@ -3515,36 +3515,56 @@ ubicom32v3_add_module_file (char *args, int from_tty)
 
   for (s = loadfile_bfd->sections; s; s = s->next)
     {
-      if (strncmp(s->name, ".text", strlen(".text")) == 0 ||
-	  strncmp(s->name, ".exit.text", strlen(".exit.text")) == 0)
-	{
-	  /* .text section. */
-	  num_text ++;
-	  dyn_text_addr += bfd_get_section_size (s);
-	}
-
+      /*
+       * Linux ignores .modinfo and __versions sections.  GDB needs to
+       * follow the same rules as Linux.
+       */
+      if (strcmp(s->name, ".modinfo") == 0 ||
+	  strcmp(s->name, "__versions") == 0)
+        {
+	  // Ignore .modinfo and __versions sections.  Do nothing.
+        }
+      /*
+       * OCM text sections are not adjacent to standard text sections
+       * since Linux will load them into OCM.  Verify that the user has
+       * specified an OCM start address if this module has OCM text
+       * sections.
+       */
       else if (strncmp(s->name, ".ocm_text", strlen(".ocm_text")) == 0)
 	{
 	  if (do_ocm_text == 0)
 	    {
-	      /* The file has ocm_text but no address has been provided. */
 	      error("File has ocm_text sections but no ocm base address has been provided.");
 	    }
+#ifdef UBICOM32_DEBUG_MODULE_LOAD
+	  printf("OCM section: %s, flags %x\n", s->name, s->flags);
+#endif
 
 	  num_ocm_text ++;
 	  dyn_ocm_text_addr += bfd_get_section_size (s);
 	}
-      else if (strncmp(s->name, ".data", strlen(".data")) == 0)
+      /*
+       * Text sections are marked with the ALLOC flag and the CODE flag.
+       */
+      else if ((s->flags & (SEC_ALLOC|SEC_CODE)) == (SEC_ALLOC|SEC_CODE) &&
+	       strncmp(s->name, ".init", strlen(".init")) != 0)
 	{
-	  /* .data section. */
+#ifdef UBICOM32_DEBUG_MODULE_LOAD
+		printf("Text section: %s, flags %x\n", s->name, s->flags);
+#endif
+	  num_text ++;
+	  dyn_text_addr += bfd_get_section_size (s);
+	}
+      /*
+       * Data sections are marked with the ALLOC flag and no CODE flag.
+       */
+      else if ((s->flags & (SEC_ALLOC|SEC_CODE)) == SEC_ALLOC)
+	{
+#ifdef UBICOM32_DEBUG_MODULE_LOAD
+	  printf("Data section: %s, flags %x\n", s->name, s->flags);
+#endif
 	  num_data ++;
 	}
-#ifdef UBICOM32_DEBUG_MODULE_LOAD
-      else
-	{
-	  printf("Ignored section %s\n", s->name);
-	}
-#endif
     }
 
   dyn_data_addr = dyn_text_addr;
@@ -3557,16 +3577,18 @@ ubicom32v3_add_module_file (char *args, int from_tty)
 
   for (s = loadfile_bfd->sections; s; s = s->next)
     {
-      if (strncmp(s->name, ".text", strlen(".text")) == 0 ||
-	  strncmp(s->name, ".exit.text", strlen(".exit.text")) == 0)
-	{
-	  /* .text section. */
-	  section_addrs->other[section_index].name = strdup(s->name);
-	  make_cleanup(xfree, section_addrs->other[section_index].name);
-	  section_addrs->other[section_index].addr = dyn_text_addr;
-	  dyn_text_addr += bfd_get_section_size (s);
-	  section_index ++;
-	}
+      /*
+       * Linux ignores .modinfo and __versions sections.  GDB needs to
+       * follow the same rules as Linux.
+       */
+      if (strcmp(s->name, ".modinfo") == 0 ||
+	  strcmp(s->name, "__versions") == 0)
+        {
+	  // Ignore .modinfo and __versions sections.  Do nothing.
+        }
+      /*
+       * OCM text sections are not adjacent to standard text sections.
+       */
       else if (strncmp(s->name, ".ocm_text", strlen(".ocm_text")) == 0)
 	{
 	  section_addrs->other[section_index].name = strdup(s->name);
@@ -3575,9 +3597,25 @@ ubicom32v3_add_module_file (char *args, int from_tty)
 	  dyn_ocm_text_addr += bfd_get_section_size (s);
 	  section_index ++;
 	}
-      else if (strncmp(s->name, ".data", strlen(".data")) == 0)
+      /*
+       * Text sections are marked with the ALLOC flag and the CODE flag.
+       */
+      else if ((s->flags & (SEC_ALLOC|SEC_CODE)) == (SEC_ALLOC|SEC_CODE) &&
+	       strncmp(s->name, ".init", strlen(".init")) != 0)
 	{
-	  /* .data section. */
+	  section_addrs->other[section_index].name = strdup(s->name);
+	  make_cleanup(xfree, section_addrs->other[section_index].name);
+	  section_addrs->other[section_index].addr = dyn_text_addr;
+	  dyn_text_addr += bfd_get_section_size (s);
+	  section_index ++;
+	}
+      /*
+       * Data sections are marked with the ALLOC flag and no CODE flag.
+       */
+      else if ((s->flags & (SEC_ALLOC|SEC_CODE)) == SEC_ALLOC)
+	{
+	  unsigned long alignment_mask = (1 << s->alignment_power) - 1;
+	  dyn_data_addr = (dyn_data_addr + alignment_mask) & ~alignment_mask;
 	  section_addrs->other[section_index].name = strdup(s->name);
 	  make_cleanup(xfree, section_addrs->other[section_index].name);
 	  section_addrs->other[section_index].addr = dyn_data_addr;
