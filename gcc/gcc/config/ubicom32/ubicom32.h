@@ -725,8 +725,9 @@ typedef struct ubicom32_args
    implicit arguments such as the static chain and the structure-value address.
    On many machines, no registers can be used for this purpose since all
    function arguments are pushed on the stack.  */
-#define FUNCTION_ARG_REGNO_P(N) ((N) < UBICOM32_FUNCTION_ARG_REGS)
-
+#define FUNCTION_ARG_REGNO_P(N)				\
+   (((N) < UBICOM32_FUNCTION_ARG_REGS)			\
+    || (TARGET_FDPIC && (N) == FDPIC_REGNUM))
 
 /* How Scalar Function Values are Returned.  */
 
