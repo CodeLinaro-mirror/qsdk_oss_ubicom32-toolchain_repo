@@ -1,5 +1,5 @@
 march=
-Target Report Var(ubicom32_arch_name) Init("ubicom32v4") Joined
+Target Report Var(ubicom32_arch_name) Init("ubicom32v5") Joined
 Specify the name of the target architecture
 
 mfdpic

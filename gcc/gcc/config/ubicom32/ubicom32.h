@@ -1381,7 +1381,7 @@ typedef struct ubicom32_args
 #undef ASM_SPEC
 #define ASM_SPEC \
   "%{march=*:-m%*} " \
-  "%{!march=*:-mubicom32v4} " \
+  "%{!march=*:-mubicom32v5} " \
   "%{mfdpic:-mfdpic}"
 
 #define LINK_SPEC \
