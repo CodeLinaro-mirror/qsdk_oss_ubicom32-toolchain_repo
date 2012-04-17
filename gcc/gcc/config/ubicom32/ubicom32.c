@@ -302,7 +302,6 @@ ubicom32_override_options (void)
       ubicom32_arch = UBICOM32_V5;
       if (!force_soft_float) 
 	target_flags &= ~MASK_SOFT_FLOAT;
-      ubicom32_tune = TUNE_SHUTTLE_IP8K;
     }
 
   /*  Only ubicom32ver5 can have HARD_FLOAT.  */

@@ -40,6 +40,3 @@ mhard-float
 Target Report RejectNegative InverseMask(SOFT_FLOAT, HARD_FLOAT)
 Use hardware floating point instructions
 
-mtune=shuttle-ip8k
-Target RejectNegative Var(ubicom32_tune, TUNE_SHUTTLE_IP8K)
-Generate code for IP8K Shuttle processor
