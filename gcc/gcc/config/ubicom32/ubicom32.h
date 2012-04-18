@@ -31,8 +31,10 @@
 	builtin_define ("__UBICOM32_V5__");		\
       else if (ubicom32_arch == UBICOM32_V4)		\
 	builtin_define ("__UBICOM32_V4__");		\
-      else						\
+      else if (ubicom32_arch == UBICOM32_V3)		\
 	builtin_define ("__UBICOM32_V3__");		\
+      else						\
+	builtin_define ("__UBICOM32_V2__");		\
 							\
       if (TARGET_FDPIC)					\
 	{						\
@@ -63,6 +65,7 @@ extern int ubicom32_v5;
 
 enum ubicom32_processor_type
 {
+  UBICOM32_V2,
   UBICOM32_V3,
   UBICOM32_V4,
   UBICOM32_V5
@@ -174,6 +177,7 @@ extern enum ubicom32_processor_type ubicom32_arch;
 
 /* Machine-specific address register numbers.  */
 #define FIRST_ADDRESS_REGNUM 16
+#define A0_REGNUM 16
 #define LAST_ADDRESS_REGNUM 22
 
 /* ACC register numbers.  */
@@ -325,6 +329,14 @@ extern enum ubicom32_processor_type ubicom32_arch;
     "scratchpad0", "scratchpad1", "scratchpad2", "scratchpad3"	\
   }
 
+/* Register aliases.  */
+#define ADDITIONAL_REGISTER_NAMES				\
+  {								\
+    {"a7", 23},							\
+    {"mac_hi", 24},						\
+    {"mac_lo", 25}						\
+  }
+
 #define CONDITIONAL_REGISTER_USAGE				\
   ubicom32_conditional_register_usage ();
 
@@ -388,6 +400,12 @@ extern enum ubicom32_processor_type ubicom32_arch;
    Each register class has a number, which is the value of casting the class
    name to type `int'.  The number serves as an index in many of the tables
    described below.  */
+
+/* When defined, the compiler allows registers explicitly used in the
+   rtl to be used as spill registers but prevents the compiler from
+   extending the lifetime of these registers.  */
+
+#define SMALL_REGISTER_CLASSES 1
 
 enum reg_class
 {

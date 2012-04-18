@@ -358,6 +358,15 @@ ubicom32_conditional_register_usage (void)
     {
       fixed_regs[THREAD_REGNUM] = 1;
     }
+
+  /* If we're running on a v1/v2 ISA then there's only one accumulator
+     register and we have A0 always defined to be zero.  */
+  if (! ubicom32_v3)
+    {
+      fixed_regs[ACC1_HI_REGNUM] = 1;
+      fixed_regs[ACC1_LO_REGNUM] = 1;
+      fixed_regs[A0_REGNUM] = 1;
+    }
 }
 
 /* We have some number of optimizations that don't really work for the Ubicom32
@@ -408,13 +417,26 @@ ubicom32_print_operand (FILE *file, rtx x, int code)
       switch (REGNO (x))
 	{
 	  case ACC0_HI_REGNUM:
-	    fprintf (file, "acc0_hi");  break;
+	    if (ubicom32_v3)
+	      fprintf (file, "acc0_hi");
+	    else
+	      fprintf (file, "mac_hi");
+	    break;
+
 	  case ACC0_LO_REGNUM:
-	    fprintf (file, "acc0_lo");  break;
+	    if (ubicom32_v3)
+	      fprintf (file, "acc0_lo");
+	    else
+	      fprintf (file, "mac_lo");
+	    break;
+
 	  case ACC1_HI_REGNUM:
-	    fprintf (file, "acc1_hi");  break;
+	    fprintf (file, "acc1_hi");
+	    break;
+
 	  case ACC1_LO_REGNUM:
-	    fprintf (file, "acc1_lo");  break;
+	    fprintf (file, "acc1_lo");
+	    break;
 	}
       break;
 
@@ -1228,129 +1250,143 @@ ubicom32_expand_addsi3 (rtx *operands)
     }
 }
 
+/* Expander for mulsi3 with a < v4 ISA.  */
+
+static bool
+ubicom32_expand_mulsi3_v2 (rtx *operands)
+{
+  rtx a1, a1_1, a2;
+  rtx b1, b1_1, b2;
+  rtx mac_lo_rtx;
+  rtx t1, t2, t3;
+
+  /* Give up if we cannot create new pseudos.  */
+  if (!can_create_pseudo_p())
+    return false;
+
+  /* Synthesize 32-bit multiplication using 16-bit operations:
+
+     a1 = highpart (a)
+     a2 = lowpart (a)
+
+     b1 = highpart (b)
+     b2 = lowpart (b)
+
+     c = (a1 * b1) << 32 + (a1 * b2) << 16 + (a2 * b1) << 16 + a2 * b2
+       =        0        + (a1 * b2) << 16 + (a2 * b1) << 16 + a2 * b2
+                           ^^^^^^^^^^^^^^^   ^^^^^^^^^^^^^^^   ^^^^^^^
+			       Signed             Signed      Unsigned  */
+
+  if (!ubicom32_data_register_operand (operands[1], GET_MODE (operands[1])))
+    {
+      rtx op1;
+
+      op1 = gen_reg_rtx (SImode);
+      emit_move_insn (op1, operands[1]);
+      operands[1] = op1;
+    }
+
+  if (!ubicom32_data_register_operand (operands[2], GET_MODE (operands[2])))
+    {
+      rtx op2;
+
+      op2 = gen_reg_rtx (SImode);
+      emit_move_insn (op2, operands[2]);
+      operands[2] = op2;
+    }
+
+  /* a1 = highpart (a)  */
+  a1 = gen_reg_rtx (HImode);
+  a1_1 = gen_reg_rtx (SImode);
+  emit_insn (gen_ashrsi3 (a1_1, operands[1], GEN_INT (16)));
+  emit_move_insn (a1, gen_lowpart (HImode, a1_1));
+
+  /* a2 = lowpart (a)  */
+  a2 = gen_reg_rtx (HImode);
+  emit_move_insn (a2, gen_lowpart (HImode, operands[1]));
+
+  /* b1 = highpart (b)  */
+  b1 = gen_reg_rtx (HImode);
+  b1_1 = gen_reg_rtx (SImode);
+  emit_insn (gen_ashrsi3 (b1_1, operands[2], GEN_INT (16)));
+  emit_move_insn (b1, gen_lowpart (HImode, b1_1));
+
+  /* b2 = lowpart (b)  */
+  b2 = gen_reg_rtx (HImode);
+  emit_move_insn (b2, gen_lowpart (HImode, operands[2]));
+
+  /* t1 = (a1 * b2) << 16  */
+  t1 = gen_reg_rtx (SImode);
+  mac_lo_rtx = gen_reg_rtx (SImode);
+  emit_insn (gen_mulhisi3 (mac_lo_rtx, a1, b2));
+  emit_insn (gen_ashlsi3 (t1, mac_lo_rtx, GEN_INT (16)));
+
+  /* t2 = (a2 * b1) << 16  */
+  t2 = gen_reg_rtx (SImode);
+  emit_insn (gen_mulhisi3 (mac_lo_rtx, a2, b1));
+  emit_insn (gen_ashlsi3 (t2, mac_lo_rtx, GEN_INT (16)));
+
+  /* mac_lo = a2 * b2  */
+  emit_insn (gen_umulhisi3 (mac_lo_rtx, a2, b2));
+
+  /* t3 = t1 + t2  */
+  t3 = gen_reg_rtx (SImode);
+  emit_insn (gen_addsi3 (t3, t1, t2));
+
+  /* c = t3 + mac_lo_rtx  */
+  emit_insn (gen_addsi3 (operands[0], mac_lo_rtx, t3));
+
+  return true;
+}
+
+/* Expander for mulsi3 with a >= v4 ISA.  */
+
+static bool
+ubicom32_expand_mulsi3_v4 (rtx *operands)
+{
+  rtx acc_rtx;
+
+  /* Give up if we cannot create new pseudos.  */
+  if (!can_create_pseudo_p())
+    return false;
+
+  if (!ubicom32_data_register_operand (operands[1], GET_MODE (operands[1])))
+    {
+      rtx op1;
+
+      op1 = gen_reg_rtx (SImode);
+      emit_move_insn (op1, operands[1]);
+      operands[1] = op1;
+    }
+
+  if (!ubicom32_data_register_operand (operands[2], GET_MODE (operands[2])))
+    {
+      rtx op2;
+
+      op2 = gen_reg_rtx (SImode);
+      emit_move_insn (op2, operands[2]);
+      operands[2] = op2;
+    }
+
+  acc_rtx = gen_reg_rtx (DImode);
+  emit_insn (gen_umulsidi3 (acc_rtx, operands[1], operands[2]));
+  emit_move_insn (operands[0], gen_lowpart (SImode, acc_rtx));
+
+  return true;
+}
+
 /* Expander for mulsi3.  Return 1 if we have generated all the code
    necessary to do the multiplication.  */
 
 bool
 ubicom32_expand_mulsi3 (rtx *operands)
 {
-  if (! ubicom32_v4)
-    {
-      rtx a1, a1_1, a2;
-      rtx b1, b1_1, b2;
-      rtx mac_lo_rtx;
-      rtx t1, t2, t3;
+  /* Are we running with a >= v4 ISA?  If yes then the expansion is pretty
+     straightforward.  */
+  if (ubicom32_v4)
+    return ubicom32_expand_mulsi3_v4 (operands);
 
-      /* Give up if we cannot create new pseudos.  */
-      if (!can_create_pseudo_p())
-	return false;
-
-      /* Synthesize 32-bit multiplication using 16-bit operations:
-
-	 a1 = highpart (a)
-	 a2 = lowpart (a)
-
-	 b1 = highpart (b)
-	 b2 = lowpart (b)
-
-	 c = (a1 * b1) << 32 + (a1 * b2) << 16 + (a2 * b1) << 16 + a2 * b2
-	   =        0        + (a1 * b2) << 16 + (a2 * b1) << 16 + a2 * b2
-	                       ^^^^^^^^^^^^^^^   ^^^^^^^^^^^^^^^   ^^^^^^^
-			           Signed             Signed      Unsigned  */
-
-      if (!ubicom32_data_register_operand (operands[1], GET_MODE (operands[1])))
-	{
-	  rtx op1;
-
-	  op1 = gen_reg_rtx (SImode);
-	  emit_move_insn (op1, operands[1]);
-	  operands[1] = op1;
-	}
-
-      if (!ubicom32_data_register_operand (operands[2], GET_MODE (operands[2])))
-	{
-	  rtx op2;
-
-	  op2 = gen_reg_rtx (SImode);
-	  emit_move_insn (op2, operands[2]);
-	  operands[2] = op2;
-	}
-
-      /* a1 = highpart (a)  */
-      a1 = gen_reg_rtx (HImode);
-      a1_1 = gen_reg_rtx (SImode);
-      emit_insn (gen_ashrsi3 (a1_1, operands[1], GEN_INT (16)));
-      emit_move_insn (a1, gen_lowpart (HImode, a1_1));
-
-      /* a2 = lowpart (a)  */
-      a2 = gen_reg_rtx (HImode);
-      emit_move_insn (a2, gen_lowpart (HImode, operands[1]));
-
-      /* b1 = highpart (b)  */
-      b1 = gen_reg_rtx (HImode);
-      b1_1 = gen_reg_rtx (SImode);
-      emit_insn (gen_ashrsi3 (b1_1, operands[2], GEN_INT (16)));
-      emit_move_insn (b1, gen_lowpart (HImode, b1_1));
-
-      /* b2 = lowpart (b)  */
-      b2 = gen_reg_rtx (HImode);
-      emit_move_insn (b2, gen_lowpart (HImode, operands[2]));
-
-      /* t1 = (a1 * b2) << 16  */
-      t1 = gen_reg_rtx (SImode);
-      mac_lo_rtx = gen_rtx_REG (SImode, ACC0_LO_REGNUM);
-      emit_insn (gen_mulhisi3 (mac_lo_rtx, a1, b2));
-      emit_insn (gen_ashlsi3 (t1, mac_lo_rtx, GEN_INT (16)));
-
-      /* t2 = (a2 * b1) << 16  */
-      t2 = gen_reg_rtx (SImode);
-      emit_insn (gen_mulhisi3 (mac_lo_rtx, a2, b1));
-      emit_insn (gen_ashlsi3 (t2, mac_lo_rtx, GEN_INT (16)));
-
-      /* mac_lo = a2 * b2  */
-      emit_insn (gen_umulhisi3 (mac_lo_rtx, a2, b2));
-
-      /* t3 = t1 + t2  */
-      t3 = gen_reg_rtx (SImode);
-      emit_insn (gen_addsi3 (t3, t1, t2));
-
-      /* c = t3 + mac_lo_rtx  */
-      emit_insn (gen_addsi3 (operands[0], mac_lo_rtx, t3));
-
-      return true;
-    }
-  else
-    {
-      rtx acc_rtx;
-
-      /* Give up if we cannot create new pseudos.  */
-      if (!can_create_pseudo_p())
-	return false;
-
-      if (!ubicom32_data_register_operand (operands[1], GET_MODE (operands[1])))
-	{
-	  rtx op1;
-
-	  op1 = gen_reg_rtx (SImode);
-	  emit_move_insn (op1, operands[1]);
-	  operands[1] = op1;
-	}
-
-      if (!ubicom32_data_register_operand (operands[2], GET_MODE (operands[2])))
-	{
-	  rtx op2;
-
-	  op2 = gen_reg_rtx (SImode);
-	  emit_move_insn (op2, operands[2]);
-	  operands[2] = op2;
-	}
-
-      acc_rtx = gen_reg_rtx (DImode);
-      emit_insn (gen_umulsidi3 (acc_rtx, operands[1], operands[2]));
-      emit_move_insn (operands[0], gen_lowpart (SImode, acc_rtx));
-
-      return true;
-    }
+  return ubicom32_expand_mulsi3_v2 (operands);
 }
 
 static bool
