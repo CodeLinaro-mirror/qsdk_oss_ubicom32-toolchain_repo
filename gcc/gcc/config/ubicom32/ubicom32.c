@@ -4702,10 +4702,10 @@ ubicom32_expand_builtin (tree exp, rtx target, rtx subtarget ATTRIBUTE_UNUSED,
   switch (fcode)
     {
     case UBICOM32_BUILTIN_UBICOM32_SWAPB_2:
-      return ubicom32_expand_builtin_1t_1s (CODE_FOR_bswaphi, exp, target);
+      return ubicom32_expand_builtin_1t_1s (CODE_FOR_bswaphi2, exp, target);
 
     case UBICOM32_BUILTIN_UBICOM32_SWAPB_4:
-      return ubicom32_expand_builtin_1t_1s (CODE_FOR_bswapsi, exp, target);
+      return ubicom32_expand_builtin_1t_1s (CODE_FOR_bswapsi2, exp, target);
 
     case UBICOM32_BUILTIN_THREAD_POINTER:
       if (!target || !register_operand (target, Pmode))

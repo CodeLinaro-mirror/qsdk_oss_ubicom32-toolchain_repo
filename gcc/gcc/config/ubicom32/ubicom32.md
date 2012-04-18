@@ -1470,20 +1470,20 @@
   "fd2s\t%h0, %A1"
   [(set_attr "type" "fpu")])
 
-(define_insn "bswaphi"
+(define_insn "bswaphi2"
   [(set (match_operand:HI 0 "nonimmediate_operand"	       "=rm")
 	(bswap:HI (match_operand:HI 1 "ubicom32_arith_operand" "rmI")))]
   "(ubicom32_v4)"
   "swapb.2\\t%0, %1");
 
-(define_insn "bswaphisi"
+(define_insn "bswaphisi2"
   [(set (match_operand:SI 0 "register_operand"			  "=r")
 	(zero_extend:SI
 	  (bswap:HI (match_operand:HI 1 "ubicom32_arith_operand" "rmI"))))]
   "(ubicom32_v4)"
   "swapb.2\\t%0, %1");
 
-(define_insn "bswapsi"
+(define_insn "bswapsi2"
   [(set (match_operand:SI 0 "nonimmediate_operand"	       "=rm")
 	(bswap:SI (match_operand:SI 1 "ubicom32_arith_operand" "rmI")))]
   "(ubicom32_v4)"
