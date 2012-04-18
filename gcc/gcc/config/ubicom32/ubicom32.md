@@ -389,11 +389,21 @@
 	 if (ubicom32_address_register_operand (operands[1], VOIDmode))
 	   return \"lea.1\\t%0, 0(%1)\";
 
-	 /* Use movea here to utilize the hazard bypass in the >= v4 ISA.  */
-         if (ubicom32_v4
-	     && ubicom32_data_register_operand (operands[1], VOIDmode))
-	   return \"movea\\t%0, %1\";
+	 /* If we're loading an address register from a data register
+	    we have a potential hazard.  In order to avoid this on the >= v4
+	    ISA the MOVEA instruction was modified to add a bypass.  Prior
+	    to the v4 ISA we use a convention that places the value zero in
+	    register A0 and use an LEA.1 instruction.  */
+	 if (ubicom32_data_register_operand (operands[1], VOIDmode))
+	   {
+	     if (ubicom32_v4)
+	       return \"movea\\t%0, %1\";
 
+	     return \"lea.1\\t%0, (a0,%1)\";
+	   }
+
+	 /* If all else fails we just use a MOVE.4 and take the potential
+	    pipeline hazard.  */
          return \"move.4\\t%0, %1\";
        }
 

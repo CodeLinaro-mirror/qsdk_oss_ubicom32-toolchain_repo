@@ -355,18 +355,22 @@ ubicom32_conditional_register_usage (void)
     }
 
   if (TARGET_UBICOM32_TLS)
-    {
-      fixed_regs[THREAD_REGNUM] = 1;
-    }
+    fixed_regs[THREAD_REGNUM] = 1;
 
   /* If we're running on a v1/v2 ISA then there's only one accumulator
-     register and we have A0 always defined to be zero.  */
+     register.  By marking the ACC1 registers as "fixed" they become
+     invisible to the register allocator.  */
   if (! ubicom32_v3)
     {
       fixed_regs[ACC1_HI_REGNUM] = 1;
       fixed_regs[ACC1_LO_REGNUM] = 1;
-      fixed_regs[A0_REGNUM] = 1;
     }
+
+  /* If we're running on a v1, v2 or v3 ISA then by convention we make A0
+     hold a fixed value of zero so that we can move from data registers to
+     address registers without always taking a pipeline hazard.  */
+  if (! ubicom32_v4)
+    fixed_regs[A0_REGNUM] = 1;
 }
 
 /* We have some number of optimizations that don't really work for the Ubicom32
