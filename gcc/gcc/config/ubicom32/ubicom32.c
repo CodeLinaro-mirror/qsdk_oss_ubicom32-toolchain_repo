@@ -304,7 +304,7 @@ ubicom32_override_options (void)
 	target_flags &= ~MASK_SOFT_FLOAT;
     }
 
-  /*  Only ubicom32ver5 can have HARD_FLOAT.  */
+  /*  Only ubicom32v5 can have HARD_FLOAT.  */
   if (TARGET_HARD_FLOAT && !ubicom32_v5) 
     {
       warning (0, "-mhard_float invalid for -march=%s", ubicom32_arch_name);
