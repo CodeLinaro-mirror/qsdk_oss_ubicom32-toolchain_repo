@@ -357,7 +357,7 @@ ubicom32_conditional_register_usage (void)
   if (TARGET_UBICOM32_TLS)
     fixed_regs[THREAD_REGNUM] = 1;
 
-  /* If we're running on a v1/v2 ISA then there's only one accumulator
+  /* If we're running on a v1 or v2 ISA then there's only one accumulator
      register.  By marking the ACC1 registers as "fixed" they become
      invisible to the register allocator.  */
   if (! ubicom32_v3)
@@ -409,6 +409,32 @@ ubicom32_reloc_rw_mask (void)
   return TARGET_FDPIC ? 3 : 0;
 }
 
+/* Print register X using operand code CODE to assembly language output file
+   FILE.  */
+
+void
+ubicom32_print_reg (FILE *file, int regno)
+{
+  /* For ISA v1 and v2 we have to handle use MAC_HI and MAC_LO instead of
+     ACC0_HI and ACC0_LO.  */
+  if (! ubicom32_v3)
+    switch (regno)
+      {
+      case ACC0_HI_REGNUM:
+	fprintf (file, "mac_hi");
+	return;
+
+      case ACC0_LO_REGNUM:
+	fprintf (file, "mac_lo");
+	return;
+
+      default:
+	break;
+      }
+
+    fprintf (file, "%s", reg_names[regno]);
+}
+
 /* Print operand X using operand code CODE to assembly language output file
    FILE.  */
 
@@ -417,33 +443,6 @@ ubicom32_print_operand (FILE *file, rtx x, int code)
 {
   switch (code)
     {
-    case 'h':
-      switch (REGNO (x))
-	{
-	  case ACC0_HI_REGNUM:
-	    if (ubicom32_v3)
-	      fprintf (file, "acc0_hi");
-	    else
-	      fprintf (file, "mac_hi");
-	    break;
-
-	  case ACC0_LO_REGNUM:
-	    if (ubicom32_v3)
-	      fprintf (file, "acc0_lo");
-	    else
-	      fprintf (file, "mac_lo");
-	    break;
-
-	  case ACC1_HI_REGNUM:
-	    fprintf (file, "acc1_hi");
-	    break;
-
-	  case ACC1_LO_REGNUM:
-	    fprintf (file, "acc1_lo");
-	    break;
-	}
-      break;
-
     case 'A':
       /* Identify the correct accumulator to use.  */
       if (REGNO (x) == ACC0_HI_REGNUM || REGNO (x) == ACC0_LO_REGNUM)
@@ -451,7 +450,7 @@ ubicom32_print_operand (FILE *file, rtx x, int code)
       else if (REGNO (x) == ACC1_HI_REGNUM || REGNO (x) == ACC1_LO_REGNUM)
 	fprintf (file, "acc1");
       else
-	fprintf (file, "%s", reg_names[REGNO (x)]);
+	ubicom32_print_reg (file, REGNO (x));
       break;
 
     case 'b':
@@ -587,11 +586,11 @@ ubicom32_print_operand (FILE *file, rtx x, int code)
 	  break;
 
 	case REG:
-	  fprintf (file, "%s", reg_names[REGNO (x)]);
+	  ubicom32_print_reg (file, REGNO (x));
 	  break;
 
 	case SUBREG:
-	  fprintf (file, "%s", reg_names[subreg_regno (x)]);
+	  ubicom32_print_reg (file, subreg_regno (x));
 	  break;
 
 	/* This will only be single precision....  */
@@ -692,7 +691,7 @@ ubicom32_print_operand_address (FILE *file, rtx addr)
 
     case REG:
       fputc ('(', file);
-      fprintf (file, "%s", reg_names[REGNO (addr)]);
+      ubicom32_print_reg (file, REGNO (addr));
       fputc (')', file);
       break;
 
@@ -713,7 +712,7 @@ ubicom32_print_operand_address (FILE *file, rtx addr)
 	  {
 	    fprintf (file, "%ld", INTVAL (index));
 	    fputc ('(', file);
-	    fputs (reg_names[REGNO (base)], file);
+	    ubicom32_print_reg (file, REGNO (base));
 	  }
  	else if (GET_CODE (index) == MULT
  		 || REG_P (index))
@@ -721,9 +720,9 @@ ubicom32_print_operand_address (FILE *file, rtx addr)
  	    if (GET_CODE (index) == MULT)
  	      index = XEXP (index, 0);
 	    fputc ('(', file);
-	    fputs (reg_names[REGNO (base)], file);
+	    ubicom32_print_reg (file, REGNO (base));
 	    fputc (',', file);
-	    fputs (reg_names[REGNO (index)], file);
+	    ubicom32_print_reg (file, REGNO (index));
 	  }
 	else
 	  abort ();
