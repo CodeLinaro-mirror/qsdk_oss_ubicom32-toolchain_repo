@@ -130,25 +130,21 @@ static symbolS *ubicom32_register_table[40];	/* 32 data & 8 address */
 #endif
 
 
-#define OPTION_CPU_IP3035    (OPTION_MD_BASE)
-#define OPTION_CPU_UBICOM32DSP   (OPTION_MD_BASE+1)
-#define OPTION_CPU_UBICOM32VER4  (OPTION_MD_BASE+2)
-#define OPTION_CPU_UBICOM32VER3FDPIC  (OPTION_MD_BASE+3)
-#define OPTION_CPU_UBICOM32VER4FDPIC  (OPTION_MD_BASE+4)
-#define OPTION_CPU_UBICOM32VER5  (OPTION_MD_BASE+5)
-#define OPTION_CPU_UBICOM32_FDPIC  (OPTION_MD_BASE+6)
+#define OPTION_CPU_UBICOM32V2 (OPTION_MD_BASE)
+#define OPTION_CPU_UBICOM32V3 (OPTION_MD_BASE + 1)
+#define OPTION_CPU_UBICOM32V4 (OPTION_MD_BASE + 2)
+#define OPTION_CPU_UBICOM32V5 (OPTION_MD_BASE + 3)
+#define OPTION_CPU_UBICOM32_FDPIC (OPTION_MD_BASE + 4)
 
 struct option md_longopts[] =
 {
-  { "mubicom32v1",	no_argument, NULL, OPTION_CPU_IP3035 },
-  { "mubicom32v2",	no_argument, NULL, OPTION_CPU_UBICOM32DSP },
-  { "mubicom32v3",	no_argument, NULL, OPTION_CPU_UBICOM32DSP },
-  { "mubicom32v4",	no_argument, NULL, OPTION_CPU_UBICOM32VER4 },
-  { "mubicom32v3fdpic", no_argument, NULL, OPTION_CPU_UBICOM32VER3FDPIC },
-  { "mubicom32v4fdpic",	no_argument, NULL, OPTION_CPU_UBICOM32VER4FDPIC },
-  { "mfdpic",	no_argument, NULL, OPTION_CPU_UBICOM32_FDPIC },
-  { "mubicom32v5",	no_argument, NULL, OPTION_CPU_UBICOM32VER5 },
-  { NULL,	no_argument, NULL, 0 },
+  { "mubicom32v1", no_argument, NULL, OPTION_CPU_UBICOM32V2 },
+  { "mubicom32v2", no_argument, NULL, OPTION_CPU_UBICOM32V2 },
+  { "mubicom32v3", no_argument, NULL, OPTION_CPU_UBICOM32V3 },
+  { "mubicom32v4", no_argument, NULL, OPTION_CPU_UBICOM32V4 },
+  { "mubicom32v5", no_argument, NULL, OPTION_CPU_UBICOM32V5 },
+  { "mfdpic", no_argument, NULL, OPTION_CPU_UBICOM32_FDPIC },
+  { NULL, no_argument, NULL, 0 },
 };
 size_t md_longopts_size = sizeof (md_longopts);
 
@@ -166,34 +162,24 @@ md_parse_option (c, arg)
   int pic_state = ubicom32_mach & 0xffff0000;
   switch (c)
     {
-    case OPTION_CPU_IP3035:
+    case OPTION_CPU_UBICOM32V2:
       ubicom32_mach = bfd_mach_ubicom32;
       ubicom32_mach_bitmask = (1 << MACH_IP3035) | (1 << MACH_UBICOM32_OLDMOVEAI);
       break;
 
-    case OPTION_CPU_UBICOM32DSP:
+   case OPTION_CPU_UBICOM32V3:
       ubicom32_mach = bfd_mach_ubicom32dsp;
       ubicom32_mach_bitmask = (1 << MACH_UBICOM32DSP)| (1 << MACH_IP3023COMPATIBILITY)| (1 << MACH_UBICOM32_OLDMOVEAI);
       break;
 
-    case OPTION_CPU_UBICOM32VER4:
+    case OPTION_CPU_UBICOM32V4:
       ubicom32_mach = bfd_mach_ubicom32ver4;
       ubicom32_mach_bitmask = (1 << MACH_UBICOM32DSP)| (1 << MACH_IP3023COMPATIBILITY) | (1 << MACH_UBICOM32_VER4)| (1 << MACH_UBICOM32_OLDMOVEAI);
       break;
 
-    case OPTION_CPU_UBICOM32VER5:
+    case OPTION_CPU_UBICOM32V5:
       ubicom32_mach = bfd_mach_ubicom32ver5;
       ubicom32_mach_bitmask = (1 << MACH_UBICOM32DSP)| (1 << MACH_IP3023COMPATIBILITY) | (1 << MACH_UBICOM32_VER4) | (1 << MACH_UBICOM32_VER5)| (1 << MACH_UBICOM32_NEWMOVEAI);
-      break;
-
-    case OPTION_CPU_UBICOM32VER3FDPIC:
-      ubicom32_mach = bfd_mach_ubicom32dsp | EF_UBICOM32_FDPIC;
-      ubicom32_mach_bitmask = (1 << MACH_UBICOM32DSP)| (1 << MACH_IP3023COMPATIBILITY)| (1 << MACH_UBICOM32_OLDMOVEAI);
-      break;
-
-    case OPTION_CPU_UBICOM32VER4FDPIC:
-      ubicom32_mach = bfd_mach_ubicom32ver4 | EF_UBICOM32_FDPIC;
-      ubicom32_mach_bitmask = (1 << MACH_UBICOM32DSP)| (1 << MACH_IP3023COMPATIBILITY) | (1 << MACH_UBICOM32_VER4)| (1 << MACH_UBICOM32_OLDMOVEAI);
       break;
 
     case OPTION_CPU_UBICOM32_FDPIC:
@@ -214,11 +200,12 @@ md_show_usage (stream)
     FILE * stream;
 {
   fprintf (stream, _("UBICOM32 specific command line options:\n"));
-  fprintf (stream, _("  -mubicom32v1               restrict to IP3023 insns \n"));
-  fprintf (stream, _("  -mubicom32v3               permit DSP extended insn\n"));
-  fprintf (stream, _("  -mubicom32v4               permit DSP extended insn and additional .1 instructions.\n"));
-  fprintf (stream, _("  -mfdpic                    This in addition to the v3 or v4 flags will produce a FDPIC .o.\n"));
-
+  fprintf (stream, _("  -mubicom32v1  ISA v1 (IP3035)\n"));
+  fprintf (stream, _("  -mubicom32v2  ISA v2 (IP3k)\n"));
+  fprintf (stream, _("  -mubicom32v3  ISA v3 (IP5k)\n"));
+  fprintf (stream, _("  -mubicom32v4  ISA v4 (IP7k)\n"));
+  fprintf (stream, _("  -mubicom32v5  ISA v5 (IP8k)\n"));
+  fprintf (stream, _("  -mfdpic       This in addition to the v3, v4 or v5 flags will produce an FD-PIC .o.\n"));
 }
 
 
