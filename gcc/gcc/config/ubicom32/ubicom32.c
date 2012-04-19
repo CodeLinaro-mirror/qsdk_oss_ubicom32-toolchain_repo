@@ -328,8 +328,12 @@ ubicom32_override_options (void)
   if (TARGET_FDPIC)
     targetm.asm_out.unaligned_op.si = 0;
 
-  /* Supply a default value for align_functions.  */
-  if (align_functions == 0 && !optimize_size)
+  /* If we haven't been given an explicit function alignment then we might
+     want to set one.  If we're optimizing for size we don't want to
+     increase our footprint so we do nothing, while the v1 and v2 ISA only
+     applied to CPUs that have no I-cache and thus don't gain from cache
+     line aligning functions.  */
+  if (align_functions == 0 && !optimize_size && ubicom32_v3)
     align_functions = 32;
 
   /* The priority register allocator works better for the Ubicom32 ISA,
@@ -4907,6 +4911,16 @@ ubicom32_memory_move_cost (enum machine_mode mode,
 			   enum reg_class regclass ATTRIBUTE_UNUSED,
 			   int in)
 {
+  /* If we have a v1 or v2 ISA device then the data memory is an on-chip
+     SRAM and memory moves are really cheap!  */
+  if (! ubicom32_v3)
+    {
+      if (mode == DImode || mode == DFmode)
+	return COSTS_N_INSNS (2);
+
+      return COSTS_N_INSNS (1);
+    }
+
   /* If we're reading from memory we apply a weighting to indicate that
      the first word access is about 4x the cost of a register read while
      a second (DImode or DFmode) is about half as much again.  */
@@ -4930,31 +4944,14 @@ ubicom32_memory_move_cost (enum machine_mode mode,
 }
 
 /* Return the cost of moving data from a register in class CLASS1 to
-   one in class CLASS2.
-
-   Moves into address registers from anything other than data or
-   other address registers can be expensive because they can
-   trigger address hazards.  */
+   one in class CLASS2.  */
 int
 ubicom32_register_move_cost (enum machine_mode mode ATTRIBUTE_UNUSED,
 			     enum reg_class class1 ATTRIBUTE_UNUSED,
 			     enum reg_class class2 ATTRIBUTE_UNUSED)
 {
-#if 0
-  /* Moves into address registers from anything other than data or
-     other address registers can be expensive because they can
-     trigger address hazards.  */
-  if ((class2 == ADDRESS_REGS
-       || class2 == SIBCALL_ADDRESS_REGS
-       || class2 == LINK_REG
-       || class2 == FDPIC_REG)
-      && class1 != DATA_REGS
-      && class1 != ADDRESS_REGS
-      && class1 != SIBCALL_ADDRESS_REGS
-      && class1 != LINK_REG
-      && class1 != FDPIC_REG)
-    return 3;
-#endif
+  if (mode == DImode || mode == DFmode)
+    return COSTS_N_INSNS (2);
 
   return COSTS_N_INSNS (1);
 }
