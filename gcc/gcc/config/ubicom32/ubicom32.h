@@ -139,8 +139,10 @@ extern enum ubicom32_processor_type ubicom32_arch;
    field such as `int : 0;'.  */
 #define EMPTY_FIELD_BOUNDARY 32
 
-/* All structures must be a multiple of 32 bits in size.  */
-#define STRUCTURE_SIZE_BOUNDARY (TARGET_PADSTRUCT ? 32 : 8)
+/* All structures must be a multiple of 8 bits in size.  This means that we
+   have optimal packing based on the natural alignment of the largest field
+   of the structure.  */
+#define STRUCTURE_SIZE_BOUNDARY 8
 
 /* For Ubicom32 we absolutely require that data be aligned with nominal
    alignment.  */
@@ -149,6 +151,7 @@ extern enum ubicom32_processor_type ubicom32_arch;
 /* Make strcpy of constants fast.  */
 #define CONSTANT_ALIGNMENT(EXP, ALIGN)  \
   (TREE_CODE (EXP) == STRING_CST	\
+   && (! TARGET_MIN_DATA_ALIGN)		\
    && (ALIGN) < BITS_PER_WORD ? BITS_PER_WORD : (ALIGN))
 
 /* Define this macro as an expression for the alignment of a structure
@@ -157,6 +160,7 @@ extern enum ubicom32_processor_type ubicom32_arch;
    SPECIFIED. */
 #define DATA_ALIGNMENT(TYPE, ALIGN)					\
   ((((ALIGN) < BITS_PER_WORD)						\
+    && (! TARGET_MIN_DATA_ALIGN)					\
     && (TREE_CODE (TYPE) == ARRAY_TYPE					\
 	|| TREE_CODE (TYPE) == UNION_TYPE				\
 	|| TREE_CODE (TYPE) == RECORD_TYPE)) ? BITS_PER_WORD : (ALIGN))
@@ -404,8 +408,6 @@ extern enum ubicom32_processor_type ubicom32_arch;
 /* When defined, the compiler allows registers explicitly used in the
    rtl to be used as spill registers but prevents the compiler from
    extending the lifetime of these registers.  */
-
-#define SMALL_REGISTER_CLASSES 1
 
 enum reg_class
 {
