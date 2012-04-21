@@ -48,7 +48,7 @@
 ; Processor type.  This attribute must exactly match the
 ; ubicom32_processor_type enumeration in ubicom32.h.
 
-(define_attr "arch" "ubicom32_v3,ubicom32_v4,ubicom32_v5"
+(define_attr "arch" "ubicom32_v2,ubicom32_v3,ubicom32_v4,ubicom32_v5"
   (const (symbol_ref "ubicom32_arch")))
 
 ; Types of instructions (for scheduling purposes).
@@ -70,9 +70,9 @@
 
 ; Assume most instructions don't have hazard latencies..
 ;
-(define_insn_reservation "ubicom32_v3v4_other"
+(define_insn_reservation "ubicom32_v2v3v4_other"
   0
-  (and (eq_attr "arch" "ubicom32_v3,ubicom32_v4")
+  (and (eq_attr "arch" "ubicom32_v2,ubicom32_v3,ubicom32_v4")
        (eq_attr "type" "other"))
   "i_pipeline")
 
@@ -80,8 +80,8 @@
 ; dependency then schedule 4 clocks if at all possible.
 ;
 (define_bypass 5
-  "ubicom32_v3v4_other"
-  "ubicom32_v3v4_other,ubicom32_lea,ubicom32_call,ubicom32_v3v4_mul"
+  "ubicom32_v2v3v4_other"
+  "ubicom32_v2v3v4_other,ubicom32_lea,ubicom32_call,ubicom32_v2v3v4_mul"
   "ubicom32_address_dep_p")
 
 (define_insn_reservation "ubicom32_v5_other"
@@ -115,9 +115,9 @@
 ; We need 3 cycles between a multiply instruction and any use of the
 ; matching accumulator register(s) for ISA versions 4 and earlier..
 ;
-(define_insn_reservation "ubicom32_v3v4_mul"
+(define_insn_reservation "ubicom32_v2v3v4_mul"
   4
-  (and (eq_attr "arch" "ubicom32_v3,ubicom32_v4")
+  (and (eq_attr "arch" "ubicom32_v2,ubicom32_v3,ubicom32_v4")
        (eq_attr "type" "mul"))
   "i_pipeline")
 
