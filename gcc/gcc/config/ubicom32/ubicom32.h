@@ -1059,10 +1059,10 @@ typedef struct ubicom32_args
 
 /* This is a little bit of magic from the S390 port that wins 2% on code
    size when building the Linux kernel!  Unfortunately while it wins on
-   that size the user-space apps built using FD-PIC don't improve and the
-   performance is lower because we put more pressure on the caches.  We may
-   want this back on some future CPU that has higher cache performance.  */
-/* #define IRA_HARD_REGNO_ADD_COST_MULTIPLIER(regno) 0.5 */
+   size, the performance can be lower because we put more pressure on any
+   D-caches.  We enable for -Os and the IP3k where these don't matter.  */
+#define IRA_HARD_REGNO_ADD_COST_MULTIPLIER(regno) \
+  (((! ubicom32_v3) || optimize_size) ? 0.5 : 0.0)
 
 /* Moves between registers and memory are more expensive than between
    registers because we have caches and write buffers that slow things
