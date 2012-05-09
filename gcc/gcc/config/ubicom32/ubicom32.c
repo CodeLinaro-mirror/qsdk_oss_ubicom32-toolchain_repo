@@ -333,7 +333,7 @@ ubicom32_override_options (void)
      increase our footprint so we do nothing, while the v1 and v2 ISA only
      applied to CPUs that have no I-cache and thus don't gain from cache
      line aligning functions.  */
-  if (align_functions == 0 && !optimize_size && ubicom32_v3)
+  if (align_functions == 0 && (!optimize_size) && ubicom32_v3)
     align_functions = 32;
 
   /* The priority register allocator works better for the Ubicom32 ISA,
