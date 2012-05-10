@@ -405,10 +405,6 @@ extern enum ubicom32_processor_type ubicom32_arch;
    name to type `int'.  The number serves as an index in many of the tables
    described below.  */
 
-/* When defined, the compiler allows registers explicitly used in the
-   rtl to be used as spill registers but prevents the compiler from
-   extending the lifetime of these registers.  */
-
 enum reg_class
 {
   NO_REGS,
