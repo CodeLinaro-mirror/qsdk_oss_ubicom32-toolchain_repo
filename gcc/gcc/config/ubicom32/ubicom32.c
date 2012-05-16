@@ -3778,6 +3778,7 @@ ubicom32_rtx_costs (rtx x, int code, int outer_code, int *total,
     case NEG:
     case NOT:
     case SIGN_EXTEND:
+    case ZERO_EXTEND:
       if (outer_code != SET)
 	*total = 0;
       else
@@ -3805,10 +3806,6 @@ ubicom32_rtx_costs (rtx x, int code, int outer_code, int *total,
 	  else
 	    *total = COSTS_N_INSNS (2);
 	}
-      return true;
-
-    case ZERO_EXTEND:
-      *total = COSTS_N_INSNS (1);
       return true;
 
     case COMPARE:
