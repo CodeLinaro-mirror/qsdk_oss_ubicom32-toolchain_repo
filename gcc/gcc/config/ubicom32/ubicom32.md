@@ -5359,18 +5359,18 @@
 ; output.
 ;
 (define_insn "spinlock_lock"
-  [(unspec_volatile [(match_operand:SI 0 "memory_operand"  "+U4")
-		     (match_operand:SI 1 "const_int_operand" "M")]
-		    UNSPECV_SPINLOCK_LOCK)
+  [(set (match_operand:SI 0 "memory_operand"			   "+U4")
+	(unspec_volatile:SI [(match_operand:SI 1 "const_int_operand" "M")]
+			     UNSPECV_SPINLOCK_LOCK))
    (clobber (reg:CC CC_REGNO))]
   ""
   "bset\\t%0, %0, %1\;jmpne.w.f\\t.-4"
   [(set_attr "length" "8")])
 
 (define_insn "spinlock_unlock"
-  [(unspec_volatile [(match_operand:SI 0 "memory_operand"  "+U4")
-		     (match_operand:SI 1 "const_int_operand" "M")]
-		    UNSPECV_SPINLOCK_UNLOCK)
+  [(set (match_operand:SI 0 "memory_operand"			   "+U4")
+	(unspec_volatile:SI [(match_operand:SI 1 "const_int_operand" "M")]
+			     UNSPECV_SPINLOCK_UNLOCK))
    (clobber (reg:CC CC_REGNO))]
   ""
   "bclr\\t%0, %0, %1")
@@ -5379,10 +5379,10 @@
 ; to improve our fall-through case.
 ;
 (define_insn "spinlock_try_lock"
-  [(set (match_operand:SI 0 "nonimmediate_operand"	       "=&rm")
-	(unspec_volatile [(match_operand:SI 1 "memory_operand"  "+U4")
-			  (match_operand:SI 2 "const_int_operand" "M")]
-			 UNSPECV_SPINLOCK_TRY_LOCK))
+  [(set (match_operand:SI 0 "nonimmediate_operand"		  "=&rm")
+	(unspec_volatile:SI [(match_operand:SI 1 "memory_operand"  "+U4")
+			     (match_operand:SI 2 "const_int_operand" "M")]
+			     UNSPECV_SPINLOCK_TRY_LOCK))
    (clobber (reg:CC CC_REGNO))]
   ""
   "move.4\\t%0, #0\;bset\\t%1, %1, %2\;jmpne.w.f\\t.+8\;move.4\\t%0, #1"
@@ -5392,10 +5392,10 @@
 ; because we can do them in one instruction each.
 ;
 (define_insn "spinlock_is_locked"
-  [(set (match_operand:SI 0 "ubicom32_data_register_operand"    "=&d")
-	(unspec_volatile [(match_operand:SI 1 "memory_operand"   "U4")
-			  (match_operand:SI 2 "const_int_operand" "M")]
-			 UNSPECV_SPINLOCK_IS_LOCKED))
+  [(set (match_operand:SI 0 "ubicom32_data_register_operand"	   "=&d")
+	(unspec_volatile:SI [(match_operand:SI 1 "memory_operand"   "U4")
+			     (match_operand:SI 2 "const_int_operand" "M")]
+			     UNSPECV_SPINLOCK_IS_LOCKED))
    (clobber (reg:CC CC_REGNO))]
   ""
   "lsr.4\\t%0, %1, %2\;and.4\\t%0, #1, %0"

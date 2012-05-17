@@ -416,7 +416,7 @@ ubicom32_reloc_rw_mask (void)
 /* Print register X using operand code CODE to assembly language output file
    FILE.  */
 
-void
+static void
 ubicom32_print_reg (FILE *file, int regno)
 {
   /* For ISA v1 and v2 we have to handle use MAC_HI and MAC_LO instead of
@@ -1719,7 +1719,6 @@ static bool
 ubicom32_expand_sgeu (rtx cmp_op0, rtx cmp_op1, rtx *operands)
 {
   rtx sgeu;
-  rtx scratch;
 
   /* If we are comparing with zero then we can simplify this test to
      1 (the test always succeeds).  */
@@ -1745,7 +1744,6 @@ ubicom32_expand_sgeu (rtx cmp_op0, rtx cmp_op1, rtx *operands)
       cmp_op1 = copy_to_mode_reg (SImode, cmp_op1);
     }
 
-  scratch = gen_reg_rtx (SImode);
   sgeu = gen_sgeu_1 (operands[0], cmp_op0, cmp_op1);
   emit_insn (sgeu);
 
@@ -1756,7 +1754,6 @@ static bool
 ubicom32_expand_sleu (rtx cmp_op0, rtx cmp_op1, rtx *operands)
 {
   rtx sgeu;
-  rtx scratch;
 
   /* If we are comparing with zero then we can simplify this test to
      "seq".  */
@@ -1779,7 +1776,6 @@ ubicom32_expand_sleu (rtx cmp_op0, rtx cmp_op1, rtx *operands)
       cmp_op0 = copy_to_mode_reg (SImode, cmp_op0);
     }
 
-  scratch = gen_reg_rtx (SImode);
   sgeu = gen_sgeu_1 (operands[0], cmp_op1, cmp_op0);
   emit_insn (sgeu);
   return true;
@@ -4490,6 +4486,30 @@ ubicom32_init_builtins (void)
 			NULL_TREE);
 }
 
+/* This code is taken directly from builtins.c but it's static there!
+   Expand the memory expression LOC and return the appropriate memory operand
+   for the builtin_sync operations.  */
+
+static rtx
+get_builtin_sync_mem (tree loc, enum machine_mode mode)
+{
+  rtx addr;
+  rtx mem;
+
+  addr = expand_expr (loc, NULL_RTX, Pmode, EXPAND_SUM);
+
+  /* Note that we explicitly do not want any alias information for this
+     memory, so that we kill all other live memories.  Otherwise we don't
+     satisfy the full barrier semantics of the intrinsic.  */
+  mem = validize_mem (gen_rtx_MEM (mode, addr));
+
+  set_mem_align (mem, get_pointer_alignment (loc, BIGGEST_ALIGNMENT));
+  set_mem_alias_set (mem, ALIAS_SET_MEMORY_BARRIER);
+  MEM_VOLATILE_P (mem) = 1;
+
+  return mem;
+}
+
 /* Given a builtin function taking one target operand and one source operand,
    emit the RTL for the underlying instruction. */
 static rtx
@@ -4580,19 +4600,14 @@ ubicom32_expand_builtin_1t_2s (enum insn_code icode, tree exp, rtx target)
 static rtx
 ubicom32_expand_builtin_spinlock_0t_2s (enum insn_code icode, tree exp)
 {
-  tree arg0;
-  tree arg1;
   rtx op0;
   rtx op1;
   rtx pat;
   enum machine_mode mode1;
-  rtx op0_reg;
-  rtx seq_start;
 
   /* Grab the incoming argument and emit its RTL. */
-  arg0 = CALL_EXPR_ARG (exp, 0);
-  arg1 = CALL_EXPR_ARG (exp, 1);
-  op1 = expand_normal (arg1);
+  op0 = get_builtin_sync_mem (CALL_EXPR_ARG (exp, 0), SImode);
+  op1 = expand_normal (CALL_EXPR_ARG (exp, 1));
 
   /* Determine the modes of the instruction operands. */
   mode1 = insn_data[icode].operand[1].mode;
@@ -4601,30 +4616,12 @@ ubicom32_expand_builtin_spinlock_0t_2s (enum insn_code icode, tree exp)
   if (!(*insn_data[icode].operand[1].predicate) (op1, mode1))
     return NULL_RTX;
 
-  /* Make a place to hold the lock address.  */
-  op0_reg = gen_reg_rtx (Pmode);
-
-  seq_start = get_last_insn ();
-
   /* Emit and return the new instruction. */
-  pat = GEN_FCN (icode) (gen_rtx_MEM (Pmode, op0_reg), op1);
+  pat = GEN_FCN (icode) (op0, op1);
   if (!pat)
     return NULL_RTX;
+
   emit_insn (pat);
-
-  /* Now that we are assured of success, expand the source.  */
-  start_sequence ();
-  op0 = expand_expr (arg0, op0_reg, ptr_mode, EXPAND_NORMAL);
-  if (op0 != op0_reg)
-    emit_move_insn (op0_reg, op0);
-  pat = get_insns ();
-  end_sequence ();
-
-  if (seq_start)
-    emit_insn_after (pat, seq_start);
-  else
-    emit_insn_before (pat, get_insns ());
-
   return const0_rtx;
 }
 
