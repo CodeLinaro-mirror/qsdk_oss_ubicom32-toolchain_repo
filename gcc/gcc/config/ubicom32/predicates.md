@@ -37,7 +37,8 @@
   if (MEM_P (op))
     return memory_address_p (mode, XEXP (op, 0));
   
-  if (GET_CODE (op) == SUBREG) {
+  if (GET_CODE (op) == SUBREG)
+    {
       op = SUBREG_REG (op);
 
       if (REG_P (op))
@@ -230,23 +231,13 @@
       && memory_operand (op, mode))
     return true;
 
-  if (REG_P (op))
-    regno = REGNO (op);
-  else if (GET_CODE (op) == SUBREG && REG_P (SUBREG_REG (op)))
-    {
-      int offset;
-      if (REGNO (SUBREG_REG (op)) >= FIRST_PSEUDO_REGISTER)
-	offset = SUBREG_BYTE (op) / (GET_MODE_SIZE (GET_MODE (op)));
-      else
-	offset = subreg_regno_offset (REGNO (SUBREG_REG (op)),
-				      GET_MODE (SUBREG_REG (op)),
-				      SUBREG_BYTE (op),
-				      GET_MODE (op));
-      regno = REGNO (SUBREG_REG (op)) + offset;
-    }
-  else
+  if (GET_CODE (op) == SUBREG)
+    op = SUBREG_REG (op);
+
+  if (! REG_P (op))
     return false;
 
+  regno = REGNO (op);
   return (regno >= FIRST_PSEUDO_REGISTER 
 	  || REGNO_REG_CLASS (regno) == FDPIC_REG
 	  || REGNO_REG_CLASS (regno) == LINK_REG
@@ -259,23 +250,13 @@
 {
   unsigned int regno;
 
-  if (REG_P (op))
-    regno = REGNO (op);
-  else if (GET_CODE (op) == SUBREG && REG_P (SUBREG_REG (op)))
-    {
-      int offset;
-      if (REGNO (SUBREG_REG (op)) >= FIRST_PSEUDO_REGISTER)
-	offset = SUBREG_BYTE (op) / (GET_MODE_SIZE (GET_MODE (op)));
-      else
-	offset = subreg_regno_offset (REGNO (SUBREG_REG (op)),
-				      GET_MODE (SUBREG_REG (op)),
-				      SUBREG_BYTE (op),
-				      GET_MODE (op));
-      regno = REGNO (SUBREG_REG (op)) + offset;
-    }
-  else
+  if (GET_CODE (op) == SUBREG)
+    op = SUBREG_REG (op);
+
+  if (! REG_P (op))
     return false;
 
+  regno = REGNO (op);
   return ((regno >= FIRST_PSEUDO_REGISTER 
 	   && regno != REGNO (virtual_stack_vars_rtx))
 	  || REGNO_REG_CLASS (regno) == DATA_REGS);
@@ -286,23 +267,13 @@
 {
   unsigned int regno;
 
-  if (REG_P (op))
-    regno = REGNO (op);
-  else if (GET_CODE (op) == SUBREG && REG_P (SUBREG_REG (op)))
-    {
-      int offset;
-      if (REGNO (SUBREG_REG (op)) >= FIRST_PSEUDO_REGISTER)
-	offset = SUBREG_BYTE (op) / (GET_MODE_SIZE (GET_MODE (op)));
-      else
-	offset = subreg_regno_offset (REGNO (SUBREG_REG (op)),
-				      GET_MODE (SUBREG_REG (op)),
-				      SUBREG_BYTE (op),
-				      GET_MODE (op));
-      regno = REGNO (SUBREG_REG (op)) + offset;
-    }
-  else
+  if (GET_CODE (op) == SUBREG)
+    op = SUBREG_REG (op);
+
+  if (! REG_P (op))
     return false;
 
+  regno = REGNO (op);
   return (regno >= FIRST_PSEUDO_REGISTER 
 	  || REGNO_REG_CLASS (regno) == FDPIC_REG
 	  || REGNO_REG_CLASS (regno) == LINK_REG
@@ -315,23 +286,13 @@
 {
   unsigned int regno;
 
-  if (REG_P (op))
-    regno = REGNO (op);
-  else if (GET_CODE (op) == SUBREG && REG_P (SUBREG_REG (op)))
-    {
-      int offset;
-      if (REGNO (SUBREG_REG (op)) >= FIRST_PSEUDO_REGISTER)
-	offset = SUBREG_BYTE (op) / (GET_MODE_SIZE (GET_MODE (op)));
-      else
-	offset = subreg_regno_offset (REGNO (SUBREG_REG (op)),
-				      GET_MODE (SUBREG_REG (op)),
-				      SUBREG_BYTE (op),
-				      GET_MODE (op));
-      regno = REGNO (SUBREG_REG (op)) + offset;
-    }
-  else
+  if (GET_CODE (op) == SUBREG)
+    op = SUBREG_REG (op);
+
+  if (! REG_P (op))
     return false;
 
+  regno = REGNO (op);
   return ((regno >= FIRST_PSEUDO_REGISTER 
 	   && regno != REGNO (virtual_stack_vars_rtx))
 	  || REGNO_REG_CLASS (regno) == ACC_LO_REGS);
@@ -342,23 +303,13 @@
 {
   unsigned int regno;
 
-  if (REG_P (op))
-    regno = REGNO (op);
-  else if (GET_CODE (op) == SUBREG && REG_P (SUBREG_REG (op)))
-    {
-      int offset;
-      if (REGNO (SUBREG_REG (op)) >= FIRST_PSEUDO_REGISTER)
-	offset = SUBREG_BYTE (op) / (GET_MODE_SIZE (GET_MODE (op)));
-      else
-	offset = subreg_regno_offset (REGNO (SUBREG_REG (op)),
-				      GET_MODE (SUBREG_REG (op)),
-				      SUBREG_BYTE (op),
-				      GET_MODE (op));
-      regno = REGNO (SUBREG_REG (op)) + offset;
-    }
-  else
+  if (GET_CODE (op) == SUBREG)
+    op = SUBREG_REG (op);
+
+  if (! REG_P (op))
     return false;
 
+  regno = REGNO (op);
   return ((regno >= FIRST_PSEUDO_REGISTER 
 	   && regno != REGNO (virtual_stack_vars_rtx))
 	  || REGNO_REG_CLASS (regno) == ACC_REGS);
