@@ -2203,114 +2203,6 @@
   ""
   "btst\\t%0, %1")
 
-; We would really like to do this if possible because it's about a 0.1%
-; saving potentially.  Unfortunately doing this via a peephole2 as is
-; done here isn't safe because we don't know the alignment of our address
-; register that we want to use.  We should probably implement this as
-; a special pass in the machine-dependent reorg instead!
-;
-; If we have a zero-extended load from memory of a .1 or .2 and then use
-; the result to test a bit we can replace it with a btst of a .4 memory
-; location but with an adjustment to the bit number.
-;
-;(define_peephole2
-;  [(set (match_operand:SI 0 "register_operand" "")
-;	(zero_extend:SI (match_operand 1 "memory_operand" "")))
-;   (set (reg:CCWZ CC_REGNO)
-;	(compare:CCWZ
-;	  (zero_extract:SI
-;	    (match_dup 0)
-;	    (const_int 1)
-;	    (match_operand:SI 2 "const_int_operand" ""))
-;	  (const_int 0)))]
-;  "(peep2_reg_dead_p (2, operands[0])
-;    && (REG_P (XEXP (operands[1], 0))
-;	|| (GET_CODE (XEXP (operands[1], 0)) == PLUS
-;	    && REG_P (XEXP (XEXP (operands[1], 0), 0))
-;	    && CONST_INT_P (XEXP (XEXP (operands[1], 0), 1)))))"
-;  [(set (reg:CCWZ CC_REGNO)
-;	(compare:CCWZ
-;	  (zero_extract:SI
-;	    (match_dup 3)
-;	    (const_int 1)
-;	    (match_dup 4))
-;	  (const_int 0)))]
-;  "{
-;     rtx addr;
-;     int offs = 0;
-;     int adjust;
-;
-;     addr = XEXP (operands[1], 0);
-;     if (GET_CODE (addr) == PLUS)
-;       {
-;	 offs = INTVAL (XEXP (addr, 1));
-;	 addr = XEXP (addr, 0);
-;       }
-;
-;     if (GET_MODE (operands[1]) == QImode)
-;       adjust = (3 - (offs & 3)) * 8;
-;     else
-;       adjust = (2 - (offs & 3)) * 8;
-;
-;     operands[3] = gen_rtx_MEM (SImode, plus_constant (addr, offs & (~3)));
-;     operands[4] = GEN_INT (INTVAL (operands[2]) + adjust);
-;   }")
-
-; We would really like to do this if possible because it's about a 0.1%
-; saving potentially.  Unfortunately doing this via a peephole2 as is
-; done here isn't safe because we don't know the alignment of our address
-; register that we want to use.  We should probably implement this as
-; a special pass in the machine-dependent reorg instead!
-;
-; If we have a sign-extended load from memory of a .1 or .2 and then use
-; the result to test a bit we can replace it with a btst of a .4 memory
-; location but with an adjustment to the bit number.
-;
-;(define_peephole2
-;  [(parallel
-;     [(set (match_operand:SI 0 "register_operand" "")
-;	   (sign_extend:SI (match_operand 1 "memory_operand" "")))
-;      (clobber (reg:CC CC_REGNO))])
-;   (set (reg:CCWZ CC_REGNO)
-;	(compare:CCWZ
-;	  (zero_extract:SI
-;	    (match_dup 0)
-;	    (const_int 1)
-;	    (match_operand:SI 2 "const_int_operand" ""))
-;	  (const_int 0)))]
-;  "(peep2_reg_dead_p (2, operands[0])
-;    && (REG_P (XEXP (operands[1], 0))
-;	|| (GET_CODE (XEXP (operands[1], 0)) == PLUS
-;	    && REG_P (XEXP (XEXP (operands[1], 0), 0))
-;	    && CONST_INT_P (XEXP (XEXP (operands[1], 0), 1)))))"
-;  [(set (reg:CCWZ CC_REGNO)
-;	(compare:CCWZ
-;	  (zero_extract:SI
-;	    (match_dup 3)
-;	    (const_int 1)
-;	    (match_dup 4))
-;	  (const_int 0)))]
-;  "{
-;     rtx addr;
-;     int offs = 0;
-;     int adjust;
-;
-;     addr = XEXP (operands[1], 0);
-;     if (GET_CODE (addr) == PLUS)
-;       {
-;	 offs = INTVAL (XEXP (addr, 1));
-;	 addr = XEXP (addr, 0);
-;       }
-;
-;     if (GET_MODE (operands[1]) == QImode)
-;       adjust = (3 - (offs & 3)) * 8;
-;     else
-;       adjust = (2 - (offs & 3)) * 8;
-;
-;     operands[3] = gen_rtx_MEM (SImode, plus_constant (addr, offs & (~3)));
-;     operands[4] = GEN_INT (INTVAL (operands[2]) + adjust);
-;   }")
-
 (define_insn "bfextu_ccwz_null"
   [(set (reg:CCWZ CC_REGNO)
 	(compare:CCWZ
@@ -5387,6 +5279,20 @@
   ""
   "move.4\\t%0, #0\;bset\\t%1, %1, %2\;jmpne.w.f\\t.+8\;move.4\\t%0, #1"
   [(set_attr "length" "16")])
+
+(define_insn "bset"
+  [(set (reg:CCWZ CC_REGNO)
+	(compare:CCWZ
+	  (zero_extract:SI
+	    (match_operand:SI 0 "nonimmediate_operand" "+rm")
+	    (const_int 1)
+	    (match_operand:SI 1 "const_int_operand"	 "M"))
+	  (const_int 0)))
+   (set (match_dup 0)
+	(ior:SI (match_dup 0)
+		(match_operand:SI 2 "const_int_operand"  "M")))]
+  "(exact_log2 (0xffffffff & INTVAL (operands[2])) == INTVAL (operands[1]))"
+  "bset\\t%0, %0, %1")
 
 ; We really want to handle operand 2 being 0 or 31 a special cases here
 ; because we can do them in one instruction each.
