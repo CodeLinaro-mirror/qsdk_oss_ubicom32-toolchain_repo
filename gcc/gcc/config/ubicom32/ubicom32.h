@@ -182,7 +182,8 @@ extern enum ubicom32_processor_type ubicom32_arch;
 /* Machine-specific address register numbers.  */
 #define FIRST_ADDRESS_REGNUM 16
 #define A0_REGNUM 16
-#define LAST_ADDRESS_REGNUM 22
+#define A6_REGNUM 22
+#define LAST_ADDRESS_REGNUM 23
 
 /* ACC register numbers.  */
 #define ACC0_HI_REGNUM 24
@@ -205,13 +206,13 @@ extern enum ubicom32_processor_type ubicom32_arch;
 /* The register number of the frame pointer register, which is used to access
    automatic variables in the stack frame.  We generally eliminate this anyway
    for Ubicom32 but we make it A6 by default.  */
-#define FRAME_POINTER_REGNUM (LAST_ADDRESS_REGNUM)
+#define FRAME_POINTER_REGNUM (A6_REGNUM)
 
 /* The register number of the stack pointer register, which is also be a
    fixed register according to `FIXED_REGISTERS'.  For Ubicom32 we don't
    have a hardware requirement about which register this is, but by convention
    we use A7.  */
-#define STACK_POINTER_REGNUM (LAST_ADDRESS_REGNUM + 1)
+#define STACK_POINTER_REGNUM (LAST_ADDRESS_REGNUM)
 
 /* Machine-specific accumulator register numbers.  */
 #define ACC0_HI_REGNUM 24
