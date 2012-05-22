@@ -21,14 +21,28 @@
 ; <http://www.gnu.org/licenses/>.
 
 (define_constants
-  [(AUX_DATA_REGNO 15)
-   (FDPIC_REGNO    16)
-   (SIBCALL_REGNO  20)
-   (LINK_REGNO     21)
-   (SP_REGNO       23)
-   (ACC0_HI_REGNO  24)
-   (ACC1_HI_REGNO  26)
-   (CC_REGNO       30)])
+  [(FIRST_DATA_REGNUM 0)
+   (D10_REGNUM 10)
+   (D11_REGNUM 11)
+   (D12_REGNUM 12)
+   (D13_REGNUM 13)
+   (THREAD_REGNUM 14)
+   (AUX_DATA_REGNUM 15)
+   (LAST_DATA_REGNUM 15)
+   (FIRST_ADDRESS_REGNUM 16)
+   (A0_REGNUM 16)
+   (FDPIC_REGNUM 16)
+   (SIBCALL_REGNUM 20)
+   (LINK_REGNUM 21)
+   (A6_REGNUM 22)
+   (SP_REGNUM 23)
+   (LAST_ADDRESS_REGNUM 23)
+   (ACC0_HI_REGNUM 24)
+   (ACC0_LO_REGNUM 25)
+   (ACC1_HI_REGNUM 26)
+   (ACC1_LO_REGNUM 27)
+   (SOURCE3_REGNUM 28)
+   (CC_REGNUM 30)])
 
 (define_constants
   [(UNSPEC_FDPIC_DESC 0)
@@ -158,7 +172,7 @@
 ; Combiner-generated 8-bit move with the zero flag set accordingly.
 ;
 (define_insn "movqi_ccszn"
-  [(set (reg CC_REGNO)
+  [(set (reg CC_REGNUM)
 	(compare (match_operand:QI 0 "nonimmediate_operand" "rm")
 		 (const_int 0)))
    (set (match_operand:QI 1 "nonimmediate_operand"	   "=rm")
@@ -254,7 +268,7 @@
 ; Combiner-generated 16-bit move with the zero flag set accordingly.
 ;
 (define_insn "movhi_ccszn"
-  [(set (reg CC_REGNO)
+  [(set (reg CC_REGNUM)
 	(compare (match_operand:HI 0 "nonimmediate_operand" "rm")
 		 (const_int 0)))
    (set (match_operand:HI 1 "nonimmediate_operand"	   "=rm")
@@ -459,12 +473,12 @@
   [(set (match_operand:SI 0 "nonimmediate_operand" "")
 	(match_operand:SI 1 "const_int_operand" ""))]
   "(exact_log2 (0xffffffff & INTVAL (operands[1])) > 14
-    && peep2_regno_dead_p (0, CC_REGNO))"
+    && peep2_regno_dead_p (0, CC_REGNUM))"
   [(parallel
      [(set (match_dup 0)
 	   (ior:SI (const_int 0)
 		   (match_dup 1)))
-      (clobber (reg:CC CC_REGNO))])]
+      (clobber (reg:CC CC_REGNUM))])]
   "")
 
 ; If we're not dependent on the state of the condition codes we can construct
@@ -474,12 +488,12 @@
   [(set (match_operand:SI 0 "nonimmediate_operand" "")
 	(match_operand:SI 1 "const_int_operand" ""))]
   "(exact_log2 (0xffffffff & ~INTVAL (operands[1])) > 14
-    && peep2_regno_dead_p (0, CC_REGNO))"
+    && peep2_regno_dead_p (0, CC_REGNUM))"
   [(parallel
      [(set (match_dup 0)
 	   (and:SI (const_int -1)
 		   (match_dup 1)))
-      (clobber (reg:CC CC_REGNO))])]
+      (clobber (reg:CC CC_REGNUM))])]
   "")
 
 ; For 32-bit constants that have bits 0 through 24 and bit 31 set the same
@@ -527,12 +541,12 @@
   [(set (match_operand:SI 0 "ubicom32_data_register_operand" "")
 	(match_operand:SI 1 "const_int_operand" ""))]
   "(exact_log2 (INTVAL (operands[1]) + 1) > 14
-    && peep2_regno_dead_p (0, CC_REGNO))"
+    && peep2_regno_dead_p (0, CC_REGNUM))"
   [(parallel
      [(set (match_dup 0)
 	   (lshiftrt:SI (const_int -1)
 			(match_dup 2)))
-      (clobber (reg:CC CC_REGNO))])]
+      (clobber (reg:CC CC_REGNUM))])]
   "{
      operands[2] = GEN_INT (32 - exact_log2 (INTVAL (operands[1]) + 1));
    }")
@@ -545,12 +559,12 @@
   [(set (match_operand:SI 0 "ubicom32_data_register_operand" "")
 	(match_operand:SI 1 "const_int_operand" ""))]
   "(ubicom32_shiftable_const_int (INTVAL (operands[1]))
-    && peep2_regno_dead_p (0, CC_REGNO))"
+    && peep2_regno_dead_p (0, CC_REGNUM))"
   [(parallel
      [(set (match_dup 0)
 	   (ashift:SI (match_dup 2)
 		      (match_dup 3)))
-      (clobber (reg:CC CC_REGNO))])]
+      (clobber (reg:CC CC_REGNUM))])]
   "{
      int shift = ubicom32_shiftable_const_int (INTVAL (operands[1]));
      operands[2] = GEN_INT (INTVAL (operands[1]) >> shift);
@@ -569,7 +583,7 @@
     && (INTVAL (operands[1]) & 0xffff0000) <= 0x001f0000
     && ((INTVAL (operands[1]) & 0xffff) >= 0xff80
 	|| (INTVAL (operands[1]) & 0xffff) < 0x80)
-    && peep2_regno_dead_p (0, CC_REGNO))"
+    && peep2_regno_dead_p (0, CC_REGNUM))"
   [(parallel
      [(set (match_dup 0)
 	   (ior:SI
@@ -577,7 +591,7 @@
 			(const_int 16))
 	     (zero_extend:SI
 	       (match_dup 3))))
-      (clobber (reg:CC CC_REGNO))])]
+      (clobber (reg:CC CC_REGNUM))])]
   "{
      operands[2] = gen_highpart_mode (HImode, SImode, operands[1]);
      operands[3] = gen_lowpart (HImode, operands[1]);
@@ -615,12 +629,12 @@
    (set (match_operand:SI 0 "nonimmediate_operand" "")
 	(match_operand:SI 1 "const_int_operand" ""))]
   "(exact_log2 (INTVAL (operands[1]) + 1) > 14
-    && peep2_regno_dead_p (0, CC_REGNO))"
+    && peep2_regno_dead_p (0, CC_REGNUM))"
   [(parallel
      [(set (match_dup 2)
 	   (lshiftrt:SI (const_int -1)
 			(match_dup 3)))
-      (clobber (reg:CC CC_REGNO))])
+      (clobber (reg:CC CC_REGNUM))])
    (set (match_dup 0)
 	(match_dup 2))]
   "{
@@ -637,12 +651,12 @@
 	(match_operand:SI 1 "const_int_operand" ""))]
   "! satisfies_constraint_I (operands[1])
    && ubicom32_shiftable_const_int (INTVAL (operands[1]))
-   && peep2_regno_dead_p (0, CC_REGNO)"
+   && peep2_regno_dead_p (0, CC_REGNUM)"
   [(parallel
      [(set (match_dup 2)
 	   (ashift:SI (match_dup 3)
 		      (match_dup 4)))
-      (clobber (reg:CC CC_REGNO))])
+      (clobber (reg:CC CC_REGNUM))])
    (set (match_dup 0)
 	(match_dup 2))]
   "{
@@ -681,7 +695,7 @@
     && (INTVAL (operands[1]) & 0xffff0000) <= 0x001f0000
     && ((INTVAL (operands[1]) & 0xffff) >= 0xff80
 	|| (INTVAL (operands[1]) & 0xffff) < 0x80)
-    && peep2_regno_dead_p (0, CC_REGNO))"
+    && peep2_regno_dead_p (0, CC_REGNUM))"
   [(parallel
      [(set (match_dup 2)
 	   (ior:SI
@@ -689,7 +703,7 @@
 			(const_int 16))
 	     (zero_extend:SI
 	       (match_dup 4))))
-      (clobber (reg:CC CC_REGNO))])
+      (clobber (reg:CC CC_REGNUM))])
    (set (match_dup 0)
 	(match_dup 2))]
   "{
@@ -708,7 +722,7 @@
     && (INTVAL (operands[1]) & 0xffff0000) <= 0x001f0000
     && ((INTVAL (operands[1]) & 0xffff) >= 0xff80
 	|| (INTVAL (operands[1]) & 0xffff) < 0x80)
-    && peep2_regno_dead_p (0, CC_REGNO))"
+    && peep2_regno_dead_p (0, CC_REGNUM))"
   [(set (match_dup 0)
 	(match_dup 3))
    (parallel
@@ -718,7 +732,7 @@
 			(const_int 16))
 	     (zero_extend:SI
 	       (match_dup 0))))
-      (clobber (reg:CC CC_REGNO))])]
+      (clobber (reg:CC CC_REGNUM))])]
   "{
      operands[2] = gen_highpart_mode (HImode, SImode, operands[1]);
      operands[3] = gen_lowpart (HImode, operands[1]);
@@ -738,7 +752,7 @@
      || INTVAL (operands[1]) < -0x8000)
     && ((INTVAL (operands[1]) & 0xffff) >= 0xff80
 	|| (INTVAL (operands[1]) & 0xffff) < 0x80)
-    && peep2_regno_dead_p (0, CC_REGNO))"
+    && peep2_regno_dead_p (0, CC_REGNUM))"
   [(set (match_dup 0)
 	(match_dup 2))
    (parallel
@@ -748,7 +762,7 @@
 			(const_int 16))
 	     (zero_extend:SI
 	       (match_dup 3))))
-      (clobber (reg:CC CC_REGNO))])]
+      (clobber (reg:CC CC_REGNUM))])]
   "{
      operands[2] = gen_highpart_mode (HImode, SImode, operands[1]);
      operands[3] = gen_lowpart (HImode, operands[1]);
@@ -797,7 +811,7 @@
      || INTVAL (operands[1]) < -0x8000)
     && ((INTVAL (operands[1]) & 0xffff) >= 0xff80
 	|| (INTVAL (operands[1]) & 0xffff) < 0x80)
-    && peep2_regno_dead_p (0, CC_REGNO))"
+    && peep2_regno_dead_p (0, CC_REGNUM))"
   [(set (match_dup 2)
 	(match_dup 3))
    (parallel
@@ -807,7 +821,7 @@
 			(const_int 16))
 	     (zero_extend:SI
 	       (match_dup 4))))
-      (clobber (reg:CC CC_REGNO))])
+      (clobber (reg:CC CC_REGNUM))])
    (set (match_dup 0)
 	(match_dup 2))]
   "{
@@ -825,7 +839,7 @@
     && INTVAL (operands[1]) < -0x8000
     && (INTVAL (operands[1]) & 0xffff)
 	== ((INTVAL (operands[1]) >> 16) & 0xffff)
-    && peep2_regno_dead_p (0, CC_REGNO))"
+    && peep2_regno_dead_p (0, CC_REGNUM))"
   [(set (match_dup 0)
 	(match_dup 2))
    (parallel
@@ -835,7 +849,7 @@
 			(const_int 16))
 	     (zero_extend:SI
 	       (match_dup 3))))
-      (clobber (reg:CC CC_REGNO))])]
+      (clobber (reg:CC CC_REGNUM))])]
   "{
      operands[2] = gen_lowpart (HImode, operands[1]);
      operands[3] = gen_lowpart (HImode, operands[0]);
@@ -851,7 +865,7 @@
    (match_dup 2)]
   "(INTVAL (operands[1]) & 0x80000000
     && INTVAL (operands[1]) < -0x8000
-    && peep2_regno_dead_p (0, CC_REGNO))"
+    && peep2_regno_dead_p (0, CC_REGNUM))"
   [(set (match_dup 0)
 	(match_dup 3))
    (set (match_dup 2)
@@ -863,7 +877,7 @@
 			(const_int 16))
 	     (zero_extend:SI
 	       (match_dup 2))))
-      (clobber (reg:CC CC_REGNO))])]
+      (clobber (reg:CC CC_REGNUM))])]
   "{
      operands[3] = gen_highpart_mode (HImode, SImode, operands[1]);
      operands[4] = gen_lowpart (HImode, operands[1]);
@@ -882,7 +896,7 @@
    (match_dup 3)]
   "(INTVAL (operands[1]) & 0x80000000
     && INTVAL (operands[1]) < -0x8000
-    && peep2_regno_dead_p (0, CC_REGNO))"
+    && peep2_regno_dead_p (0, CC_REGNUM))"
   [(set (match_dup 2)
 	(match_dup 4))
    (set (match_dup 3)
@@ -894,7 +908,7 @@
 			(const_int 16))
 	     (zero_extend:SI
 	       (match_dup 3))))
-      (clobber (reg:CC CC_REGNO))])
+      (clobber (reg:CC CC_REGNUM))])
    (set (match_dup 0)
 	(match_dup 2))]
   "{
@@ -1013,7 +1027,7 @@
 ; Combiner-generated 32-bit move with the zero flag set accordingly.
 ;
 (define_insn "movsi_ccwzn"
-  [(set (reg CC_REGNO)
+  [(set (reg CC_REGNUM)
 	(compare (match_operand:SI 0 "nonimmediate_operand" "d,rm")
 		 (const_int 0)))
    (set (match_operand:SI 1 "nonimmediate_operand"	  "=rm, d")
@@ -1055,7 +1069,7 @@
 ; Combiner-generated 32-bit move with all flags set accordingly.
 ;
 (define_insn "movsi_ccw"
-  [(set (reg CC_REGNO)
+  [(set (reg CC_REGNUM)
 	(compare (match_operand:SI 0 "ubicom32_data_register_operand" "d")
 		 (const_int 0)))
    (set (match_operand:SI 1 "nonimmediate_operand"		    "=rm")
@@ -1186,7 +1200,7 @@
 ; Combiner-generated 64-bit move with all flags set accordingly.
 ;
 (define_insn "movdi_ccwzn"
-  [(set (reg CC_REGNO)
+  [(set (reg CC_REGNUM)
 	(compare (match_operand:DI 0 "nonimmediate_operand" "d, m,   r")
 		 (const_int 0)))
    (set (match_operand:DI 1 "nonimmediate_operand"	 "=&rm,rm,!&rm")
@@ -1208,7 +1222,7 @@
   [(set_attr "length" "8,12,12")])
 
 (define_insn "movdi_ccw"
-  [(set (reg CC_REGNO)
+  [(set (reg CC_REGNUM)
 	(compare (match_operand:DI 0 "nonimmediate_operand" "d, m,   r")
 		 (const_int 0)))
    (set (match_operand:DI 1 "nonimmediate_operand"	 "=&rm,rm,!&rm")
@@ -1286,7 +1300,7 @@
   "move.1\\t%0, %1")
 
 (define_insn "zero_extendqisi2_ccwz_1"
-  [(set (reg CC_REGNO)
+  [(set (reg CC_REGNUM)
 	(compare
 	  (zero_extend:SI (match_operand:QI 1 "nonimmediate_operand" "rm"))
           (const_int 0)))
@@ -1302,7 +1316,7 @@
   "move.2\\t%0, %1")
 
 (define_insn "zero_extendhisi2_ccwz_1"
-  [(set (reg CC_REGNO)
+  [(set (reg CC_REGNUM)
 	(compare
 	  (zero_extend:SI (match_operand:HI 1 "nonimmediate_operand" "rm"))
           (const_int 0)))
@@ -1362,28 +1376,28 @@
 (define_insn "extendqihi2"
   [(set (match_operand:HI 0 "register_operand"			   "=r")
 	(sign_extend:HI (match_operand:QI 1 "nonimmediate_operand" "rm")))
-   (clobber (reg:CC CC_REGNO))]
+   (clobber (reg:CC CC_REGNUM))]
   ""
   "ext.1\\t%0, %1")
 
 (define_insn "extendqisi2"
   [(set (match_operand:SI 0 "register_operand"			   "=r")
 	(sign_extend:SI (match_operand:QI 1 "nonimmediate_operand" "rm")))
-   (clobber (reg:CC CC_REGNO))]
+   (clobber (reg:CC CC_REGNUM))]
   ""
   "ext.1\\t%0, %1")
 
 (define_insn "extendhisi2"
   [(set (match_operand:SI 0 "register_operand"			   "=r")
 	(sign_extend:SI (match_operand:HI 1 "nonimmediate_operand" "rm")))
-   (clobber (reg:CC CC_REGNO))]
+   (clobber (reg:CC CC_REGNUM))]
   ""
   "ext.2\\t%0, %1")
 
 (define_insn_and_split "extendsidi2"
   [(set (match_operand:DI 0 "ubicom32_data_register_operand"	   "=d")
 	(sign_extend:DI (match_operand:SI 1 "nonimmediate_operand" "rm")))
-   (clobber (reg:CC CC_REGNO))]
+   (clobber (reg:CC CC_REGNUM))]
   ""
   "#"
   "reload_completed"
@@ -1393,7 +1407,7 @@
      [(set (match_dup 3)
 	   (ashiftrt:SI (match_dup 2)
 		        (const_int 31)))
-      (clobber (reg:CC CC_REGNO))])]
+      (clobber (reg:CC CC_REGNUM))])]
   "{
      operands[2] = gen_lowpart (SImode, operands[0]);
      operands[3] = gen_highpart (SImode, operands[0]);
@@ -1490,14 +1504,14 @@
   "swapb.4\\t%0, %1");
 
 (define_insn "tstqi_ext1"
-  [(set (reg CC_REGNO)
+  [(set (reg CC_REGNUM)
 	(compare (match_operand:QI 0 "nonimmediate_operand" "rm")
 		 (const_int 0)))]
   "ubicom32_match_cc_mode(insn, CCSZNmode)"
   "ext.1\\t#0, %0")
 
 (define_expand "cmpqi"
-  [(set (reg CC_REGNO)
+  [(set (reg CC_REGNUM)
 	(compare (match_operand:QI 0 "ubicom32_arith_operand" "")
 		 (match_operand:QI 1 "ubicom32_compare_operand" "")))]
   "(ubicom32_v4)"
@@ -1508,7 +1522,7 @@
    }")
 
 (define_insn "sub1_ccs"
-  [(set (reg CC_REGNO)
+  [(set (reg CC_REGNUM)
 	(compare (match_operand:QI 0 "ubicom32_arith_operand"       "rmI")
 		 (match_operand:QI 1 "ubicom32_data_register_operand" "d")))]
   "(ubicom32_v4)"
@@ -1517,14 +1531,14 @@
 ; If we're testing for equality we don't have to worry about reversing conditions.
 ;
 (define_insn "sub1_ccsz_1"
-  [(set (reg:CCSZ CC_REGNO)
+  [(set (reg:CCSZ CC_REGNUM)
 	(compare:CCSZ (match_operand:QI 0 "nonimmediate_operand"	  "rm")
 		      (match_operand:QI 1 "ubicom32_data_register_operand" "d")))]
   "(ubicom32_v4)"
   "sub.1\\t#0, %0, %1")
 
 (define_insn "sub1_ccsz_2"
-  [(set (reg:CCSZ CC_REGNO)
+  [(set (reg:CCSZ CC_REGNUM)
 	(compare:CCSZ (match_operand:QI 0 "ubicom32_data_register_operand" "d")
 		      (match_operand:QI 1 "ubicom32_arith_operand"	 "rmI")))]
   "(ubicom32_v4)"
@@ -1551,7 +1565,7 @@
 		      (label_ref (match_operand 5 "" ""))
 		      (pc)))]
   "(peep2_reg_dead_p (2, operands[0])
-    && peep2_regno_dead_p (3, CC_REGNO)
+    && peep2_regno_dead_p (3, CC_REGNUM)
     && REGNO (operands[0]) != REGNO (operands[3]))"
   [(set (match_dup 2)
 	(compare (match_dup 1)
@@ -1565,7 +1579,7 @@
   "{
      rtx cc_reg;
 
-     cc_reg = gen_rtx_REG (GET_MODE (operands[2]), CC_REGNO);
+     cc_reg = gen_rtx_REG (GET_MODE (operands[2]), CC_REGNUM);
      operands[6] = gen_rtx_fmt_ee (swap_condition (GET_CODE (operands[4])),
 	 			   GET_MODE (operands[4]),
 				   cc_reg,
@@ -1573,7 +1587,7 @@
    }")
 
 (define_expand "cmphi"
-  [(set (reg CC_REGNO)
+  [(set (reg CC_REGNUM)
 	(compare (match_operand:HI 0 "ubicom32_arith_operand" "")
 		 (match_operand:HI 1 "ubicom32_compare_operand" "")))]
   ""
@@ -1584,14 +1598,14 @@
    }")
 
 (define_insn "cmphi_cmpi"
-  [(set (reg CC_REGNO)
+  [(set (reg CC_REGNUM)
 	(compare (match_operand:HI 0 "nonimmediate_operand" "rm")
 		 (match_operand 1 "const_int_operand"	    "N1")))]
   ""
   "cmpi\\t%0, %1")
 
 (define_insn "sub2_ccs"
-  [(set (reg CC_REGNO)
+  [(set (reg CC_REGNUM)
 	(compare (match_operand:HI 0 "ubicom32_arith_operand"	    "rmI")
 		 (match_operand:HI 1 "ubicom32_data_register_operand" "d")))]
   ""
@@ -1600,14 +1614,14 @@
 ; If we're testing for equality we don't have to worry about reversing conditions.
 ;
 (define_insn "sub2_ccsz_1"
-  [(set (reg:CCSZ CC_REGNO)
+  [(set (reg:CCSZ CC_REGNUM)
 	(compare:CCSZ (match_operand:HI 0 "nonimmediate_operand"	  "rm")
 		      (match_operand:HI 1 "ubicom32_data_register_operand" "d")))]
   ""
   "sub.2\\t#0, %0, %1")
 
 (define_insn "sub2_ccsz_2"
-  [(set (reg:CCSZ CC_REGNO)
+  [(set (reg:CCSZ CC_REGNUM)
 	(compare:CCSZ (match_operand:HI 0 "ubicom32_data_register_operand" "d")
 		      (match_operand:HI 1 "ubicom32_arith_operand"	 "rmI")))]
   ""
@@ -1634,7 +1648,7 @@
 		      (label_ref (match_operand 5 "" ""))
 		      (pc)))]
   "(peep2_reg_dead_p (2, operands[0])
-    && peep2_regno_dead_p (3, CC_REGNO)
+    && peep2_regno_dead_p (3, CC_REGNUM)
     && REGNO (operands[0]) != REGNO (operands[3]))"
   [(set (match_dup 2)
 	(compare (match_dup 1)
@@ -1648,7 +1662,7 @@
   "{
      rtx cc_reg;
 
-     cc_reg = gen_rtx_REG (GET_MODE (operands[2]), CC_REGNO);
+     cc_reg = gen_rtx_REG (GET_MODE (operands[2]), CC_REGNUM);
      operands[6] = gen_rtx_fmt_ee (swap_condition (GET_CODE (operands[4])),
 	 			   GET_MODE (operands[4]),
 				   cc_reg,
@@ -1680,7 +1694,7 @@
    }")
 
 (define_insn "tstsi_lsl4_clobber"
-  [(set (reg CC_REGNO)
+  [(set (reg CC_REGNUM)
 	(compare (match_operand:SI 0 "nonimmediate_operand"	 "rm")
 		 (const_int 0)))
    (clobber (match_operand:SI 1 "ubicom32_data_register_operand" "=d"))]
@@ -1690,14 +1704,14 @@
 ; Comparison for equality with -1.
 ;
 (define_insn "cmpsi_not4_ccwz"
-  [(set (reg CC_REGNO)
+  [(set (reg CC_REGNUM)
 	(compare (match_operand:SI 0 "nonimmediate_operand" "rm")
 		 (const_int -1)))]
   "ubicom32_match_cc_mode(insn, CCWZmode)"
   "not.4\\t#0, %0")
 
 (define_expand "cmpsi"
-  [(set (reg CC_REGNO)
+  [(set (reg CC_REGNUM)
 	(compare (match_operand:SI 0 "ubicom32_arith_operand" "")
 		 (match_operand:SI 1 "ubicom32_compare_operand" "")))]
   ""
@@ -1708,14 +1722,14 @@
    }")
 
 (define_insn "cmpsi_cmpi"
-  [(set (reg CC_REGNO)
+  [(set (reg CC_REGNUM)
 	(compare (match_operand:SI 0 "register_operand" "r")
 		 (match_operand 1 "const_int_operand"  "N1")))]
   "(satisfies_constraint_N1 (operands[1]))"
   "cmpi\\t%0, %1")
 
 (define_insn "cmpsi_sub4"
-  [(set (reg CC_REGNO)
+  [(set (reg CC_REGNUM)
 	(compare (match_operand:SI 0 "ubicom32_arith_operand"	    "rmI")
 		 (match_operand:SI 1 "ubicom32_data_register_operand" "d")))]
   ""
@@ -1724,14 +1738,14 @@
 ; If we're testing for equality we don't have to worry about reversing conditions.
 ;
 (define_insn "cmpsi_sub4_ccwz_1"
-  [(set (reg CC_REGNO)
+  [(set (reg CC_REGNUM)
 	(compare (match_operand:SI 0 "nonimmediate_operand"	     "rm")
 		 (match_operand:SI 1 "ubicom32_data_register_operand" "d")))]
   "ubicom32_match_cc_mode(insn, CCWZmode)"
   "sub.4\\t#0, %0, %1")
 
 (define_insn "cmpsi_sub4_ccwz_2"
-  [(set (reg CC_REGNO)
+  [(set (reg CC_REGNUM)
 	(compare (match_operand:SI 0 "ubicom32_data_register_operand" "d")
 		 (match_operand:SI 1 "nonimmediate_operand"	     "rm")))]
   "ubicom32_match_cc_mode(insn, CCWZmode)"
@@ -1758,7 +1772,7 @@
 		      (label_ref (match_operand 5 "" ""))
 		      (pc)))]
   "(peep2_reg_dead_p (2, operands[0])
-    && peep2_regno_dead_p (3, CC_REGNO)
+    && peep2_regno_dead_p (3, CC_REGNUM)
     && REGNO (operands[0]) != REGNO (operands[3]))"
   [(set (match_dup 2)
 	(compare (match_dup 1)
@@ -1772,7 +1786,7 @@
   "{
      rtx cc_reg;
 
-     cc_reg = gen_rtx_REG (GET_MODE (operands[2]), CC_REGNO);
+     cc_reg = gen_rtx_REG (GET_MODE (operands[2]), CC_REGNUM);
      operands[6] = gen_rtx_fmt_ee (swap_condition (GET_CODE (operands[4])),
 	 			   GET_MODE (operands[4]),
 				   cc_reg,
@@ -1780,14 +1794,14 @@
    }")
 
 (define_insn_and_split "tstdi_or4"
-  [(set (reg:CCWZ CC_REGNO)
+  [(set (reg:CCWZ CC_REGNUM)
 	(compare:CCWZ (match_operand:DI 0 "nonimmediate_operand" "rm")
 		      (const_int 0)))]
   ""
   "#"
   ""
   [(parallel
-     [(set (reg:CCWZ CC_REGNO)
+     [(set (reg:CCWZ CC_REGNUM)
 	   (compare:CCWZ (match_dup 0)
 			 (const_int 0)))
       (clobber (match_dup 1))])]
@@ -1796,7 +1810,7 @@
    }")
 
 (define_insn "tstdi_or4_d"
-  [(set (reg:CCWZ CC_REGNO)
+  [(set (reg:CCWZ CC_REGNUM)
 	(compare:CCWZ (match_operand:DI 0 "nonimmediate_operand"  "d,rm")
 		      (const_int 0)))
    (clobber (match_operand:SI 1 "ubicom32_data_register_operand" "=d, d"))]
@@ -1814,7 +1828,7 @@
   [(set_attr "length" "4,8")])
 
 (define_expand "cmpdi"
-  [(set (reg CC_REGNO)
+  [(set (reg CC_REGNUM)
 	(compare (match_operand:DI 0 "ubicom32_arith_operand" "")
 		 (match_operand:DI 1 "ubicom32_compare_operand" "")))]
   ""
@@ -1825,7 +1839,7 @@
    }")
 
 (define_insn "cmpdi_sub4subc"
-  [(set (reg CC_REGNO)
+  [(set (reg CC_REGNUM)
 	(compare (match_operand:DI 0 "ubicom32_arith_operand"	    "rmI")
 		 (match_operand:DI 1 "ubicom32_data_register_operand" "d")))]
   ""
@@ -1857,7 +1871,7 @@
 		      (label_ref (match_operand 5 "" ""))
 		      (pc)))]
   "(peep2_reg_dead_p (2, operands[0])
-    && peep2_regno_dead_p (3, CC_REGNO))"
+    && peep2_regno_dead_p (3, CC_REGNUM))"
   [(set (match_dup 2)
 	(compare (match_dup 1)
 		 (match_dup 3)))
@@ -1870,7 +1884,7 @@
   "{
      rtx cc_reg;
 
-     cc_reg = gen_rtx_REG (GET_MODE (operands[2]), CC_REGNO);
+     cc_reg = gen_rtx_REG (GET_MODE (operands[2]), CC_REGNUM);
      operands[6] = gen_rtx_fmt_ee (swap_condition (GET_CODE (operands[4])),
 	 			   GET_MODE (operands[4]),
 				   cc_reg,
@@ -1878,7 +1892,7 @@
    }")
 
 (define_expand "cmpsf"
-  [(set (reg CC_REGNO)
+  [(set (reg CC_REGNUM)
         (compare (match_operand:SF 0 "ubicom32_arith_operand" "")
                  (match_operand:SF 1 "register_operand" "")))]
   "TARGET_HARD_FLOAT"
@@ -1889,14 +1903,14 @@
    }")
 
 (define_insn "cmpsf_fcmps"
-  [(set (reg CC_REGNO)
+  [(set (reg CC_REGNUM)
         (compare (match_operand:SF 0 "ubicom32_arith_operand" "rm")
                  (match_operand:SF 1 "register_operand"       "dh")))]
   "TARGET_HARD_FLOAT"
   "fcmps\t%0, %1")
 
 (define_expand "cmpdf"
-  [(set (reg CC_REGNO)
+  [(set (reg CC_REGNUM)
         (compare (match_operand:DF 0 "ubicom32_dbl_acc_register_operand" "")
                  (match_operand:DF 1 "ubicom32_dbl_acc_register_operand" "")))]
   "TARGET_HARD_FLOAT"
@@ -1907,7 +1921,7 @@
    }") 
 
 (define_insn "cmpdf_fcmpd"
-  [(set (reg CC_REGNO)
+  [(set (reg CC_REGNUM)
         (compare (match_operand:DF 0 "ubicom32_dbl_acc_register_operand" "dh")
                  (match_operand:DF 1 "ubicom32_dbl_acc_register_operand" "dh")))]
   "TARGET_HARD_FLOAT"
@@ -1918,7 +1932,7 @@
 ;
 (define_expand "s<code>"
   [(set (match_operand:SI 0 "nonimmediate_operand" "")
-	(int_cond (reg:CC CC_REGNO)
+	(int_cond (reg:CC CC_REGNUM)
 		  (const_int 0)))]
   ""
   "{
@@ -1937,12 +1951,12 @@
   [(set (match_operand:SI 0 "nonimmediate_operand"		 "=&rm")
 	(eq:SI (match_operand:SI 1 "ubicom32_data_register_operand" "d")
 	       (const_int 0)))
-   (clobber (reg:CC CC_REGNO))]
+   (clobber (reg:CC CC_REGNUM))]
   ""
   "#"
   ""
   [(parallel
-     [(set (reg:CCWZN CC_REGNO)
+     [(set (reg:CCWZN CC_REGNUM)
 	   (compare:CCWZN
 	     (minus:SI (const_int 0)
 		       (match_dup 1))
@@ -1955,9 +1969,9 @@
 	   (plus:SI
 	     (plus:SI (match_dup 1)
 		      (match_dup 2))
-	     (ltu:SI (reg:CC CC_REGNO)
+	     (ltu:SI (reg:CC CC_REGNUM)
 		     (const_int 0))))
-      (clobber (reg:CC CC_REGNO))])]
+      (clobber (reg:CC CC_REGNUM))])]
   "{
      ubicom32_split_seq (operands);
    }"
@@ -1969,12 +1983,12 @@
   [(set (match_operand:SI 0 "nonimmediate_operand"		 "=&rm")
 	(ne:SI (match_operand:SI 1 "ubicom32_data_register_operand" "d")
 	       (const_int 0)))
-   (clobber (reg:CC CC_REGNO))]
+   (clobber (reg:CC CC_REGNUM))]
   ""
   "#"
   ""
   [(parallel
-     [(set (reg:CCWZN CC_REGNO)
+     [(set (reg:CCWZN CC_REGNUM)
 	   (compare:CCWZN
 	     (plus:SI (match_dup 1)
 		      (const_int -1))
@@ -1987,9 +2001,9 @@
 	   (minus:SI
 	     (minus:SI (match_dup 1)
 		       (match_dup 2))
-	     (gtu:SI (reg:CC CC_REGNO)
+	     (gtu:SI (reg:CC CC_REGNUM)
 		     (const_int 0))))
-      (clobber (reg:CC CC_REGNO))])]
+      (clobber (reg:CC CC_REGNUM))])]
   "{
      ubicom32_split_sne (operands);
    }"
@@ -2001,11 +2015,11 @@
   [(set (match_operand:SI 0 "nonimmediate_operand"	       "=&rm")
 	(ltu:SI (match_operand:SI 1 "ubicom32_arith_operand"    "rmI")
 		(match_operand:SI 2 "ubicom32_compare_operand" "rmN1")))
-   (clobber (reg:CC CC_REGNO))]
+   (clobber (reg:CC CC_REGNUM))]
   ""
   "#"
   ""
-  [(set (reg:CCW CC_REGNO)
+  [(set (reg:CCW CC_REGNUM)
 	(compare:CCW (match_dup 6)
 		     (match_dup 7)))
    (parallel
@@ -2013,14 +2027,14 @@
 	   (minus:SI
 	     (minus:SI (match_dup 4)
 		       (match_dup 4))
-	     (gtu:SI (reg:CC CC_REGNO)
+	     (gtu:SI (reg:CC CC_REGNUM)
 		     (const_int 0))))
-      (clobber (reg:CC CC_REGNO))])
+      (clobber (reg:CC CC_REGNUM))])
    (parallel
      [(set (match_dup 0)
 	   (minus:SI (const_int 0)
 		     (match_dup 3)))
-      (clobber (reg:CC CC_REGNO))])]
+      (clobber (reg:CC CC_REGNUM))])]
   "{
      ubicom32_split_sltu (operands);
    }"
@@ -2031,11 +2045,11 @@
 	(neg:SI
 	  (ltu:SI (match_operand:SI 1 "ubicom32_arith_operand"    "rmI")
 		  (match_operand:SI 2 "ubicom32_compare_operand" "rmN1"))))
-   (clobber (reg:CC CC_REGNO))]
+   (clobber (reg:CC CC_REGNUM))]
   ""
   "#"
   ""
-  [(set (reg:CCW CC_REGNO)
+  [(set (reg:CCW CC_REGNUM)
 	(compare:CCW (match_dup 6)
 		     (match_dup 7)))
    (parallel
@@ -2043,9 +2057,9 @@
 	   (minus:SI
 	     (minus:SI (match_dup 4)
 		       (match_dup 4))
-	     (gtu:SI (reg:CC CC_REGNO)
+	     (gtu:SI (reg:CC CC_REGNUM)
 		     (const_int 0))))
-      (clobber (reg:CC CC_REGNO))])]
+      (clobber (reg:CC CC_REGNUM))])]
   "{
      ubicom32_split_sltu (operands);
    }"
@@ -2057,11 +2071,11 @@
   [(set (match_operand:SI 0 "nonimmediate_operand"	        "=rm")
 	(geu:SI (match_operand:SI 1 "ubicom32_arith_operand"    "rmI")
 		(match_operand:SI 2 "ubicom32_compare_operand" "rmN1")))
-   (clobber (reg:CC CC_REGNO))]
+   (clobber (reg:CC CC_REGNUM))]
   ""
   "#"
   ""
-  [(set (reg:CCW CC_REGNO)
+  [(set (reg:CCW CC_REGNUM)
 	(compare:CCW (match_dup 6)
 		     (match_dup 7)))
    (set (match_dup 3)
@@ -2071,9 +2085,9 @@
 	   (plus:SI
 	     (plus:SI (match_dup 3)
 		      (match_dup 3))
-	     (ltu:SI (reg:CC CC_REGNO)
+	     (ltu:SI (reg:CC CC_REGNUM)
 		     (const_int 0))))
-      (clobber (reg:CC CC_REGNO))])]
+      (clobber (reg:CC CC_REGNUM))])]
   "{
      ubicom32_split_sgeu (operands);
    }"
@@ -2085,11 +2099,11 @@
   [(set (match_operand:SI 0 "nonimmediate_operand"	      "=&rm")
 	(lt:SI (match_operand:SI 1 "ubicom32_arith_operand"    "rmI")
 	       (match_operand:SI 2 "ubicom32_compare_operand" "rmN1")))
-   (clobber (reg:CC CC_REGNO))]
+   (clobber (reg:CC CC_REGNUM))]
   ""
   "#"
   ""
-  [(set (reg:CCW CC_REGNO)
+  [(set (reg:CCW CC_REGNUM)
 	(compare:CCW (match_dup 6)
 		     (match_dup 7)))
    (parallel
@@ -2097,14 +2111,14 @@
 	   (plus:SI
 	     (plus:SI (match_dup 4)
 		      (match_dup 3))
-	     (ltu:SI (reg:CC CC_REGNO)
+	     (ltu:SI (reg:CC CC_REGNUM)
 		     (const_int 0))))
-      (clobber (reg:CC CC_REGNO))])
+      (clobber (reg:CC CC_REGNUM))])
    (parallel
      [(set (match_dup 0)
 	   (minus:SI (const_int 1)
 		     (match_dup 5)))
-      (clobber (reg:CC CC_REGNO))])]
+      (clobber (reg:CC CC_REGNUM))])]
   "{
      ubicom32_split_slt (operands);
    }"
@@ -2120,11 +2134,11 @@
 	(neg:SI
 	  (lt:SI (match_operand:SI 1 "ubicom32_arith_operand"	    "rmI")
 		 (match_operand:SI 2 "ubicom32_data_register_operand" "d"))))
-   (clobber (reg:CC CC_REGNO))]
+   (clobber (reg:CC CC_REGNUM))]
   ""
   "#"
   ""
-  [(set (reg:CCW CC_REGNO)
+  [(set (reg:CCW CC_REGNUM)
 	(compare:CCW (match_dup 6)
 		     (match_dup 7)))
    (parallel
@@ -2132,14 +2146,14 @@
 	   (plus:SI
 	     (plus:SI (match_dup 4)
 		      (match_dup 3))
-	     (ltu:SI (reg:CC CC_REGNO)
+	     (ltu:SI (reg:CC CC_REGNUM)
 		     (const_int 0))))
-      (clobber (reg:CC CC_REGNO))])
+      (clobber (reg:CC CC_REGNUM))])
    (parallel
      [(set (match_dup 0)
 	   (plus:SI (match_dup 5)
 		    (const_int -1)))
-      (clobber (reg:CC CC_REGNO))])]
+      (clobber (reg:CC CC_REGNUM))])]
   "{
      ubicom32_split_slt (operands);
    }"
@@ -2151,11 +2165,11 @@
   [(set (match_operand:SI 0 "nonimmediate_operand"	      "=&rm")
 	(ge:SI (match_operand:SI 1 "ubicom32_arith_operand"    "rmI")
 	       (match_operand:SI 2 "ubicom32_compare_operand" "rmN1")))
-   (clobber (reg:CC CC_REGNO))]
+   (clobber (reg:CC CC_REGNUM))]
   ""
   "#"
   ""
-  [(set (reg:CCW CC_REGNO)
+  [(set (reg:CCW CC_REGNUM)
 	(compare:CCW (match_dup 6)
 		     (match_dup 7)))
    (parallel
@@ -2163,9 +2177,9 @@
 	   (plus:SI
 	     (plus:SI (match_dup 4)
 		      (match_dup 3))
-	     (ltu:SI (reg:CC CC_REGNO)
+	     (ltu:SI (reg:CC CC_REGNUM)
 		     (const_int 0))))
-      (clobber (reg:CC CC_REGNO))])]
+      (clobber (reg:CC CC_REGNUM))])]
   "{
      ubicom32_split_sge (operands);
    }"
@@ -2193,7 +2207,7 @@
    }")
 
 (define_insn "btst"
-  [(set (reg:CCWZ CC_REGNO)
+  [(set (reg:CCWZ CC_REGNUM)
 	(compare:CCWZ
 	  (zero_extract:SI
 	    (match_operand:SI 0 "nonimmediate_operand"   "rm")
@@ -2204,7 +2218,7 @@
   "btst\\t%0, %1")
 
 (define_insn "bfextu_ccwz_null"
-  [(set (reg:CCWZ CC_REGNO)
+  [(set (reg:CCWZ CC_REGNUM)
 	(compare:CCWZ
 	  (zero_extract:SI
 	    (match_operand:SI 0 "nonimmediate_operand" "rm")
@@ -2220,7 +2234,7 @@
      [(set (match_operand:QI 0 "memory_operand" "")
 	   (plus:QI (match_operand:QI 1 "nonimmediate_operand" "")
 		    (match_operand:QI 2 "ubicom32_arith_operand" "")))
-      (clobber (reg:CC CC_REGNO))])]
+      (clobber (reg:CC CC_REGNUM))])]
   "(ubicom32_v4)"
   "{
      if (!memory_operand (operands[0], QImode))
@@ -2240,14 +2254,14 @@
   [(set (match_operand:QI 0 "memory_operand"		     "=m,  m")
 	(plus:QI (match_operand:QI 1 "nonimmediate_operand" "%rm,  d")
 		 (match_operand:QI 2 "ubicom32_arith_operand" "d,rmI")))
-   (clobber (reg:CC CC_REGNO))]
+   (clobber (reg:CC CC_REGNUM))]
   "(ubicom32_v4)"
   "@
    add.1\\t%0, %1, %2
    add.1\\t%0, %2, %1")
 
 (define_insn "addqi3_add1_ccszn_null"
-  [(set (reg CC_REGNO)
+  [(set (reg CC_REGNUM)
 	(compare
 	  (neg:QI (match_operand:QI 0 "nonimmediate_operand" "%d,rm"))
 	  (match_operand:QI 1 "ubicom32_arith_operand"      "rmI, d")))]
@@ -2262,7 +2276,7 @@
      [(set (match_operand:HI 0 "memory_operand" "")
 	   (plus:HI (match_operand:HI 1 "nonimmediate_operand" "")
 		    (match_operand:HI 2 "ubicom32_arith_operand" "")))
-      (clobber (reg:CC CC_REGNO))])]
+      (clobber (reg:CC CC_REGNUM))])]
   ""
   "{
      if (!memory_operand (operands[0], HImode))
@@ -2282,14 +2296,14 @@
   [(set (match_operand:HI 0 "memory_operand"		     "=m,  m")
 	(plus:HI (match_operand:HI 1 "nonimmediate_operand" "%rm,  d")
 		 (match_operand:HI 2 "ubicom32_arith_operand" "d,rmI")))
-   (clobber (reg:CC CC_REGNO))]
+   (clobber (reg:CC CC_REGNUM))]
   ""
   "@
    add.2\\t%0, %1, %2
    add.2\\t%0, %2, %1")
 
 (define_insn "addhi3_add2_ccszn_null"
-  [(set (reg CC_REGNO)
+  [(set (reg CC_REGNUM)
 	(compare
 	  (neg:HI (match_operand:HI 0 "nonimmediate_operand" "%d,rm"))
 	  (match_operand:HI 1 "ubicom32_arith_operand"      "rmI, d")))]
@@ -2325,7 +2339,7 @@
   [(set (match_operand:SI 0 "nonimmediate_operand"	   "=!rm,!rm,!rm,!rm,!rm,rm, rm")
 	(plus:SI (match_operand:SI 1 "nonimmediate_operand"  "%a,  a,  a,  a,  a,rm,  d")
 		 (match_operand:SI 2 "ubicom32_move_operand"  "L,  K,  J,  P,  d, d,rmI")))
-   (clobber (reg:CC CC_REGNO))]
+   (clobber (reg:CC CC_REGNUM))]
   "(! ubicom32_v5)"
   "@
    #
@@ -2347,7 +2361,7 @@
   [(set (match_operand:SI 0 "nonimmediate_operand"	   "=!rm,!rm,!rm,!rm,!a,!rm,rm, rm")
 	(plus:SI (match_operand:SI 1 "nonimmediate_operand"  "%a,  a,  a,  a, a,  a,rm,  d")
 		 (match_operand:SI 2 "ubicom32_move_operand"  "L,  K,  J,  P,N4,  d, d,rmI")))
-   (clobber (reg:CC CC_REGNO))]
+   (clobber (reg:CC CC_REGNUM))]
   "(ubicom32_v5)"
   "@
    #
@@ -2367,7 +2381,7 @@
   "")
 
 (define_insn "addsi3_1_ccwzn"
-  [(set (reg CC_REGNO)
+  [(set (reg CC_REGNUM)
 	(compare
 	  (plus:SI (match_operand:SI 1 "nonimmediate_operand" "%rm,  d")
 		   (match_operand:SI 2 "ubicom32_arith_operand" "d,rmI"))
@@ -2381,7 +2395,7 @@
    add.4\\t%0, %2, %1")
 
 (define_insn "addsi3_1_ccwzn_null"
-  [(set (reg CC_REGNO)
+  [(set (reg CC_REGNUM)
 	(compare
 	  (neg:SI (match_operand:SI 0 "nonimmediate_operand" "%d,rm"))
 	  (match_operand:SI 1 "ubicom32_arith_operand"      "rmI, d")))]
@@ -2409,11 +2423,11 @@
     && ! satisfies_constraint_J (operands[2])
     && ! satisfies_constraint_P (operands[2])
     && ! ubicom32_data_register_operand (operands[2], GET_MODE (operands[2])))"
-  [(set (reg:SI AUX_DATA_REGNO)
+  [(set (reg:SI AUX_DATA_REGNUM)
   	(match_dup 2))
    (set (match_dup 0)
 	(plus:SI (match_dup 1)
-		 (reg:SI AUX_DATA_REGNO)))]
+		 (reg:SI AUX_DATA_REGNUM)))]
   ""
   [(set_attr "type" "lea,lea,lea,lea,lea,other")])
 
@@ -2439,11 +2453,11 @@
     && ! ubicom32_data_register_operand (operands[2], GET_MODE (operands[2]))
     && ! (satisfies_constraint_N4 (operands[2])
 	  && ubicom32_address_register_operand (operands[0], GET_MODE (operands[0]))))"
-  [(set (reg:SI AUX_DATA_REGNO)
+  [(set (reg:SI AUX_DATA_REGNUM)
   	(match_dup 2))
    (set (match_dup 0)
 	(plus:SI (match_dup 1)
-		 (reg:SI AUX_DATA_REGNO)))]
+		 (reg:SI AUX_DATA_REGNUM)))]
   ""
   [(set_attr "type" "lea,lea,lea,lea,lea,lea,other")])
 
@@ -2473,12 +2487,12 @@
 ;
 (define_peephole2
   [(match_scratch:SI 3 "d")
-   (set (reg:SI AUX_DATA_REGNO)
+   (set (reg:SI AUX_DATA_REGNUM)
   	(match_operand:SI 0 "const_int_operand" ""))
    (set (match_operand:SI 1 "nonimmediate_operand" "")
 	(plus:SI (match_operand:SI 2 "ubicom32_address_register_operand" "")
-		 (reg:SI AUX_DATA_REGNO)))]
-  "(peep2_regno_dead_p (2, AUX_DATA_REGNO))"
+		 (reg:SI AUX_DATA_REGNUM)))]
+  "(peep2_regno_dead_p (2, AUX_DATA_REGNUM))"
   [(set (match_dup 3)
 	(match_dup 0))
    (set (match_dup 1)
@@ -2509,28 +2523,28 @@
 	(plus:SI
 	  (plus:SI (match_operand:SI 1 "nonimmediate_operand" "%rm,  d")
 		   (match_operand:SI 2 "ubicom32_move_operand"  "d,rmI"))
-	  (ltu:SI (reg:CC CC_REGNO)
+	  (ltu:SI (reg:CC CC_REGNUM)
 		  (const_int 0))))
-   (clobber (reg:CC CC_REGNO))]
+   (clobber (reg:CC CC_REGNUM))]
   ""
   "@
    addc\\t%0, %1, %2
    addc\\t%0, %2, %1")
 
 (define_insn "addsi3_addc_ccwzn"
-  [(set (reg CC_REGNO)
+  [(set (reg CC_REGNUM)
 	(compare
 	  (plus:SI
 	    (plus:SI (match_operand:SI 1 "nonimmediate_operand" "%rm,  d")
 		     (match_operand:SI 2 "ubicom32_move_operand"  "d,rmI"))
-	    (ltu:SI (reg:CC CC_REGNO)
+	    (ltu:SI (reg:CC CC_REGNUM)
 		    (const_int 0)))
 	  (const_int 0)))
    (set (match_operand:SI 0 "nonimmediate_operand"	        "=rm, rm")
 	(plus:SI
 	  (plus:SI (match_dup 1)
 		   (match_dup 2))
-	  (ltu:SI (reg:CC CC_REGNO)
+	  (ltu:SI (reg:CC CC_REGNUM)
 		  (const_int 0))))]
   "ubicom32_match_cc_mode(insn, CCWZNmode)"
   "@
@@ -2538,12 +2552,12 @@
    addc\\t%0, %2, %1")
 
 (define_insn "addsi3_addc_ccwzn_null"
-  [(set (reg CC_REGNO)
+  [(set (reg CC_REGNUM)
 	(compare
 	  (plus:SI
 	    (plus:SI (match_operand:SI 0 "nonimmediate_operand" "%rm,  d")
 		     (match_operand:SI 1 "ubicom32_move_operand"  "d,rmI"))
-	    (ltu:SI (reg:CC CC_REGNO)
+	    (ltu:SI (reg:CC CC_REGNUM)
 		    (const_int 0)))
 	  (const_int 0)))]
   "ubicom32_match_cc_mode(insn, CCWZNmode)"
@@ -2556,7 +2570,7 @@
      [(set (match_operand:DI 0 "nonimmediate_operand" "")
 	   (plus:DI (match_operand:DI 1 "nonimmediate_operand" "")
 		    (match_operand:DI 2 "ubicom32_arith_operand" "")))
-      (clobber (reg:CC CC_REGNO))])]
+      (clobber (reg:CC CC_REGNUM))])]
   ""
   "{
      /* If we have a non-data reg for operand 1 then prefer that over
@@ -2579,12 +2593,12 @@
   [(set (match_operand:DI 0 "nonimmediate_operand"	      "=&r,&r,rm,  d, m,m")
 	(plus:DI (match_operand:DI 1 "nonimmediate_operand"    "%d,rm, 0,  0, d,r")
 		 (match_operand:DI 2 "ubicom32_arith_operand" "rmI, d, d,rmI,rI,d")))
-   (clobber (reg:CC CC_REGNO))]
+   (clobber (reg:CC CC_REGNUM))]
   ""
   "#"
   "reload_completed"
   [(parallel
-     [(set (reg:CCWZN CC_REGNO)
+     [(set (reg:CCWZN CC_REGNUM)
 	   (compare:CCWZN
 	     (plus:SI (match_dup 4)
 		      (match_dup 5))
@@ -2597,9 +2611,9 @@
 	   (plus:SI
 	     (plus:SI (match_dup 7)
 		      (match_dup 8))
-	     (ltu:SI (reg:CC CC_REGNO)
+	     (ltu:SI (reg:CC CC_REGNUM)
 		     (const_int 0))))
-      (clobber (reg:CC CC_REGNO))])]
+      (clobber (reg:CC CC_REGNUM))])]
   "{
      operands[3] = gen_lowpart (SImode, operands[0]);
      operands[4] = gen_lowpart (SImode, operands[1]);
@@ -2611,7 +2625,7 @@
   [(set_attr "length" "8")])
 
 (define_insn_and_split "adddi3_ccwzn"
-  [(set (reg CC_REGNO)
+  [(set (reg CC_REGNUM)
 	(compare
 	  (plus:DI (match_operand:DI 1 "nonimmediate_operand"    "%d,rm, 0,  0, d,r")
 		   (match_operand:DI 2 "ubicom32_arith_operand" "rmI, d, d,rmI,rI,d"))
@@ -2623,7 +2637,7 @@
   "#"
   "reload_completed"
   [(parallel
-     [(set (reg:CCWZN CC_REGNO)
+     [(set (reg:CCWZN CC_REGNUM)
 	   (compare:CCWZN
 	     (plus:SI (match_dup 4)
 		      (match_dup 5))
@@ -2632,19 +2646,19 @@
 	   (plus:SI (match_dup 4)
 		    (match_dup 5)))])
    (parallel
-     [(set (reg:CCWZN CC_REGNO)
+     [(set (reg:CCWZN CC_REGNUM)
 	   (compare:CCWZN
 	     (plus:SI
 	       (plus:SI (match_dup 7)
 			(match_dup 8))
-	       (ltu:SI (reg:CC CC_REGNO)
+	       (ltu:SI (reg:CC CC_REGNUM)
 		       (const_int 0)))
 	     (const_int 0)))
       (set (match_dup 6)
 	   (plus:SI
 	     (plus:SI (match_dup 7)
 		      (match_dup 8))
-	     (ltu:SI (reg:CC CC_REGNO)
+	     (ltu:SI (reg:CC CC_REGNUM)
 		     (const_int 0))))])]
   "{
      operands[3] = gen_lowpart (SImode, operands[0]);
@@ -2657,7 +2671,7 @@
   [(set_attr "length" "8")])
 
 (define_insn "adddi3_ccwzn_null"
-  [(set (reg CC_REGNO)
+  [(set (reg CC_REGNUM)
 	(compare
 	  (neg:DI (match_operand:DI 0 "nonimmediate_operand" "%d,rm"))
 	  (match_operand:DI 1 "ubicom32_arith_operand"      "rmI, d")))]
@@ -2706,7 +2720,7 @@
      [(set (match_operand:QI 0 "memory_operand" "")
 	   (minus:QI (match_operand:QI 1 "ubicom32_arith_operand" "")
 		     (match_operand:QI 2 "ubicom32_data_register_operand" "")))
-      (clobber (reg:CC CC_REGNO))])]
+      (clobber (reg:CC CC_REGNUM))])]
   "(ubicom32_v4)"
   "{
      if (!memory_operand (operands[0], QImode))
@@ -2717,7 +2731,7 @@
   [(set (match_operand:QI 0 "memory_operand"			      "=m")
 	(minus:QI (match_operand:QI 1 "ubicom32_arith_operand"	     "rmI")
 		  (match_operand:QI 2 "ubicom32_data_register_operand" "d")))
-   (clobber (reg:CC CC_REGNO))]
+   (clobber (reg:CC CC_REGNUM))]
   "(ubicom32_v4)"
   "sub.1\\t%0, %1, %2")
 
@@ -2726,7 +2740,7 @@
      [(set (match_operand:HI 0 "memory_operand" "")
 	   (minus:HI (match_operand:HI 1 "ubicom32_arith_operand" "")
 		     (match_operand:HI 2 "ubicom32_data_register_operand" "")))
-      (clobber (reg:CC CC_REGNO))])]
+      (clobber (reg:CC CC_REGNUM))])]
   "(ubicom32_v4)"
   "{
      if (!memory_operand (operands[0], HImode))
@@ -2737,7 +2751,7 @@
   [(set (match_operand:HI 0 "memory_operand"			      "=m")
 	(minus:HI (match_operand:HI 1 "ubicom32_arith_operand"	     "rmI")
 		  (match_operand:HI 2 "ubicom32_data_register_operand" "d")))
-   (clobber (reg:CC CC_REGNO))]
+   (clobber (reg:CC CC_REGNUM))]
   ""
   "sub.2\\t%0, %1, %2")
 
@@ -2745,12 +2759,12 @@
   [(set (match_operand:SI 0 "nonimmediate_operand"		     "=rm")
 	(minus:SI (match_operand:SI 1 "ubicom32_arith_operand"	     "rmI")
 		  (match_operand:SI 2 "ubicom32_data_register_operand" "d")))
-   (clobber (reg:CC CC_REGNO))]
+   (clobber (reg:CC CC_REGNUM))]
   ""
   "sub.4\\t%0, %1, %2")
 
 (define_insn "subsi3_ccwzn"
-  [(set (reg CC_REGNO)
+  [(set (reg CC_REGNUM)
 	(compare
 	  (minus:SI (match_operand:SI 1 "ubicom32_arith_operand"       "rmI")
 		    (match_operand:SI 2 "ubicom32_data_register_operand" "d"))
@@ -2766,26 +2780,26 @@
 	(minus:SI
 	  (minus:SI (match_operand:SI 1 "ubicom32_arith_operand"       "rmI")
 		    (match_operand:SI 2 "ubicom32_data_register_operand" "d"))
-	  (gtu:SI (reg:CC CC_REGNO)
+	  (gtu:SI (reg:CC CC_REGNUM)
 		  (const_int 0))))
-   (clobber (reg:CC CC_REGNO))]
+   (clobber (reg:CC CC_REGNUM))]
   ""
   "subc\\t%0, %1, %2")
 
 (define_insn "subsi3_subc_ccwzn"
-  [(set (reg CC_REGNO)
+  [(set (reg CC_REGNUM)
 	(compare
 	  (minus:SI
 	    (minus:SI (match_operand:SI 1 "ubicom32_arith_operand"       "rmI")
 		      (match_operand:SI 2 "ubicom32_data_register_operand" "d"))
-	    (gtu:SI (reg:CC CC_REGNO)
+	    (gtu:SI (reg:CC CC_REGNUM)
 		    (const_int 0)))
 	  (const_int 0)))
    (set (match_operand:SI 0 "nonimmediate_operand"			 "=rm")
 	(minus:SI
 	  (minus:SI (match_dup 1)
 		    (match_dup 2))
-	  (gtu:SI (reg:CC CC_REGNO)
+	  (gtu:SI (reg:CC CC_REGNUM)
 		  (const_int 0))))]
   "ubicom32_match_cc_mode(insn, CCWZNmode)"
   "subc\\t%0, %1, %2")
@@ -2800,7 +2814,7 @@
   [(set (match_operand:DI 0 "nonimmediate_operand"		     "=&r,rm,  d, m")
 	(minus:DI (match_operand:DI 1 "ubicom32_arith_operand"	     "rmI, 0,rmI,rI")
 		  (match_operand:DI 2 "ubicom32_data_register_operand" "d, d,  0, d")))
-   (clobber (reg:CC CC_REGNO))]
+   (clobber (reg:CC CC_REGNUM))]
   ""
   "*
    {
@@ -2816,7 +2830,7 @@
   [(set_attr "length" "8")])
 
 (define_insn "subdi3_ccwzn"
-  [(set (reg CC_REGNO)
+  [(set (reg CC_REGNUM)
 	(compare
 	  (minus:DI (match_operand:DI 1 "ubicom32_arith_operand"       "rmI, 0,rmI,rI")
 		    (match_operand:DI 2 "ubicom32_data_register_operand" "d, d,  0, d"))
@@ -2857,35 +2871,35 @@
 ;(define_insn "negqi2"
 ;  [(set (match_operand:QI 0 "nonimmediate_operand"		   "=rm")
 ;	(neg:QI (match_operand:QI 1 "ubicom32_data_register_operand" "d")))
-;   (clobber (reg:CC CC_REGNO))]
+;   (clobber (reg:CC CC_REGNUM))]
 ;  "(ubicom32_v4)"
 ;  "sub.1\\t%0, #0, %1")
 
 ;(define_insn "neghi2"
 ;  [(set (match_operand:HI 0 "nonimmediate_operand"		   "=rm")
 ;	(neg:HI (match_operand:HI 1 "ubicom32_data_register_operand" "d")))
-;   (clobber (reg:CC CC_REGNO))]
+;   (clobber (reg:CC CC_REGNUM))]
 ;  ""
 ;  "sub.2\\t%0, #0, %1")
 
 (define_insn "negsi2"
   [(set (match_operand:SI 0 "nonimmediate_operand"		   "=rm")
 	(neg:SI (match_operand:SI 1 "ubicom32_data_register_operand" "d")))
-   (clobber (reg:CC CC_REGNO))]
+   (clobber (reg:CC CC_REGNUM))]
   ""
   "sub.4\\t%0, #0, %1")
 
 (define_insn_and_split "negdi2"
   [(set (match_operand:DI 0 "nonimmediate_operand"		  "=&rm")
 	(neg:DI (match_operand:DI 1 "ubicom32_data_register_operand" "d")))
-   (clobber (reg:CC CC_REGNO))]
+   (clobber (reg:CC CC_REGNUM))]
   ""
   "#"
   "reload_completed"
   [(parallel [(set (match_dup 0)
 		   (minus:DI (const_int 0)
 			     (match_dup 1)))
-	      (clobber (reg:CC CC_REGNO))])]
+	      (clobber (reg:CC CC_REGNUM))])]
   ""
   [(set_attr "length" "8")])
 
@@ -2909,7 +2923,7 @@
 	   (mult:SI
 	     (zero_extend:SI (match_operand:HI 1 "nonimmediate_operand" "%d,rm"))
 	     (zero_extend:SI (match_operand:HI 2 "nonimmediate_operand" "rm, d"))))
-      (clobber (reg:HI ACC0_HI_REGNO))])]
+      (clobber (reg:HI ACC0_HI_REGNUM))])]
   ""
   "{
      if (ubicom32_v3)
@@ -2924,7 +2938,7 @@
 	(mult:SI
 	  (zero_extend:SI (match_operand:HI 1 "nonimmediate_operand" "%d,rm"))
 	  (zero_extend:SI (match_operand:HI 2 "nonimmediate_operand" "rm, d"))))
-   (clobber (reg:HI ACC0_HI_REGNO))]
+   (clobber (reg:HI ACC0_HI_REGNUM))]
   "(! ubicom32_v3)"
   "@
    mulu\\t%2, %1
@@ -2936,8 +2950,8 @@
 	(mult:SI
 	  (zero_extend:SI (match_operand:HI 1 "nonimmediate_operand" "%d,rm"))
 	  (zero_extend:SI (match_operand:HI 2 "nonimmediate_operand" "rm, d"))))
-   (clobber (reg:HI ACC0_HI_REGNO))
-   (clobber (reg:HI ACC1_HI_REGNO))]
+   (clobber (reg:HI ACC0_HI_REGNUM))
+   (clobber (reg:HI ACC1_HI_REGNUM))]
   "(ubicom32_v3)"
   "@
    mulu\\t%A0, %2, %1
@@ -2950,7 +2964,7 @@
 	   (mult:SI
 	     (sign_extend:SI (match_operand:HI 1 "nonimmediate_operand" "%d,rm"))
 	     (sign_extend:SI (match_operand:HI 2 "nonimmediate_operand" "rm, d"))))
-      (clobber (reg:HI ACC0_HI_REGNO))])]
+      (clobber (reg:HI ACC0_HI_REGNUM))])]
   ""
   "{
      if (ubicom32_v3)
@@ -2965,7 +2979,7 @@
 	(mult:SI
 	  (sign_extend:SI (match_operand:HI 1 "nonimmediate_operand" "%d,rm"))
 	  (sign_extend:SI (match_operand:HI 2 "nonimmediate_operand" "rm, d"))))
-   (clobber (reg:HI ACC0_HI_REGNO))]
+   (clobber (reg:HI ACC0_HI_REGNUM))]
   "(! ubicom32_v3)"
   "@
    muls\\t%2, %1
@@ -2977,8 +2991,8 @@
 	(mult:SI
 	  (sign_extend:SI (match_operand:HI 1 "nonimmediate_operand" "%d,rm"))
 	  (sign_extend:SI (match_operand:HI 2 "nonimmediate_operand" "rm, d"))))
-   (clobber (reg:HI ACC0_HI_REGNO))
-   (clobber (reg:HI ACC1_HI_REGNO))]
+   (clobber (reg:HI ACC0_HI_REGNUM))
+   (clobber (reg:HI ACC1_HI_REGNUM))]
   "(ubicom32_v3)"
   "@
    muls\\t%A0, %2, %1
@@ -3166,7 +3180,7 @@
      [(set (match_operand:QI 0 "memory_operand" "")
 	   (and:QI (match_operand:QI 1 "nonimmediate_operand" "")
 		   (match_operand:QI 2 "ubicom32_arith_operand" "")))
-      (clobber (reg:CC CC_REGNO))])]
+      (clobber (reg:CC CC_REGNUM))])]
   "(ubicom32_v4)"
   "{
      if (!memory_operand (operands[0], QImode))
@@ -3186,14 +3200,14 @@
   [(set (match_operand:QI 0 "memory_operand"		    "=m,  m")
 	(and:QI (match_operand:QI 1 "nonimmediate_operand" "%rm,  d")
 		(match_operand:QI 2 "ubicom32_arith_operand" "d,rmI")))
-   (clobber (reg:CC CC_REGNO))]
+   (clobber (reg:CC CC_REGNUM))]
   "(ubicom32_v4)"
   "@
    and.1\\t%0, %1, %2
    and.1\\t%0, %2, %1")
 
 (define_insn "andqi3_and1_ccszn"
-  [(set (reg CC_REGNO)
+  [(set (reg CC_REGNUM)
 	(compare
 	  (and:QI (match_operand:QI 1 "nonimmediate_operand"    "%d,rm")
 		  (match_operand:QI 2 "ubicom32_arith_operand" "rmI, d"))
@@ -3208,7 +3222,7 @@
    and.1\\t%0, %1, %2")
 
 (define_insn "andqi3_and1_ccszn_null"
-  [(set (reg CC_REGNO)
+  [(set (reg CC_REGNUM)
 	(compare
 	  (and:QI (match_operand:QI 0 "nonimmediate_operand"    "%d,rm")
 		  (match_operand:QI 1 "ubicom32_arith_operand" "rmI, d"))
@@ -3220,7 +3234,7 @@
    and.1\\t#0, %0, %1")
 
 (define_insn "and1_ccszn_null_1"
-  [(set (reg CC_REGNO)
+  [(set (reg CC_REGNUM)
 	(compare
 	  (subreg:QI
 	    (and:SI (match_operand:SI 0 "ubicom32_data_register_operand" "%d")
@@ -3232,7 +3246,7 @@
   "and.1\\t#0, %1, %0")
 
 (define_insn "and1_ccszn_null_2"
-  [(set (reg CC_REGNO)
+  [(set (reg CC_REGNUM)
 	(compare
 	  (subreg:QI
 	    (and:SI (match_operand:SI 0 "ubicom32_data_register_operand" "d")
@@ -3246,7 +3260,7 @@
   "and.1\\t#0, %1, %0")
 
 (define_insn "and1_ccszn_null_3"
-  [(set (reg CC_REGNO)
+  [(set (reg CC_REGNUM)
 	(compare
 	  (subreg:QI
 	    (and:SI (subreg:SI
@@ -3264,7 +3278,7 @@
      [(set (match_operand:HI 0 "memory_operand" "")
 	   (and:HI (match_operand:HI 1 "nonimmediate_operand" "")
 		   (match_operand:HI 2 "ubicom32_arith_operand" "")))
-      (clobber (reg:CC CC_REGNO))])]
+      (clobber (reg:CC CC_REGNUM))])]
   ""
   "{
      if (!memory_operand (operands[0], HImode))
@@ -3284,14 +3298,14 @@
   [(set (match_operand:HI 0 "memory_operand"		    "=m,  m")
 	(and:HI (match_operand:HI 1 "nonimmediate_operand" "%rm,  d")
 		(match_operand:HI 2 "ubicom32_arith_operand" "d,rmI")))
-   (clobber (reg:CC CC_REGNO))]
+   (clobber (reg:CC CC_REGNUM))]
   ""
   "@
    and.2\\t%0, %1, %2
    and.2\\t%0, %2, %1")
 
 (define_insn "andhi3_and2_ccszn"
-  [(set (reg CC_REGNO)
+  [(set (reg CC_REGNUM)
 	(compare
 	  (and:HI (match_operand:HI 1 "nonimmediate_operand"    "%d,rm")
 		  (match_operand:HI 2 "ubicom32_arith_operand" "rmI, d"))
@@ -3305,7 +3319,7 @@
    and.2\\t%0, %1, %2")
 
 (define_insn "andhi3_and2_ccszn_null"
-  [(set (reg CC_REGNO)
+  [(set (reg CC_REGNUM)
 	(compare
 	  (and:HI (match_operand:HI 0 "nonimmediate_operand"    "%d,rm")
 		  (match_operand:HI 1 "ubicom32_arith_operand" "rmI, d"))
@@ -3316,7 +3330,7 @@
    and.2\\t#0, %0, %1")
 
 (define_insn "and2_ccszn_null_1"
-  [(set (reg CC_REGNO)
+  [(set (reg CC_REGNUM)
 	(compare
 	  (subreg:HI
 	    (and:SI (match_operand:SI 0 "ubicom32_data_register_operand" "%d")
@@ -3327,7 +3341,7 @@
   "and.2\\t#0, %1, %0")
 
 (define_insn "and2_ccszn_null_2"
-  [(set (reg CC_REGNO)
+  [(set (reg CC_REGNUM)
 	(compare
 	  (subreg:HI
 	    (and:SI (match_operand:SI 0 "ubicom32_data_register_operand" "d")
@@ -3340,7 +3354,7 @@
   "and.2\\t#0, %1, %0")
 
 (define_insn "and2_ccszn_null_3"
-  [(set (reg CC_REGNO)
+  [(set (reg CC_REGNUM)
 	(compare
 	  (subreg:HI
 	    (and:SI (subreg:SI
@@ -3357,7 +3371,7 @@
      [(set (match_operand:SI 0 "nonimmediate_operand" "")
 	   (and:SI (match_operand:SI 1 "nonimmediate_operand" "")
 		   (match_operand:SI 2 "ubicom32_and_or_si3_operand" "")))
-      (clobber (reg:CC CC_REGNO))])]
+      (clobber (reg:CC CC_REGNUM))])]
   ""
   "{
      do
@@ -3387,7 +3401,7 @@
   [(set (match_operand:SI 0 "ubicom32_data_register_operand" "=d")
   	(and:SI (match_operand:SI 1 "nonimmediate_operand"  "%rm")
 		(match_operand:SI 2 "const_int_operand"	      "O")))
-   (clobber (reg:CC CC_REGNO))]
+   (clobber (reg:CC CC_REGNUM))]
   "(satisfies_constraint_O (operands[2]))"
   "*
    {
@@ -3397,7 +3411,7 @@
    }")
 
 (define_insn "andsi3_bfextu_ccwz"
-  [(set (reg CC_REGNO)
+  [(set (reg CC_REGNUM)
 	(compare
 	  (and:SI (match_operand:SI 1 "nonimmediate_operand" "%rm")
 		  (match_operand:SI 2 "const_int_operand"      "O"))
@@ -3415,7 +3429,7 @@
    }")
 
 (define_insn "andsi3_bfextu_ccwz_null"
-  [(set (reg CC_REGNO)
+  [(set (reg CC_REGNUM)
 	(compare
 	  (and:SI (match_operand:SI 0 "nonimmediate_operand" "%rm")
 		  (match_operand:SI 1 "const_int_operand"      "O"))
@@ -3434,7 +3448,7 @@
   [(set (match_operand:SI 0 "nonimmediate_operand"	      "=rm")
 	(and:SI (match_operand:SI 1 "ubicom32_arith_operand" "%rmI")
 		(match_operand:SI 2 "const_int_operand"	        "n")))
-   (clobber (reg:CC CC_REGNO))]
+   (clobber (reg:CC CC_REGNUM))]
   "(exact_log2 (0xffffffff & ~INTVAL (operands[2])) != -1)"
   "bclr\\t%0, %1, #%D2")
 
@@ -3442,14 +3456,14 @@
   [(set (match_operand:SI 0 "nonimmediate_operand"	   "=rm, rm")
 	(and:SI (match_operand:SI 1 "nonimmediate_operand" "%rm,  d")
 		(match_operand:SI 2 "ubicom32_arith_operand" "d,rmI")))
-   (clobber (reg:CC CC_REGNO))]
+   (clobber (reg:CC CC_REGNUM))]
   ""
   "@
    and.4\\t%0, %1, %2
    and.4\\t%0, %2, %1")
 
 (define_insn "andsi3_and4_ccwzn"
-  [(set (reg CC_REGNO)
+  [(set (reg CC_REGNUM)
 	(compare
 	  (and:SI (match_operand:SI 1 "nonimmediate_operand"    "%d,rm")
 		  (match_operand:SI 2 "ubicom32_arith_operand" "rmI, d"))
@@ -3463,7 +3477,7 @@
    and.4\\t%0, %1, %2")
 
 (define_insn "andsi3_and4_ccwzn_null"
-  [(set (reg CC_REGNO)
+  [(set (reg CC_REGNUM)
 	(compare
 	  (and:SI (match_operand:SI 0 "nonimmediate_operand"    "%d,rm")
 		  (match_operand:SI 1 "ubicom32_arith_operand" "rmI, d"))
@@ -3474,7 +3488,7 @@
    and.4\\t#0, %0, %1")
 
 (define_insn "andsi3_lsr4_ccwz_null"
-  [(set (reg CC_REGNO)
+  [(set (reg CC_REGNUM)
 	(compare
 	  (and:SI (match_operand:SI 0 "nonimmediate_operand" "%rm")
 		  (match_operand:SI 1 "const_int_operand"      "n"))
@@ -3496,14 +3510,14 @@
 (define_peephole2
   [(set (match_operand:SI 0 "register_operand" "")
 	(match_operand:SI 1 "const_int_operand" ""))
-   (set (reg:CCWZ CC_REGNO)
+   (set (reg:CCWZ CC_REGNUM)
 	(compare:CCWZ
 	  (and:SI (match_operand:SI 2 "nonimmediate_operand" "")
 		  (match_dup 0))
 	  (const_int 0)))]
   "(exact_log2 (0xffffffff & INTVAL (operands[1])) != -1
     && peep2_reg_dead_p (2, operands[0]))"
-  [(set (reg:CCWZ CC_REGNO)
+  [(set (reg:CCWZ CC_REGNUM)
 	(compare:CCWZ
 	  (zero_extract:SI
 	    (match_dup 2)
@@ -3519,7 +3533,7 @@
      [(set (match_operand:DI 0 "nonimmediate_operand" "")
 	   (and:DI (match_operand:DI 1 "nonimmediate_operand" "")
 		   (match_operand:DI 2 "ubicom32_arith_operand" "")))
-      (clobber (reg:CC CC_REGNO))])]
+      (clobber (reg:CC CC_REGNUM))])]
   ""
   "{
      /* If we have a non-data reg for operand 1 then prefer that over
@@ -3542,18 +3556,18 @@
   [(set (match_operand:DI 0 "nonimmediate_operand"	     "=&r,&r,rm,  d, m,m")
 	(and:DI (match_operand:DI 1 "nonimmediate_operand"    "%d,rm, 0,  0, d,r")
 		(match_operand:DI 2 "ubicom32_arith_operand" "rmI, d, d,rmI,rI,d")))
-   (clobber (reg:CC CC_REGNO))]
+   (clobber (reg:CC CC_REGNUM))]
   ""
   "#"
   "reload_completed"
   [(parallel [(set (match_dup 3)
 		   (and:SI (match_dup 4)
 			   (match_dup 5)))
-	      (clobber (reg:CC CC_REGNO))])
+	      (clobber (reg:CC CC_REGNUM))])
    (parallel [(set (match_dup 6)
 		   (and:SI (match_dup 7)
 			   (match_dup 8)))
-	      (clobber (reg:CC CC_REGNO))])]
+	      (clobber (reg:CC CC_REGNUM))])]
   "{
      operands[3] = gen_lowpart (SImode, operands[0]);
      operands[4] = gen_lowpart (SImode, operands[1]);
@@ -3569,7 +3583,7 @@
      [(set (match_operand:QI 0 "memory_operand" "")
 	   (ior:QI (match_operand:QI 1 "nonimmediate_operand" "")
 		   (match_operand:QI 2 "ubicom32_arith_operand" "")))
-      (clobber (reg:CC CC_REGNO))])]
+      (clobber (reg:CC CC_REGNUM))])]
   "(ubicom32_v4)"
   "{
      if (!memory_operand (operands[0], QImode))
@@ -3589,7 +3603,7 @@
   [(set (match_operand:QI 0 "memory_operand"		    "=m,  m")
 	(ior:QI (match_operand:QI 1 "nonimmediate_operand" "%rm,  d")
 		(match_operand:QI 2 "ubicom32_arith_operand" "d,rmI")))
-   (clobber (reg:CC CC_REGNO))]
+   (clobber (reg:CC CC_REGNUM))]
   "(ubicom32_v4)"
   "@
    or.1\\t%0, %1, %2
@@ -3600,7 +3614,7 @@
      [(set (match_operand:HI 0 "memory_operand" "")
 	   (ior:HI (match_operand:HI 1 "nonimmediate_operand" "")
 		   (match_operand:HI 2 "ubicom32_arith_operand" "")))
-      (clobber (reg:CC CC_REGNO))])]
+      (clobber (reg:CC CC_REGNUM))])]
   ""
   "{
      if (!memory_operand (operands[0], HImode))
@@ -3620,7 +3634,7 @@
   [(set (match_operand:HI 0 "memory_operand"		    "=m,  m")
 	(ior:HI (match_operand:HI 1 "nonimmediate_operand" "%rm,  d")
 		(match_operand:HI 2 "ubicom32_arith_operand" "d,rmI")))
-   (clobber (reg:CC CC_REGNO))]
+   (clobber (reg:CC CC_REGNUM))]
   ""
   "@
    or.2\\t%0, %1, %2
@@ -3631,7 +3645,7 @@
      [(set (match_operand:SI 0 "nonimmediate_operand" "")
 	   (ior:SI (match_operand:SI 1 "nonimmediate_operand" "")
 		   (match_operand:SI 2 "ubicom32_and_or_si3_operand" "")))
-      (clobber (reg:CC CC_REGNO))])]
+      (clobber (reg:CC CC_REGNUM))])]
   ""
   "{
      do
@@ -3655,7 +3669,7 @@
   [(set (match_operand:SI 0 "nonimmediate_operand"	      "=rm")
   	(ior:SI (match_operand:SI 1 "ubicom32_arith_operand" "%rmI")
 		(match_operand 2 "const_int_operand"	        "n")))
-   (clobber (reg:CC CC_REGNO))]
+   (clobber (reg:CC CC_REGNUM))]
   "(exact_log2 (0xffffffff & INTVAL (operands[2])) != -1)"
   "bset\\t%0, %1, #%d2")
 
@@ -3663,14 +3677,14 @@
   [(set (match_operand:SI 0 "nonimmediate_operand"	   "=rm, rm")
 	(ior:SI (match_operand:SI 1 "nonimmediate_operand" "%rm,  d")
 		(match_operand:SI 2 "ubicom32_arith_operand" "d,rmI")))
-   (clobber (reg:CC CC_REGNO))]
+   (clobber (reg:CC CC_REGNUM))]
   ""
   "@
    or.4\\t%0, %1, %2
    or.4\\t%0, %2, %1")
 
 (define_insn "iorsi3_ccwzn"
-  [(set (reg CC_REGNO)
+  [(set (reg CC_REGNUM)
 	(compare
 	  (ior:SI (match_operand:SI 1 "nonimmediate_operand"    "%d,rm")
 		  (match_operand:SI 2 "ubicom32_arith_operand" "rmI, d"))
@@ -3684,7 +3698,7 @@
    or.4\\t%0, %1, %2")
 
 (define_insn "iorsi3_ccwzn_null"
-  [(set (reg CC_REGNO)
+  [(set (reg CC_REGNUM)
 	(compare
 	  (ior:SI (match_operand:SI 0 "nonimmediate_operand"    "%d,rm")
 		  (match_operand:SI 1 "ubicom32_arith_operand" "rmI, d"))
@@ -3699,7 +3713,7 @@
      [(set (match_operand:DI 0 "nonimmediate_operand" "")
 	   (ior:DI (match_operand:DI 1 "nonimmediate_operand" "")
 		   (match_operand:DI 2 "ubicom32_arith_operand" "")))
-      (clobber (reg:CC CC_REGNO))])]
+      (clobber (reg:CC CC_REGNUM))])]
   ""
   "{
      /* If we have a non-data reg for operand 1 then prefer that over
@@ -3722,18 +3736,18 @@
   [(set (match_operand:DI 0 "nonimmediate_operand"	     "=&r,&r,rm,  d, m,m")
 	(ior:DI (match_operand:DI 1 "nonimmediate_operand"    "%d,rm, 0,  0, d,r")
 		(match_operand:DI 2 "ubicom32_arith_operand" "rmI, d, d,rmI,rI,d")))
-   (clobber (reg:CC CC_REGNO))]
+   (clobber (reg:CC CC_REGNUM))]
   ""
   "#"
   "reload_completed"
   [(parallel [(set (match_dup 3)
 		   (ior:SI (match_dup 4)
 			   (match_dup 5)))
-	      (clobber (reg:CC CC_REGNO))])
+	      (clobber (reg:CC CC_REGNUM))])
    (parallel [(set (match_dup 6)
 		   (ior:SI (match_dup 7)
 			   (match_dup 8)))
-	      (clobber (reg:CC CC_REGNO))])]
+	      (clobber (reg:CC CC_REGNUM))])]
   "{
      operands[3] = gen_lowpart (SImode, operands[0]);
      operands[4] = gen_lowpart (SImode, operands[1]);
@@ -3749,7 +3763,7 @@
      [(set (match_operand:QI 0 "memory_operand" "")
 	   (xor:QI (match_operand:QI 1 "nonimmediate_operand" "")
 		   (match_operand:QI 2 "ubicom32_arith_operand" "")))
-      (clobber (reg:CC CC_REGNO))])]
+      (clobber (reg:CC CC_REGNUM))])]
   "(ubicom32_v4)"
   "{
      if (!memory_operand (operands[0], QImode))
@@ -3769,14 +3783,14 @@
   [(set (match_operand:QI 0 "memory_operand"		    "=m,  m")
 	(xor:QI (match_operand:QI 1 "nonimmediate_operand" "%rm,  d")
 		(match_operand:QI 2 "ubicom32_arith_operand" "d,rmI")))
-   (clobber (reg:CC CC_REGNO))]
+   (clobber (reg:CC CC_REGNUM))]
   "(ubicom32_v4)"
   "@
    xor.1\\t%0, %1, %2
    xor.1\\t%0, %2, %1")
 
 (define_insn "xorqi3_xor1_ccszn"
-  [(set (reg CC_REGNO)
+  [(set (reg CC_REGNUM)
 	(compare
 	  (xor:QI (match_operand:QI 1 "nonimmediate_operand"    "%d,rm")
 		  (match_operand:QI 2 "ubicom32_arith_operand" "rmI, d"))
@@ -3791,7 +3805,7 @@
    xor.1\\t%0, %1, %2")
 
 (define_insn "xorqi3_xor1_ccszn_null"
-  [(set (reg CC_REGNO)
+  [(set (reg CC_REGNUM)
 	(compare
 	  (xor:QI (match_operand:QI 0 "nonimmediate_operand"    "%d,rm")
 		  (match_operand:QI 1 "ubicom32_arith_operand" "rmI, d"))
@@ -3803,7 +3817,7 @@
    xor.1\\t#0, %0, %1")
 
 (define_insn "xor1_ccszn_null_1"
-  [(set (reg CC_REGNO)
+  [(set (reg CC_REGNUM)
 	(compare
 	  (subreg:QI
 	    (xor:SI (match_operand:SI 0 "ubicom32_data_register_operand" "%d")
@@ -3815,7 +3829,7 @@
   "xor.1\\t#0, %1, %0")
 
 (define_insn "xor1_ccszn_null_2"
-  [(set (reg CC_REGNO)
+  [(set (reg CC_REGNUM)
 	(compare
 	  (subreg:QI
 	    (xor:SI (match_operand:SI 0 "ubicom32_data_register_operand" "d")
@@ -3829,7 +3843,7 @@
   "xor.1\\t#0, %1, %0")
 
 (define_insn "xor1_ccwzn_null_3"
-  [(set (reg CC_REGNO)
+  [(set (reg CC_REGNUM)
 	(compare
 	  (subreg:QI
 	    (xor:SI (subreg:SI
@@ -3847,7 +3861,7 @@
      [(set (match_operand:HI 0 "memory_operand" "")
 	   (xor:HI (match_operand:HI 1 "nonimmediate_operand" "")
 		   (match_operand:HI 2 "ubicom32_arith_operand" "")))
-      (clobber (reg:CC CC_REGNO))])]
+      (clobber (reg:CC CC_REGNUM))])]
   ""
   "{
      if (!memory_operand (operands[0], HImode))
@@ -3867,14 +3881,14 @@
   [(set (match_operand:HI 0 "memory_operand"		    "=m,  m")
 	(xor:HI (match_operand:HI 1 "nonimmediate_operand" "%rm,  d")
 		(match_operand:HI 2 "ubicom32_arith_operand" "d,rmI")))
-   (clobber (reg:CC CC_REGNO))]
+   (clobber (reg:CC CC_REGNUM))]
   ""
   "@
    xor.2\\t%0, %1, %2
    xor.2\\t%0, %2, %1")
 
 (define_insn "xorhi3_xor2_ccszn"
-  [(set (reg CC_REGNO)
+  [(set (reg CC_REGNUM)
 	(compare
 	  (xor:HI (match_operand:HI 1 "nonimmediate_operand"    "%d,rm")
 		  (match_operand:HI 2 "ubicom32_arith_operand" "rmI, d"))
@@ -3888,7 +3902,7 @@
    xor.2\\t%0, %1, %2")
 
 (define_insn "xorhi3_xor2_ccszn_null"
-  [(set (reg CC_REGNO)
+  [(set (reg CC_REGNUM)
 	(compare
 	  (xor:HI (match_operand:HI 0 "nonimmediate_operand"    "%d,rm")
 		  (match_operand:HI 1 "ubicom32_arith_operand" "rmI, d"))
@@ -3899,7 +3913,7 @@
    xor.2\\t#0, %0, %1")
 
 (define_insn "xor2_ccszn_null_1"
-  [(set (reg CC_REGNO)
+  [(set (reg CC_REGNUM)
 	(compare
 	  (subreg:HI
 	    (xor:SI (match_operand:SI 0 "ubicom32_data_register_operand" "%d")
@@ -3910,7 +3924,7 @@
   "xor.2\\t#0, %1, %0")
 
 (define_insn "xor2_ccszn_null_2"
-  [(set (reg CC_REGNO)
+  [(set (reg CC_REGNUM)
 	(compare
 	  (subreg:HI
 	    (xor:SI (match_operand:SI 0 "ubicom32_data_register_operand" "d")
@@ -3923,7 +3937,7 @@
   "xor.2\\t#0, %1, %0")
 
 (define_insn "xor2_ccszn_null_3"
-  [(set (reg CC_REGNO)
+  [(set (reg CC_REGNUM)
 	(compare
 	  (subreg:HI
 	    (xor:SI (subreg:SI
@@ -3939,14 +3953,14 @@
   [(set (match_operand:SI 0 "nonimmediate_operand"	   "=rm, rm")
 	(xor:SI (match_operand:SI 1 "nonimmediate_operand" "%rm,  d")
 		(match_operand:SI 2 "ubicom32_arith_operand" "d,rmI")))
-   (clobber (reg:CC CC_REGNO))]
+   (clobber (reg:CC CC_REGNUM))]
   ""
   "@
    xor.4\\t%0, %1, %2
    xor.4\\t%0, %2, %1")
 
 (define_insn "xorsi3_ccwzn"
-  [(set (reg CC_REGNO)
+  [(set (reg CC_REGNUM)
 	(compare
 	  (xor:SI (match_operand:SI 1 "nonimmediate_operand"    "%d,rm")
 		  (match_operand:SI 2 "ubicom32_arith_operand" "rmI, d"))
@@ -3960,7 +3974,7 @@
    xor.4\\t%0, %1, %2")
 
 (define_insn "xorsi3_ccwzn_null"
-  [(set (reg CC_REGNO)
+  [(set (reg CC_REGNUM)
 	(compare
 	  (xor:SI (match_operand:SI 0 "nonimmediate_operand"    "%d,rm")
 		  (match_operand:SI 1 "ubicom32_arith_operand" "rmI, d"))
@@ -3975,7 +3989,7 @@
      [(set (match_operand:DI 0 "nonimmediate_operand" "")
 	   (xor:DI (match_operand:DI 1 "nonimmediate_operand" "")
 		   (match_operand:DI 2 "ubicom32_arith_operand" "")))
-      (clobber (reg:CC CC_REGNO))])]
+      (clobber (reg:CC CC_REGNUM))])]
   ""
   "{
      /* If we have a non-data reg for operand 1 then prefer that over
@@ -3998,18 +4012,18 @@
   [(set (match_operand:DI 0 "nonimmediate_operand"	     "=&r,&r,rm,  d, m,m")
 	(xor:DI (match_operand:DI 1 "nonimmediate_operand"    "%d,rm, 0,  0, d,r")
 		(match_operand:DI 2 "ubicom32_arith_operand" "rmI, d, d,rmI,rI,d")))
-   (clobber (reg:CC CC_REGNO))]
+   (clobber (reg:CC CC_REGNUM))]
   ""
   "#"
   "reload_completed"
   [(parallel [(set (match_dup 3)
 		   (xor:SI (match_dup 4)
 			   (match_dup 5)))
-	      (clobber (reg:CC CC_REGNO))])
+	      (clobber (reg:CC CC_REGNUM))])
    (parallel [(set (match_dup 6)
 		   (xor:SI (match_dup 7)
 			   (match_dup 8)))
-	      (clobber (reg:CC CC_REGNO))])]
+	      (clobber (reg:CC CC_REGNUM))])]
   "{
      operands[3] = gen_lowpart (SImode, operands[0]);
      operands[4] = gen_lowpart (SImode, operands[1]);
@@ -4025,19 +4039,19 @@
 	(subreg:HI
 	  (not:SI (match_operand:SI 1 "ubicom32_arith_operand" "rmI"))
 	  2))
-   (clobber (reg:CC CC_REGNO))]
+   (clobber (reg:CC CC_REGNUM))]
   ""
   "not.2\\t%0, %1")
 
 (define_insn "one_cmplsi2"
   [(set (match_operand:SI 0 "nonimmediate_operand"	     "=rm")
 	(not:SI (match_operand:SI 1 "ubicom32_arith_operand" "rmI")))
-   (clobber (reg:CC CC_REGNO))]
+   (clobber (reg:CC CC_REGNUM))]
   ""
   "not.4\\t%0, %1")
 
 (define_insn "one_cmplsi2_ccwzn"
-  [(set (reg CC_REGNO)
+  [(set (reg CC_REGNUM)
 	(compare
 	  (not:SI (match_operand:SI 1 "ubicom32_arith_operand" "rmI"))
 	  (const_int 0)))
@@ -4047,7 +4061,7 @@
   "not.4\\t%0, %1")
 
 (define_insn "one_cmplsi2_ccwzn_null"
-  [(set (reg CC_REGNO)
+  [(set (reg CC_REGNUM)
 	(compare
 	  (not:SI (match_operand:SI 0 "ubicom32_arith_operand" "rmI"))
 	  (const_int 0)))]
@@ -4057,16 +4071,16 @@
 (define_insn_and_split "one_cmpldi2"
   [(set (match_operand:DI 0 "nonimmediate_operand"	   "=&rm")
 	(not:DI (match_operand:DI 1 "nonimmediate_operand" "rmI0")))
-   (clobber (reg:CC CC_REGNO))]
+   (clobber (reg:CC CC_REGNUM))]
   ""
   "#"
   ""
   [(parallel [(set (match_dup 2)
 		   (not:SI (match_dup 3)))
-	      (clobber (reg:CC CC_REGNO))])
+	      (clobber (reg:CC CC_REGNUM))])
    (parallel [(set (match_dup 4)
 		   (not:SI (match_dup 5)))
-	      (clobber (reg:CC CC_REGNO))])]
+	      (clobber (reg:CC CC_REGNUM))])]
   "{
      operands[2] = gen_lowpart (SImode, operands[0]);
      operands[3] = gen_lowpart (SImode, operands[1]);
@@ -4109,7 +4123,7 @@
 ;	(zero_extract:SI (match_operand:SI 1 "nonimmediate_operand" "")
 ;			 (match_operand 2 "const_int_operand" "")
 ;			 (match_operand 3 "const_int_operand" "")))
-;   (clobber (reg:CC CC_REGNO))]
+;   (clobber (reg:CC CC_REGNUM))]
 ;  ""
 ;  "#"
 ;  ""
@@ -4120,7 +4134,7 @@
 ;  	   (unspec:SI [(match_dup 1)
 ;		       (match_dup 5)]
 ;		      UNSPEC_EXTZV))
-;      (clobber (reg:CC CC_REGNO))])]
+;      (clobber (reg:CC CC_REGNUM))])]
 ;  "{
 ;     operands[5] = gen_reg_rtx (SImode);
 ;     operands[4] = GEN_INT (INTVAL (operands[2])
@@ -4132,7 +4146,7 @@
 ;	(unspec:SI [(match_operand:SI 1 "nonimmediate_operand"		"rm")
 ;		    (match_operand:SI 2 "ubicom32_data_register_operand" "d")]
 ;		   UNSPEC_EXTZV))
-;   (clobber (reg:CC CC_REGNO))]
+;   (clobber (reg:CC CC_REGNUM))]
 ;  ""
 ;  "bfextu\\t%0, %1, %2")
 
@@ -4191,7 +4205,7 @@
   "{
      rtx cc_reg;
 
-     cc_reg = gen_rtx_REG (GET_MODE (operands[2]), CC_REGNO);
+     cc_reg = gen_rtx_REG (GET_MODE (operands[2]), CC_REGNUM);
      operands[3] = gen_rtx_fmt_ee (reverse_condition (GET_CODE (operands[1])),
 	 			   GET_MODE (operands[1]),
 				   cc_reg,
@@ -4304,7 +4318,7 @@
 (define_insn "call_slow"
   [(call (mem:QI (match_operand:SI 0 "ubicom32_call_address_operand" "a,S"))
 	 (match_operand:SI 1 "general_operand"			     "g,g"))
-   (clobber (reg:SI LINK_REGNO))]
+   (clobber (reg:SI LINK_REGNUM))]
   "(! TARGET_FDPIC && ! TARGET_FASTCALL)"
   "@
    calli\\ta5, 0(%0)
@@ -4314,7 +4328,7 @@
 (define_insn "call_fast"
   [(call (mem:QI (match_operand:SI 0 "ubicom32_call_address_operand" "a,S"))
 	 (match_operand:SI 1 "general_operand"			     "g,g"))
-   (clobber (reg:SI LINK_REGNO))]
+   (clobber (reg:SI LINK_REGNUM))]
   "(! TARGET_FDPIC && TARGET_FASTCALL)"
   "@
    calli\\ta5, 0(%0)
@@ -4335,7 +4349,7 @@
      [(call (mem:QI (match_operand:SI 0 "ubicom32_call_address_operand" ""))
 	    (match_operand:SI 1 "general_operand" ""))
       (use (match_operand:SI 2 "ubicom32_fdpic_register_operand" ""))
-      (clobber (reg:SI LINK_REGNO))
+      (clobber (reg:SI LINK_REGNUM))
       (clobber (match_scratch:SI 3 "=r,r"))])]
   ""
   "#"
@@ -4346,7 +4360,7 @@
      [(call (mem:QI (match_dup 0))
 	    (match_dup 1))
       (use (match_dup 5))
-      (clobber (reg:SI LINK_REGNO))])]
+      (clobber (reg:SI LINK_REGNUM))])]
   "{
      operands[5] = gen_reg_rtx (SImode);
    }")
@@ -4355,7 +4369,7 @@
   [(call (mem:QI (match_operand:SI 0 "ubicom32_call_address_operand" "W,S"))
 	 (match_operand:SI 1 "general_operand"			     "g,g"))
    (use (match_operand:SI 2 "ubicom32_fdpic_register_operand"	     "Z,Z"))
-   (clobber (reg:SI LINK_REGNO))]
+   (clobber (reg:SI LINK_REGNUM))]
   "TARGET_FDPIC"
   "@
    calli\\ta5, 0(%0)
@@ -4424,8 +4438,8 @@
 (define_insn "sibcall_slow"
   [(call (mem:QI (match_operand:SI 0 "ubicom32_call_address_operand" "w,S"))
 	 (match_operand:SI 1 "general_operand"			     "g,g"))
-   (clobber (reg:CC CC_REGNO))
-   (clobber (reg:SI SIBCALL_REGNO))]
+   (clobber (reg:CC CC_REGNUM))
+   (clobber (reg:SI SIBCALL_REGNUM))]
   "(! TARGET_FDPIC && ! TARGET_FASTCALL)"
   "@
    calli\\ta4, 0(%0)
@@ -4435,8 +4449,8 @@
 (define_insn "sibcall_fast"
   [(call (mem:QI (match_operand:SI 0 "ubicom32_call_address_operand" "w,S"))
 	 (match_operand:SI 1 "general_operand"			     "g,g"))
-   (clobber (reg:CC CC_REGNO))
-   (clobber (reg:SI SIBCALL_REGNO))]
+   (clobber (reg:CC CC_REGNUM))
+   (clobber (reg:SI SIBCALL_REGNUM))]
   "(! TARGET_FDPIC && TARGET_FASTCALL)"
   "@
    calli\\ta4, 0(%0)
@@ -4457,8 +4471,8 @@
      [(call (mem:QI (match_operand:SI 0 "ubicom32_call_address_operand" ""))
 	    (match_operand:SI 1 "general_operand" ""))
       (use (match_operand:SI 2 "ubicom32_fdpic_register_operand" ""))
-      (clobber (reg:CC CC_REGNO))
-      (clobber (reg:SI SIBCALL_REGNO))
+      (clobber (reg:CC CC_REGNUM))
+      (clobber (reg:SI SIBCALL_REGNUM))
       (clobber (match_scratch:SI 3 "=r,r"))])]
   ""
   "#"
@@ -4469,8 +4483,8 @@
      [(call (mem:QI (match_dup 0))
 	    (match_dup 1))
       (use (match_dup 4))
-      (clobber (reg:CC CC_REGNO))
-      (clobber (reg:SI SIBCALL_REGNO))])]
+      (clobber (reg:CC CC_REGNUM))
+      (clobber (reg:SI SIBCALL_REGNUM))])]
   "{
      operands[4] = gen_reg_rtx (SImode);
    }")
@@ -4479,8 +4493,8 @@
   [(call (mem:QI (match_operand:SI 0 "ubicom32_call_address_operand" "w,S"))
 	 (match_operand:SI 1 "general_operand"			     "g,g"))
    (use (match_operand:SI 2 "ubicom32_fdpic_register_operand"	     "Z,Z"))
-   (clobber (reg:CC CC_REGNO))
-   (clobber (reg:SI SIBCALL_REGNO))]
+   (clobber (reg:CC CC_REGNUM))
+   (clobber (reg:SI SIBCALL_REGNUM))]
   "TARGET_FDPIC"
   "@
    calli\\ta4, 0(%0)
@@ -4552,7 +4566,7 @@
   [(set (match_operand 0 "register_operand"				 "=r,r")
 	(call (mem:QI (match_operand:SI 1 "ubicom32_call_address_operand" "a,S"))
 	      (match_operand:SI 2 "general_operand"			  "g,g")))
-   (clobber (reg:SI LINK_REGNO))]
+   (clobber (reg:SI LINK_REGNUM))]
   "(! TARGET_FDPIC && ! TARGET_FASTCALL)"
   "@
    calli\\ta5, 0(%1)
@@ -4563,7 +4577,7 @@
   [(set (match_operand 0 "register_operand"				 "=r,r")
 	(call (mem:QI (match_operand:SI 1 "ubicom32_call_address_operand" "a,S"))
 	      (match_operand:SI 2 "general_operand"			  "g,g")))
-   (clobber (reg:SI LINK_REGNO))]
+   (clobber (reg:SI LINK_REGNUM))]
   "(! TARGET_FDPIC && TARGET_FASTCALL)"
   "@
    calli\\ta5, 0(%1)
@@ -4585,7 +4599,7 @@
 	   (call (mem:QI (match_operand:SI 1 "ubicom32_call_address_operand" ""))
 		 (match_operand:SI 2 "general_operand" "")))
       (use (match_operand:SI 3 "ubicom32_fdpic_register_operand" ""))
-      (clobber (reg:SI LINK_REGNO))
+      (clobber (reg:SI LINK_REGNUM))
       (clobber (match_scratch:SI 4 "=r,r"))])]
   ""
   "#"
@@ -4597,7 +4611,7 @@
 	   (call (mem:QI (match_dup 1))
 		 (match_dup 2)))
       (use (match_dup 6))
-      (clobber (reg:SI LINK_REGNO))])]
+      (clobber (reg:SI LINK_REGNUM))])]
   "{
      operands[6] = gen_reg_rtx (SImode);
    }")
@@ -4607,7 +4621,7 @@
 	(call (mem:QI (match_operand:SI 1 "ubicom32_call_address_operand" "W,S"))
 	      (match_operand:SI 2 "general_operand"			  "g,g")))
    (use (match_operand:SI 3 "ubicom32_fdpic_register_operand"		  "Z,Z"))
-   (clobber (reg:SI LINK_REGNO))]
+   (clobber (reg:SI LINK_REGNUM))]
   "TARGET_FDPIC"
   "@
    calli\\ta5, 0(%1)
@@ -4679,8 +4693,8 @@
   [(set (match_operand 0 "register_operand"				 "=r,r")
 	(call (mem:QI (match_operand:SI 1 "ubicom32_call_address_operand" "w,S"))
 	      (match_operand:SI 2 "general_operand"			  "g,g")))
-   (clobber (reg:CC CC_REGNO))
-   (clobber (reg:SI SIBCALL_REGNO))]
+   (clobber (reg:CC CC_REGNUM))
+   (clobber (reg:SI SIBCALL_REGNUM))]
   "(! TARGET_FDPIC && ! TARGET_FASTCALL)"
   "@
    calli\\ta4, 0(%1)
@@ -4691,8 +4705,8 @@
   [(set (match_operand 0 "register_operand"				 "=r,r")
 	(call (mem:QI (match_operand:SI 1 "ubicom32_call_address_operand" "w,S"))
 	      (match_operand:SI 2 "general_operand"			  "g,g")))
-   (clobber (reg:CC CC_REGNO))
-   (clobber (reg:SI SIBCALL_REGNO))]
+   (clobber (reg:CC CC_REGNUM))
+   (clobber (reg:SI SIBCALL_REGNUM))]
   "(! TARGET_FDPIC && TARGET_FASTCALL)"
   "@
    calli\\ta4, 0(%1)
@@ -4714,8 +4728,8 @@
 	   (call (mem:QI (match_operand:SI 1 "ubicom32_call_address_operand" ""))
 		 (match_operand:SI 2 "general_operand" "")))
       (use (match_operand:SI 3 "ubicom32_fdpic_register_operand" ""))
-      (clobber (reg:CC CC_REGNO))
-      (clobber (reg:SI SIBCALL_REGNO))
+      (clobber (reg:CC CC_REGNUM))
+      (clobber (reg:SI SIBCALL_REGNUM))
       (clobber (match_scratch:SI 4 "=r,r"))])]
   ""
   "#"
@@ -4727,8 +4741,8 @@
 	   (call (mem:QI (match_dup 1))
 		 (match_dup 2)))
       (use (match_dup 5))
-      (clobber (reg:CC CC_REGNO))
-      (clobber (reg:SI SIBCALL_REGNO))])]
+      (clobber (reg:CC CC_REGNUM))
+      (clobber (reg:SI SIBCALL_REGNUM))])]
   "{
      operands[5] = gen_reg_rtx (SImode);
    }")
@@ -4738,8 +4752,8 @@
 	(call (mem:QI (match_operand:SI 1 "ubicom32_call_address_operand" "w,S"))
 	      (match_operand:SI 2 "general_operand"			  "g,g")))
    (use (match_operand:SI 3 "ubicom32_fdpic_register_operand"		  "Z,Z"))
-   (clobber (reg:CC CC_REGNO))
-   (clobber (reg:SI SIBCALL_REGNO))]
+   (clobber (reg:CC CC_REGNUM))
+   (clobber (reg:SI SIBCALL_REGNUM))]
   "TARGET_FDPIC"
   "@
    calli\\ta4, 0(%1)
@@ -4773,7 +4787,7 @@
 		     (match_operand:QI 1 "memory_operand"	  "m")
 		     0)
 		   (match_operand:SI 2 "ubicom32_arith_operand"  "dM")))
-   (clobber (reg:CC CC_REGNO))]
+   (clobber (reg:CC CC_REGNUM))]
   "(ubicom32_v4)"
   "lsl.1\\t%0, %1, %2")
 
@@ -4790,7 +4804,7 @@
 		       0)
 		     (match_operand:SI 2 "const_int_operand"  "M"))
 	  (match_operand:SI 3 "const_int_operand"	      "n")))
-   (clobber (reg:CC CC_REGNO))]
+   (clobber (reg:CC CC_REGNUM))]
   "(ubicom32_v4
     && INTVAL (operands[3]) == (0xff << INTVAL (operands[2])))"
   "lsl.1\\t%0, %1, %2")
@@ -4801,7 +4815,7 @@
 		     (match_operand:HI 1 "memory_operand"	  "m")
 		     0)
 		   (match_operand:SI 2 "ubicom32_arith_operand"  "dM")))
-   (clobber (reg:CC CC_REGNO))]
+   (clobber (reg:CC CC_REGNUM))]
   "(ubicom32_v4)"
   "lsl.2\\t%0, %1, %2")
 
@@ -4818,7 +4832,7 @@
 		       0)
 		     (match_operand:SI 2 "const_int_operand"  "M"))
 	  (match_operand:SI 3 "const_int_operand"	      "n")))
-   (clobber (reg:CC CC_REGNO))]
+   (clobber (reg:CC CC_REGNUM))]
   "(ubicom32_v4
     && INTVAL (operands[3]) == (0xffff << INTVAL (operands[2])))"
   "lsl.2\\t%0, %1, %2")
@@ -4827,12 +4841,12 @@
   [(set (match_operand:SI 0 "ubicom32_data_register_operand"	 "=d")
 	(ashift:SI (match_operand:SI 1 "ubicom32_arith_operand" "rmI")
 		   (match_operand:SI 2 "ubicom32_arith_operand"  "dM")))
-   (clobber (reg:CC CC_REGNO))]
+   (clobber (reg:CC CC_REGNUM))]
   ""
   "lsl.4\\t%0, %1, %2")
 
 (define_insn "lshlsi3_ccwz"
-  [(set (reg CC_REGNO)
+  [(set (reg CC_REGNUM)
 	(compare
 	  (ashift:SI (match_operand:SI 1 "ubicom32_arith_operand" "rmI")
 		     (match_operand:SI 2 "ubicom32_arith_operand"  "dM"))
@@ -4844,7 +4858,7 @@
   "lsl.4\\t%0, %1, %2")
 
 (define_insn "lshlsi3_ccwz_null"
-  [(set (reg CC_REGNO)
+  [(set (reg CC_REGNUM)
 	(compare
 	  (ashift:SI (match_operand:SI 0 "ubicom32_arith_operand" "rmI")
 		     (match_operand:SI 1 "ubicom32_arith_operand"  "dM"))
@@ -4861,7 +4875,7 @@
 	(sign_extract:SI (match_operand:QI 1 "memory_operand"	  "m")
 			 (match_operand:SI 2 "const_int_operand"  "M")
 			 (match_operand:SI 3 "const_int_operand"  "M")))
-   (clobber (reg:CC CC_REGNO))]
+   (clobber (reg:CC CC_REGNUM))]
   "(ubicom32_v4
     && (INTVAL (operands[2]) + INTVAL (operands[3]) == 8))"
   "asr.1\\t%0, %1, %3")
@@ -4874,7 +4888,7 @@
 	(sign_extract:SI (match_operand:HI 1 "memory_operand"	  "m")
 			 (match_operand:SI 2 "const_int_operand"  "M")
 			 (match_operand:SI 3 "const_int_operand"  "M")))
-   (clobber (reg:CC CC_REGNO))]
+   (clobber (reg:CC CC_REGNUM))]
   "(ubicom32_v4
     && (INTVAL (operands[2]) + INTVAL (operands[3]) == 16))"
   "asr.2\\t%0, %1, %3")
@@ -4883,12 +4897,12 @@
   [(set (match_operand:SI 0 "ubicom32_data_register_operand"	   "=d")
 	(ashiftrt:SI (match_operand:SI 1 "ubicom32_arith_operand" "rmJ")
 		     (match_operand:SI 2 "ubicom32_arith_operand"  "dM")))
-   (clobber (reg:CC CC_REGNO))]
+   (clobber (reg:CC CC_REGNUM))]
   ""
   "asr.4\\t%0, %1, %2")
 
 (define_insn "ashrsi3_ccwzn"
-  [(set (reg CC_REGNO)
+  [(set (reg CC_REGNUM)
 	(compare
 	  (ashiftrt:SI (match_operand:SI 1 "ubicom32_arith_operand" "rmJ")
 		       (match_operand:SI 2 "ubicom32_arith_operand"  "dM"))
@@ -4900,7 +4914,7 @@
   "asr.4\\t%0, %1, %2")
 
 (define_insn "ashrsi3_ccwzn_null"
-  [(set (reg CC_REGNO)
+  [(set (reg CC_REGNUM)
 	(compare
 	  (ashiftrt:SI (match_operand:SI 0 "ubicom32_arith_operand" "rmJ")
 		       (match_operand:SI 1 "ubicom32_arith_operand"  "dM"))
@@ -4915,7 +4929,7 @@
 		       (match_operand:QI 1 "memory_operand"	  "m")
 		       0)
 		   (match_operand:SI 2 "ubicom32_arith_operand"  "dM")))
-   (clobber (reg:CC CC_REGNO))]
+   (clobber (reg:CC CC_REGNUM))]
   "(ubicom32_v4)"
   "lsr.1\\t%0, %1, %2")
 
@@ -4927,7 +4941,7 @@
 	(zero_extract:SI (match_operand:QI 1 "memory_operand"	  "m")
 			 (match_operand:SI 2 "const_int_operand"  "M")
 			 (match_operand:SI 3 "const_int_operand"  "M")))
-   (clobber (reg:CC CC_REGNO))]
+   (clobber (reg:CC CC_REGNUM))]
   "(ubicom32_v4
     && (INTVAL (operands[2]) + INTVAL (operands[3]) == 8))"
   "lsr.1\\t%0, %1, %3")
@@ -4938,7 +4952,7 @@
 		       (match_operand:HI 1 "memory_operand"	  "m")
 		       0)
 		   (match_operand:SI 2 "ubicom32_arith_operand"  "dM")))
-   (clobber (reg:CC CC_REGNO))]
+   (clobber (reg:CC CC_REGNUM))]
   "(ubicom32_v4)"
   "lsr.2\\t%0, %1, %2")
 
@@ -4950,7 +4964,7 @@
 	(zero_extract:SI (match_operand:HI 1 "memory_operand"	  "m")
 			 (match_operand:SI 2 "const_int_operand"  "M")
 			 (match_operand:SI 3 "const_int_operand"  "M")))
-   (clobber (reg:CC CC_REGNO))]
+   (clobber (reg:CC CC_REGNUM))]
   "(ubicom32_v4
     && (INTVAL (operands[2]) + INTVAL (operands[3]) == 16))"
   "lsr.2\\t%0, %1, %3")
@@ -4959,12 +4973,12 @@
   [(set (match_operand:SI 0 "ubicom32_data_register_operand"	   "=d")
 	(lshiftrt:SI (match_operand:SI 1 "ubicom32_arith_operand" "rmI")
 		     (match_operand:SI 2 "ubicom32_arith_operand"  "dM")))
-   (clobber (reg:CC CC_REGNO))]
+   (clobber (reg:CC CC_REGNUM))]
   ""
   "lsr.4\\t%0, %1, %2")
 
 (define_insn "lshrsi3_ccwz"
-  [(set (reg CC_REGNO)
+  [(set (reg CC_REGNUM)
 	(compare
 	  (lshiftrt:SI (match_operand:SI 1 "ubicom32_arith_operand" "rmI")
 		       (match_operand:SI 2 "ubicom32_arith_operand"  "dM"))
@@ -4976,7 +4990,7 @@
   "lsr.4\\t%0, %1, %2")
 
 (define_insn "lshrsi3_ccwz_null"
-  [(set (reg CC_REGNO)
+  [(set (reg CC_REGNUM)
 	(compare
 	  (lshiftrt:SI (match_operand:SI 0 "ubicom32_arith_operand" "rmI")
 		       (match_operand:SI 1 "ubicom32_arith_operand"  "dM"))
@@ -5089,7 +5103,7 @@
 		   (const_int 256))
 	  (zero_extend:SI
 	    (match_operand:QI 2 "ubicom32_arith_operand"	      "rmI"))))
-   (clobber (reg:CC CC_REGNO))]
+   (clobber (reg:CC CC_REGNUM))]
   ""
   "shmrg.1\\t%0, %2, %1")
 
@@ -5102,7 +5116,7 @@
 		     (const_int 8))
 	  (zero_extend:SI
 	    (match_operand:QI 2 "ubicom32_arith_operand"		"rmI"))))
-   (clobber (reg:CC CC_REGNO))]
+   (clobber (reg:CC CC_REGNUM))]
   ""
   "shmrg.1\\t%0, %2, %1")
 
@@ -5117,7 +5131,7 @@
 		   (const_int 65536))
 	  (zero_extend:SI
 	    (match_operand:HI 2 "ubicom32_arith_operand"	      "rmI"))))
-   (clobber (reg:CC CC_REGNO))]
+   (clobber (reg:CC CC_REGNUM))]
   ""
   "shmrg.2\\t%0, %2, %1")
 
@@ -5130,7 +5144,7 @@
 		     (const_int 16))
 	  (zero_extend:SI
 	    (match_operand:HI 2 "ubicom32_arith_operand"	 "rmI"))))
-   (clobber (reg:CC CC_REGNO))]
+   (clobber (reg:CC CC_REGNUM))]
   ""
   "shmrg.2\\t%0, %2, %1")
 
@@ -5141,7 +5155,7 @@
 
 (define_peephole2
   [(set (match_operand:SI 0 "register_operand" "")
-	(mem:SI (plus:SI (reg:SI SP_REGNO)
+	(mem:SI (plus:SI (reg:SI SP_REGNUM)
 			 (match_operand:SI 1 "const_int_operand" ""))))
    (set (match_operand:SI 2 "nonimmediate_operand" "")
 	(zero_extend:SI (match_operand:HI 3 "register_operand" "")))]
@@ -5151,7 +5165,7 @@
 	 && ! reg_mentioned_p (operands[0], operands[2]))
         || rtx_equal_p (operands[0], operands[2])))"
   [(set (match_dup 2)
-	(zero_extend:SI (mem:HI (plus:SI (reg:SI SP_REGNO)
+	(zero_extend:SI (mem:HI (plus:SI (reg:SI SP_REGNUM)
 					 (match_dup 4)))))]
   "{
      operands[4] = GEN_INT (INTVAL (operands[1]) + 2);
@@ -5163,7 +5177,7 @@
 ;
 (define_peephole2
   [(set (match_operand:SI 0 "register_operand" "")
-	(mem:SI (plus:SI (reg:SI SP_REGNO)
+	(mem:SI (plus:SI (reg:SI SP_REGNUM)
 			 (match_operand:SI 1 "const_int_operand" ""))))
    (set (match_operand:HI 2 "nonimmediate_operand" "")
 	(match_operand:HI 3 "register_operand" ""))]
@@ -5173,7 +5187,7 @@
 	 && ! reg_mentioned_p (operands[0], operands[2]))
         || rtx_equal_p (operands[0], operands[2])))"
   [(set (match_dup 2)
-	(mem:HI (plus:SI (reg:SI SP_REGNO)
+	(mem:HI (plus:SI (reg:SI SP_REGNUM)
 			 (match_dup 4))))]
   "{
      operands[4] = GEN_INT (INTVAL (operands[1]) + 2);
@@ -5185,7 +5199,7 @@
 ;
 (define_peephole2
   [(set (match_operand:SI 0 "register_operand" "")
-	(mem:SI (plus:SI (reg:SI SP_REGNO)
+	(mem:SI (plus:SI (reg:SI SP_REGNUM)
 			 (match_operand:SI 1 "const_int_operand" ""))))
    (set (match_operand:SI 2 "nonimmediate_operand" "")
 	(zero_extend:SI (match_operand:QI 3 "register_operand" "")))]
@@ -5195,7 +5209,7 @@
 	 && ! reg_mentioned_p (operands[0], operands[2]))
         || rtx_equal_p (operands[0], operands[2])))"
   [(set (match_dup 2)
-	(zero_extend:SI (mem:QI (plus:SI (reg:SI SP_REGNO)
+	(zero_extend:SI (mem:QI (plus:SI (reg:SI SP_REGNUM)
 					 (match_dup 4)))))]
   "{
      operands[4] = GEN_INT (INTVAL (operands[1]) + 3);
@@ -5207,7 +5221,7 @@
 ;
 (define_peephole2
   [(set (match_operand:SI 0 "register_operand" "")
-	(mem:SI (plus:SI (reg:SI SP_REGNO)
+	(mem:SI (plus:SI (reg:SI SP_REGNUM)
 			 (match_operand:SI 1 "const_int_operand" ""))))
    (set (match_operand:QI 2 "nonimmediate_operand" "")
 	(match_operand:QI 3 "register_operand" ""))]
@@ -5217,7 +5231,7 @@
 	 && ! reg_mentioned_p (operands[0], operands[2]))
         || rtx_equal_p (operands[0], operands[2])))"
   [(set (match_dup 2)
-	(mem:QI (plus:SI (reg:SI SP_REGNO)
+	(mem:QI (plus:SI (reg:SI SP_REGNUM)
 			 (match_dup 4))))]
   "{
      operands[4] = GEN_INT (INTVAL (operands[1]) + 3);
@@ -5254,7 +5268,7 @@
   [(set (match_operand:SI 0 "memory_operand"			   "+U4")
 	(unspec_volatile:SI [(match_operand:SI 1 "const_int_operand" "M")]
 			     UNSPECV_SPINLOCK_LOCK))
-   (clobber (reg:CC CC_REGNO))]
+   (clobber (reg:CC CC_REGNUM))]
   ""
   "bset\\t%0, %0, %1\;jmpne.w.f\\t.-4"
   [(set_attr "length" "8")])
@@ -5263,7 +5277,7 @@
   [(set (match_operand:SI 0 "memory_operand"			   "+U4")
 	(unspec_volatile:SI [(match_operand:SI 1 "const_int_operand" "M")]
 			     UNSPECV_SPINLOCK_UNLOCK))
-   (clobber (reg:CC CC_REGNO))]
+   (clobber (reg:CC CC_REGNUM))]
   ""
   "bclr\\t%0, %0, %1")
 
@@ -5275,13 +5289,13 @@
 	(unspec_volatile:SI [(match_operand:SI 1 "memory_operand"  "+U4")
 			     (match_operand:SI 2 "const_int_operand" "M")]
 			     UNSPECV_SPINLOCK_TRY_LOCK))
-   (clobber (reg:CC CC_REGNO))]
+   (clobber (reg:CC CC_REGNUM))]
   ""
   "move.4\\t%0, #0\;bset\\t%1, %1, %2\;jmpne.w.f\\t.+8\;move.4\\t%0, #1"
   [(set_attr "length" "16")])
 
 (define_insn "bset"
-  [(set (reg:CCWZ CC_REGNO)
+  [(set (reg:CCWZ CC_REGNUM)
 	(compare:CCWZ
 	  (zero_extract:SI
 	    (match_operand:SI 0 "nonimmediate_operand" "+rm")
@@ -5302,7 +5316,7 @@
 	(unspec_volatile:SI [(match_operand:SI 1 "memory_operand"   "U4")
 			     (match_operand:SI 2 "const_int_operand" "M")]
 			     UNSPECV_SPINLOCK_IS_LOCKED))
-   (clobber (reg:CC CC_REGNO))]
+   (clobber (reg:CC CC_REGNUM))]
   ""
   "lsr.4\\t%0, %1, %2\;and.4\\t%0, #1, %0"
   [(set_attr "length" "16")])

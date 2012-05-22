@@ -2293,7 +2293,7 @@ ubicom32_layout_prologue_frame (int adj)
   int nregs = 0;
 
   memset (already_saved, 0, sizeof (already_saved));
-  already_saved[LINK_REGNO] = 1;
+  already_saved[LINK_REGNUM] = 1;
   already_saved[FRAME_POINTER_REGNUM] = 1;
   for (i = 0; i < FIRST_PSEUDO_REGISTER; i++)
     if (call_used_regs[i]
@@ -2303,12 +2303,12 @@ ubicom32_layout_prologue_frame (int adj)
 
   memset (save_regs_order, 0, sizeof (save_regs_order));
 
-  if (current_function_is_leaf && (! df_regs_ever_live_p (LINK_REGNO)))
+  if (current_function_is_leaf && (! df_regs_ever_live_p (LINK_REGNUM)))
     save_link_reg = false;
   else
     {
       save_link_reg = true;
-      save_regs_order[nregs] = LINK_REGNO;
+      save_regs_order[nregs] = LINK_REGNUM;
       nregs++;
     }
 
@@ -2582,7 +2582,7 @@ ubicom32_expand_epilogue_1 (int adj, bool sibcall)
 			      plus_constant (stack_pointer_rtx, adj + save_regs_size));
   mem = gen_frame_mem (SImode, addr);
 
-  if (regno == LINK_REGNO && ! cfun->stdarg && ! sibcall)
+  if (regno == LINK_REGNUM && ! cfun->stdarg && ! sibcall)
     {
       emit_jump_insn (gen_return_internal (mem));
       return true;
@@ -2595,8 +2595,8 @@ ubicom32_expand_epilogue_1 (int adj, bool sibcall)
      delete the restore.  */
   if (sibcall
       && save_link_reg
-      && regno == LINK_REGNO)
-    emit_use (gen_rtx_REG (SImode, LINK_REGNO));
+      && regno == LINK_REGNUM)
+    emit_use (gen_rtx_REG (SImode, LINK_REGNUM));
 
   return false;
 }
@@ -2625,8 +2625,8 @@ ubicom32_expand_epilogue_2 (int adj, bool sibcall)
      delete the restore.  */
   if (sibcall
       && save_link_reg
-      && save_regs_order[0] == LINK_REGNO)
-    emit_use (gen_rtx_REG (SImode, LINK_REGNO));
+      && save_regs_order[0] == LINK_REGNUM)
+    emit_use (gen_rtx_REG (SImode, LINK_REGNUM));
 
   x = gen_addsi3 (stack_pointer_rtx,
 		  stack_pointer_rtx,
@@ -2657,7 +2657,7 @@ ubicom32_expand_epilogue_3 (int adj, bool sibcall)
 			      plus_constant (stack_pointer_rtx, adj + 4));
   mem = gen_frame_mem (SImode, addr);
 
-  if (regno == LINK_REGNO && ! cfun->stdarg && ! sibcall)
+  if (regno == LINK_REGNUM && ! cfun->stdarg && ! sibcall)
     {
       emit_jump_insn (gen_return_internal (mem));
       return true;
@@ -2670,8 +2670,8 @@ ubicom32_expand_epilogue_3 (int adj, bool sibcall)
      delete the restore.  */
   if (sibcall
       && save_link_reg
-      && regno == LINK_REGNO)
-    emit_use (gen_rtx_REG (SImode, LINK_REGNO));
+      && regno == LINK_REGNUM)
+    emit_use (gen_rtx_REG (SImode, LINK_REGNUM));
 
   return false;
 }
@@ -2688,7 +2688,7 @@ ubicom32_expand_epilogue (bool sibcall)
   if (ubicom32_naked_function_p ())
     {
       emit_jump_insn (gen_return_internal (gen_rtx_REG (SImode,
-							LINK_REGNO)));
+							LINK_REGNUM)));
       return;
     }
 
@@ -2752,7 +2752,7 @@ ubicom32_expand_epilogue (bool sibcall)
     }
 
   if (! sibcall)
-    emit_jump_insn (gen_return_internal (gen_rtx_REG (SImode, LINK_REGNO)));
+    emit_jump_insn (gen_return_internal (gen_rtx_REG (SImode, LINK_REGNUM)));
 }
 
 void
@@ -2796,7 +2796,7 @@ ubicom32_initial_elimination_offset (int from, int to)
   int i;
   int nregs = 0;
 
-  if (! current_function_is_leaf || df_regs_ever_live_p (LINK_REGNO))
+  if (! current_function_is_leaf || df_regs_ever_live_p (LINK_REGNUM))
     nregs++;
 
   if (frame_pointer_needed || df_regs_ever_live_p (FRAME_POINTER_REGNUM))
@@ -2807,7 +2807,7 @@ ubicom32_initial_elimination_offset (int from, int to)
     if (df_regs_ever_live_p (i)
 	&& ! call_used_regs[i]
 	&& ! fixed_regs[i]
-	&& i != LINK_REGNO
+	&& i != LINK_REGNUM
 	&& i != FRAME_POINTER_REGNUM)
       nregs++;
 
@@ -4411,7 +4411,7 @@ ubicom32_return_addr_rtx (int count, rtx frame ATTRIBUTE_UNUSED)
   if (count != 0)
     return NULL_RTX;
 
-  return get_hard_reg_initial_val (Pmode, LINK_REGNO);
+  return get_hard_reg_initial_val (Pmode, LINK_REGNUM);
 }
 
 /* Initialise the builtin functions.  Start by initialising
@@ -5346,7 +5346,7 @@ ubicom32_hard_regno_rename_ok (unsigned int from ATTRIBUTE_UNUSED, unsigned int 
 
   /* We can't rename to the LINK register (A5) if we've not already
      saved it in the prologue.  */
-  if (to == LINK_REGNO && !save_link_reg)
+  if (to == LINK_REGNUM && !save_link_reg)
     return false;
 
   return true;

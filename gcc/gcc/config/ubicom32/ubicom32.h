@@ -170,27 +170,6 @@ extern enum ubicom32_processor_type ubicom32_arch;
 /* For Ubicom32 we default to unsigned chars.  */
 #define DEFAULT_SIGNED_CHAR 0
 
-/* Machine-specific data register numbers.  */
-#define FIRST_DATA_REGNUM 0
-#define D10_REGNUM 10
-#define D11_REGNUM 11
-#define D12_REGNUM 12
-#define D13_REGNUM 13
-#define THREAD_REGNUM 14
-#define LAST_DATA_REGNUM 15
-
-/* Machine-specific address register numbers.  */
-#define FIRST_ADDRESS_REGNUM 16
-#define A0_REGNUM 16
-#define A6_REGNUM 22
-#define LAST_ADDRESS_REGNUM 23
-
-/* ACC register numbers.  */
-#define ACC0_HI_REGNUM 24
-#define ACC0_LO_REGNUM 25
-#define ACC1_HI_REGNUM 26
-#define ACC1_LO_REGNUM 27
-
 /* Register numbers used for passing a function's static chain pointer.  If
    register windows are used, the register number as seen by the called
    function is `STATIC_CHAIN_INCOMING_REGNUM', while the register number as
@@ -212,16 +191,7 @@ extern enum ubicom32_processor_type ubicom32_arch;
    fixed register according to `FIXED_REGISTERS'.  For Ubicom32 we don't
    have a hardware requirement about which register this is, but by convention
    we use A7.  */
-#define STACK_POINTER_REGNUM (LAST_ADDRESS_REGNUM)
-
-/* Machine-specific accumulator register numbers.  */
-#define ACC0_HI_REGNUM 24
-#define ACC0_LO_REGNUM 25
-#define ACC1_HI_REGNUM 26
-#define ACC1_LO_REGNUM 27
-
-/* source3 register number */
-#define SOURCE3_REGNUM 28
+#define STACK_POINTER_REGNUM (SP_REGNUM)
 
 /* The register number of the arg pointer register, which is used to access the
    function's argument list.  On some machines, this is the same as the frame
@@ -231,9 +201,6 @@ extern enum ubicom32_processor_type ubicom32_arch;
    then you must mark it as a fixed register according to `FIXED_REGISTERS', or
    arrange to be able to eliminate it.  */
 #define ARG_POINTER_REGNUM 29
-
-/* Pseudo-reg for condition code.  */
-#define CC_REGNUM 30
 
 /* Interrupt set/clear registers.  */
 #define INT_SET0_REGNUM 31
@@ -246,9 +213,6 @@ extern enum ubicom32_processor_type ubicom32_arch;
 #define SCRATCHPAD1_REGNUM 36
 #define SCRATCHPAD2_REGNUM 37
 #define SCRATCHPAD3_REGNUM 38
-
-/* FDPIC register.  */
-#define FDPIC_REGNUM 16
 
 /* Number of hardware registers known to the compiler.  They receive numbers 0
    through `FIRST_PSEUDO_REGISTER-1'; thus, the first pseudo register's number
@@ -1291,9 +1255,9 @@ typedef struct ubicom32_args
 
 /*#define DWARF2_UNWIND_INFO 1*/
 #define DWARF2_UNWIND_INFO 0
-#define INCOMING_RETURN_ADDR_RTX gen_rtx_REG (Pmode, LINK_REGNO)
+#define INCOMING_RETURN_ADDR_RTX gen_rtx_REG (Pmode, LINK_REGNUM)
 #define INCOMING_FRAME_SP_OFFSET 0
-#define DWARF_FRAME_RETURN_COLUMN DWARF_FRAME_REGNUM (LINK_REGNO)
+#define DWARF_FRAME_RETURN_COLUMN DWARF_FRAME_REGNUM (LINK_REGNUM)
 #define EH_RETURN_FIRST 9
 #define EH_RETURN_DATA_REGNO(N) ((N) < 2 ? (N) + EH_RETURN_FIRST : INVALID_REGNUM)
 
