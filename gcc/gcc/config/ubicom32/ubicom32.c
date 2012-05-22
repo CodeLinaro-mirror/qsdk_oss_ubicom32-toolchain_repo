@@ -4641,11 +4641,11 @@ ubicom32_expand_builtin_spinlock_lock (tree exp)
 	addr = SET_SRC (prev_set);
     }
 
+  mem = validize_mem (gen_rtx_MEM (SImode, addr));
+
   /* Note that we explicitly do not want any alias information for this
      memory, so that we kill all other live memories.  Otherwise we don't
      satisfy the full barrier semantics of the intrinsic.  */
-  mem = validize_mem (gen_rtx_MEM (SImode, addr));
-
   set_mem_align (mem, get_pointer_alignment (loc, BIGGEST_ALIGNMENT));
   set_mem_alias_set (mem, ALIAS_SET_MEMORY_BARRIER);
   MEM_VOLATILE_P (mem) = 1;
@@ -4682,7 +4682,7 @@ ubicom32_expand_builtin_spinlock_unlock (tree exp)
   rtx prev_set;
   rtx addr;
   rtx mem;
-  rtx op2;
+  rtx op1;
   tree loc;
   HOST_WIDE_INT bit;
   HOST_WIDE_INT bmask;
@@ -4699,21 +4699,21 @@ ubicom32_expand_builtin_spinlock_unlock (tree exp)
 	addr = SET_SRC (prev_set);
     }
 
+  mem = validize_mem (gen_rtx_MEM (SImode, addr));
+
   /* Note that we explicitly do not want any alias information for this
      memory, so that we kill all other live memories.  Otherwise we don't
      satisfy the full barrier semantics of the intrinsic.  */
-  mem = validize_mem (gen_rtx_MEM (SImode, addr));
-
   set_mem_align (mem, get_pointer_alignment (loc, BIGGEST_ALIGNMENT));
   set_mem_alias_set (mem, ALIAS_SET_MEMORY_BARRIER);
   MEM_VOLATILE_P (mem) = 1;
 
   /* Grab the incoming argument and emit its RTL. */
-  op2 = expand_normal (CALL_EXPR_ARG (exp, 1));
-  if (! CONST_INT_P (op2))
+  op1 = expand_normal (CALL_EXPR_ARG (exp, 1));
+  if (! CONST_INT_P (op1))
     return NULL_RTX;
 
-  bit = INTVAL (op2);
+  bit = INTVAL (op1);
   bmask = ~(1 << bit);
 
   /* Emit and return the new instruction. */
@@ -4722,63 +4722,134 @@ ubicom32_expand_builtin_spinlock_unlock (tree exp)
   return const0_rtx;
 }
 
-/* Expand the RTL for spinlock operations that do return a value.  */
+/* Expand the RTL for spinlock_is_locked.  */
 static rtx
-ubicom32_expand_builtin_spinlock_1t_2s (enum insn_code icode, tree exp,
-					rtx target)
+ubicom32_expand_builtin_spinlock_is_locked (tree exp, rtx target)
 {
-  tree arg0;
-  tree arg1;
-  rtx op0;
+  rtx prev_insn;
+  rtx prev_set;
+  rtx addr;
+  rtx mem;
   rtx op1;
-  rtx pat;
+  tree loc;
   enum machine_mode tmode;
-  enum machine_mode mode1;
-  rtx op0_reg;
-  rtx seq_start;
+  HOST_WIDE_INT bit;
 
-  /* Grab the incoming argument and emit its RTL. */
-  arg0 = CALL_EXPR_ARG (exp, 0);
-  arg1 = CALL_EXPR_ARG (exp, 1);
-  op1 = expand_normal (arg1);
+  loc = CALL_EXPR_ARG (exp, 0);
+  addr = expand_expr (loc, NULL_RTX, Pmode, EXPAND_SUM);
 
-  /* Determine the modes of the instruction operands. */
-  tmode = insn_data[icode].operand[0].mode;
-  mode1 = insn_data[icode].operand[2].mode;
+  prev_insn = get_last_insn();
+  if (prev_insn)
+    {
+      prev_set = single_set (prev_insn);
+      if (prev_set
+	  && rtx_equal_p (SET_DEST (prev_set), addr))
+	addr = SET_SRC (prev_set);
+    }
+
+  mem = validize_mem (gen_rtx_MEM (SImode, addr));
 
   /* If there isn't a suitable target, emit a target register. */
   if (! target
-      || GET_MODE (target) != tmode
-      || !(*insn_data[icode].operand[0].predicate) (target, tmode))
-    target = gen_reg_rtx (tmode);
+      || GET_MODE (target) != SImode
+      || ! ubicom32_data_register_operand (target, SImode))
+    target = gen_reg_rtx (SImode);
 
-  /* Check our lock bit position is of the correct type.  */
-  if (!(*insn_data[icode].operand[2].predicate) (op1, mode1))
+  /* Note that we explicitly do not want any alias information for this
+     memory, so that we kill all other live memories.  Otherwise we don't
+     satisfy the full barrier semantics of the intrinsic.  */
+  set_mem_align (mem, get_pointer_alignment (loc, BIGGEST_ALIGNMENT));
+  set_mem_alias_set (mem, ALIAS_SET_MEMORY_BARRIER);
+  MEM_VOLATILE_P (mem) = 1;
+
+  /* Grab the incoming argument and emit its RTL. */
+  op1 = expand_normal (CALL_EXPR_ARG (exp, 1));
+  if (! CONST_INT_P (op1))
     return NULL_RTX;
 
-  /* Make a place to hold the lock address.  */
-  op0_reg = gen_reg_rtx (Pmode);
-
-  seq_start = get_last_insn ();
-
-  /* Emit and return the new instruction. */
-  pat = GEN_FCN (icode) (target, gen_rtx_MEM (Pmode, op0_reg), op1);
-  if (!pat)
-    return NULL_RTX;
-  emit_insn (pat);
-
-  /* Now that we are assured of success, expand the source.  */
-  start_sequence ();
-  op0 = expand_expr (arg0, op0_reg, ptr_mode, EXPAND_NORMAL);
-  if (op0 != op0_reg)
-    emit_move_insn (op0_reg, op0);
-  pat = get_insns ();
-  end_sequence ();
-
-  if (seq_start)
-    emit_insn_after (pat, seq_start);
+  /* Emit and return the new instruction(s). */
+  bit = INTVAL (op1);
+  if (bit == 0)
+    emit_insn (gen_andsi3 (target, mem, const1_rtx));
+  else if (bit == 31)
+    emit_insn (gen_lshrsi3 (target, mem, op1));
   else
-    emit_insn_before (pat, get_insns ());
+    {
+      rtx tmp = gen_reg_rtx (SImode);
+      emit_insn (gen_lshrsi3 (tmp, mem, op1));
+      emit_insn (gen_andsi3 (target, tmp, const1_rtx));
+    }
+
+  return target;
+}
+
+/* Expand the RTL for spinlock_try_lock.  */
+static rtx
+ubicom32_expand_builtin_spinlock_try_lock (tree exp, rtx target)
+{
+  rtx prev_insn;
+  rtx prev_set;
+  rtx addr;
+  rtx mem;
+  rtx lab;
+  rtx jcc;
+  rtx tmp;
+  rtx op1;
+  tree loc;
+  enum machine_mode tmode;
+  HOST_WIDE_INT bit;
+  HOST_WIDE_INT bmask;
+
+  loc = CALL_EXPR_ARG (exp, 0);
+  addr = expand_expr (loc, NULL_RTX, Pmode, EXPAND_SUM);
+
+  prev_insn = get_last_insn();
+  if (prev_insn)
+    {
+      prev_set = single_set (prev_insn);
+      if (prev_set
+	  && rtx_equal_p (SET_DEST (prev_set), addr))
+	addr = SET_SRC (prev_set);
+    }
+
+  mem = validize_mem (gen_rtx_MEM (SImode, addr));
+
+  /* If there isn't a suitable target, emit a target register. */
+  if (! target
+      || GET_MODE (target) != SImode
+      || ! ubicom32_data_register_operand (target, SImode))
+    target = gen_reg_rtx (SImode);
+
+  /* Note that we explicitly do not want any alias information for this
+     memory, so that we kill all other live memories.  Otherwise we don't
+     satisfy the full barrier semantics of the intrinsic.  */
+  set_mem_align (mem, get_pointer_alignment (loc, BIGGEST_ALIGNMENT));
+  set_mem_alias_set (mem, ALIAS_SET_MEMORY_BARRIER);
+  MEM_VOLATILE_P (mem) = 1;
+
+  /* Grab the incoming argument and emit its RTL. */
+  op1 = expand_normal (CALL_EXPR_ARG (exp, 1));
+  if (! CONST_INT_P (op1))
+    return NULL_RTX;
+
+  /* Emit and return the new instruction(s). */
+  bit = INTVAL (op1);
+  bmask = 1 << bit;
+
+  lab = gen_label_rtx ();
+  tmp = gen_rtx_REG (CCWZmode, CC_REGNUM);
+  tmp = gen_rtx_NE (VOIDmode, tmp, const0_rtx);
+  tmp = gen_rtx_IF_THEN_ELSE (VOIDmode, tmp,
+			      gen_rtx_LABEL_REF (VOIDmode, lab),
+			      pc_rtx);
+  jcc = gen_rtx_SET (VOIDmode, pc_rtx, tmp);
+
+  emit_move_insn (target, const0_rtx);
+  emit_insn (gen_bset (mem, op1, GEN_INT (bmask)));
+  emit_jump_insn (jcc);
+  ubicom32_set_jump_prob (0);
+  emit_move_insn (target, const1_rtx);
+  emit_label (lab);
 
   return target;
 }
@@ -4821,12 +4892,10 @@ ubicom32_expand_builtin (tree exp, rtx target, rtx subtarget ATTRIBUTE_UNUSED,
       return ubicom32_expand_builtin_spinlock_unlock (exp);
 
     case UBICOM32_BUILTIN_SPINLOCK_TRY_LOCK:
-      return ubicom32_expand_builtin_spinlock_1t_2s (CODE_FOR_spinlock_try_lock,
-						     exp, target);
+      return ubicom32_expand_builtin_spinlock_try_lock (exp, target);
 
     case UBICOM32_BUILTIN_SPINLOCK_IS_LOCKED:
-      return ubicom32_expand_builtin_spinlock_1t_2s (CODE_FOR_spinlock_is_locked,
-						     exp, target);
+      return ubicom32_expand_builtin_spinlock_is_locked (exp, target);
 
     default:
       gcc_unreachable();

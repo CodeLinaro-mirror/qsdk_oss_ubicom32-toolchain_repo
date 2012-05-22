@@ -54,8 +54,6 @@
 
 (define_constants
   [(UNSPECV_SET_THREAD_POINTER 0)
-   (UNSPECV_SPINLOCK_LOCK 1)
-   (UNSPECV_SPINLOCK_UNLOCK 2)
    (UNSPECV_SPINLOCK_TRY_LOCK 3)
    (UNSPECV_SPINLOCK_IS_LOCKED 4)])
 
@@ -2216,6 +2214,20 @@
 	  (const_int 0)))]
   ""
   "btst\\t%0, %1")
+
+(define_insn "bset"
+  [(set (reg:CCWZ CC_REGNUM)
+	(compare:CCWZ
+	  (zero_extract:SI
+	    (match_operand:SI 0 "nonimmediate_operand" "+rm")
+	    (const_int 1)
+	    (match_operand:SI 1 "const_int_operand"	 "M"))
+	  (const_int 0)))
+   (set (match_dup 0)
+	(ior:SI (match_dup 0)
+		(match_operand:SI 2 "const_int_operand"  "M")))]
+  "(exact_log2 (0xffffffff & INTVAL (operands[2])) == INTVAL (operands[1]))"
+  "bset\\t%0, %0, %1")
 
 (define_insn "bfextu_ccwz_null"
   [(set (reg:CCWZ CC_REGNUM)
@@ -5257,67 +5269,4 @@
 ;  "(ubicom32_v5 && satisfies_constraint_L (operands[1]))"
 ;  "prefetch\\t%E1(%0)"
 ;  [(set_attr "type" "call")])
-
-; Spinlock builtins.
-;
-; Note that these patterns need to use "U4" constraints because they
-; actually reference the same memory location twice in the assembler
-; output.
-;
-(define_insn "spinlock_lock"
-  [(set (match_operand:SI 0 "memory_operand"			   "+U4")
-	(unspec_volatile:SI [(match_operand:SI 1 "const_int_operand" "M")]
-			     UNSPECV_SPINLOCK_LOCK))
-   (clobber (reg:CC CC_REGNUM))]
-  ""
-  "bset\\t%0, %0, %1\;jmpne.w.f\\t.-4"
-  [(set_attr "length" "8")])
-
-(define_insn "spinlock_unlock"
-  [(set (match_operand:SI 0 "memory_operand"			   "+U4")
-	(unspec_volatile:SI [(match_operand:SI 1 "const_int_operand" "M")]
-			     UNSPECV_SPINLOCK_UNLOCK))
-   (clobber (reg:CC CC_REGNUM))]
-  ""
-  "bclr\\t%0, %0, %1")
-
-; In the future we really want to split this (not at expand time though)
-; to improve our fall-through case.
-;
-(define_insn "spinlock_try_lock"
-  [(set (match_operand:SI 0 "nonimmediate_operand"		  "=&rm")
-	(unspec_volatile:SI [(match_operand:SI 1 "memory_operand"  "+U4")
-			     (match_operand:SI 2 "const_int_operand" "M")]
-			     UNSPECV_SPINLOCK_TRY_LOCK))
-   (clobber (reg:CC CC_REGNUM))]
-  ""
-  "move.4\\t%0, #0\;bset\\t%1, %1, %2\;jmpne.w.f\\t.+8\;move.4\\t%0, #1"
-  [(set_attr "length" "16")])
-
-(define_insn "bset"
-  [(set (reg:CCWZ CC_REGNUM)
-	(compare:CCWZ
-	  (zero_extract:SI
-	    (match_operand:SI 0 "nonimmediate_operand" "+rm")
-	    (const_int 1)
-	    (match_operand:SI 1 "const_int_operand"	 "M"))
-	  (const_int 0)))
-   (set (match_dup 0)
-	(ior:SI (match_dup 0)
-		(match_operand:SI 2 "const_int_operand"  "M")))]
-  "(exact_log2 (0xffffffff & INTVAL (operands[2])) == INTVAL (operands[1]))"
-  "bset\\t%0, %0, %1")
-
-; We really want to handle operand 2 being 0 or 31 a special cases here
-; because we can do them in one instruction each.
-;
-(define_insn "spinlock_is_locked"
-  [(set (match_operand:SI 0 "ubicom32_data_register_operand"	   "=&d")
-	(unspec_volatile:SI [(match_operand:SI 1 "memory_operand"   "U4")
-			     (match_operand:SI 2 "const_int_operand" "M")]
-			     UNSPECV_SPINLOCK_IS_LOCKED))
-   (clobber (reg:CC CC_REGNUM))]
-  ""
-  "lsr.4\\t%0, %1, %2\;and.4\\t%0, #1, %0"
-  [(set_attr "length" "16")])
 
