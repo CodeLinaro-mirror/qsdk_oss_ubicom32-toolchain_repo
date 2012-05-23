@@ -222,37 +222,6 @@
 	   (match_dup 1))])]
    "")
 
-; Combine isn't very good at merging some types of operations so we
-; have to make do with a peephole.  It's not as effective but it's better
-; than doing nothing.
-;
-; Note that this peephole2 is defined in terms of something that already
-; matched a peephole2 before - we only get here after we've already matched
-; once!
-;
-;(define_peephole2
-;  [(set (match_operand:QI 0 "register_operand" "")
-;	(match_operand:QI 1 "nonimmediate_operand" ""))
-;   (parallel
-;     [(set (match_operand 3 "ubicom32_cc_register_operand" "")
-;	   (match_operator 4 "ubicom32_compare_operator"
-;	     [(match_dup 0)
-;	      (const_int 0)]))
-;      (set (match_operand:QI 2 "nonimmediate_operand" "")
-;	   (match_dup 0))])]
-;  "((GET_MODE (operands[3]) == CCSZNmode
-;     || GET_MODE (operands[3]) == CCSZmode)
-;    && peep2_reg_dead_p (2, operands[0])
-;    && ! reg_mentioned_p (operands[0], operands[2]))"
-;  [(parallel
-;     [(set (match_dup 3)
-;	   (match_op_dup 4
-;	     [(match_dup 1)
-;	      (const_int 0)]))
-;      (set (match_dup 2)
-;	   (match_dup 1))])]
-;   "")
-
 ; 16-bit move with no change to the flags reg.
 ;
 (define_insn "movhi"
@@ -317,37 +286,6 @@
       (set (match_dup 0)
 	   (match_dup 1))])]
    "")
-
-; Combine isn't very good at merging some types of operations so we
-; have to make do with a peephole.  It's not as effective but it's better
-; than doing nothing.
-;
-; Note that this peephole2 is defined in terms of something that already
-; matched a peephole2 before - we only get here after we've already matched
-; once!
-;
-;(define_peephole2
-;  [(set (match_operand:HI 0 "register_operand" "")
-;	(match_operand:HI 1 "nonimmediate_operand" ""))
-;   (parallel
-;     [(set (match_operand 3 "ubicom32_cc_register_operand" "")
-;	   (match_operator 4 "ubicom32_compare_operator"
-;	     [(match_dup 0)
-;	      (const_int 0)]))
-;      (set (match_operand:HI 2 "nonimmediate_operand" "")
-;	   (match_dup 0))])]
-;  "((GET_MODE (operands[3]) == CCSZNmode
-;     || GET_MODE (operands[3]) == CCSZmode)
-;    && peep2_reg_dead_p (2, operands[0])
-;    && ! reg_mentioned_p (operands[0], operands[2]))"
-;  [(parallel
-;     [(set (match_dup 3)
-;	   (match_op_dup 4
-;	     [(match_dup 1)
-;	      (const_int 0)]))
-;      (set (match_dup 2)
-;	   (match_dup 1))])]
-;   "")
 
 ; 32-bit move with no change to the flags reg.
 ;
