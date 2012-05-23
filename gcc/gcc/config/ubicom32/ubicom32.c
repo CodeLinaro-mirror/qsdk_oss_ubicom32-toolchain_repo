@@ -333,7 +333,7 @@ ubicom32_override_options (void)
      increase our footprint so we do nothing, while the v1 and v2 ISA only
      applied to CPUs that have no I-cache and thus don't gain from cache
      line aligning functions.  */
-  if (align_functions == 0 && (!optimize_size) && ubicom32_v3)
+  if (align_functions == 0 && (! optimize_size) && ubicom32_v3)
     align_functions = 32;
 
   /* RTL sequence abstractions have been removed from later versions of
@@ -3710,9 +3710,18 @@ ubicom32_rtx_costs (rtx x, int code, int outer_code, int *total,
 	  return true;
 	}
 
-      /* Larger constants that can be loaded via movei aren't too
-	 bad.  If we're just doing a set they cost nothing extra.  */
+      /* Larger constants that can be loaded via movei aren't too bad.  */
       if (satisfies_constraint_N1 (x))
+	{
+	  if (mode == DImode)
+	    *total = COSTS_N_INSNS (2);
+	  else
+	    *total = COSTS_N_INSNS (1);
+	  return true;
+	}
+
+      /* Larger constants that can be loaded via bset aren't too bad.  */
+      if (exact_log2 (0xffffffff & INTVAL (x)) != -1)
 	{
 	  if (mode == DImode)
 	    *total = COSTS_N_INSNS (2);
@@ -3779,9 +3788,11 @@ ubicom32_rtx_costs (rtx x, int code, int outer_code, int *total,
 
     case MEM:
       if (mode == DImode || mode == DFmode)
-	*total = COSTS_N_INSNS (2 + 1);
+	*total = COSTS_N_INSNS (2);
       else
-	*total = COSTS_N_INSNS (1 + 1);
+	*total = COSTS_N_INSNS (1);
+      if ((! optimize_size) && ubicom32_v3)
+	*total += COSTS_N_INSNS (1);
       return true;
 
     case IF_THEN_ELSE:
@@ -5066,8 +5077,10 @@ ubicom32_memory_move_cost (enum machine_mode mode,
 			   int in)
 {
   /* If we have a v1 or v2 ISA device then the data memory is an on-chip
-     SRAM and memory moves are really cheap!  */
-  if (! ubicom32_v3)
+     SRAM and memory moves are really cheap!  If we're optimizing for size
+     on the ohter ISA devices it's cheaper in terms of instruction size
+     to pretend these are cheap too.  */
+  if (optimize_size || (! ubicom32_v3))
     {
       if (mode == DImode || mode == DFmode)
 	return COSTS_N_INSNS (2);
