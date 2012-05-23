@@ -380,12 +380,6 @@ void
 ubicom32_optimization_options (int level ATTRIBUTE_UNUSED,
 			       int size ATTRIBUTE_UNUSED)
 {
-  /* The tree IVOPTs pass seems to do really bad things for the Ubicom32
-     architecture - it tends to turn things that would happily use pre/post
-     increment/decrement into operations involving unecessary loop
-     indicies.  */
-  flag_ivopts = 0;
-
   /* We have problems where DSE at the RTL level misses partial stores
      to the stack.  For now we disable it to avoid this.  */
   flag_dse = 0;
