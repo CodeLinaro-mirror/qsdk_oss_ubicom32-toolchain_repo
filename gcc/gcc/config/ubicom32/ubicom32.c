@@ -2902,33 +2902,10 @@ ubicom32_preferred_reload_class (rtx x, enum reg_class rclass)
   return rclass;
 }
 
-/* Function arguments and varargs.  */
-
-int
-ubicom32_reg_parm_stack_space (tree fndecl)
-{
-  return 0;
-
-  if (fndecl
-      && TYPE_ARG_TYPES (TREE_TYPE (fndecl)) != 0
-      && (TREE_VALUE (tree_last (TYPE_ARG_TYPES (TREE_TYPE (fndecl))))
-	  != void_type_node))
-    return UBICOM32_FUNCTION_ARG_REGS * UNITS_PER_WORD;
-
-  return 0;
-}
-
 void
 ubicom32_init_cumulative_args (CUMULATIVE_ARGS *cum, tree fntype, rtx libname)
 {
   cum->nbytes = 0;
-
-  if (!libname)
-    {
-      cum->stdarg = (TYPE_ARG_TYPES (fntype) != 0
-		     && (TREE_VALUE (tree_last (TYPE_ARG_TYPES (fntype)))
-			 != void_type_node));
-    }
 }
 
 /* Return an RTX to represent where a value in mode MODE will be passed
@@ -2939,14 +2916,7 @@ ubicom32_function_arg (CUMULATIVE_ARGS *cum, enum machine_mode mode,
 		       tree type, int named ATTRIBUTE_UNUSED)
 {
   rtx result = 0;
-  int size;
   int nregs = UBICOM32_FUNCTION_ARG_REGS;
-
-  /* Figure out the size of the object to be passed.  */
-  if (mode == BLKmode)
-    size = int_size_in_bytes (type);
-  else
-    size = GET_MODE_SIZE (mode);
 
   cum->nbytes = (cum->nbytes + 3) & ~3;
 
@@ -2965,7 +2935,7 @@ ubicom32_function_incoming_arg (CUMULATIVE_ARGS *cum, enum machine_mode mode,
 			        tree type, int named ATTRIBUTE_UNUSED)
 {
   if (cfun->stdarg)
-    return 0;
+    return NULL_RTX;
 
   return ubicom32_function_arg (cum, mode, type, named);
 }

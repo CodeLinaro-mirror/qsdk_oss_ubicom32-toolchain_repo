@@ -57,9 +57,6 @@ extern rtx ubicom32_function_arg (CUMULATIVE_ARGS *,
 extern rtx ubicom32_function_incoming_arg (CUMULATIVE_ARGS *,
 					   enum machine_mode,
 					   tree, int);
-extern int function_arg_partial_nregs (CUMULATIVE_ARGS *,
-				       enum machine_mode, tree, int);
-extern int ubicom32_reg_parm_stack_space (tree);
 #endif /* TREE_CODE */
 #endif /* RTX_CODE */
 
