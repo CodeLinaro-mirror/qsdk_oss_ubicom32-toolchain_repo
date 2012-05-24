@@ -2919,62 +2919,6 @@ ubicom32_reg_parm_stack_space (tree fndecl)
 }
 
 void
-ubicom32_va_start (tree valist, rtx nextarg)
-{
-  std_expand_builtin_va_start (valist, nextarg);
-}
-
-rtx
-ubicom32_va_arg (tree valist, tree type)
-{
-  HOST_WIDE_INT size, rsize;
-  tree addr, incr, tmp;
-  rtx addr_rtx;
-  int indirect = 0;
-
-  /* Round up sizeof(type) to a word.  */
-  size = int_size_in_bytes (type);
-  rsize = (size + UNITS_PER_WORD - 1) & -UNITS_PER_WORD;
-
-  /* Large types are passed by reference.  */
-  if (size > 8)
-    {
-      indirect = 1;
-      size = rsize = UNITS_PER_WORD;
-    }
-
-  incr = valist;
-  addr = incr = save_expr (incr);
-
-  /* FIXME Nat's version - is it correct?  */
-  tmp = fold_convert (ptr_type_node, size_int (rsize));
-  tmp = build2 (PLUS_EXPR, ptr_type_node, incr, tmp);
-  incr = fold (tmp);
-
-  /* FIXME Nat's version - is it correct? */
-  incr = build2 (MODIFY_EXPR, ptr_type_node, valist, incr);
-
-  TREE_SIDE_EFFECTS (incr) = 1;
-  expand_expr (incr, const0_rtx, VOIDmode, EXPAND_NORMAL);
-
-  addr_rtx = expand_expr (addr, NULL, Pmode, EXPAND_NORMAL);
-
-  if (size < UNITS_PER_WORD)
-    emit_insn (gen_addsi3 (addr_rtx,
-			   addr_rtx,
-			   GEN_INT (UNITS_PER_WORD - size)));
-
-  if (indirect)
-    {
-      addr_rtx = force_reg (Pmode, addr_rtx);
-      addr_rtx = gen_rtx_MEM (Pmode, addr_rtx);
-      set_mem_alias_set (addr_rtx, get_varargs_alias_set ());
-    }
-
-  return addr_rtx;
-}
-
-void
 ubicom32_init_cumulative_args (CUMULATIVE_ARGS *cum, tree fntype, rtx libname)
 {
   cum->nbytes = 0;
@@ -2991,8 +2935,8 @@ ubicom32_init_cumulative_args (CUMULATIVE_ARGS *cum, tree fntype, rtx libname)
    to a function.  If the result is 0, the argument will be pushed.  */
 
 rtx
-function_arg (CUMULATIVE_ARGS *cum, enum machine_mode mode, tree type,
-	      int named ATTRIBUTE_UNUSED)
+ubicom32_function_arg (CUMULATIVE_ARGS *cum, enum machine_mode mode,
+		       tree type, int named ATTRIBUTE_UNUSED)
 {
   rtx result = 0;
   int size;
@@ -3011,23 +2955,20 @@ function_arg (CUMULATIVE_ARGS *cum, enum machine_mode mode, tree type,
   if (cum->nbytes >= nregs * UNITS_PER_WORD)
     return 0;
 
-  /* Don't pass this arg via a register if it would be split between
-     registers and memory.  */
   result = gen_rtx_REG (mode, cum->nbytes / UNITS_PER_WORD);
 
   return result;
 }
 
 rtx
-function_incoming_arg (CUMULATIVE_ARGS *cum, enum machine_mode mode, tree type,
-		       int named ATTRIBUTE_UNUSED)
+ubicom32_function_incoming_arg (CUMULATIVE_ARGS *cum, enum machine_mode mode,
+			        tree type, int named ATTRIBUTE_UNUSED)
 {
   if (cfun->stdarg)
     return 0;
 
-  return function_arg (cum, mode, type, named);
+  return ubicom32_function_arg (cum, mode, type, named);
 }
-
 
 /* Implement hook TARGET_ARG_PARTIAL_BYTES.
 
@@ -4608,10 +4549,7 @@ ubicom32_set_jump_prob (int prob)
 {
   rtx insn = get_last_insn ();
   gcc_assert (JUMP_P (insn));
-  REG_NOTES (insn)
-    = gen_rtx_EXPR_LIST (REG_BR_PROB,
-			 GEN_INT (prob),
-			 REG_NOTES (insn));
+  add_reg_note (insn, REG_BR_PROB, GEN_INT (prob));
 }
 
 /* Expand the RTL for spinlock_lock.  */
@@ -4733,7 +4671,6 @@ ubicom32_expand_builtin_spinlock_is_locked (tree exp, rtx target)
   rtx mem;
   rtx op1;
   tree loc;
-  enum machine_mode tmode;
   HOST_WIDE_INT bit;
 
   loc = CALL_EXPR_ARG (exp, 0);
@@ -4797,7 +4734,6 @@ ubicom32_expand_builtin_spinlock_try_lock (tree exp, rtx target)
   rtx tmp;
   rtx op1;
   tree loc;
-  enum machine_mode tmode;
   HOST_WIDE_INT bit;
   HOST_WIDE_INT bmask;
 

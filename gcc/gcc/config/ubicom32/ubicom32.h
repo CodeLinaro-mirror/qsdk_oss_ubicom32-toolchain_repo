@@ -591,7 +591,8 @@ extern enum reg_class const ubicom32_regclass_map[FIRST_PSEUDO_REGISTER];
    This space can be allocated by the caller, or be a part of the
    machine-dependent stack frame: `OUTGOING_REG_PARM_STACK_SPACE' says
    which.  */
-#define REG_PARM_STACK_SPACE(FNDECL) ubicom32_reg_parm_stack_space(FNDECL)
+#define REG_PARM_STACK_SPACE(FNDECL) \
+  ubicom32_reg_parm_stack_space(FNDECL)
 
 /* A C expression that should indicate the number of bytes of its own arguments
    that a function pops on returning, or 0 if the function pops no arguments
@@ -658,10 +659,10 @@ extern enum reg_class const ubicom32_regclass_map[FIRST_PSEUDO_REGISTER];
    `REG_PARM_STACK_SPACE' is defined, the argument will be computed in the
    stack and then loaded into a register.  */
 #define FUNCTION_ARG(CUM, MODE, TYPE, NAMED) \
-  function_arg (&CUM, MODE, TYPE, NAMED)
+  ubicom32_function_arg (&CUM, MODE, TYPE, NAMED)
 
 #define FUNCTION_INCOMING_ARG(CUM, MODE, TYPE, NAMED) \
-  function_incoming_arg (&CUM, MODE, TYPE, NAMED)
+  ubicom32_function_incoming_arg (&CUM, MODE, TYPE, NAMED)
 
 /* Define a data type for recording info about an argument list
    during the scan of that argument list.  This data type should
