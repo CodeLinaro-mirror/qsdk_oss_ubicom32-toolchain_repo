@@ -3372,7 +3372,7 @@ ubicom32_legitimate_address_p (enum machine_mode mode, rtx x, int strict)
       if (GET_CODE (x) == LO_SUM
 	  && ubicom32_is_base_reg (XEXP (x, 0), strict)
 	  && (GET_CODE (XEXP (x, 1)) == SYMBOL_REF
-	      || GET_CODE (XEXP (x, 1)) == LABEL_REF /* FIXME: wrong */)
+	      || GET_CODE (XEXP (x, 1)) == LABEL_REF)
 	  && mode != DImode
 	  && mode != DFmode)
 	return true;
