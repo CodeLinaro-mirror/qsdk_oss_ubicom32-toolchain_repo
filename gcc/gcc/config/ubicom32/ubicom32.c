@@ -4120,9 +4120,10 @@ ubicom32_get_overcommits_1 (rtx r)
   int reads;
   int writes;
 
-// XXX - need to account for more than a single word write.
-  reads = ubicom32_get_mem_refs (SET_DEST (r)) ? 1 : 0;
-  writes = (MEM_P (SET_SRC (r))) ? 0 : -1;
+  /* We may need to account for more than a single word write here, but
+     for now we keep this simple.  */
+  reads = ubicom32_get_mem_refs (SET_SRC (r)) ? 1 : 0;
+  writes = (MEM_P (SET_DEST (r))) ? 0 : -1;
   return reads + writes;
 }
 
@@ -4144,7 +4145,7 @@ ubicom32_get_overcommits (rtx insn)
     return ubicom32_get_overcommits_1 (i_rtx);
 
   /* If the instruction is a PARALLEL then check all of the parts for
-     possible multiply dependencies.  */
+     possible multiple dependencies.  */
   if (GET_CODE (i_rtx) == PARALLEL)
     {
       int i;
