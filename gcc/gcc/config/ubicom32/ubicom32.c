@@ -5064,6 +5064,7 @@ ubicom32_reg_used_in_mem_of_rtx_p (int regno, rtx x)
 	  if (ubicom32_reg_used_in_mem_of_rtx_p (regno, XVECEXP (x, i, j)))
 	    return true;
     }
+
   return false;
 }
 
