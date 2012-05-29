@@ -317,8 +317,22 @@
 
 ;; Any ACC register (acc0_hi, acc0_lo, acc1_hi, acc1_lo)
 (define_predicate "ubicom32_acc_register_operand"
-  (and (match_operand 0 "register_operand")
-       (match_test "REGNO(op) >= FIRST_PSEUDO_REGISTER || IS_ACC_REG(op)")))
+  (match_code "subreg, reg")
+{
+  unsigned int regno;
+
+  if (GET_CODE (op) == SUBREG)
+    op = SUBREG_REG (op);
+
+  if (! REG_P (op))
+    return false;
+
+  regno = REGNO (op);
+  return ((regno >= FIRST_PSEUDO_REGISTER 
+	   && regno != REGNO (virtual_stack_vars_rtx))
+	  || REGNO_REG_CLASS (regno) == ACC_REGS
+	  || REGNO_REG_CLASS (regno) == ACC_LO_REGS);
+})
 
 (define_predicate "ubicom32_call_address_operand"
   (match_code "symbol_ref, subreg, reg")
@@ -332,10 +346,21 @@
 
 ;; Even data register or acc0_hi/acc1_hi
 (define_predicate "ubicom32_dbl_acc_register_operand"
-  (match_operand 0 "register_operand")
+  (match_code "subreg, reg")
 {
-  return (REGNO(op) >= FIRST_PSEUDO_REGISTER)
-	  || IS_DOUBLE_REG(op)
-	  || IS_ACC_HI_REG(op);
+  unsigned int regno;
+
+  if (GET_CODE (op) == SUBREG)
+    op = SUBREG_REG (op);
+
+  if (! REG_P (op))
+    return false;
+
+  regno = REGNO (op);
+  return ((regno >= FIRST_PSEUDO_REGISTER 
+	   && regno != REGNO (virtual_stack_vars_rtx))
+	  || REGNO_REG_CLASS (regno) == ACC_REGS
+	  || (REGNO_REG_CLASS (regno) == DATA_REGS
+	      && (regno % 2) == 0));
 })
 

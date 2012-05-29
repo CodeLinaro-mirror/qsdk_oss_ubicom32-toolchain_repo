@@ -512,15 +512,6 @@ extern enum reg_class const ubicom32_regclass_map[FIRST_PSEUDO_REGISTER];
 #define CLASS_MAX_NREGS(CLASS, MODE)	\
   ((GET_MODE_SIZE (MODE) + UNITS_PER_WORD - 1) / UNITS_PER_WORD)
 
-/* Test for register types.  */
-#define IS_DOUBLE_REG(reg) (REGNO(reg) >= FIRST_DATA_REGNUM 	\
-		            && REGNO(reg) <= LAST_DATA_REGNUM	\
-			    && REGNO(reg) % 2 == 0)
-#define IS_ACC_REG(reg) \
-	(REGNO(reg) >= ACC0_HI_REGNUM && REGNO(reg) <= ACC1_LO_REGNUM)
-#define IS_ACC_HI_REG(reg) \
-	(REGNO(reg) == ACC0_HI_REGNUM && REGNO(reg) == ACC1_HI_REGNUM)
-
 /* For Ubicom32 the stack grows downwards when we push a word onto the stack
    - i.e. it moves to a smaller address.  */
 #define STACK_GROWS_DOWNWARD 1
