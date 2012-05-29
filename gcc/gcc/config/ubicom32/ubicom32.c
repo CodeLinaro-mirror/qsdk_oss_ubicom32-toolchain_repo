@@ -5068,7 +5068,7 @@ ubicom32_reg_used_in_mem_of_rtx_p (int regno, rtx x)
   return false;
 }
 
-/* Returns true if expression DEP_RTX sets an address register
+/* Returns true if expression DEP_RTX sets a register
    used by instruction INSN to address memory.  */
 
 static bool
