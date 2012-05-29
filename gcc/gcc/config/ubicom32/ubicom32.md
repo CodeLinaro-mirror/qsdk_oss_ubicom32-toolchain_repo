@@ -61,7 +61,7 @@
 ; ubicom32_processor_type enumeration in ubicom32.h.
 
 (define_attr "arch" "ubicom32_v2,ubicom32_v3,ubicom32_v4,ubicom32_v5"
-  (const (symbol_ref "ubicom32_arch")))
+  (const (symbol_ref "ubicom32_arch_attr")))
 
 ; Types of instructions (for scheduling purposes).
 

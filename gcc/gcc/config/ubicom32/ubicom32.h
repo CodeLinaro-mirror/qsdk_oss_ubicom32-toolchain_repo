@@ -73,6 +73,9 @@ enum ubicom32_processor_type
 
 extern enum ubicom32_processor_type ubicom32_arch;
 
+/* Recast the cpu class to be the cpu attribute.  */
+#define ubicom32_arch_attr ((enum attr_arch) ubicom32_arch)
+
 /* This macro is a C statement to print on `stderr' a string describing the
    particular machine description choice.  Every machine description should
    define `TARGET_VERSION'. */
