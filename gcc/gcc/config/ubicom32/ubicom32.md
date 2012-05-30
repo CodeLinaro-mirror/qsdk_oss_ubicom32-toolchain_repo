@@ -2286,9 +2286,9 @@
 ; code removal.
 ;
 (define_insn_and_split "addsi3_1"
-  [(set (match_operand:SI 0 "nonimmediate_operand"	    "=a,!rm,a,!rm,a,!rm,a,!rm,!rm,rm, rm")
-	(plus:SI (match_operand:SI 1 "nonimmediate_operand" "%a,  a,a,  a,a,  a,a,  a,  a,rm,  d")
-		 (match_operand:SI 2 "ubicom32_move_operand" "J,  J,K,  K,L,  L,P,  P,  d, d,rmI")))
+  [(set (match_operand:SI 0 "nonimmediate_operand"	    "=a,!rm,a,!rm,a,!rm,a,!rm,a,!rm,rm, rm")
+	(plus:SI (match_operand:SI 1 "nonimmediate_operand" "%a,  a,a,  a,a,  a,a,  a,a,  a,rm,  d")
+		 (match_operand:SI 2 "ubicom32_move_operand" "J,  J,K,  K,L,  L,P,  P,d,  d, d,rmI")))
    (clobber (reg:CC CC_REGNUM))]
   "(! ubicom32_v5)"
   "@
@@ -2302,19 +2302,22 @@
    #
    #
    add.4\\t%0, %1, %2
+   add.4\\t%0, %1, %2
    add.4\\t%0, %2, %1"
   "(! ubicom32_v5
     && reload_completed
-    && ubicom32_address_register_operand (operands[1], GET_MODE (operands[1])))"
+    && ubicom32_address_register_operand (operands[1], GET_MODE (operands[1]))
+    && (ubicom32_address_register_operand (operands[0], GET_MODE (operands[0]))
+	|| CONST_INT_P (operands[2])))"
   [(set (match_dup 0)
 	(plus:SI (match_dup 1)
 		 (match_dup 2)))]
   "")
 
 (define_insn_and_split "addsi3_1v5"
-  [(set (match_operand:SI 0 "nonimmediate_operand"	    "=a,!rm,a,!rm,a,!rm,a,!rm, a,!rm,rm, rm")
-	(plus:SI (match_operand:SI 1 "nonimmediate_operand" "%a,  a,a,  a,a,  a,a,  a, a,  a,rm,  d")
-		 (match_operand:SI 2 "ubicom32_move_operand" "J,  J,K,  K,L,  L,P,  P,N4,  d, d,rmI")))
+  [(set (match_operand:SI 0 "nonimmediate_operand"	    "=a,!rm,a,!rm,a,!rm,a,!rm, a,a,!rm,rm, rm")
+	(plus:SI (match_operand:SI 1 "nonimmediate_operand" "%a,  a,a,  a,a,  a,a,  a, a,a,  a,rm,  d")
+		 (match_operand:SI 2 "ubicom32_move_operand" "J,  J,K,  K,L,  L,P,  P,N4,d,  d, d,rmI")))
    (clobber (reg:CC CC_REGNUM))]
   "(ubicom32_v5)"
   "@
@@ -2329,10 +2332,13 @@
    #
    #
    add.4\\t%0, %1, %2
+   add.4\\t%0, %1, %2
    add.4\\t%0, %2, %1"
   "(ubicom32_v5
     && reload_completed
-    && ubicom32_address_register_operand (operands[1], GET_MODE (operands[1])))"
+    && ubicom32_address_register_operand (operands[1], GET_MODE (operands[1]))
+    && (ubicom32_address_register_operand (operands[0], GET_MODE (operands[0]))
+	|| CONST_INT_P (operands[2])))"
   [(set (match_dup 0)
 	(plus:SI (match_dup 1)
 		 (match_dup 2)))]
