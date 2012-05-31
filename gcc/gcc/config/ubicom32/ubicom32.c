@@ -1225,10 +1225,10 @@ ubicom32_expand_addsi3 (rtx *operands)
 
       if (CONST_INT_P (operands[2])
 	  && ! satisfies_constraint_I (operands[2])
-	  && ! satisfies_constraint_L (operands[2])
-	  && ! satisfies_constraint_K (operands[2])
-	  && ! satisfies_constraint_J (operands[2])
-	  && ! satisfies_constraint_P (operands[2])
+	  && ! satisfies_constraint_J1 (operands[2])
+	  && ! satisfies_constraint_J2 (operands[2])
+	  && ! satisfies_constraint_J4 (operands[2])
+	  && ! satisfies_constraint_P4 (operands[2])
 	  && ! (ubicom32_v5 && satisfies_constraint_N4 (operands[2])))
 	operands[2] = copy_to_mode_reg (SImode, operands[2]);
     }
@@ -3144,19 +3144,19 @@ ubicom32_is_index_expr (enum machine_mode mode, rtx x, int strict)
       switch (mode)
 	{
 	case QImode:
-	  return satisfies_constraint_J (x);
+	  return satisfies_constraint_J1 (x);
 
 	case HImode:
-	  return satisfies_constraint_K (x);
+	  return satisfies_constraint_J2 (x);
 
 	case SImode:
 	case SFmode:
-	  return satisfies_constraint_L (x);
+	  return satisfies_constraint_J4 (x);
 
 	case DImode:
 	case DFmode:
-	  return satisfies_constraint_L (x)
-		 && satisfies_constraint_L (GEN_INT (INTVAL (x) + 4));
+	  return satisfies_constraint_J4 (x)
+		 && satisfies_constraint_J4 (GEN_INT (INTVAL (x) + 4));
 
 	default:
 	  return false;

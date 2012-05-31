@@ -2286,9 +2286,9 @@
 ; code removal.
 ;
 (define_insn_and_split "addsi3_1"
-  [(set (match_operand:SI 0 "nonimmediate_operand"	    "=a,!rm,a,!rm,a,!rm,a,!rm,a,!rm,rm, rm")
-	(plus:SI (match_operand:SI 1 "nonimmediate_operand" "%a,  a,a,  a,a,  a,a,  a,a,  a,rm,  d")
-		 (match_operand:SI 2 "ubicom32_move_operand" "J,  J,K,  K,L,  L,P,  P,d,  d, d,rmI")))
+  [(set (match_operand:SI 0 "nonimmediate_operand"	     "=a,!rm, a,!rm, a,!rm, a,!rm,a,!rm,rm, rm")
+	(plus:SI (match_operand:SI 1 "nonimmediate_operand"  "%a,  a, a,  a, a,  a, a,  a,a,  a,rm,  d")
+		 (match_operand:SI 2 "ubicom32_move_operand" "J1, J1,J2, J2,J4, J4,P4, P4,d,  d, d,rmI")))
    (clobber (reg:CC CC_REGNUM))]
   "(! ubicom32_v5)"
   "@
@@ -2315,9 +2315,9 @@
   "")
 
 (define_insn_and_split "addsi3_1v5"
-  [(set (match_operand:SI 0 "nonimmediate_operand"	    "=a,!rm,a,!rm,a,!rm,a,!rm, a,a,!rm,rm, rm")
-	(plus:SI (match_operand:SI 1 "nonimmediate_operand" "%a,  a,a,  a,a,  a,a,  a, a,a,  a,rm,  d")
-		 (match_operand:SI 2 "ubicom32_move_operand" "J,  J,K,  K,L,  L,P,  P,N4,d,  d, d,rmI")))
+  [(set (match_operand:SI 0 "nonimmediate_operand"	     "=a,!rm, a,!rm, a,!rm, a,!rm, a,a,!rm,rm, rm")
+	(plus:SI (match_operand:SI 1 "nonimmediate_operand"  "%a,  a, a,  a, a,  a, a,  a, a,a,  a,rm,  d")
+		 (match_operand:SI 2 "ubicom32_move_operand" "J1, J1,J2, J2,J4, J4,P4, P4,N4,d,  d, d,rmI")))
    (clobber (reg:CC CC_REGNUM))]
   "(ubicom32_v5)"
   "@
@@ -2371,7 +2371,7 @@
 (define_insn_and_split "addsi3_2"
   [(set (match_operand:SI 0 "nonimmediate_operand"			"=rm,rm,rm,rm,rm,rm")
 	(plus:SI (match_operand:SI 1 "ubicom32_address_register_operand" "%a, a, a, a, a, a")
-		 (match_operand:SI 2 "ubicom32_move_operand"		  "J, K, L, P, d, n")))]
+		 (match_operand:SI 2 "ubicom32_move_operand"		 "J1,J2,J4,P4, d, n")))]
   "(! ubicom32_v5)"
   "@
    lea.1\\t%0, %E2(%1)
@@ -2382,10 +2382,10 @@
    #"
   "(! ubicom32_v5
     && reload_completed
-    && ! satisfies_constraint_J (operands[2])
-    && ! satisfies_constraint_K (operands[2])
-    && ! satisfies_constraint_L (operands[2])
-    && ! satisfies_constraint_P (operands[2])
+    && ! satisfies_constraint_J1 (operands[2])
+    && ! satisfies_constraint_J2 (operands[2])
+    && ! satisfies_constraint_J4 (operands[2])
+    && ! satisfies_constraint_P4 (operands[2])
     && ! ubicom32_data_register_operand (operands[2], GET_MODE (operands[2])))"
   [(set (reg:SI AUX_DATA_REGNUM)
   	(match_dup 2))
@@ -2398,7 +2398,7 @@
 (define_insn_and_split "addsi3_2v5"
   [(set (match_operand:SI 0 "nonimmediate_operand"			"=rm,rm,rm,rm, a,rm,rm")
 	(plus:SI (match_operand:SI 1 "ubicom32_address_register_operand" "%a, a, a, a, a, a, a")
-		 (match_operand:SI 2 "ubicom32_move_operand"		  "J, K, L, P,N4, d, n")))]
+		 (match_operand:SI 2 "ubicom32_move_operand"		 "J1,J2,J4,P4,N4, d, n")))]
   "(ubicom32_v5)"
   "@
    lea.1\\t%0, %E2(%1)
@@ -2410,10 +2410,10 @@
    #"
   "(ubicom32_v5
     && reload_completed
-    && ! satisfies_constraint_J (operands[2])
-    && ! satisfies_constraint_K (operands[2])
-    && ! satisfies_constraint_L (operands[2])
-    && ! satisfies_constraint_P (operands[2])
+    && ! satisfies_constraint_J1 (operands[2])
+    && ! satisfies_constraint_J2 (operands[2])
+    && ! satisfies_constraint_J4 (operands[2])
+    && ! satisfies_constraint_P4 (operands[2])
     && ! (satisfies_constraint_N4 (operands[2])
 	  && ubicom32_address_register_operand (operands[0], GET_MODE (operands[0])))
     && ! ubicom32_data_register_operand (operands[2], GET_MODE (operands[2])))"
@@ -2436,10 +2436,10 @@
 	(plus:SI (match_operand:SI 3 "ubicom32_address_register_operand" "")
 		 (match_dup 0)))]
   "(peep2_reg_dead_p (2, operands[0])
-    && (satisfies_constraint_J (operands[1])
-	|| satisfies_constraint_K (operands[1])
-	|| satisfies_constraint_L (operands[1])
-	|| satisfies_constraint_P (operands[1])
+    && (satisfies_constraint_J1 (operands[1])
+	|| satisfies_constraint_J2 (operands[1])
+	|| satisfies_constraint_J4 (operands[1])
+	|| satisfies_constraint_P4 (operands[1])
 	|| (ubicom32_v5
 	    && satisfies_constraint_N4 (operands[1]))))"
   [(set (match_dup 2)
@@ -4860,9 +4860,9 @@
   "asr.2\\t%0, %1, %3")
 
 (define_insn "ashrsi3"
-  [(set (match_operand:SI 0 "ubicom32_data_register_operand"	   "=d")
-	(ashiftrt:SI (match_operand:SI 1 "ubicom32_arith_operand" "rmJ")
-		     (match_operand:SI 2 "ubicom32_arith_operand"  "dM")))
+  [(set (match_operand:SI 0 "ubicom32_data_register_operand"	    "=d")
+	(ashiftrt:SI (match_operand:SI 1 "ubicom32_arith_operand" "rmJ1")
+		     (match_operand:SI 2 "ubicom32_arith_operand"   "dM")))
    (clobber (reg:CC CC_REGNUM))]
   ""
   "asr.4\\t%0, %1, %2")
@@ -4870,10 +4870,10 @@
 (define_insn "ashrsi3_ccwzn"
   [(set (reg CC_REGNUM)
 	(compare
-	  (ashiftrt:SI (match_operand:SI 1 "ubicom32_arith_operand" "rmJ")
-		       (match_operand:SI 2 "ubicom32_arith_operand"  "dM"))
+	  (ashiftrt:SI (match_operand:SI 1 "ubicom32_arith_operand" "rmJ1")
+		       (match_operand:SI 2 "ubicom32_arith_operand"   "dM"))
 	  (const_int 0)))
-   (set (match_operand:SI 0 "ubicom32_data_register_operand"	     "=d")
+   (set (match_operand:SI 0 "ubicom32_data_register_operand"	      "=d")
 	(ashiftrt:SI (match_dup 1)
 		     (match_dup 2)))]
   "ubicom32_match_cc_mode(insn, CCWZNmode)"
@@ -4882,10 +4882,10 @@
 (define_insn "ashrsi3_ccwzn_null"
   [(set (reg CC_REGNUM)
 	(compare
-	  (ashiftrt:SI (match_operand:SI 0 "ubicom32_arith_operand" "rmJ")
-		       (match_operand:SI 1 "ubicom32_arith_operand"  "dM"))
+	  (ashiftrt:SI (match_operand:SI 0 "ubicom32_arith_operand" "rmJ1")
+		       (match_operand:SI 1 "ubicom32_arith_operand"   "dM"))
 	  (const_int 0)))
-   (clobber (match_scratch:SI 2					     "=d"))]
+   (clobber (match_scratch:SI 2					      "=d"))]
   "ubicom32_match_cc_mode(insn, CCWZNmode)"
   "asr.4\\t%2, %0, %1")
 
@@ -5217,10 +5217,10 @@
 ;
 ;(define_insn "prefetch_offs"
 ;  [(prefetch (plus:SI (match_operand:SI 0 "ubicom32_address_register_operand" "a")
-;  		      (match_operand:SI 1 "const_int_operand"		      "L"))
+;  		      (match_operand:SI 1 "const_int_operand"		      "J4"))
 ;	     (match_operand:SI 2 "" "")
 ;	     (match_operand:SI 3 "" ""))]
-;  "(ubicom32_v5 && satisfies_constraint_L (operands[1]))"
+;  "(ubicom32_v5 && satisfies_constraint_J4 (operands[1]))"
 ;  "prefetch\\t%E1(%0)"
 ;  [(set_attr "type" "call")])
 

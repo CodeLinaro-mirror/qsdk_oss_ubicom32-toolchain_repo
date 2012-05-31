@@ -58,17 +58,17 @@
   (and (match_code "const_int")
        (match_test "((ival >= 0x0000) && (ival <= 0x007f)) || ((ival >= 0xff80) && (ival <= 0xffff))")))
 
-(define_constraint "J"
+(define_constraint "J1"
   "A 7-bit unsigned constant value."
   (and (match_code "const_int")
        (match_test "(ival >= 0) && (ival <= 127)")))
 
-(define_constraint "K"
+(define_constraint "J2"
   "A 7-bit unsigned constant value shifted << 1."
   (and (match_code "const_int")
        (match_test "(ival >= 0) && (ival <= 254) && ((ival & 1) == 0)")))
 
-(define_constraint "L"
+(define_constraint "J4"
   "A 7-bit unsigned constant value shifted << 2."
   (and (match_code "const_int")
        (match_test "(ival >= 0) && (ival <= 508) && ((ival & 3) == 0)")))
@@ -93,7 +93,7 @@
   (and (match_code "const_int")
        (match_test "exact_log2 (ival + 1) != -1")))
 
-(define_constraint "P"
+(define_constraint "P4"
   "A 7-bit negative constant value shifted << 2."
   (and (match_code "const_int")
        (match_test "(ival >= -504) && (ival <= 0) && ((ival & 3) == 0)")))
