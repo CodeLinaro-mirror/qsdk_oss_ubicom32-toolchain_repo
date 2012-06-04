@@ -365,6 +365,7 @@ ubicom32v3_open (char *args, int from_tty)
       break;
     case 0x40000:
     case 0x40001:
+    case 0x40002:
       current_cpu = &ubicom32_cpus[2];
       current_cpu->supply_register_fn = ubicom32v5_supply_registers;
       current_cpu->supply_tpacket_regs_fn = ubicom32v5_tpacket_supply_registers;
@@ -436,6 +437,7 @@ ubicom32v3_open (char *args, int from_tty)
 	  break;
 	case 0x40000:
 	case 0x40001:
+	case 0x40002:
 	  ptr = "ubicom32ver5";
 	  break;
 	}
@@ -483,6 +485,7 @@ ubicom32v3_open (char *args, int from_tty)
 	  break;
 	case 0x40000:
 	case 0x40001:
+	case 0x40002:
 	  if (strcmp(arch_string, "Ubicom32 Version 5"))
 	    {
 	      /* Architecture mismatch. We need to go find the "ubicom32ver4" arch. */
@@ -1849,6 +1852,7 @@ ubicom32v3_cache_dump()
       }
     case 0x40000:
     case 0x40001:
+    case 0x40002:
       {
 	/* Set up the header of a IP&k with 16k Dcache and 16k Icache. */
 	cache_header.dcache_tag_entries = 2048;
