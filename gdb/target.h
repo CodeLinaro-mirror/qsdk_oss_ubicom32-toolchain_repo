@@ -495,6 +495,9 @@ struct target_ops
        equal to what was written.  */
     void (*to_flash_done) (struct target_ops *);
 
+    /* Translate memory address.  */
+    CORE_ADDR (*to_translate_address) (struct target_ops *, CORE_ADDR addr);
+
     /* Describe the architecture-specific features of this target.
        Returns the description found, or NULL if no description
        was available.  */

@@ -21,14 +21,8 @@
    Foundation, 59 Temple Place - Suite 330, Boston, MA 02111-1307, USA.  */
 
 #ifdef RTX_CODE
-
-#ifdef TREE_CODE
-extern void ubicom32_va_start (tree, rtx);
-#endif /* TREE_CODE */
-
 extern void ubicom32_print_operand (FILE *, rtx, int);
 extern void ubicom32_print_operand_address (FILE *, rtx);
-
 extern void ubicom32_conditional_register_usage (void);
 extern enum reg_class ubicom32_preferred_reload_class (rtx, enum reg_class);
 extern int ubicom32_regno_ok_for_index_p (int, int);
@@ -55,20 +49,16 @@ extern void ubicom32_expand_eh_return (rtx *);
 extern enum machine_mode ubicom32_select_cc_mode (RTX_CODE, rtx, rtx);
 extern rtx ubicom32_gen_compare (RTX_CODE, rtx, rtx);
 extern int ubicom32_shiftable_const_int (int);
-#endif /* RTX_CODE */
 
 #ifdef TREE_CODE
 extern void ubicom32_init_cumulative_args (CUMULATIVE_ARGS *, tree, rtx);
-extern struct rtx_def *function_arg (CUMULATIVE_ARGS *,
-				     enum machine_mode, tree, int);
-extern struct rtx_def *function_incoming_arg (CUMULATIVE_ARGS *,
-					      enum machine_mode,
-					      tree, int);
-extern int function_arg_partial_nregs (CUMULATIVE_ARGS *,
-				       enum machine_mode, tree, int);
-extern struct rtx_def *ubicom32_va_arg (tree, tree);
-extern int ubicom32_reg_parm_stack_space (tree);
+extern rtx ubicom32_function_arg (CUMULATIVE_ARGS *,
+				  enum machine_mode, tree, int);
+extern rtx ubicom32_function_incoming_arg (CUMULATIVE_ARGS *,
+					   enum machine_mode,
+					   tree, int);
 #endif /* TREE_CODE */
+#endif /* RTX_CODE */
 
 extern void asm_file_start (FILE *);
 extern void ubicom32_split_operand_pair (rtx *);

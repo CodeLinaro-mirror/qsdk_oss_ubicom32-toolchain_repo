@@ -34,8 +34,13 @@ CONFIG_BUILD_HOST_LIBS=true
 CONFIG_BUILD_ELF_TOOLCHAIN=true
 CONFIG_BUILD_ELF_LANGUAGES=c
 
-CONFIG_BUILD_UCLINUX_TOOLCHAIN=true
-CONFIG_BUILD_UCLINUX_UCLIBC=true
+# We don't now build the uClinux variants of the toolchain as the IP8k
+# does not support bFlt files anyway and the IP7k hasn't actually used
+# this format (other than in some benchmark tests) since the introduction
+# of FD-PIC support.
+
+CONFIG_BUILD_UCLINUX_TOOLCHAIN=false
+CONFIG_BUILD_UCLINUX_UCLIBC=false
 CONFIG_BUILD_UCLINUX_LANGUAGES=c,c++
 
 CONFIG_BUILD_LINUX_TOOLCHAIN=true
@@ -446,10 +451,9 @@ if $CONFIG_BUILD_UCLINUX_TOOLCHAIN; then
     EXTRA=
     if $CONFIG_BUILD_UCLINUX_UCLIBC; then
 	UCLIBC_CFLAGS="-g -O2 -mtls"
-	build_and_install_uClibc "" -DUBICOM32_ARCH_VERSION=3
+	build_and_install_uClibc "" -DUBICOM32_ARCH_VERSION=5
 	build_and_install_uClibc_v5 march-ubicom32v5 -march=ubicom32v5 -DUBICOM32_ARCH_VERSION=5
 	build_and_install_uClibc march-ubicom32v4 -march=ubicom32v4 -DUBICOM32_ARCH_VERSION=4
-	build_and_install_uClibc march-ubicom32v3 -march=ubicom32v3 -DUBICOM32_ARCH_VERSION=3
 
 	Status "Copy kernel headers to $CROSS_RUNTIME"
 	set_dir .
@@ -494,7 +498,7 @@ if $CONFIG_BUILD_LINUX_TOOLCHAIN; then
     EXTRA=
     if $CONFIG_BUILD_LINUX_UCLIBC; then
 	UCLIBC_CFLAGS="-g -O2 -mtls"
-	build_and_install_uClibc "" -DUBICOM32_ARCH_VERSION=3
+	build_and_install_uClibc "" -DUBICOM32_ARCH_VERSION=5
 
 	mkdir -p $INSTALL/bin
 	Status "Copy host utils $INSTALL/bin"
@@ -506,7 +510,6 @@ if $CONFIG_BUILD_LINUX_TOOLCHAIN; then
 
 	build_and_install_uClibc_v5 march-ubicom32v5 -march=ubicom32v5 -DUBICOM32_ARCH_VERSION=5
 	build_and_install_uClibc march-ubicom32v4 -march=ubicom32v4 -DUBICOM32_ARCH_VERSION=4
-	build_and_install_uClibc march-ubicom32v3 -march=ubicom32v3 -DUBICOM32_ARCH_VERSION=3
 
 	Status "Copy kernel headers to $CROSS_RUNTIME"
 	set_dir .

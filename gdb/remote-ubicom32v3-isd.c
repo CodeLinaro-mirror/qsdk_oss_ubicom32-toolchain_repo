@@ -82,6 +82,7 @@ struct step_interpret {
 struct step_interpret stepinterpret;
 extern unsigned int single_step_buffer_address;
 static int ubicom32v3_write_bytes (CORE_ADDR address, char *buffer, int length);
+extern CORE_ADDR ubicom32v5_translate_address (struct target_ops *ops, CORE_ADDR addr);
 
 /* GDB structure.  */
 struct target_ops ubicom32v3_ops;
@@ -363,12 +364,17 @@ ubicom32v3_open (char *args, int from_tty)
 
       break;
     case 0x40000:
+    case 0x40001:
+    case 0x40002:
       current_cpu = &ubicom32_cpus[2];
       current_cpu->supply_register_fn = ubicom32v5_supply_registers;
       current_cpu->supply_tpacket_regs_fn = ubicom32v5_tpacket_supply_registers;
       current_cpu->address_map = ubicom32v5bounds;
       current_cpu->num_address_map_entries = ubicom32v5numBoundsEntries;
       ubicom32PatchDebugCode();
+
+      /* Set up translation from virtual to physical addresses.  */
+      ubicom32v3_ops.to_translate_address = ubicom32v5_translate_address;
 
       if (elf_flags != -1)
 	{
@@ -430,6 +436,8 @@ ubicom32v3_open (char *args, int from_tty)
 	  ptr = "ubicom32ver4";
 	  break;
 	case 0x40000:
+	case 0x40001:
+	case 0x40002:
 	  ptr = "ubicom32ver5";
 	  break;
 	}
@@ -476,6 +484,8 @@ ubicom32v3_open (char *args, int from_tty)
 	    }
 	  break;
 	case 0x40000:
+	case 0x40001:
+	case 0x40002:
 	  if (strcmp(arch_string, "Ubicom32 Version 5"))
 	    {
 	      /* Architecture mismatch. We need to go find the "ubicom32ver4" arch. */
@@ -1142,6 +1152,11 @@ ubicom32v3_resume (ptid_t ptid, int step, enum target_signal siggnal)
       ret = turnOnconsole();
 
       remote_ubicom32v3_state = UBICOM32V3_RUNNING;
+
+      /* Invalidate MMU & PGD status.  */
+      mmuRead = 0;
+      pgd_thread = 0;
+
     }
 }
 
@@ -1450,17 +1465,16 @@ ubicom32v3_slow_verify_bytes (CORE_ADDR address, char *buffer, int length)
 
 /* ARGSUSED */
 static int
-ubicom32v3_xfer_memory (CORE_ADDR mem_addr, gdb_byte *buffer, int mem_len,
+ubicom32v3_xfer_memory (CORE_ADDR targ_addr, gdb_byte *buffer, int mem_len,
 		    int should_write, struct mem_attrib *attrib,
 		    struct target_ops *target)
 {
-  CORE_ADDR targ_addr;
   int targ_len;
   int res;
   addrBounds_t *bounds = current_cpu->address_map;
   int numBoundsEntries = current_cpu->num_address_map_entries;
+  int threadNo = inferior_ptid.pid;
 
-  targ_addr = mem_addr;
   targ_len = mem_len;
 
   if (targ_len <= 0)
@@ -1837,6 +1851,8 @@ ubicom32v3_cache_dump()
 	  }
       }
     case 0x40000:
+    case 0x40001:
+    case 0x40002:
       {
 	/* Set up the header of a IP&k with 16k Dcache and 16k Icache. */
 	cache_header.dcache_tag_entries = 2048;
@@ -1959,6 +1975,7 @@ make_output_phdrs (bfd *obfd, asection *osec, void *ignored)
 void
 ubicom32v3_core_dump (char *args, int from_tty)
 {
+  extern int chipID;
   char default_name[]="Ubicom.core";
   int default_sdram_size = 2*1024*1024;
   int sdsize, ret;
@@ -1968,6 +1985,7 @@ ubicom32v3_core_dump (char *args, int from_tty)
   asection *hrt_sec = NULL;
   asection *ocm_sec = NULL;
   asection *ddr_sec = NULL;
+  asection *mmu_sec = NULL;
   asection *flash_sec = NULL;
   flagword flags = SEC_ALLOC | SEC_HAS_CONTENTS | SEC_READONLY;
 
@@ -2088,11 +2106,18 @@ ubicom32v3_core_dump (char *args, int from_tty)
   bfd_set_section_vma (obfd, ocm_sec, current_cpu->ocm_start);
   bfd_section_lma (obfd, ocm_sec) = 0; /* ??? bfd_set_section_lma?  */
 
-  
   ddr_sec = bfd_make_section_anyway_with_flags (obfd, "load", flags);
   if (ddr_sec == NULL)
     {
       warning (_("Couldn't make core segment: %s"),
+	       bfd_errmsg (bfd_get_error ()));
+      return ;
+    }
+
+  mmu_sec = bfd_make_section_anyway_with_flags (obfd, "load", flags);
+  if (mmu_sec == NULL)
+    {
+      warning (_("Couldn't make mmu segment: %s"),
 	       bfd_errmsg (bfd_get_error ()));
       return ;
     }
@@ -2123,6 +2148,12 @@ ubicom32v3_core_dump (char *args, int from_tty)
   bfd_set_section_vma (obfd, ddr_sec, begin);
   bfd_section_lma (obfd, ddr_sec) = 0; /* ??? bfd_set_section_lma?  */
 
+  if (chipID >= 0x40000)
+    {
+      bfd_set_section_size (obfd, mmu_sec, UBICOM32V5_MMU_SIZE);
+      bfd_set_section_vma (obfd, mmu_sec, UBICOM32V5_MMU);
+      bfd_section_lma (obfd, mmu_sec) = 0; 
+    }
   
   flash_sec = bfd_make_section_anyway_with_flags (obfd, "load", flags);
   if (flash_sec == NULL)
@@ -2275,6 +2306,15 @@ ubicom32v3_core_dump (char *args, int from_tty)
       ubicom32v3_show_load_progress_default(NULL, 0, 0, progress, total_size);
     }
   
+  if (chipID >= 0x40000)
+    {
+      /* Write MMU data.  */
+      printf_unfiltered("Dumping MMU.\n");
+      ret = ubicom32v3UltraFastReadMemoryRaw(UBICOM32V5_MMU, UBICOM32V5_MMU_SIZE/4, (int *)buffer);
+      if (!bfd_set_section_contents (obfd, mmu_sec, buffer, 0, UBICOM32V5_MMU_SIZE))
+        warning (_("writing mmu section (%s)"), bfd_errmsg (bfd_get_error ()));
+    }
+
   do_cleanups (old_chain);
 
   /* Turn on turbo 2 wire if possible. */
@@ -2669,11 +2709,18 @@ close_user_coredump (char *args, int from_tty)
   bfd_map_over_sections (usercore_obfd, make_output_phdrs, NULL);
 
   if (usercore_note_data != NULL && usercore_note_size != 0) {
+    if (usercore_note_sec == NULL) {
+      error("Note section does not exist.  Perhaps no memory was dumped?\n");
+    }
+  
     /*
-     * Before we do anything get the note section established and put away into to core and zero its pointers.
+     * Before we do anything get the note section established and put away 
+     * into to core and zero its pointers.
      */
-    if (!bfd_set_section_contents (usercore_obfd, usercore_note_sec, usercore_note_data, 0, usercore_note_size))
+    if (!bfd_set_section_contents (usercore_obfd, usercore_note_sec, 
+				   usercore_note_data, 0, usercore_note_size)) {
       warning (_("writing note section (%s)"), bfd_errmsg (bfd_get_error ()));
+    }
     
     usercore_note_data = NULL;
     usercore_note_size = 0;
@@ -3472,27 +3519,54 @@ ubicom32v3_add_module_file (char *args, int from_tty)
 
   for (s = loadfile_bfd->sections; s; s = s->next)
     {
-      if (strncmp(s->name, ".text", strlen(".text")) == 0)
-	{
-	  /* .text section. */
-	  num_text ++;
-	  dyn_text_addr += bfd_get_section_size (s);
-	}
-
+      /*
+       * Linux ignores .modinfo and __versions sections.  GDB needs to
+       * follow the same rules as Linux.
+       */
+      if (strcmp(s->name, ".modinfo") == 0 ||
+	  strcmp(s->name, "__versions") == 0)
+        {
+	  // Ignore .modinfo and __versions sections.  Do nothing.
+        }
+      /*
+       * OCM text sections are not adjacent to standard text sections
+       * since Linux will load them into OCM.  Verify that the user has
+       * specified an OCM start address if this module has OCM text
+       * sections.
+       */
       else if (strncmp(s->name, ".ocm_text", strlen(".ocm_text")) == 0)
 	{
 	  if (do_ocm_text == 0)
 	    {
-	      /* The file has ocm_text but no address has been provided. */
 	      error("File has ocm_text sections but no ocm base address has been provided.");
 	    }
+#ifdef UBICOM32_DEBUG_MODULE_LOAD
+	  printf("OCM section: %s, flags %x\n", s->name, s->flags);
+#endif
 
 	  num_ocm_text ++;
 	  dyn_ocm_text_addr += bfd_get_section_size (s);
 	}
-      else if (strncmp(s->name, ".data", strlen(".data")) == 0)
+      /*
+       * Text sections are marked with the ALLOC flag and the CODE flag.
+       */
+      else if ((s->flags & (SEC_ALLOC|SEC_CODE)) == (SEC_ALLOC|SEC_CODE) &&
+	       strncmp(s->name, ".init", strlen(".init")) != 0)
 	{
-	  /* .data section. */
+#ifdef UBICOM32_DEBUG_MODULE_LOAD
+		printf("Text section: %s, flags %x\n", s->name, s->flags);
+#endif
+	  num_text ++;
+	  dyn_text_addr += bfd_get_section_size (s);
+	}
+      /*
+       * Data sections are marked with the ALLOC flag and no CODE flag.
+       */
+      else if ((s->flags & (SEC_ALLOC|SEC_CODE)) == SEC_ALLOC)
+	{
+#ifdef UBICOM32_DEBUG_MODULE_LOAD
+	  printf("Data section: %s, flags %x\n", s->name, s->flags);
+#endif
 	  num_data ++;
 	}
     }
@@ -3507,15 +3581,18 @@ ubicom32v3_add_module_file (char *args, int from_tty)
 
   for (s = loadfile_bfd->sections; s; s = s->next)
     {
-      if (strncmp(s->name, ".text", strlen(".text")) == 0)
-	{
-	  /* .text section. */
-	  section_addrs->other[section_index].name = strdup(s->name);
-	  make_cleanup(xfree, section_addrs->other[section_index].name);
-	  section_addrs->other[section_index].addr = dyn_text_addr;
-	  dyn_text_addr += bfd_get_section_size (s);
-	  section_index ++;
-	}
+      /*
+       * Linux ignores .modinfo and __versions sections.  GDB needs to
+       * follow the same rules as Linux.
+       */
+      if (strcmp(s->name, ".modinfo") == 0 ||
+	  strcmp(s->name, "__versions") == 0)
+        {
+	  // Ignore .modinfo and __versions sections.  Do nothing.
+        }
+      /*
+       * OCM text sections are not adjacent to standard text sections.
+       */
       else if (strncmp(s->name, ".ocm_text", strlen(".ocm_text")) == 0)
 	{
 	  section_addrs->other[section_index].name = strdup(s->name);
@@ -3524,9 +3601,25 @@ ubicom32v3_add_module_file (char *args, int from_tty)
 	  dyn_ocm_text_addr += bfd_get_section_size (s);
 	  section_index ++;
 	}
-      else if (strncmp(s->name, ".data", strlen(".data")) == 0)
+      /*
+       * Text sections are marked with the ALLOC flag and the CODE flag.
+       */
+      else if ((s->flags & (SEC_ALLOC|SEC_CODE)) == (SEC_ALLOC|SEC_CODE) &&
+	       strncmp(s->name, ".init", strlen(".init")) != 0)
 	{
-	  /* .data section. */
+	  section_addrs->other[section_index].name = strdup(s->name);
+	  make_cleanup(xfree, section_addrs->other[section_index].name);
+	  section_addrs->other[section_index].addr = dyn_text_addr;
+	  dyn_text_addr += bfd_get_section_size (s);
+	  section_index ++;
+	}
+      /*
+       * Data sections are marked with the ALLOC flag and no CODE flag.
+       */
+      else if ((s->flags & (SEC_ALLOC|SEC_CODE)) == SEC_ALLOC)
+	{
+	  unsigned long alignment_mask = (1 << s->alignment_power) - 1;
+	  dyn_data_addr = (dyn_data_addr + alignment_mask) & ~alignment_mask;
 	  section_addrs->other[section_index].name = strdup(s->name);
 	  make_cleanup(xfree, section_addrs->other[section_index].name);
 	  section_addrs->other[section_index].addr = dyn_data_addr;
@@ -4126,6 +4219,11 @@ ubicom32v3_insert_breakpoint (struct bp_target_info *bp_tgt)
   memcpy((void *)&bpToSend, (void *)bp, bp_tgt->placed_size);
   cptr[3] =  (0xff);
 
+  if (ubicom32v3_ops.to_translate_address != NULL)
+    {
+      addr = ubicom32v3_ops.to_translate_address(&ubicom32v3_ops, addr);
+    }
+
   /* make sure the address is in the PRAM space. XXXXXX May change in the future */
   if(addr >= current_cpu->ocm_start &&
      current_cpu->ddr_end > addr)
@@ -4164,6 +4262,11 @@ ubicom32v3_remove_breakpoint (struct bp_target_info *bp_tgt)
   int *iptr = (int *)prev_contents;
 
   cptr[3] = 0xff;
+
+  if (ubicom32v3_ops.to_translate_address != NULL)
+    {
+      addr = ubicom32v3_ops.to_translate_address(&ubicom32v3_ops, addr);
+    }
 
   /* make sure the address is a breakpointable address */
   if(addr >= current_cpu->ocm_start &&
@@ -4215,6 +4318,14 @@ ubicom32v3_threads_extra_info (struct thread_info *tp)
 
   return (ubicom32v3_remote_threads_extra_info(tp));
 }
+
+CORE_ADDR 
+ubicom32v5_translate_address (struct target_ops *ops, CORE_ADDR addr)
+{
+  return ubicom32v5translate_virtmem (addr);
+}
+
+CORE_ADDR (*target_translate_address) (struct target_ops *, CORE_ADDR addr) = NULL;
 
 /* init_ubicom32v3_ops.  */
 static void
@@ -4278,6 +4389,7 @@ target ubicom32 dongle-ip-address:5010\n\
   ubicom32v3_ops.to_sections_end = NULL;
   ubicom32v3_ops.to_magic = OPS_MAGIC;
   ubicom32v3_ops.to_extra_thread_info = ubicom32v3_threads_extra_info;
+  ubicom32v3_ops.to_translate_address = NULL;
 }
 
 extern int ubicom32v3pollThreads(unsigned int threadNo, char *args);
@@ -4299,6 +4411,163 @@ static void
 ubicom32v3_trap_ignore(char *args, int from_tty)
 {
   ignore_trap = 1;
+}
+
+static void
+ubicom32v5_info_mmu (char *addr_exp, int from_tty)
+{
+  int thread;
+
+  if (!target_has_registers) 
+    error ("No target specified");
+
+  ubicom32v5ReadMMU ();
+  printf_unfiltered ("MMU at 0x%8.8x\n", UBICOM32V5_MMU);
+  printf_unfiltered ("  config   = 0x%8.8x, ptec_cfg0 = 0x%8.8x, ptec_cfg1 = 0x%8.8x, ptec_cfg2 = 0x%8.8x\n",
+		     ubicom32v5mmu.config, ubicom32v5mmu.ptec_cfg0, ubicom32v5mmu.ptec_cfg1, ubicom32v5mmu.ptec_cfg2);
+  printf_unfiltered ("  missqw0  = 0x%8.8x, missqw1   = 0x%8.8x, restart   = 0x%8.8x, insertw0  = 0x%8.8x\n",
+		     ubicom32v5mmu.missqw0, ubicom32v5mmu.missqw1, ubicom32v5mmu.restart, ubicom32v5mmu.insertw0);
+  printf_unfiltered ("  insertw1 = 0x%8.8x, i_purge   = 0x%8.8x, d_purge   = 0x%8.8x, ptec_err  = 0x%8.8x\n",
+		     ubicom32v5mmu.insertw1, ubicom32v5mmu.i_purge, ubicom32v5mmu.d_purge, ubicom32v5mmu.ptec_err);
+  printf_unfiltered ("  tlb_idx  = 0x%8.8x, entryw0   = 0x%8.8x, entryw1   = 0x%8.8x, status    = 0x%8.8x\n",
+		     ubicom32v5mmu.tlb_idx, ubicom32v5mmu.entryw0, ubicom32v5mmu.entryw1, ubicom32v5mmu.status);
+  printf_unfiltered ("  bus_st0  = 0x%8.8x, bus_st1   = 0x%8.8x, bus_st2   = 0x%8.8x, bus_st3   = 0x%8.8x\n",
+		     ubicom32v5mmu.bus_st0, ubicom32v5mmu.bus_st1, ubicom32v5mmu.bus_st2, ubicom32v5mmu.bus_st3);
+  printf_unfiltered ("  bus_st4  = 0x%8.8x, bus_st5   = 0x%8.8x\n",
+		     ubicom32v5mmu.bus_st4, ubicom32v5mmu.bus_st5);
+
+  printf_unfiltered ("   thread    pgd       asids    asid_cmp  asid_mask\n");
+  for (thread = 0; thread < 12; thread++)
+    {
+      printf_unfiltered ("     %2d  0x%8.8x 0x%8.8x 0x%8.8x 0x%8.8x\n",
+			 thread + 1, ubicom32v5mmu.thread[thread].pgd, ubicom32v5mmu.thread[thread].asids, 
+			 ubicom32v5mmu.thread[thread].asid_cmp, ubicom32v5mmu.thread[thread].asid_mask);
+    }
+}
+
+/* Display PGD table.  
+   (gdb) info pgd [<threadNo> | <pgd_address>]  */
+static void
+ubicom32v5_info_pgd (char *addr_exp, int from_tty)
+{
+  int entry;
+  int thread = inferior_ptid.pid;
+  unsigned int val;
+  unsigned int pgd_addr = 0;
+  unsigned int *pgd; 
+  int alloc = 0;
+
+  if (addr_exp && *addr_exp != '\0') 
+    {
+      val = strtoul (addr_exp, 0, 0);
+      if (val <= 12)
+	thread = val;
+      else 
+	{
+	  thread = 0;
+	  pgd_addr = val;
+	}
+    }
+
+  if (pgd_addr == 0)
+    {
+      pgd = ubicom32v5ReadPGD (thread);
+      if (pgd == 0)
+	error ("thread has no PGD\n");
+      pgd_addr = ubicom32v5mmu.thread[thread-1].pgd;
+    }
+  else 
+    pgd = ubicom32v5ReadPGD_1 (pgd_addr, 0);
+
+  /* Print PGD table.  */
+  if (thread)
+    printf_unfiltered ("Thread %d  ", thread);
+  printf_unfiltered ("PGD @ 0x%8.8x:", pgd_addr);
+  for (entry = 0; entry < PGD_TABLE_SIZE; entry++)
+    {
+      if ((entry % 4) == 0) 
+	printf ("\n  %2.2x:  ", entry);
+      printf_unfiltered ("%8.8x  ", pgd[entry]);
+    }
+  printf_unfiltered ("\n");
+}
+
+static void
+print_pte (char *tag, ubicom32v5PTE_t pte)
+{
+  printf_unfiltered ("%s address = 0x%8.8x", tag, pmd_address(pte));
+  printf_unfiltered ("  flags = { ");
+  if (pte.val.valid) printf_unfiltered ("valid ");
+  if (pte.val.user) printf_unfiltered ("user ");
+  if (pte.val.execute) printf_unfiltered ("execute ");
+  if (pte.val.write) printf_unfiltered ("write ");
+  if (pte.val.read) printf_unfiltered ("read ");
+  if (pte.val.cache) printf_unfiltered ("cache ");
+  if (pte.val.young) printf_unfiltered ("young ");
+  if (pte.val.bufferable) printf_unfiltered ("bufferable ");
+  if (pte.val.dirty) printf_unfiltered ("dirty ");
+  printf_unfiltered (" }\n");
+}
+
+/* Describe virtual address.  */
+static void
+ubicom32v5_info_vaddr (char *addr_exp, int from_tty)
+{
+  unsigned int addr, pgd_addr, pte_addr, phys_addr;
+  unsigned int *pgd;
+  ubicom32v5PTE_t pte, *pte_table;
+
+  if (!addr_exp || *addr_exp == '\0') 
+    error ("virtual address missing.");
+  
+  addr = strtoul (addr_exp, 0, 0);
+  if (!(UBICOM32V5_MAP_START <= addr && addr <= UBICOM32V5_MAP_END))
+    error ("unmapped address");
+
+  printf_unfiltered ("addr = {pgd_index = 0x%2.2x, pte_index = 0x%4.4x, ofs = 0x%4.4x}\n",
+		     pgd_index(addr), pte_index(addr), addr_offset(addr));
+
+  ubicom32v5ReadMMU ();
+  pgd_addr = ubicom32v5mmu.thread[ubicom32v3_current_thread-1].pgd;
+  pgd = ubicom32v5ReadPGD (inferior_ptid.pid);
+  if (pgd == 0) 
+    error ("invalid address");
+  pte.word = pgd[pgd_index(addr)];
+
+  printf_unfiltered ("pgd base @ 0x%8.8x, pgd[0x%2.2x] = 0x%8.8x\n", 
+		     pgd_addr, pgd_index(addr), pte.word);
+  print_pte ("pmd", pte);
+
+  pte_table = ubicom32v5ReadPTE (pmd_address(pte));
+  pte = pte_table[pte_index(addr)];
+  printf_unfiltered ("pte[0x%4.4x] = 0x%8.8x\n", pte_index(addr), pte.word);
+  print_pte ("pte", pte);
+
+  phys_addr = pmd_address(pte) + addr_offset(addr);
+  printf_unfiltered ("physical address = 0x%8.8x\n", phys_addr);
+}
+
+/* Set internal MMU context values.  */
+static void
+ubicom32v5_setmmucontext (char *args, int from_tty)
+{
+  unsigned thread, pgd, asids, asid_cmp, asid_mask;
+
+  if (!args || *args == '\0') 
+    error ("Usage: setmmucontext <thread> <pgd-addr> <asids> <asid_cmp> <asid_mask>");
+  thread = strtoul (args, &args, 0);
+  pgd = strtoul (args, &args, 0);
+  asids = strtoul (args, &args, 0);
+  asid_cmp = strtoul (args, &args, 0);
+  asid_mask = strtoul (args, &args, 0);
+  
+  if (thread == 0 || thread > 12)
+    printf_unfiltered ("invalid thread value: %d\n", thread);
+
+  ubicom32v5mmu.thread[thread-1].pgd = pgd;
+  ubicom32v5mmu.thread[thread-1].asids = asids;
+  ubicom32v5mmu.thread[thread-1].asid_cmp = asid_cmp;
+  ubicom32v5mmu.thread[thread-1].asid_mask = asid_mask;
 }
 
 void
@@ -4380,4 +4649,11 @@ coredump corefilename n\n\
 
   add_com ("mclear", class_obscure, ubicom32v3_mail_clear, "Load the \".protect\". section into Flash Boot sector.");
 #endif
+
+  add_info ("mmu", ubicom32v5_info_mmu, "Display MMU contents.");
+  add_info ("pgd", ubicom32v5_info_pgd, "Display PGD table contents.");
+  add_info ("vaddr", ubicom32v5_info_vaddr, "Display virtual address.");
+  add_com ("setmmucontext", class_obscure, ubicom32v5_setmmucontext, "Set internal page translation values\n"
+	   "Usage: setmmucontext <thread> <pgd-addr> <asids> <asid_cmp> <asid_mask>\n"
+	   "Changes are internal to gdb; no changes are made to target");
 }

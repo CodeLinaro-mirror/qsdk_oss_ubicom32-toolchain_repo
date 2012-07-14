@@ -31,8 +31,10 @@
 	builtin_define ("__UBICOM32_V5__");		\
       else if (ubicom32_arch == UBICOM32_V4)		\
 	builtin_define ("__UBICOM32_V4__");		\
-      else						\
+      else if (ubicom32_arch == UBICOM32_V3)		\
 	builtin_define ("__UBICOM32_V3__");		\
+      else						\
+	builtin_define ("__UBICOM32_V2__");		\
 							\
       if (TARGET_FDPIC)					\
 	{						\
@@ -63,6 +65,7 @@ extern int ubicom32_v5;
 
 enum ubicom32_processor_type
 {
+  UBICOM32_V2,
   UBICOM32_V3,
   UBICOM32_V4,
   UBICOM32_V5
@@ -70,9 +73,8 @@ enum ubicom32_processor_type
 
 extern enum ubicom32_processor_type ubicom32_arch;
 
-/* Tune code generation for specific processors.  */
-enum tune { NONE, TUNE_SHUTTLE_IP8K };
-#define TARGET_SHUTTLE_IP8K (ubicom32_tune == TUNE_SHUTTLE_IP8K)
+/* Recast the cpu class to be the cpu attribute.  */
+#define ubicom32_arch_attr ((enum attr_arch) ubicom32_arch)
 
 /* This macro is a C statement to print on `stderr' a string describing the
    particular machine description choice.  Every machine description should
@@ -140,8 +142,10 @@ enum tune { NONE, TUNE_SHUTTLE_IP8K };
    field such as `int : 0;'.  */
 #define EMPTY_FIELD_BOUNDARY 32
 
-/* All structures must be a multiple of 32 bits in size.  */
-#define STRUCTURE_SIZE_BOUNDARY (TARGET_PADSTRUCT ? 32 : 8)
+/* All structures must be a multiple of 8 bits in size.  This means that we
+   have optimal packing based on the natural alignment of the largest field
+   of the structure.  */
+#define STRUCTURE_SIZE_BOUNDARY 8
 
 /* For Ubicom32 we absolutely require that data be aligned with nominal
    alignment.  */
@@ -150,6 +154,7 @@ enum tune { NONE, TUNE_SHUTTLE_IP8K };
 /* Make strcpy of constants fast.  */
 #define CONSTANT_ALIGNMENT(EXP, ALIGN)  \
   (TREE_CODE (EXP) == STRING_CST	\
+   && (! TARGET_MIN_DATA_ALIGN)		\
    && (ALIGN) < BITS_PER_WORD ? BITS_PER_WORD : (ALIGN))
 
 /* Define this macro as an expression for the alignment of a structure
@@ -158,6 +163,7 @@ enum tune { NONE, TUNE_SHUTTLE_IP8K };
    SPECIFIED. */
 #define DATA_ALIGNMENT(TYPE, ALIGN)					\
   ((((ALIGN) < BITS_PER_WORD)						\
+    && (! TARGET_MIN_DATA_ALIGN)					\
     && (TREE_CODE (TYPE) == ARRAY_TYPE					\
 	|| TREE_CODE (TYPE) == UNION_TYPE				\
 	|| TREE_CODE (TYPE) == RECORD_TYPE)) ? BITS_PER_WORD : (ALIGN))
@@ -166,25 +172,6 @@ enum tune { NONE, TUNE_SHUTTLE_IP8K };
 
 /* For Ubicom32 we default to unsigned chars.  */
 #define DEFAULT_SIGNED_CHAR 0
-
-/* Machine-specific data register numbers.  */
-#define FIRST_DATA_REGNUM 0
-#define D10_REGNUM 10
-#define D11_REGNUM 11
-#define D12_REGNUM 12
-#define D13_REGNUM 13
-#define THREAD_REGNUM 14
-#define LAST_DATA_REGNUM 15
-
-/* Machine-specific address register numbers.  */
-#define FIRST_ADDRESS_REGNUM 16
-#define LAST_ADDRESS_REGNUM 22
-
-/* ACC register numbers.  */
-#define ACC0_HI_REGNUM 24
-#define ACC0_LO_REGNUM 25
-#define ACC1_HI_REGNUM 26
-#define ACC1_LO_REGNUM 27
 
 /* Register numbers used for passing a function's static chain pointer.  If
    register windows are used, the register number as seen by the called
@@ -201,22 +188,13 @@ enum tune { NONE, TUNE_SHUTTLE_IP8K };
 /* The register number of the frame pointer register, which is used to access
    automatic variables in the stack frame.  We generally eliminate this anyway
    for Ubicom32 but we make it A6 by default.  */
-#define FRAME_POINTER_REGNUM (LAST_ADDRESS_REGNUM)
+#define FRAME_POINTER_REGNUM (A6_REGNUM)
 
 /* The register number of the stack pointer register, which is also be a
    fixed register according to `FIXED_REGISTERS'.  For Ubicom32 we don't
    have a hardware requirement about which register this is, but by convention
    we use A7.  */
-#define STACK_POINTER_REGNUM (LAST_ADDRESS_REGNUM + 1)
-
-/* Machine-specific accumulator register numbers.  */
-#define ACC0_HI_REGNUM 24
-#define ACC0_LO_REGNUM 25
-#define ACC1_HI_REGNUM 26
-#define ACC1_LO_REGNUM 27
-
-/* source3 register number */
-#define SOURCE3_REGNUM 28
+#define STACK_POINTER_REGNUM (SP_REGNUM)
 
 /* The register number of the arg pointer register, which is used to access the
    function's argument list.  On some machines, this is the same as the frame
@@ -226,9 +204,6 @@ enum tune { NONE, TUNE_SHUTTLE_IP8K };
    then you must mark it as a fixed register according to `FIXED_REGISTERS', or
    arrange to be able to eliminate it.  */
 #define ARG_POINTER_REGNUM 29
-
-/* Pseudo-reg for condition code.  */
-#define CC_REGNUM 30
 
 /* Interrupt set/clear registers.  */
 #define INT_SET0_REGNUM 31
@@ -241,9 +216,6 @@ enum tune { NONE, TUNE_SHUTTLE_IP8K };
 #define SCRATCHPAD1_REGNUM 36
 #define SCRATCHPAD2_REGNUM 37
 #define SCRATCHPAD3_REGNUM 38
-
-/* FDPIC register.  */
-#define FDPIC_REGNUM 16
 
 /* Number of hardware registers known to the compiler.  They receive numbers 0
    through `FIRST_PSEUDO_REGISTER-1'; thus, the first pseudo register's number
@@ -327,6 +299,14 @@ enum tune { NONE, TUNE_SHUTTLE_IP8K };
     "int_set0", "int_set1",					\
     "int_clr0", "int_clr1",					\
     "scratchpad0", "scratchpad1", "scratchpad2", "scratchpad3"	\
+  }
+
+/* Register aliases.  */
+#define ADDITIONAL_REGISTER_NAMES				\
+  {								\
+    {"a7", 23},							\
+    {"mac_hi", 24},						\
+    {"mac_lo", 25}						\
   }
 
 #define CONDITIONAL_REGISTER_USAGE				\
@@ -532,15 +512,6 @@ extern enum reg_class const ubicom32_regclass_map[FIRST_PSEUDO_REGISTER];
 #define CLASS_MAX_NREGS(CLASS, MODE)	\
   ((GET_MODE_SIZE (MODE) + UNITS_PER_WORD - 1) / UNITS_PER_WORD)
 
-/* Test for register types.  */
-#define IS_DOUBLE_REG(reg) (REGNO(reg) >= FIRST_DATA_REGNUM 	\
-		            && REGNO(reg) <= LAST_DATA_REGNUM	\
-			    && REGNO(reg) % 2 == 0)
-#define IS_ACC_REG(reg) \
-	(REGNO(reg) >= ACC0_HI_REGNUM && REGNO(reg) <= ACC1_LO_REGNUM)
-#define IS_ACC_HI_REG(reg) \
-	(REGNO(reg) == ACC0_HI_REGNUM && REGNO(reg) == ACC1_HI_REGNUM)
-
 /* For Ubicom32 the stack grows downwards when we push a word onto the stack
    - i.e. it moves to a smaller address.  */
 #define STACK_GROWS_DOWNWARD 1
@@ -614,7 +585,7 @@ extern enum reg_class const ubicom32_regclass_map[FIRST_PSEUDO_REGISTER];
    This space can be allocated by the caller, or be a part of the
    machine-dependent stack frame: `OUTGOING_REG_PARM_STACK_SPACE' says
    which.  */
-#define REG_PARM_STACK_SPACE(FNDECL) ubicom32_reg_parm_stack_space(FNDECL)
+#define REG_PARM_STACK_SPACE(FNDECL) 0
 
 /* A C expression that should indicate the number of bytes of its own arguments
    that a function pops on returning, or 0 if the function pops no arguments
@@ -681,10 +652,10 @@ extern enum reg_class const ubicom32_regclass_map[FIRST_PSEUDO_REGISTER];
    `REG_PARM_STACK_SPACE' is defined, the argument will be computed in the
    stack and then loaded into a register.  */
 #define FUNCTION_ARG(CUM, MODE, TYPE, NAMED) \
-  function_arg (&CUM, MODE, TYPE, NAMED)
+  ubicom32_function_arg (&CUM, MODE, TYPE, NAMED)
 
 #define FUNCTION_INCOMING_ARG(CUM, MODE, TYPE, NAMED) \
-  function_incoming_arg (&CUM, MODE, TYPE, NAMED)
+  ubicom32_function_incoming_arg (&CUM, MODE, TYPE, NAMED)
 
 /* Define a data type for recording info about an argument list
    during the scan of that argument list.  This data type should
@@ -694,8 +665,6 @@ extern enum reg_class const ubicom32_regclass_map[FIRST_PSEUDO_REGISTER];
 typedef struct ubicom32_args
 {
   int nbytes;
-  int reg;
-  int stdarg;
 } CUMULATIVE_ARGS;
 
 /* Initialize a variable CUM of type CUMULATIVE_ARGS
@@ -725,8 +694,9 @@ typedef struct ubicom32_args
    implicit arguments such as the static chain and the structure-value address.
    On many machines, no registers can be used for this purpose since all
    function arguments are pushed on the stack.  */
-#define FUNCTION_ARG_REGNO_P(N) ((N) < UBICOM32_FUNCTION_ARG_REGS)
-
+#define FUNCTION_ARG_REGNO_P(N)				\
+   (((N) < UBICOM32_FUNCTION_ARG_REGS)			\
+    || (TARGET_FDPIC && (N) == FDPIC_REGNUM))
 
 /* How Scalar Function Values are Returned.  */
 
@@ -1042,10 +1012,10 @@ typedef struct ubicom32_args
 
 /* This is a little bit of magic from the S390 port that wins 2% on code
    size when building the Linux kernel!  Unfortunately while it wins on
-   that size the user-space apps built using FD-PIC don't improve and the
-   performance is lower because we put more pressure on the caches.  We may
-   want this back on some future CPU that has higher cache performance.  */
-/* #define IRA_HARD_REGNO_ADD_COST_MULTIPLIER(regno) 0.5 */
+   size, the performance can be lower because we put more pressure on any
+   D-caches.  We enable for -Os and the IP3k where these don't matter.  */
+#define IRA_HARD_REGNO_ADD_COST_MULTIPLIER(regno) \
+  (((! ubicom32_v3) || optimize_size) ? 0.5 : 0.0)
 
 /* Moves between registers and memory are more expensive than between
    registers because we have caches and write buffers that slow things
@@ -1277,9 +1247,9 @@ typedef struct ubicom32_args
 
 /*#define DWARF2_UNWIND_INFO 1*/
 #define DWARF2_UNWIND_INFO 0
-#define INCOMING_RETURN_ADDR_RTX gen_rtx_REG (Pmode, LINK_REGNO)
+#define INCOMING_RETURN_ADDR_RTX gen_rtx_REG (Pmode, LINK_REGNUM)
 #define INCOMING_FRAME_SP_OFFSET 0
-#define DWARF_FRAME_RETURN_COLUMN DWARF_FRAME_REGNUM (LINK_REGNO)
+#define DWARF_FRAME_RETURN_COLUMN DWARF_FRAME_REGNUM (LINK_REGNUM)
 #define EH_RETURN_FIRST 9
 #define EH_RETURN_DATA_REGNO(N) ((N) < 2 ? (N) + EH_RETURN_FIRST : INVALID_REGNUM)
 
@@ -1380,7 +1350,7 @@ typedef struct ubicom32_args
 #undef ASM_SPEC
 #define ASM_SPEC \
   "%{march=*:-m%*} " \
-  "%{!march=*:-mubicom32v4} " \
+  "%{!march=*:-mubicom32v5} " \
   "%{mfdpic:-mfdpic}"
 
 #define LINK_SPEC \

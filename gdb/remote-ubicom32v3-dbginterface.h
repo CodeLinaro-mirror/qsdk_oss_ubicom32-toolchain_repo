@@ -77,6 +77,12 @@ extern int ubicom32v3DisableLeakageEnable(void);
 extern int ubicom32v3RestartWatchdog(void);
 extern int ubicom32v3RestoreLeakageEnable(void);
 extern void ubicom32PatchDebugCode(void);
+extern int ubicom32v5ReadMMU (void);
+extern unsigned int *ubicom32v5ReadPGD_1 (unsigned int pgd_addr, unsigned int *pgd);
+extern unsigned int *ubicom32v5ReadPGD (unsigned int threadNo);
+extern unsigned int ubicom32v5pgd_table[PGD_TABLE_SIZE];
+extern ubicom32v5PTE_t *ubicom32v5ReadPTE (unsigned int pmd_addr);
+extern unsigned int ubicom32v5translate_virtmem (unsigned int addr);
 
 #ifdef __cplusplus
 }

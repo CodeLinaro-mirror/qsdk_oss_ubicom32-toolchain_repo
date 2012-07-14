@@ -1,5 +1,5 @@
 march=
-Target Report Var(ubicom32_arch_name) Init("ubicom32v4") Joined
+Target Report Var(ubicom32_arch_name) Init("ubicom32v5") Joined
 Specify the name of the target architecture
 
 mfdpic
@@ -18,6 +18,10 @@ mipos-abi
 Target Report Mask(IPOS_ABI)
 Enable the ipOS ABI in which D10-D13 are caller-clobbered
 
+mmin-data-align
+Target Report Mask(MIN_DATA_ALIGN)
+Enables minimum data alignment where possible to reduce the footprint.
+
 msched-rate=
 Target RejectNegative Report Var(ubicom32_sched_rate_name) Init("0") Joined
 Specify the scheduling rate in terms of concurrent threads
@@ -25,12 +29,6 @@ Specify the scheduling rate in terms of concurrent threads
 mtls
 Target Report Mask(UBICOM32_TLS)
 Enable trivial TLS support via D14
-
-; Hopefully we don't care, but we have this option in case there are people
-; who are still relying on it.  It may be deleted in the future.
-mpadstruct
-Target Report RejectNegative Mask(PADSTRUCT)
-Make structs a multiple of 4 bytes (warning: ABI altered)
 
 msoft-float
 Target Report RejectNegative Mask(SOFT_FLOAT)
@@ -40,6 +38,3 @@ mhard-float
 Target Report RejectNegative InverseMask(SOFT_FLOAT, HARD_FLOAT)
 Use hardware floating point instructions
 
-mtune=shuttle-ip8k
-Target RejectNegative Var(ubicom32_tune, TUNE_SHUTTLE_IP8K)
-Generate code for IP8K Shuttle processor

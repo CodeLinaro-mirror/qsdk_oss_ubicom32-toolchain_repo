@@ -42,6 +42,9 @@
 #include "regset.h"
 #include "dwarf2-frame.h"
 
+extern struct target_ops ubicom32v3_core_ops;
+extern CORE_ADDR ubicom32v5_translate_address (struct target_ops *ops, CORE_ADDR addr);
+
 static enum ubicom32_abi
 ubicom32_abi (struct gdbarch *gdbarch)
 {
@@ -248,6 +251,8 @@ struct ubicom32_machine
   int (*frame_chain_valid) (struct frame_info *fi); /* Frame chain valid function. */
   unsigned int pc_regnum;	/* Index for PC register */
   unsigned int sp_regnum;	/* Index for SP register */
+  CORE_ADDR (*translate_address) (struct target_ops *ops, CORE_ADDR addr); /* Translation fcn.  */
+  
 };
 
 struct ubicom32_machine *current_machine;
@@ -1871,6 +1876,233 @@ ubicom32_frame_base_sniffer (struct frame_info *next_frame)
     return &ubicom32_frame_unwind;
 }
 
+#define NO_PT_REG_MAP 	-1
+/* Map gdb register number to position in pt_regs.   IP8K only.  */
+static int pt_reg_map[] =
+{
+  /* UBICOM32_D0_REGNUM =   0 */  UBICOM32_PT_REGS_D0,
+  /* UBICOM32_D1_REGNUM =   1 */  UBICOM32_PT_REGS_D1,
+  /* UBICOM32_D2_REGNUM =   2 */  UBICOM32_PT_REGS_D2,
+  /* UBICOM32_D3_REGNUM =   3 */  UBICOM32_PT_REGS_D3,
+  /* UBICOM32_D4_REGNUM =   4 */  UBICOM32_PT_REGS_D4,
+  /* UBICOM32_D5_REGNUM =   5 */  UBICOM32_PT_REGS_D5,
+  /* UBICOM32_D6_REGNUM =   6 */  UBICOM32_PT_REGS_D6,
+  /* UBICOM32_D7_REGNUM =   7 */  UBICOM32_PT_REGS_D7,
+  /* UBICOM32_D8_REGNUM =   8 */  UBICOM32_PT_REGS_D8,
+  /* UBICOM32_D9_REGNUM =   9 */  UBICOM32_PT_REGS_D9,
+  /* UBICOM32_D10_REGNUM = 10 */  UBICOM32_PT_REGS_D10,
+  /* UBICOM32_D11_REGNUM = 11 */  UBICOM32_PT_REGS_D11,
+  /* UBICOM32_D12_REGNUM = 12 */  UBICOM32_PT_REGS_D12,
+  /* UBICOM32_D13_REGNUM = 13 */  UBICOM32_PT_REGS_D13,
+  /* UBICOM32_D14_REGNUM = 14 */  UBICOM32_PT_REGS_D14,
+  /* UBICOM32_D15_REGNUM = 15 */  UBICOM32_PT_REGS_D15,
+  /* UBICOM32_A0_REGNUM =  16 */  UBICOM32_PT_REGS_A0,
+  /* UBICOM32_A1_REGNUM =  17 */  UBICOM32_PT_REGS_A1,
+  /* UBICOM32_A2_REGNUM =  18 */  UBICOM32_PT_REGS_A2,
+  /* UBICOM32_A3_REGNUM =  19 */  UBICOM32_PT_REGS_A3,
+  /* UBICOM32_A4_REGNUM =  20 */  UBICOM32_PT_REGS_A4,
+  /* UBICOM32_A5_REGNUM =  21 */  UBICOM32_PT_REGS_A5,
+  /* UBICOM32_A6_REGNUM =  22 */  UBICOM32_PT_REGS_A6,
+  /* UBICOM32_A7_REGNUM =  23 */  UBICOM32_PT_REGS_A7,
+  /* acc0_hi 		= 24 */ UBICOM32_PT_REGS_ACC0HI,
+  /* acc0_lo 		= 25 */ UBICOM32_PT_REGS_ACC0LO,
+  /* mac_rc16 		= 26 */ UBICOM32_PT_REGS_MAC_RC16,
+  /* source_3 		= 27 */ UBICOM32_PT_REGS_SOURCE3,
+  /* context_cnt 	= 28 */ NO_PT_REG_MAP,
+  /* csr 		= 29 */ UBICOM32_PT_REGS_CSR,
+  /* UBICOM32_ROSR_REGNUM = 30 */ NO_PT_REG_MAP,
+  /* iread_data 	= 31 */ NO_PT_REG_MAP,
+  /* int_mask0 		= 32 */ UBICOM32_PT_REGS_INT_MASK0,
+  /* int_mask1 		= 33 */ UBICOM32_PT_REGS_INT_MASK1,
+  /* 			= 34 */ NO_PT_REG_MAP,
+  /* UBICOM32V5_PC_REGNUM = 35 */ UBICOM32_PT_REGS_PC,
+  /* trap_cause 	= 36 */ NO_PT_REG_MAP,
+  /* acc1_hi 		= 37 */ UBICOM32_PT_REGS_ACC1HI,
+  /* acc1_lo 		= 38 */ UBICOM32_PT_REGS_ACC1LO,
+  /* previous_pc 	= 39 */ UBICOM32_PT_REGS_PREVIOUS_PC,
+  /* ucsr 		= 40 */ UBICOM32_PT_REGS_UCSR,
+  /* int_clr1 		= 41 */ NO_PT_REG_MAP,
+  /* global_ctrl 	= 42 */ NO_PT_REG_MAP,
+  /* mt_active_set 	= 43 */ NO_PT_REG_MAP,
+  /* mt_active_clr 	= 44 */ NO_PT_REG_MAP,
+  /* UBICOM32_MT_ACTIVE_REGNUM	= 45 */ NO_PT_REG_MAP,
+  /* global_ctrl 	= 46 */ NO_PT_REG_MAP,
+  /* mt_active_set 	= 47 */ NO_PT_REG_MAP,
+  /* mt_active_clr 	= 48 */ NO_PT_REG_MAP,
+  /* mt_dbg_active 	= 49 */ NO_PT_REG_MAP,
+  /* mt_dbg_active_set 	= 50 */ NO_PT_REG_MAP,
+  /* mt_dbg_active_set 	= 51 */ NO_PT_REG_MAP,
+  /* UBICOM32V3_MT_EN_REGNUM = 52 */ NO_PT_REG_MAP,
+  /* UBICOM32V3_MT_PRI_REGNUM = 53 */ NO_PT_REG_MAP,
+  /* UBICOM32V3_MT_SCHED_REGNUM = 54 */ NO_PT_REG_MAP,
+  /* mt_break 		= 55 */ NO_PT_REG_MAP,
+  /* mt_break_clr 	= 56 */ NO_PT_REG_MAP,
+  /* mt_single_step 	= 57 */ NO_PT_REG_MAP,
+  /* mt_min_del_en 	= 58 */ NO_PT_REG_MAP,
+  /* mt_break_set 	= 59 */ NO_PT_REG_MAP,
+  /* dcapt 		= 60 */ NO_PT_REG_MAP,
+  /* mt_dbg_active_clr 	= 61 */ NO_PT_REG_MAP,
+  /* scratchpad0 	= 62 */ NO_PT_REG_MAP,
+  /* scratchpad1 	= 63 */ NO_PT_REG_MAP,
+  /* scratchpad2 	= 64 */ NO_PT_REG_MAP,
+  /* scratchpad3 	= 65 */ NO_PT_REG_MAP,
+  /* mt_dbg_active_clr 	= 66 */ NO_PT_REG_MAP,
+  /* mt_i_blocked 	= 67 */ NO_PT_REG_MAP,
+  /* mt_d_blocked 	= 68 */ NO_PT_REG_MAP,
+  /* mt_i_blocked_set 	= 69 */ NO_PT_REG_MAP,
+  /* mt_d_blocked_set 	= 70 */ NO_PT_REG_MAP,
+  /* mt_blocked_clr 	= 71 */ NO_PT_REG_MAP,
+  /* mt_trap_en 	= 72 */ NO_PT_REG_MAP,
+  /* mt_trap 		= 73 */ NO_PT_REG_MAP,
+  /* chip_cfg 		= 74 */ NO_PT_REG_MAP,
+  /* mt_i_blocked 	= 75 */ NO_PT_REG_MAP,
+  /* mt_d_blocked 	= 76 */ NO_PT_REG_MAP,
+  /* mt_i_blocked_set 	= 77 */ NO_PT_REG_MAP,
+  /* mt_d_blocked_set 	= 78 */ NO_PT_REG_MAP,
+  /* mt_blocked_clr 	= 79 */ NO_PT_REG_MAP,
+  /* mt_trap_en 	= 80 */ NO_PT_REG_MAP,
+  /* mt_trap 		= 81 */ NO_PT_REG_MAP,
+  /* mt_trap_set 	= 82 */ NO_PT_REG_MAP,
+  /* mt_trap_clr 	= 83 */ NO_PT_REG_MAP,
+  /* sep 		= 84 */ NO_PT_REG_MAP,
+  /* i_range0_hi 	= 85 */ NO_PT_REG_MAP,
+  /* i_range1_hi 	= 86 */ NO_PT_REG_MAP,
+  /* i_range2_hi 	= 87 */ NO_PT_REG_MAP,
+  /* i_range3_hi 	= 88 */ NO_PT_REG_MAP,
+  /* i_range0_lo 	= 89 */ NO_PT_REG_MAP,
+  /* i_range1_lo 	= 90 */ NO_PT_REG_MAP,
+  /* i_range2_lo 	= 91 */ NO_PT_REG_MAP,
+  /* i_range3_lo 	= 92 */ NO_PT_REG_MAP,
+  /* i_range0_en 	= 93 */ NO_PT_REG_MAP,
+  /* i_range1_en 	= 94 */ NO_PT_REG_MAP,
+  /* i_range2_en 	= 95 */ NO_PT_REG_MAP,
+  /* i_range3_en 	= 96 */ NO_PT_REG_MAP,
+  /* d_range0_hi 	= 97 */ NO_PT_REG_MAP,
+  /* d_range1_hi 	= 98 */ NO_PT_REG_MAP,
+  /* d_range2_hi 	= 99 */ NO_PT_REG_MAP,
+  /* d_range3_hi 	= 100 */ NO_PT_REG_MAP,
+  /* d_range4_hi 	= 101 */ NO_PT_REG_MAP,
+  /* d_range5_hi 	= 102 */ NO_PT_REG_MAP,
+  /* d_range0_lo 	= 103 */ NO_PT_REG_MAP,
+  /* d_range1_lo 	= 104 */ NO_PT_REG_MAP,
+  /* d_range2_lo 	= 105 */ NO_PT_REG_MAP,
+  /* d_range3_lo 	= 106 */ NO_PT_REG_MAP,
+  /* d_range4_lo 	= 107 */ NO_PT_REG_MAP,
+  /* d_range5_lo 	= 108 */ NO_PT_REG_MAP,
+  /* d_range0_en 	= 109 */ NO_PT_REG_MAP,
+  /* d_range1_en 	= 110 */ NO_PT_REG_MAP,
+  /* d_range2_en 	= 111 */ NO_PT_REG_MAP,
+  /* d_range3_en 	= 112 */ NO_PT_REG_MAP,
+  /* d_range4_en 	= 113 */ NO_PT_REG_MAP,
+  /* d_range5_en 	= 114 */ NO_PT_REG_MAP,
+  /* i_range0_user_en 	= 115 */ NO_PT_REG_MAP,
+  /* i_range1_user_en 	= 116 */ NO_PT_REG_MAP,
+  /* i_range2_user_en 	= 117 */ NO_PT_REG_MAP,
+  /* i_range3_user_en 	= 118 */ NO_PT_REG_MAP,
+  /* d_range0_user_en 	= 119 */ NO_PT_REG_MAP,
+  /* d_range1_user_en 	= 120 */ NO_PT_REG_MAP,
+  /* d_range2_user_en 	= 121 */ NO_PT_REG_MAP,
+  /* d_range3_user_en 	= 122 */ NO_PT_REG_MAP,
+  /* d_range4_user_en 	= 123 */ NO_PT_REG_MAP,
+  /* d_range5_user_en 	= 124 */ NO_PT_REG_MAP,
+  /* mt_fp_flush 	= 125 */ NO_PT_REG_MAP,
+  /* mt_fp_blocked 	= 126 */ NO_PT_REG_MAP,
+  /* mt_fp_blocked_set 	= 127 */ NO_PT_REG_MAP,
+  /* mt_btb_en         	= 128 */ NO_PT_REG_MAP,
+  /* btb_ctrl          	= 129 */ NO_PT_REG_MAP,
+};
+
+static void
+ubicom32_kernel_prev_register (struct frame_info *next_frame,
+			  void **this_prologue_cache,
+			  int regnum, int *optimizedp,
+			  enum lval_type *lvalp, CORE_ADDR *addrp,
+			  int *realnump, gdb_byte *bufferp)
+{
+  struct ubicom32_unwind_cache *info;
+  CORE_ADDR pt_regs_addr;
+  unsigned int value;
+
+  info = ubicom32_parse_prologue (next_frame, this_prologue_cache);
+  /* pt_regs structure is pushed on the stack.  Stack pointer at entry
+     points to the start of the struct.  */
+  pt_regs_addr = info->entry_sp;
+
+  if (pt_reg_map[regnum] != NO_PT_REG_MAP)
+    {
+      value = read_memory_integer (pt_regs_addr + pt_reg_map[regnum] * 4, 4);
+      *optimizedp = 0;
+      *lvalp = not_lval;
+      *addrp = 0;
+      *realnump = -1;
+      if (bufferp != NULL)
+        store_unsigned_integer (bufferp, 4, value);
+    }
+  else 
+    ubicom32_frame_prev_register (next_frame, this_prologue_cache, regnum, 
+				  optimizedp, lvalp, addrp, realnump, bufferp);
+}
+
+static const struct frame_unwind ubicom32_kernel_unwind = {
+  NORMAL_FRAME,
+  ubicom32_frame_this_id,
+  ubicom32_kernel_prev_register
+};
+
+struct kernel_address
+{
+  CORE_ADDR start;
+  CORE_ADDR end;
+};
+static struct kernel_address *kernel_address_list;
+
+static char *kernel_function_list[] = {"do_IRQ", "do_trap", "do_page_fault", NULL};
+ 
+static void
+init_kernel_function_list (void)
+{
+  int count;
+  struct minimal_symbol *msym;
+
+  for (count = 0; kernel_function_list[count]; count++) 
+   ;
+
+  kernel_address_list = (struct kernel_address *)xmalloc ((count+1) * sizeof (struct kernel_address));
+  kernel_address_list[count].start = NULL;
+  for (count = 0; kernel_function_list[count]; count++)
+    {
+      msym = lookup_minimal_symbol (kernel_function_list[count], NULL, NULL);
+      if (msym != NULL) {
+        kernel_address_list[count].start = SYMBOL_VALUE (msym);
+        kernel_address_list[count].end = SYMBOL_VALUE (msym) + msym->size;
+      }
+    }
+}
+
+static const struct frame_unwind *
+ubicom32_kernel_sniffer (struct frame_info *next_frame)
+{
+  struct kernel_address *paddr;
+  CORE_ADDR pc = frame_pc_unwind (next_frame);
+
+  if (pc == NULL)
+    return NULL;
+
+  if (kernel_address_list == NULL)
+    init_kernel_function_list ();
+  
+  for (paddr = kernel_address_list; paddr->start; paddr++)
+    {
+
+      if (pc >= paddr->start && pc < paddr->end)
+	{
+	  return &ubicom32_kernel_unwind;
+	}
+    }
+  
+  return NULL;
+}
+
 /* ubicom32_unwind_pc.  */
 static CORE_ADDR
 ubicom32_unwind_pc (struct gdbarch *gdbarch, struct frame_info *next_frame)
@@ -2952,6 +3184,10 @@ struct ubicom32_reg ubicom32v3_ver5_regs[] = {
   { "mt_fp_flush", 125, 4, &builtin_type_uint32, 0x16c, REG_HIDESOME|REG_WRONLY },
   { "mt_fp_blocked", 126, 4, &builtin_type_uint32, 0x174, REG_HIDESOME},
   { "mt_fp_blocked_set", 127, 4, &builtin_type_uint32, 0x178, REG_HIDESOME|REG_WRONLY },
+
+  /* btb registers. */
+  { "mt_btb_en", 128, 4, &builtin_type_uint32, 0x1cc, REG_HIDESOME },
+  { "btb_ctrl", 129, 4, &builtin_type_uint32, 0x1d0, REG_HIDESOME },
 };
 
 /* Number of registers.  */
@@ -3107,7 +3343,6 @@ enum {
 #define UBICOM32V3_LINUX_STRING "system_call"
 #define UBICOM32V3_START_KERNEL_STRING "start_kernel"
 #define UBICOM32V3_LINUX_INITRAMFS_STRING "__initramfs_start"
-#define UBICOM32V3_LINUX_DO_IRQ_STRING "do_IRQ"
 #define UBICOM32V3_FLASH_START	0x60000000
 #define UBICOM32V3_FLASH_END		0x60fffffc
 #define UBICOM32V3_PRAM_START	0x40000000
@@ -3183,11 +3418,6 @@ ubicom32v3_frame_chain_valid (struct frame_info *fi)
 	      /* it is present */
 	      return 0;
 	    }
-	  else if(strcmp(name, UBICOM32V3_LINUX_DO_IRQ_STRING)==0)
-	    {
-	      /* it is present */
-	      return 0;
-	    }
 	}
     }
 
@@ -3216,20 +3446,6 @@ ubicom32v5_frame_chain_valid (struct frame_info *fi)
 
   if (ubicom32_tdep_debug >= DEBUG_FRAME)
     fprintf_unfiltered (gdb_stdlog, "ubicom32v5_frame_chain_valid pc = 0x%x sp = 0x%x\n", (unsigned int)pc, (unsigned int)sp);
-
-  if(pc < UBICOM32V5_MAPPED_SPACE_END)
-    {
-      /* pc is in mapped space. We will deal with it another day. */
-      printf_unfiltered("PC Address 0x%08x in mapped space. No support for it yet.\n", pc);
-      return 0;
-    }
-
-  if(sp < UBICOM32V5_MAPPED_SPACE_END)
-    {
-      /* sp is in mapped space. We will deal with it another day. */
-      printf_unfiltered("SP Address 0x%08x in mapped space. No support for it yet.\n", sp);
-      return 0;
-    }
 
   if((UBICOM32V5_FLASH_END < pc) && (pc < UBICOM32V5_OCM_START))
     {
@@ -3274,11 +3490,6 @@ ubicom32v5_frame_chain_valid (struct frame_info *fi)
 	      return 0;
 	    }
 	  else if(strcmp(name, UBICOM32V3_LINUX_INITRAMFS_STRING)==0)
-	    {
-	      /* it is present */
-	      return 0;
-	    }
-	  else if(strcmp(name, UBICOM32V3_LINUX_DO_IRQ_STRING)==0)
 	    {
 	      /* it is present */
 	      return 0;
@@ -3749,11 +3960,15 @@ ubicom32_arch_init_common(const struct gdbarch_info *info, const char *name, enu
   set_gdbarch_skip_prologue (gdbarch, ubicom32_skip_prologue);
   frame_base_set_default (gdbarch, &ubicom32_frame_base);
 
+  /* Install sniffer for linux kernel entry points.  */
+  frame_unwind_append_sniffer (gdbarch, ubicom32_kernel_sniffer);
+
   /* Hook in the DWARF CFI frame unwinder.  */
   frame_base_append_sniffer (gdbarch, dwarf2_frame_base_sniffer);
   //frame_unwind_append_sniffer (gdbarch, dwarf2_frame_sniffer);
 
   frame_unwind_append_sniffer (gdbarch, ubicom32_frame_base_sniffer);
+
   set_gdbarch_unwind_dummy_id (gdbarch, ubicom32_unwind_dummy_id);
 
   set_gdbarch_frame_args_skip (gdbarch, 0);
@@ -3915,18 +4130,18 @@ char *bfd_print_names[] = {
 };
 
 struct ubicom32_machine machines[] = {
-  { ubicom32_regs, NUM_UBICOM32_REGS, NULL, {NULL, {0, 0}}, ubicom32_arch_init, ubicom32_frame_chain_valid, UBICOM32_PC_REGNUM, UBICOM32_SP_REGNUM}, /* ubicom32 mercury entry */
-  { ubicom32v3_regs, NUM_UBICOM32V3_REGS, NULL, {NULL, {0, 0}}, ubicom32v3_arch_init, ubicom32v3_frame_chain_valid, UBICOM32V3_PC_REGNUM, UBICOM32V3_SP_REGNUM}, /* ubicom32 mars entry */
-  { ubicom32v3_ver4_regs, NUM_UBICOM32V3_VER4_REGS, NULL, {NULL, {0, 0}}, ubicom32v3_ver4_arch_init, ubicom32v3_frame_chain_valid, UBICOM32V3_PC_REGNUM, UBICOM32V3_SP_REGNUM}, /* ubicom32 ares entry */
+  { ubicom32_regs, NUM_UBICOM32_REGS, NULL, {NULL, {0, 0}}, ubicom32_arch_init, ubicom32_frame_chain_valid, UBICOM32_PC_REGNUM, UBICOM32_SP_REGNUM, NULL}, /* ubicom32 mercury entry */
+  { ubicom32v3_regs, NUM_UBICOM32V3_REGS, NULL, {NULL, {0, 0}}, ubicom32v3_arch_init, ubicom32v3_frame_chain_valid, UBICOM32V3_PC_REGNUM, UBICOM32V3_SP_REGNUM, NULL}, /* ubicom32 mars entry */
+  { ubicom32v3_ver4_regs, NUM_UBICOM32V3_VER4_REGS, NULL, {NULL, {0, 0}}, ubicom32v3_ver4_arch_init, ubicom32v3_frame_chain_valid, UBICOM32V3_PC_REGNUM, UBICOM32V3_SP_REGNUM, NULL}, /* ubicom32 ares entry */
   /* ipPOSIX */
   { ubicom32_posix_regs, NUM_UBICOM32_POSIX_REGS, NULL, {NULL, {0, 0}},
     ubicom32_posix_arch_init, ubicom32_posix_frame_chain_valid,
-    UBICOM32_POSIX_PC_REGNUM, UBICOM32V3_SP_REGNUM }, /* ubicom32 posix entry */
+    UBICOM32_POSIX_PC_REGNUM, UBICOM32V3_SP_REGNUM, NULL}, /* ubicom32 posix entry */
   /* Linux without mmu */
   { ubicom32_uclinux_regs, NUM_UBICOM32_UCLINUX_REGS, NULL, {NULL, {0, 0}},
     ubicom32_uclinux_arch_init, ubicom32_posix_frame_chain_valid,
-    UBICOM32_UCLINUX_PC_REGNUM, UBICOM32V3_SP_REGNUM }, /* ubicom32 uclinux entry */
-  { ubicom32v3_ver5_regs, NUM_UBICOM32V3_VER5_REGS, NULL, {NULL, {0, 0}}, ubicom32v3_ver5_arch_init, ubicom32v5_frame_chain_valid, UBICOM32V5_PC_REGNUM, UBICOM32V3_SP_REGNUM} /* ubicom32 jupiter entry */
+    UBICOM32_UCLINUX_PC_REGNUM, UBICOM32V3_SP_REGNUM, NULL}, /* ubicom32 uclinux entry */
+  { ubicom32v3_ver5_regs, NUM_UBICOM32V3_VER5_REGS, NULL, {NULL, {0, 0}}, ubicom32v3_ver5_arch_init, ubicom32v5_frame_chain_valid, UBICOM32V5_PC_REGNUM, UBICOM32V3_SP_REGNUM, ubicom32v5_translate_address} /* ubicom32 jupiter entry */
 };
 
 
@@ -3940,8 +4155,6 @@ ubicom32_gdbarch_init (struct gdbarch_info info, struct gdbarch_list *arches)
 
   if (info.abfd) 
     elf_flags = elf_elfheader (info.abfd)->e_flags;
-
-  printf("Flags = 0x%08x\n", elf_flags);
 
   /* Find a candidate among extant architectures.  Only one architecture so
      far, so use simple search. */
@@ -3964,7 +4177,12 @@ ubicom32_gdbarch_init (struct gdbarch_info info, struct gdbarch_list *arches)
     }
 
   if (bfd_print_names[i])
-    current_machine = &machines[i];
+    {
+      current_machine = &machines[i];
+      /* Set address translation routine for core files.  
+         Target is handled in ubicom32v3_open().  */
+      core_ops.to_translate_address = current_machine->translate_address;
+    }
   else
     error("Unable to find a machine entry that matches the selected bfd.");
 

@@ -79,9 +79,9 @@ static bfd_reloc_status_type ubicom32_elf_relocate_lo7_4_d
   PARAMS ((bfd *,  Elf_Internal_Rela *,   bfd_byte *, bfd_vma));
 static bfd_reloc_status_type ubicom32_elf_relocate_pcrel24
   PARAMS ((bfd *, asection *, Elf_Internal_Rela *, bfd_byte *, bfd_vma));
-static bfd_reloc_status_type ubicom32_elf_relocate_gotoffset_lo
+static bfd_reloc_status_type ubicom32_elf_relocate_got_lo
   PARAMS ((bfd *, asection *, Elf_Internal_Rela *, bfd_byte *, bfd_vma));
-static bfd_reloc_status_type ubicom32_elf_relocate_funcdesc_gotoffset_lo
+static bfd_reloc_status_type ubicom32_elf_relocate_funcdesc_got_lo
   PARAMS ((bfd *, asection *, Elf_Internal_Rela *, bfd_byte *, bfd_vma));
 
 #if 0
@@ -91,16 +91,17 @@ static bfd_reloc_status_type ubicom32_elf_relocate_funcdesc
 
 static bfd_reloc_status_type ubicom32_elf_relocate_lo_calli
   PARAMS ((bfd *,  Elf_Internal_Rela *,   bfd_byte *, bfd_vma, int));
-
 static bfd_reloc_status_type ubicom32_elf_relocate_lo_leai
+  PARAMS ((bfd *,  Elf_Internal_Rela *,   bfd_byte *, bfd_vma, int));
+static bfd_reloc_status_type ubicom32_elf_relocate_got_lo_leai
+  PARAMS ((bfd *,  Elf_Internal_Rela *,   bfd_byte *, bfd_vma, int));
+static bfd_reloc_status_type ubicom32_elf_relocate_funcdesc_got_lo_leai
   PARAMS ((bfd *,  Elf_Internal_Rela *,   bfd_byte *, bfd_vma, int));
 
 static void ubicom32_info_to_howto_rela
   PARAMS ((bfd *, arelent *, Elf_Internal_Rela *));
-
 static reloc_howto_type * ubicom32_reloc_type_lookup
   PARAMS ((bfd *abfd, bfd_reloc_code_real_type code));
-
 static bfd_vma symbol_value
   PARAMS ((bfd *, Elf_Internal_Rela *));
 static Elf_Internal_Shdr *file_symtab_hdr
@@ -284,19 +285,22 @@ static reloc_howto_type ubicom32_elf_howto_table [] =
   UBICOM32_HOWTO (R_UBICOM32_FUNCDESC, 0, 2, 32, FALSE, 0, "R_UBICOM32_FUNCDESC", 0, 0xffffffff),
 
   /* A 16 bit absolute relocation.  */
-  UBICOM32_HOWTO (R_UBICOM32_GOTOFFSET_LO, 0, 1, 16, FALSE, 0,	"R_UBICOM32_GOTOFFSET_LO", 0, 0xffff),
+  UBICOM32_HOWTO (R_UBICOM32_GOT_LO, 0, 1, 16, FALSE, 0, "R_UBICOM32_GOT_LO", 0, 0xffff),
 
   /* A 16 bit absolute relocation.  */
-  UBICOM32_HOWTO (R_UBICOM32_GOTOFFSET_HI, 0, 1, 16, FALSE, 0,	"R_UBICOM32_GOTOFFSET_HI", 0, 0xffff),
+  UBICOM32_HOWTO (R_UBICOM32_GOT_HI, 0, 1, 16, FALSE, 0, "R_UBICOM32_GOT_HI", 0, 0xffff),
 
   /* A 16 bit absolute relocation.  */
-  UBICOM32_HOWTO (R_UBICOM32_FUNCDESC_GOTOFFSET_LO, 0, 1, 16, FALSE, 0,	"R_UBICOM32_FUNCDESC_GOTOFFSET_LO", 0, 0xffff),
+  UBICOM32_HOWTO (R_UBICOM32_FUNCDESC_GOT_LO, 0, 1, 16, FALSE, 0, "R_UBICOM32_FUNCDESC_GOT_LO", 0, 0xffff),
 
   /* A 16 bit absolute relocation.  */
-  UBICOM32_HOWTO (R_UBICOM32_FUNCDESC_GOTOFFSET_HI, 0, 1, 16, FALSE, 0,	"R_UBICOM32_FUNCDESC_GOTOFFSET_HI", 0, 0xffff),
+  UBICOM32_HOWTO (R_UBICOM32_FUNCDESC_GOT_HI, 0, 1, 16, FALSE, 0, "R_UBICOM32_FUNCDESC_GOT_HI", 0, 0xffff),
 
   /* A leai 16 bit offset operand */
-  UBICOM32_HOWTO (R_UBICOM32_LO_LEAI, 0, 0, 16, FALSE, 0, "R_UBICOM32_LO_LEAI", 0x0, 0x071f071f),
+  UBICOM32_HOWTO (R_UBICOM32_LO7_LEAI, 2, 2, 7, FALSE, 0, "R_UBICOM32_LO7_LEAI", 0x0, 0x071f071f),
+
+  /* A leai 16 bit offset operand */
+  UBICOM32_HOWTO (R_UBICOM32_LO16_LEAI, 2, 2, 16, FALSE, 0, "R_UBICOM32_LO16_LEAI", 0x0, 0x071f071f),
 
   /* A leai 16 bit offset operand */
   UBICOM32_HOWTO (R_UBICOM32_GOT_LO_LEAI, 0, 0, 16, FALSE, 0, "R_UBICOM32_GOT_LO_LEAI", 0x0, 0x071f071f),
@@ -654,7 +658,7 @@ ubicom32_elf_relocate_pcrel24 (input_bfd, input_section, rello, contents, value)
 }
 
 static bfd_reloc_status_type
-ubicom32_elf_relocate_gotoffset_lo (input_bfd, input_section, rello, contents, value)
+ubicom32_elf_relocate_got_lo (input_bfd, input_section, rello, contents, value)
      bfd *input_bfd;
      asection *input_section ATTRIBUTE_UNUSED;
      Elf_Internal_Rela *rello;
@@ -678,7 +682,7 @@ ubicom32_elf_relocate_gotoffset_lo (input_bfd, input_section, rello, contents, v
 }
 
 static bfd_reloc_status_type
-ubicom32_elf_relocate_funcdesc_gotoffset_lo (input_bfd, input_section, rello, contents, value)
+ubicom32_elf_relocate_funcdesc_got_lo (input_bfd, input_section, rello, contents, value)
      bfd *input_bfd;
      asection *input_section ATTRIBUTE_UNUSED;
      Elf_Internal_Rela *rello;
@@ -769,6 +773,65 @@ ubicom32_elf_relocate_lo_leai (input_bfd, relhi, contents, value, bits)
 
   value += relhi->r_addend;
   value &= (1 << bits) - 1;
+  value >>= 2;  /* must shift by 2 because this is a .4 insn */
+
+  /* must split up value into 4 bit fields bits */
+  insn &= ~0x071f071f;
+  insn |= (value & 0x1f) << 0;
+  value >>= 5;
+  insn |= (value & 0x07) << 8;
+  value >>= 3;
+  insn |= (value & 0x1f) << 16;
+  value >>= 5;
+  insn |= (value & 0x07) << 24;
+
+  bfd_put_32 (input_bfd, insn, contents + relhi->r_offset);
+  return bfd_reloc_ok;
+}
+
+bfd_reloc_status_type
+ubicom32_elf_relocate_got_lo_leai (input_bfd, relhi, contents, value, bits)
+     bfd *input_bfd;
+     Elf_Internal_Rela *relhi;
+     bfd_byte *contents;
+     bfd_vma value;
+     int bits;
+{
+  bfd_vma insn;
+
+  insn = bfd_get_32 (input_bfd, contents + relhi->r_offset);
+
+  value &= (1 << bits) - 1;
+  value >>= 2;  /* must shift by 2 because this is a .4 insn */
+
+  /* must split up value into 4 bit fields bits */
+  insn &= ~0x071f071f;
+  insn |= (value & 0x1f) << 0;
+  value >>= 5;
+  insn |= (value & 0x07) << 8;
+  value >>= 3;
+  insn |= (value & 0x1f) << 16;
+  value >>= 5;
+  insn |= (value & 0x07) << 24;
+
+  bfd_put_32 (input_bfd, insn, contents + relhi->r_offset);
+  return bfd_reloc_ok;
+}
+
+bfd_reloc_status_type
+ubicom32_elf_relocate_funcdesc_got_lo_leai (input_bfd, relhi, contents, value, bits)
+     bfd *input_bfd;
+     Elf_Internal_Rela *relhi;
+     bfd_byte *contents;
+     bfd_vma value;
+     int bits;
+{
+  bfd_vma insn;
+
+  insn = bfd_get_32 (input_bfd, contents + relhi->r_offset);
+
+  value &= (1 << bits) - 1;
+  value >>= 2;  /* must shift by 2 because this is a .4 insn */
 
   /* must split up value into 4 bit fields bits */
   insn &= ~0x071f071f;
@@ -922,17 +985,17 @@ ubicom32_reloc_type_lookup (abfd, code)
     case BFD_RELOC_UBICOM32_FUNCDESC:
       return &ubicom32_elf_howto_table[(int)R_UBICOM32_FUNCDESC];
 
-    case BFD_RELOC_UBICOM32_GOTOFFSET_LO:
-      return &ubicom32_elf_howto_table[(int)R_UBICOM32_GOTOFFSET_LO];
+    case BFD_RELOC_UBICOM32_GOT_LO:
+      return &ubicom32_elf_howto_table[(int)R_UBICOM32_GOT_LO];
 
-    case BFD_RELOC_UBICOM32_GOTOFFSET_HI:
-      return &ubicom32_elf_howto_table[(int)R_UBICOM32_GOTOFFSET_HI];
+    case BFD_RELOC_UBICOM32_GOT_HI:
+      return &ubicom32_elf_howto_table[(int)R_UBICOM32_GOT_HI];
 
-    case BFD_RELOC_UBICOM32_FUNCDESC_GOTOFFSET_LO:
-      return &ubicom32_elf_howto_table[(int)R_UBICOM32_FUNCDESC_GOTOFFSET_LO];
+    case BFD_RELOC_UBICOM32_FUNCDESC_GOT_LO:
+      return &ubicom32_elf_howto_table[(int)R_UBICOM32_FUNCDESC_GOT_LO];
 
-    case BFD_RELOC_UBICOM32_FUNCDESC_GOTOFFSET_HI:
-      return &ubicom32_elf_howto_table[(int)R_UBICOM32_FUNCDESC_GOTOFFSET_HI];
+    case BFD_RELOC_UBICOM32_FUNCDESC_GOT_HI:
+      return &ubicom32_elf_howto_table[(int)R_UBICOM32_FUNCDESC_GOT_HI];
 
     case BFD_RELOC_VTABLE_INHERIT:
       return &ubicom32_elf_vtinherit_howto;
@@ -940,8 +1003,11 @@ ubicom32_reloc_type_lookup (abfd, code)
     case BFD_RELOC_VTABLE_ENTRY:
       return &ubicom32_elf_vtentry_howto;
 
-    case BFD_RELOC_UBICOM32_LO_LEAI:
-      return &ubicom32_elf_howto_table[(int)R_UBICOM32_LO_LEAI];
+    case BFD_RELOC_UBICOM32_LO7_LEAI:
+      return &ubicom32_elf_howto_table[(int)R_UBICOM32_LO7_LEAI];
+
+    case BFD_RELOC_UBICOM32_LO16_LEAI:
+      return &ubicom32_elf_howto_table[(int)R_UBICOM32_LO16_LEAI];
 
     case BFD_RELOC_UBICOM32_GOT_LO_LEAI:
       return &ubicom32_elf_howto_table[(int)R_UBICOM32_GOT_LO_LEAI];
@@ -1566,8 +1632,6 @@ ubicom32_elf_relocate_section (output_bfd, info, input_bfd, input_section,
 	  break;
 
 	case R_UBICOM32_LO7_CALLI:
-	case R_UBICOM32_GOT_LO7_CALLI:
-	case R_UBICOM32_FUNCDESC_GOT_LO7_CALLI:
 	  r = ubicom32_elf_relocate_lo_calli (input_bfd, rel, contents, relocation, 7);
 	  break;
 
@@ -1575,10 +1639,12 @@ ubicom32_elf_relocate_section (output_bfd, info, input_bfd, input_section,
 	  r = ubicom32_elf_relocate_lo_calli (input_bfd, rel, contents, relocation, 18);
 	  break;
 
-	case R_UBICOM32_LO_LEAI:
-	case R_UBICOM32_GOT_LO_LEAI:
-	case R_UBICOM32_FUNCDESC_GOT_LO_LEAI:
-	  r = ubicom32_elf_relocate_lo_leai (input_bfd, rel, contents, relocation, 16);
+	case R_UBICOM32_LO7_LEAI:
+	  r = ubicom32_elf_relocate_lo_leai (input_bfd, rel, contents, relocation, 7);
+	  break;
+
+	case R_UBICOM32_LO16_LEAI:
+	  r = ubicom32_elf_relocate_lo_leai (input_bfd, rel, contents, relocation, 18);
 	  break;
 
 	case R_UBICOM32_32:
@@ -2241,9 +2307,9 @@ struct _ubicom32fdpic_dynamic_got_info
   /* Several bits of information about the current link.  */
   struct bfd_link_info *info;
   /* Total size needed for GOT entries. */
-  bfd_vma gotoffset_lo, gotoffset_hi;
+  bfd_vma got_lo, got_hi;
   /* Total size needed for function descriptor entries. */
-  bfd_vma fd_gotoffset_lo, fd_gotoffset_hi;
+  bfd_vma fd_got_lo, fd_got_hi;
   /* Total size needed function descriptor entries referenced in PLT
      entries, that would be profitable to place in offsets close to
      the PIC register.  */
@@ -2312,13 +2378,13 @@ struct ubicom32fdpic_relocs_info
   /* The following 2 fields record whether the symbol+addend above was
      ever referenced with a GOT relocation.  The 17M4 suffix indicates a
      GOT17M4 relocation; hilo is used for GOTLO/GOTHI pairs.  */
-  unsigned gotoffset_lo;
-  unsigned gotoffset_hi;
+  unsigned got_lo;
+  unsigned got_hi;
   /* Whether a FUNCDESC relocation references symbol+addend.  */
   unsigned fd;
   /* Whether a FUNCDESC_GOT relocation references symbol+addend.  */
-  unsigned fd_gotoffset_lo;
-  unsigned fd_gotoffset_hi;
+  unsigned fd_got_lo;
+  unsigned fd_got_hi;
   /* Whether symbol+addend is referenced with GOTOFF17M4, GOTOFFLO or
      GOTOFFHI relocations.  The addend doesn't really matter, since we
      envision that this will only be used to check whether the symbol
@@ -2335,7 +2401,7 @@ struct ubicom32fdpic_relocs_info
   unsigned plt:1;
   /* Whether a function descriptor should be created in this link unit
      for symbol+addend.  Should be implied by something like:
-     (plt || fd_gotoffset_lo || fd_gotoffset_hi
+     (plt || fd_got_lo || fd_got_hi
      || ((fd || fdgot17m4 || fdgothilo)
      && (symndx != -1 || BFINFDPIC_FUNCDESC_LOCAL (info, d.h))))  */
   unsigned privfd:1;
@@ -2410,9 +2476,6 @@ static bfd_vma plt_code_seq2[] = {
   0x00002460,   //	ret (a3)
 };
 
-#define NUM_PLT_CODE_WORDS (sizeof (plt_code) / sizeof (bfd_vma))
-#define LZPLT_NORMAL_SIZE (NUM_PLT_CODE_WORDS * 4)
-
 #define NUM_PLT_CODE_WORDS_SEQ1 (sizeof (plt_code_seq1) / sizeof (bfd_vma))
 #define LZPLT_SIZE_SEQ1 ((NUM_PLT_CODE_WORDS_SEQ1) * 4)
 
@@ -2422,7 +2485,6 @@ static bfd_vma plt_code_seq2[] = {
 #define NUM_PLT_TRAMPOLINE_WORDS (sizeof (plt_trampoline) / sizeof (bfd_vma))
 #define PLT_TRAMPOLINE_SIZE ((NUM_PLT_TRAMPOLINE_WORDS) * 4)
 
-//#define FUNCTION_DESCRIPTOR_SIZE 12
 #define FUNCTION_DESCRIPTOR_SIZE 8
 /* Decide whether a reference to a symbol can be resolved locally or
    not.  If the symbol is protected, we want the local address, but
@@ -2442,22 +2504,22 @@ ubicom32fdpic_count_got_plt_entries (void **entryp, void *dinfo_)
   unsigned relocs = 0, fixups = 0;
 
   /* Allocate space for a GOT entry pointing to the symbol.  */
-  if (entry->gotoffset_lo)
+  if (entry->got_lo)
     {
-      dinfo->gotoffset_lo += 4;
+      dinfo->got_lo += 4;
       entry->relocs32++;
     }
 
   /* Allocate space for a GOT entry pointing to the function
      descriptor.  */
-  if (entry->fd_gotoffset_lo)
+  if (entry->fd_got_lo)
     {
-      dinfo->gotoffset_lo += 4;
+      dinfo->got_lo += 4;
       entry->relocsfd++;
     }
-  else if (entry->fd_gotoffset_hi)
+  else if (entry->fd_got_hi)
     {
-      dinfo->gotoffset_lo += 4;
+      dinfo->got_lo += 4;
       entry->relocsfd++;
     }
 
@@ -2467,7 +2529,7 @@ ubicom32fdpic_count_got_plt_entries (void **entryp, void *dinfo_)
     && entry->symndx == -1 && ! UBICOM32FPIC_SYM_LOCAL (dinfo->info, entry->d.h)
     && elf_hash_table (dinfo->info)->dynamic_sections_created;
   entry->privfd = entry->plt
-    || ((entry->fd_gotoffset_lo || entry->fd_gotoffset_hi || entry->fd)
+    || ((entry->fd_got_lo || entry->fd_got_hi || entry->fd)
 	&& (entry->symndx != -1
 	    || UBICOM32FPIC_FUNCDESC_LOCAL (dinfo->info, entry->d.h)));
   entry->lazyplt = entry->privfd
@@ -2484,7 +2546,7 @@ ubicom32fdpic_count_got_plt_entries (void **entryp, void *dinfo_)
   else if (entry->privfd)
     {
       /* privfd with plt = 0 */
-      //printf("Privfd set with plt 0 gotoff_lo = %d fd_gotoffset_lo = %d entry = 0x%x\n", entry->gotoffset_lo, entry->fd_gotoffset_lo, entry);
+      //printf("Privfd set with plt 0 gotoff_lo = %d fd_got_lo = %d entry = 0x%x\n", entry->got_lo, entry->fd_got_lo, entry);
       //printf("symnxd = 0x%x sym_local = %d funcdesc_local = %d\n", entry->symndx,
       //     UBICOM32FPIC_SYM_LOCAL (dinfo->info, entry->d.h),
       //     UBICOM32FPIC_FUNCDESC_LOCAL (dinfo->info, entry->d.h));
@@ -2496,17 +2558,7 @@ ubicom32fdpic_count_got_plt_entries (void **entryp, void *dinfo_)
 
   if (entry->lazyplt)
     {
-      //dinfo->lzplt += LZPLT_NORMAL_SIZE;
       dinfo->num_plts++;
-
-#if 0
-      if (dinfo->num_plts > 256)
-	dinfo->lzplt += LZPLT_SIZE_SEQ1;
-      else
-	dinfo->lzplt += LZPLT_SIZE_SEQ2;
-
-      DPRINTF("lzplt %d num_plt %d\n",  dinfo->lzplt, dinfo->num_plts);
-#endif
     }
 
   if (!dinfo->info->executable || dinfo->info->pie)
@@ -2663,10 +2715,10 @@ inline static void
 ubicom32fdpic_pic_merge_early_relocs_info (struct ubicom32fdpic_relocs_info *e2,
 					   struct ubicom32fdpic_relocs_info const *e1)
 {
-  e2->gotoffset_lo |= e1->gotoffset_lo;
-  e2->gotoffset_hi |= e1->gotoffset_hi;
-  e2->fd_gotoffset_lo |= e1->fd_gotoffset_lo;
-  e2->fd_gotoffset_hi |= e1->fd_gotoffset_hi;
+  e2->got_lo |= e1->got_lo;
+  e2->got_hi |= e1->got_hi;
+  e2->fd_got_lo |= e1->fd_got_lo;
+  e2->fd_got_hi |= e1->fd_got_hi;
   e2->fd |= e1->fd;
   e2->gotoff |= e1->gotoff;
   e2->call |= e1->call;
@@ -3123,7 +3175,7 @@ ubicom32fdpic_emit_got_relocs_plt_entries (struct ubicom32fdpic_relocs_info *ent
 
       plt_output_code += entry->plt_trampoline_entry;
       plt_code = plt_trampoline;
-      plt_code[0] = (plt_code[0] & 0xFFFF0000) | (entry->rel_offset &0xffff);
+      plt_code[0] = (plt_code[0] & 0xFFFF0000) | (entry->rel_offset & 0xffff);
       bfd_put_32 (output_bfd, plt_code[0], plt_output_code);
       bfd_put_32 (output_bfd, plt_code[1], plt_output_code + 4);
 
@@ -3169,17 +3221,6 @@ ubicom32fdpic_emit_got_relocs_plt_entries (struct ubicom32fdpic_relocs_info *ent
 	}
       else
 	BFD_ASSERT(0);
-
-#if 0
-      /* We have to output 5 words. The very first movei has to be modified with whatever is in fd_entry. */
-      plt_code[0] = (plt_code[0] & 0xFFFF0000) | ((entry->fd_entry >> 2) & 0xFFFF);
-
-      for (i = 0; i < NUM_PLT_CODE_WORDS; i++)
-	{
-	  bfd_put_32 (output_bfd, plt_code[i], plt_output_code);
-	  plt_output_code += 4;
-	}
-#endif
     }
 
   return TRUE;
@@ -3463,10 +3504,12 @@ ubicom32fdpic_elf_check_relocs (bfd *abfd, struct bfd_link_info *info,
 
       switch (ELF32_R_TYPE (rel->r_info))
 	{
-	case R_UBICOM32_GOTOFFSET_HI:
-	case R_UBICOM32_GOTOFFSET_LO:
-	case R_UBICOM32_FUNCDESC_GOTOFFSET_HI:
-	case R_UBICOM32_FUNCDESC_GOTOFFSET_LO:
+	case R_UBICOM32_GOT_HI:
+	case R_UBICOM32_GOT_LO:
+	case R_UBICOM32_GOT_LO_LEAI:
+	case R_UBICOM32_FUNCDESC_GOT_HI:
+	case R_UBICOM32_FUNCDESC_GOT_LO:
+	case R_UBICOM32_FUNCDESC_GOT_LO_LEAI:
 	case R_UBICOM32_FUNCDESC:
 	case R_UBICOM32_FUNCDESC_VALUE:
 	  if (! IS_FDPIC (abfd))
@@ -3536,20 +3579,22 @@ ubicom32fdpic_elf_check_relocs (bfd *abfd, struct bfd_link_info *info,
 	    picrel->relocs32++;
 	  break;
 
-	case R_UBICOM32_GOTOFFSET_HI:
-	  picrel->gotoffset_hi++;
+	case R_UBICOM32_GOT_HI:
+	  picrel->got_hi++;
 	  break;
 
-	case R_UBICOM32_GOTOFFSET_LO:
-	  picrel->gotoffset_lo++;
+	case R_UBICOM32_GOT_LO:
+	case R_UBICOM32_GOT_LO_LEAI:
+	  picrel->got_lo++;
 	  break;
 
-	case R_UBICOM32_FUNCDESC_GOTOFFSET_HI:
-	  picrel->fd_gotoffset_hi++;
+	case R_UBICOM32_FUNCDESC_GOT_HI:
+	  picrel->fd_got_hi++;
 	  break;
 
-	case R_UBICOM32_FUNCDESC_GOTOFFSET_LO:
-	  picrel->fd_gotoffset_lo++;
+	case R_UBICOM32_FUNCDESC_GOT_LO:
+	case R_UBICOM32_FUNCDESC_GOT_LO_LEAI:
+	  picrel->fd_got_lo++;
 	  break;
 
 	case R_UBICOM32_FUNCDESC:
@@ -3695,14 +3740,14 @@ ubicom32fdpic_assign_got_entries (void **entryp, void *info_)
   struct ubicom32fdpic_relocs_info *entry = *entryp;
   struct ubicom32fdpic_dynamic_got_plt_info *dinfo = info_;
 
-  if (entry->gotoffset_lo || entry->gotoffset_hi)
+  if (entry->got_lo || entry->got_hi)
     {
       entry->got_entry = dinfo->current_got;
       DPRINTF(" assign got % 5d:%p \n", entry->got_entry, entry);
       dinfo->current_got += 4;
     }
 
-  if (entry->fd_gotoffset_lo || entry->fd_gotoffset_hi)
+  if (entry->fd_got_lo || entry->fd_got_hi)
     {
       entry->fdgot_entry = dinfo->current_got;
       DPRINTF(" assign fdgot % 5d:%p \n", entry->fdgot_entry, entry);
@@ -3785,14 +3830,14 @@ ubicom32fdpic_elf_size_dynamic_sections (bfd *output_bfd,
 
   /* At this point we know how many PLT entries we need. We know how many got entries we need and the total number of function descriptors in this link. */
   gpinfo.total_fdplt = gpinfo.g.fdplt + gpinfo.g.privfdplt;
-  gpinfo.total_got = gpinfo.g.gotoffset_lo;
+  gpinfo.total_got = gpinfo.g.got_lo;
   gpinfo.total_lzplt = 0;
 
   gpinfo.current_got = 12;	/* The first 12 bytes are reserved to get to resolver. */
   gpinfo.current_fd = 0;	/* We will decrement this by FUNCTION_DESCRIPTOR_SIZE for each allocation. */
   gpinfo.current_privfd = -gpinfo.g.fdplt;	/* We will decrement this by FUNCTION_DESCRIPTOR_SIZE for each allocation. */
   gpinfo.current_plt = 0;	/* Initialize this to 0. The trampoline code is at the start of the plt section.
-				   We will decrement this by LZPLT_NORMAL_SIZE each time we allocate. */
+				   We will decrement this by LZPLT_SIZE* each time we allocate. */
   gpinfo.current_plt_trampoline = 0;
 
   DPRINTF("Total plts = %d \n", gpinfo.g.num_plts);
@@ -4214,16 +4259,18 @@ ubicom32fdpic_elf_gc_sweep_hook (bfd *abfd,
 	  picrel->sym--;
 	  break;
 
-	case R_UBICOM32_GOTOFFSET_LO:
-	  picrel->gotoffset_lo--;
+	case R_UBICOM32_GOT_LO:
+	case R_UBICOM32_GOT_LO_LEAI:
+	  picrel->got_lo--;
 	  break;
 
-	case R_UBICOM32_FUNCDESC_GOTOFFSET_LO:
-	  picrel->fd_gotoffset_lo--;
+	case R_UBICOM32_FUNCDESC_GOT_LO:
+	case R_UBICOM32_FUNCDESC_GOT_LO_LEAI:
+	  picrel->fd_got_lo--;
 	  break;
 
-	case R_UBICOM32_FUNCDESC_GOTOFFSET_HI:
-	  picrel->fd_gotoffset_hi--;
+	case R_UBICOM32_FUNCDESC_GOT_HI:
+	  picrel->fd_got_hi--;
 	  break;
 
 	case R_UBICOM32_FUNCDESC:
@@ -4476,10 +4523,12 @@ ubicom32fdpic_elf_relocate_section (bfd * output_bfd,
 
 	case R_UBICOM32_FUNCDESC_VALUE:
 	case R_UBICOM32_FUNCDESC:
-	case R_UBICOM32_GOTOFFSET_LO:
-	case R_UBICOM32_GOTOFFSET_HI:
-	case R_UBICOM32_FUNCDESC_GOTOFFSET_LO:
-	case R_UBICOM32_FUNCDESC_GOTOFFSET_HI:
+	case R_UBICOM32_GOT_LO:
+	case R_UBICOM32_GOT_LO_LEAI:
+	case R_UBICOM32_GOT_HI:
+	case R_UBICOM32_FUNCDESC_GOT_LO:
+	case R_UBICOM32_FUNCDESC_GOT_LO_LEAI:
+	case R_UBICOM32_FUNCDESC_GOT_HI:
 	  if (h != NULL)
 	    picrel = ubicom32fdpic_relocs_info_for_global (ubicom32fdpic_relocs_info
 							   (info), input_bfd, h,
@@ -4565,13 +4614,23 @@ ubicom32fdpic_elf_relocate_section (bfd * output_bfd,
 	      : (unsigned)-1;
 	  break;
 
-	case R_UBICOM32_GOTOFFSET_LO:
+	case R_UBICOM32_GOT_LO:
 	  relocation = picrel->got_entry >> 2;
 	  check_segment[0] = check_segment[1] = got_segment;
 	  break;
 
-	case R_UBICOM32_FUNCDESC_GOTOFFSET_LO:
+	case R_UBICOM32_GOT_LO_LEAI:
+	  relocation = picrel->got_entry;
+	  check_segment[0] = check_segment[1] = got_segment;
+	  break;
+
+	case R_UBICOM32_FUNCDESC_GOT_LO:
 	  relocation = picrel->fdgot_entry >> 2;
+	  check_segment[0] = check_segment[1] = got_segment;
+	  break;
+
+	case R_UBICOM32_FUNCDESC_GOT_LO_LEAI:
+	  relocation = picrel->fdgot_entry;
 	  check_segment[0] = check_segment[1] = got_segment;
 	  break;
 
@@ -4967,12 +5026,28 @@ ubicom32fdpic_elf_relocate_section (bfd * output_bfd,
 	  r = ubicom32_elf_relocate_lo_calli (input_bfd, rel, contents, relocation, 18);
 	  break;
 
-	case R_UBICOM32_GOTOFFSET_LO:
-	  r = ubicom32_elf_relocate_gotoffset_lo(input_bfd, input_section, rel, contents, relocation);
+	case R_UBICOM32_LO7_LEAI:
+	  r = ubicom32_elf_relocate_lo_leai (input_bfd, rel, contents, relocation, 7);
 	  break;
 
-	case R_UBICOM32_FUNCDESC_GOTOFFSET_LO:
-	  r = ubicom32_elf_relocate_funcdesc_gotoffset_lo(input_bfd, input_section, rel, contents, relocation);
+	case R_UBICOM32_LO16_LEAI:
+	  r = ubicom32_elf_relocate_lo_leai (input_bfd, rel, contents, relocation, 18);
+	  break;
+
+	case R_UBICOM32_GOT_LO_LEAI:
+	  r = ubicom32_elf_relocate_got_lo_leai (input_bfd, rel, contents, relocation, 18);
+	  break;
+
+	case R_UBICOM32_FUNCDESC_GOT_LO_LEAI:
+	  r = ubicom32_elf_relocate_funcdesc_got_lo_leai (input_bfd, rel, contents, relocation, 18);
+	  break;
+
+	case R_UBICOM32_GOT_LO:
+	  r = ubicom32_elf_relocate_got_lo(input_bfd, input_section, rel, contents, relocation);
+	  break;
+
+	case R_UBICOM32_FUNCDESC_GOT_LO:
+	  r = ubicom32_elf_relocate_funcdesc_got_lo(input_bfd, input_section, rel, contents, relocation);
 	  break;
 
 	case R_UBICOM32_32:

@@ -418,9 +418,101 @@ typedef struct ubicom32v5GlobalRegs {
   int mt_fp_flush;		// 125 W
   int mt_fp_blocked;		// 126 R
   int mt_fp_blocked_set;	// 127 W
+  int mt_btb_en;		// 128 RW
+  int btb_ctrl;			// 129 RW
 } ubicom32v5GlobalRegs_t;
 
 #define NUM_GLOBAL_REGS_UBI32V5 sizeof(ubicom32v5GlobalRegs_t)/sizeof(int)
+
+/* Define memory map data structures for IP8K - ubicom32v5 architecture.  
+   This is very dependent on the Linux kernel.  */
+
+/*  From linux/arch/ubicom32/include/asm/pgtable.h.  */
+#define PAGE_SHIFT	14
+#define PAGE_SIZE	(1 << PAGE_SHIFT)
+#define OFFSET_MASK	(PAGE_SIZE-1)
+#define PTE_SHIFT	PAGE_SHIFT
+#define BITS_PER_PTE	(PAGE_SHIFT - 2)
+#define PTRS_PER_PTE	(1 << BITS_PER_PTE)
+#define PGDIR_SHIFT	(BITS_PER_PTE + PTE_SHIFT)
+
+/* Address format.  */
+#define pgd_index(addr)		((addr) >> PGDIR_SHIFT)
+#define pte_index(addr)		(((addr) >> PTE_SHIFT) & (PTRS_PER_PTE - 1))
+#define addr_offset(addr)	((addr) & OFFSET_MASK)
+
+#define pgd_valid(pgd)		((pgd) & 0x00000001)
+
+#define pmd_address(x)		((x).word & 0xfffff000)
+
+typedef struct mmu_thread {
+  unsigned int pgd;		// 0x00
+  unsigned int asids;		// 0x04
+  unsigned int asid_cmp;	// 0x08
+  unsigned int asid_mask;	// 0x0c
+} mmu_thread_t;
+
+typedef struct ubicom32v5MMU {
+  unsigned int config;		// 0x00
+  unsigned int ptec_cfg0;	// 0x04
+  unsigned int ptec_cfg1;	// 0x08
+  unsigned int ptec_cfg2;	// 0x0c
+  unsigned int missqw0;		// 0x10
+  unsigned int missqw1;		// 0x14
+  unsigned int restart;		// 0x18
+  unsigned int insertw0;	// 0x1c
+  unsigned int insertw1;	// 0x20
+  unsigned int i_purge;		// 0x24
+  unsigned int d_purge;		// 0x28
+  unsigned int ptec_err;	// 0x2c
+  unsigned int tlb_idx;		// 0x30
+  unsigned int entryw0;		// 0x34
+  unsigned int entryw1;		// 0x38
+  unsigned int status;		// 0x3c
+  unsigned int bus_st0;		// 0x40
+  unsigned int bus_st1;		// 0x44
+  unsigned int bus_st2;		// 0x48
+  unsigned int bus_st3;		// 0x4c
+  unsigned int bus_st4;		// 0x50
+  unsigned int bus_st5;		// 0x54
+  unsigned int dummy[42];	// 0x58-0xfc
+  mmu_thread_t thread[12];	// 0x100-0x1bc
+} ubicom32v5MMU_t;
+
+extern int mmuRead;
+extern ubicom32v5MMU_t ubicom32v5mmu;
+
+#define PGD_TABLE_SIZE 64
+extern unsigned int ubicom32v5pgd_table[PGD_TABLE_SIZE];
+extern int pgd_thread;
+
+struct ubicom32v5PTE
+  {
+    unsigned int valid:1;	// valid bit
+    unsigned int user:1;	// access with user privilege is permitted when set
+    unsigned int execute:1;	// execution is permitted when set
+    unsigned int write:1;	// write is permitted when set
+    unsigned int read:1;	// read is permitted when set
+    unsigned int cache:1;	// page is cacheable when set
+    unsigned int young:1;	// page is young
+    unsigned int bufferable:1;	// page is bufferable
+    unsigned int dirty:1;	// page is dirty
+    unsigned int pad:3;		// unused by hardware
+    unsigned int pfn:20;	// upper 20 bits of the physical page frame number
+  };
+
+typedef union 
+  {
+    unsigned int word;
+    struct ubicom32v5PTE val;
+  } ubicom32v5PTE_t;
+
+#define PTE_TABLE_SIZE 4096
+
+#define UBICOM32V5_MMU		0xb9000e00
+#define UBICOM32V5_MMU_SIZE	0x200
+#define UBICOM32V5_MAP_START	0x00000000
+#define UBICOM32V5_MAP_END	0xafffffff
 
 typedef struct ubicom32v5Regs {
   ubicom32v5PerThreadRegs_t tRegs[12];

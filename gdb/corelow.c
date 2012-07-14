@@ -648,6 +648,8 @@ core_read_description (struct target_ops *target)
   return NULL;
 }
 
+CORE_ADDR (*target_translate_address) (struct target_ops *, CORE_ADDR addr);
+
 /* Fill in core_ops with its defined operations and properties.  */
 
 static void
@@ -675,6 +677,7 @@ init_core_ops (void)
   core_ops.to_has_stack = 1;
   core_ops.to_has_registers = 1;
   core_ops.to_magic = OPS_MAGIC;
+  core_ops.to_translate_address = target_translate_address;
 }
 
 /* non-zero if we should not do the add_target call in

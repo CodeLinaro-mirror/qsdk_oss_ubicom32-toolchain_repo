@@ -23,6 +23,7 @@
 #include <errno.h>
 #include <stdlib.h>
 #include <stdio.h>
+#include "defs.h"
 #if defined(_WIN32)
 #include <winsock.h>
 #define usleep(x) Sleep(x/1000)
@@ -31,9 +32,15 @@
 #include <unistd.h>
 #endif
 #include <string.h>
+#include "gdbcore.h"
 #include "remote-ubicom32-isd.h"
 #include "remote-ubicom32-dbginterface.h"
 #include "ubicom32_dongle.h"
+#include "inferior.h"
+
+/*  This is declared in remote-ubicom32v3-dbginterface.h, but that file is
+    not included here.  The include file has conflicts with this file.  */
+int ubicom32v3readMemory (unsigned int destAddr, unsigned int length, int *data);
 
 //#define DEBUG 1
 
@@ -628,6 +635,10 @@ struct ubicom32_regs ubicom32v5_regs_info[] = {
   { "mt_fp_flush", 125, 0x16c },
   { "mt_fp_blocked", 126, 0x174 },
   { "mt_fp_blocked_set", 127, 0x178 },
+
+  /* btb registers. */
+  { "mt_btb_en", 128, 0x1cc },
+  { "btb_ctrl", 129, 0x1d0 },
 };
 
 /*
@@ -2647,6 +2658,18 @@ ubicom32v5gdbGetallRegs(struct ubicom32_cpu *cpu, int threadNo)
       ret = ubicom32v5readRegisters(1, 126, dptr, 1);
       if(ret)
 	return ret;
+
+      if (chipID >= 0x40001) {
+	dptr = &mainRegs->globals.mt_btb_en;
+	ret = ubicom32v5readRegisters(1, 128, dptr, 1);
+	if(ret)
+	  return ret;
+
+	dptr = &mainRegs->globals.btb_ctrl;
+	ret = ubicom32v5readRegisters(1, 129, dptr, 1);
+	if(ret)
+	  return ret;
+      }
     }
 
   return 0;
@@ -3021,6 +3044,7 @@ ubicom32v5CreateNoteRegs(struct ubicom32_cpu *cpu, int threadNo, void *buffer)
   memcpy(ptr, dptr, cpu->num_global_regs * 4);
 }
 
+/* Note:  Length is the number of words to transfer.  */
 int
 ubicom32v3readMemory(unsigned int destAddr, unsigned int length, int *data)
 {
@@ -6163,4 +6187,154 @@ ubicom32v5getsdramlimit(void)
   }
   
   return sdram_limit + 4;
+}
+
+/* Swap order of the value.  */
+#define swap_endian(x) (x) = ((((x) & 0xff) << 24) | 	    \
+			     (((x) & 0xff00) << 8) |	    \
+			     (((x) & 0xff0000) >> 8) |      \
+			     (((x) & 0xff000000) >> 24)) 
+
+/*  Implement virtual to physical address translation using the same
+    algorithm as the Linux kernel.  */
+
+int mmuRead;
+ubicom32v5MMU_t ubicom32v5mmu;
+int pgd_thread;
+unsigned int ubicom32v5pgd_table[PGD_TABLE_SIZE];
+ubicom32v5PTE_t pte_table[PTE_TABLE_SIZE];
+unsigned int current_pmd;
+
+int
+ubicom32v5ReadMMU (void)
+{
+  int i;
+
+  /* Read entire MMU.  */
+  if (mmuRead == 0)
+    {
+      mmuRead = 1;
+      read_memory (UBICOM32V5_MMU, (gdb_byte *)&ubicom32v5mmu, sizeof (ubicom32v5mmu));
+
+      /* Swap endianity of the MMU contents.  */
+
+      swap_endian (ubicom32v5mmu.config);
+      swap_endian (ubicom32v5mmu.ptec_cfg0);
+      swap_endian (ubicom32v5mmu.ptec_cfg1);
+      swap_endian (ubicom32v5mmu.ptec_cfg2);
+      swap_endian (ubicom32v5mmu.missqw0);
+      swap_endian (ubicom32v5mmu.missqw1);
+      swap_endian (ubicom32v5mmu.restart);
+      swap_endian (ubicom32v5mmu.insertw0);
+      swap_endian (ubicom32v5mmu.insertw1);
+      swap_endian (ubicom32v5mmu.i_purge);
+      swap_endian (ubicom32v5mmu.d_purge);
+      swap_endian (ubicom32v5mmu.ptec_err);
+      swap_endian (ubicom32v5mmu.tlb_idx);
+      swap_endian (ubicom32v5mmu.entryw0);
+      swap_endian (ubicom32v5mmu.entryw1);
+      swap_endian (ubicom32v5mmu.status);
+      swap_endian (ubicom32v5mmu.bus_st0);
+      swap_endian (ubicom32v5mmu.bus_st1);
+      swap_endian (ubicom32v5mmu.bus_st2);
+      swap_endian (ubicom32v5mmu.bus_st3);
+      swap_endian (ubicom32v5mmu.bus_st4);
+      swap_endian (ubicom32v5mmu.bus_st5);
+
+      for (i = 0; i < 12; i++)
+	{
+	  swap_endian (ubicom32v5mmu.thread[i].pgd);
+	  swap_endian (ubicom32v5mmu.thread[i].asids);
+	  swap_endian (ubicom32v5mmu.thread[i].asid_cmp);
+	  swap_endian (ubicom32v5mmu.thread[i].asid_mask);
+	}
+
+      /* Invalidate PMD.  */
+      current_pmd = 0;
+    }
+
+  return 1;
+}
+
+/* Read PGD table from address into buffer.  */
+unsigned int *
+ubicom32v5ReadPGD_1 (unsigned int pgd_addr, unsigned int *pgd)
+{ 
+  int i;
+
+  if (pgd == 0)
+    pgd = xmalloc (PGD_TABLE_SIZE *4);
+  read_memory (pgd_addr, pgd, PGD_TABLE_SIZE *4);
+  for (i = 0; i < PGD_TABLE_SIZE; i++)
+    swap_endian (pgd[i]);
+  
+  return pgd;
+}
+
+/* Read PGD table for specified thread, return address of table.  */
+unsigned int *
+ubicom32v5ReadPGD (unsigned int threadNo)
+{
+  unsigned int pgd_addr;
+
+  ubicom32v5ReadMMU ();
+  pgd_addr = ubicom32v5mmu.thread[threadNo-1].pgd;
+  if (pgd_addr == 0)
+    return 0;
+
+  if (pgd_thread != threadNo) 
+    {
+      pgd_thread = threadNo;
+      ubicom32v5ReadPGD_1 (pgd_addr, ubicom32v5pgd_table);
+    }
+  return ubicom32v5pgd_table;
+}
+
+/* Read PTE table.  */
+ubicom32v5PTE_t *
+ubicom32v5ReadPTE (unsigned int pmd_addr)
+{
+  int i;
+
+  if (current_pmd != pmd_addr)
+    {
+      read_memory (pmd_addr, (gdb_byte *)&pte_table, PTE_TABLE_SIZE * sizeof (pte_table[0]));
+      for (i = 0; i < PTE_TABLE_SIZE; i++)
+        swap_endian(pte_table[i].word);
+
+      current_pmd = pmd_addr;
+    }
+  return pte_table;
+}
+
+/* Translate virtual address to physical address.  */
+unsigned int
+ubicom32v5translate_virtmem (unsigned int addr)
+{
+  unsigned int physaddr = addr;
+
+  if (UBICOM32V5_MAP_START <= addr && addr <= UBICOM32V5_MAP_END) 
+    {
+      int pmd_addr;
+      unsigned int *pgd;
+      ubicom32v5PTE_t pte, *pte_table;
+
+      ubicom32v5ReadMMU ();
+
+      pgd = ubicom32v5ReadPGD (inferior_ptid.pid);
+      if (pgd == 0) 
+	error ("invalid address");
+      pte.word = pgd[pgd_index (addr)];
+      if (pte.word == 0 || !pte.val.valid)
+	error ("invalid address\n");
+
+      pte_table = ubicom32v5ReadPTE (pmd_address (pte));
+      pte = pte_table[pte_index (addr)];
+      if (pte.word != 0 && pte.val.valid) 
+        physaddr = pmd_address(pte) + addr_offset(addr);
+      else
+	error ("invalid address\n");
+    }
+
+  return physaddr;
 }

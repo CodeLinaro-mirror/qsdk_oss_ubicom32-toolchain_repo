@@ -37,7 +37,8 @@
   if (MEM_P (op))
     return memory_address_p (mode, XEXP (op, 0));
   
-  if (GET_CODE (op) == SUBREG) {
+  if (GET_CODE (op) == SUBREG)
+    {
       op = SUBREG_REG (op);
 
       if (REG_P (op))
@@ -134,24 +135,30 @@
 	  || REGNO_REG_CLASS (regno) == FDPIC_REG);
 })
 
-(define_predicate "ubicom32_fdpic_got_offset_operand"
+(define_predicate "ubicom32_fdpic_got_1_offset_operand"
   (match_code "unspec")
 {
   if (! TARGET_FDPIC)
     return false;
 
-  if (XINT (op, 1) != UNSPEC_FDPIC_GOT
-      && XINT (op, 1) != UNSPEC_FDPIC_GOT_FUNCDESC)
+  if (XINT (op, 1) != UNSPEC_FDPIC_GOT_1
+      && XINT (op, 1) != UNSPEC_FDPIC_FUNCDESC_GOT_1)
     return false;
 
   return true;
 })
 
-(define_predicate "ubicom32_lea_operand"
-  (match_code "const_int, const_double, const, mem, subreg, reg, lo_sum, unspec")
+(define_predicate "ubicom32_fdpic_got_4_offset_operand"
+  (match_code "unspec")
 {
-  return (ubicom32_move_operand (op, mode)
-	  || ubicom32_fdpic_got_offset_operand (op, mode));
+  if (! TARGET_FDPIC)
+    return false;
+
+  if (XINT (op, 1) != UNSPEC_FDPIC_GOT_4
+      && XINT (op, 1) != UNSPEC_FDPIC_FUNCDESC_GOT_4)
+    return false;
+
+  return true;
 })
 
 (define_predicate "ubicom32_arith_operand"
@@ -187,7 +194,7 @@
  return (ubicom32_move_operand (op, mode)
 	  && ! ubicom32_symbolic_address_operand (op, mode)
 	  && (! CONST_INT_P (op)
-	      || satisfies_constraint_N (op)));
+	      || satisfies_constraint_N1 (op)));
 })
 
 (define_predicate "ubicom32_compare_operator"
@@ -224,23 +231,13 @@
       && memory_operand (op, mode))
     return true;
 
-  if (REG_P (op))
-    regno = REGNO (op);
-  else if (GET_CODE (op) == SUBREG && REG_P (SUBREG_REG (op)))
-    {
-      int offset;
-      if (REGNO (SUBREG_REG (op)) >= FIRST_PSEUDO_REGISTER)
-	offset = SUBREG_BYTE (op) / (GET_MODE_SIZE (GET_MODE (op)));
-      else
-	offset = subreg_regno_offset (REGNO (SUBREG_REG (op)),
-				      GET_MODE (SUBREG_REG (op)),
-				      SUBREG_BYTE (op),
-				      GET_MODE (op));
-      regno = REGNO (SUBREG_REG (op)) + offset;
-    }
-  else
+  if (GET_CODE (op) == SUBREG)
+    op = SUBREG_REG (op);
+
+  if (! REG_P (op))
     return false;
 
+  regno = REGNO (op);
   return (regno >= FIRST_PSEUDO_REGISTER 
 	  || REGNO_REG_CLASS (regno) == FDPIC_REG
 	  || REGNO_REG_CLASS (regno) == LINK_REG
@@ -253,23 +250,13 @@
 {
   unsigned int regno;
 
-  if (REG_P (op))
-    regno = REGNO (op);
-  else if (GET_CODE (op) == SUBREG && REG_P (SUBREG_REG (op)))
-    {
-      int offset;
-      if (REGNO (SUBREG_REG (op)) >= FIRST_PSEUDO_REGISTER)
-	offset = SUBREG_BYTE (op) / (GET_MODE_SIZE (GET_MODE (op)));
-      else
-	offset = subreg_regno_offset (REGNO (SUBREG_REG (op)),
-				      GET_MODE (SUBREG_REG (op)),
-				      SUBREG_BYTE (op),
-				      GET_MODE (op));
-      regno = REGNO (SUBREG_REG (op)) + offset;
-    }
-  else
+  if (GET_CODE (op) == SUBREG)
+    op = SUBREG_REG (op);
+
+  if (! REG_P (op))
     return false;
 
+  regno = REGNO (op);
   return ((regno >= FIRST_PSEUDO_REGISTER 
 	   && regno != REGNO (virtual_stack_vars_rtx))
 	  || REGNO_REG_CLASS (regno) == DATA_REGS);
@@ -280,23 +267,13 @@
 {
   unsigned int regno;
 
-  if (REG_P (op))
-    regno = REGNO (op);
-  else if (GET_CODE (op) == SUBREG && REG_P (SUBREG_REG (op)))
-    {
-      int offset;
-      if (REGNO (SUBREG_REG (op)) >= FIRST_PSEUDO_REGISTER)
-	offset = SUBREG_BYTE (op) / (GET_MODE_SIZE (GET_MODE (op)));
-      else
-	offset = subreg_regno_offset (REGNO (SUBREG_REG (op)),
-				      GET_MODE (SUBREG_REG (op)),
-				      SUBREG_BYTE (op),
-				      GET_MODE (op));
-      regno = REGNO (SUBREG_REG (op)) + offset;
-    }
-  else
+  if (GET_CODE (op) == SUBREG)
+    op = SUBREG_REG (op);
+
+  if (! REG_P (op))
     return false;
 
+  regno = REGNO (op);
   return (regno >= FIRST_PSEUDO_REGISTER 
 	  || REGNO_REG_CLASS (regno) == FDPIC_REG
 	  || REGNO_REG_CLASS (regno) == LINK_REG
@@ -309,23 +286,13 @@
 {
   unsigned int regno;
 
-  if (REG_P (op))
-    regno = REGNO (op);
-  else if (GET_CODE (op) == SUBREG && REG_P (SUBREG_REG (op)))
-    {
-      int offset;
-      if (REGNO (SUBREG_REG (op)) >= FIRST_PSEUDO_REGISTER)
-	offset = SUBREG_BYTE (op) / (GET_MODE_SIZE (GET_MODE (op)));
-      else
-	offset = subreg_regno_offset (REGNO (SUBREG_REG (op)),
-				      GET_MODE (SUBREG_REG (op)),
-				      SUBREG_BYTE (op),
-				      GET_MODE (op));
-      regno = REGNO (SUBREG_REG (op)) + offset;
-    }
-  else
+  if (GET_CODE (op) == SUBREG)
+    op = SUBREG_REG (op);
+
+  if (! REG_P (op))
     return false;
 
+  regno = REGNO (op);
   return ((regno >= FIRST_PSEUDO_REGISTER 
 	   && regno != REGNO (virtual_stack_vars_rtx))
 	  || REGNO_REG_CLASS (regno) == ACC_LO_REGS);
@@ -336,23 +303,13 @@
 {
   unsigned int regno;
 
-  if (REG_P (op))
-    regno = REGNO (op);
-  else if (GET_CODE (op) == SUBREG && REG_P (SUBREG_REG (op)))
-    {
-      int offset;
-      if (REGNO (SUBREG_REG (op)) >= FIRST_PSEUDO_REGISTER)
-	offset = SUBREG_BYTE (op) / (GET_MODE_SIZE (GET_MODE (op)));
-      else
-	offset = subreg_regno_offset (REGNO (SUBREG_REG (op)),
-				      GET_MODE (SUBREG_REG (op)),
-				      SUBREG_BYTE (op),
-				      GET_MODE (op));
-      regno = REGNO (SUBREG_REG (op)) + offset;
-    }
-  else
+  if (GET_CODE (op) == SUBREG)
+    op = SUBREG_REG (op);
+
+  if (! REG_P (op))
     return false;
 
+  regno = REGNO (op);
   return ((regno >= FIRST_PSEUDO_REGISTER 
 	   && regno != REGNO (virtual_stack_vars_rtx))
 	  || REGNO_REG_CLASS (regno) == ACC_REGS);
@@ -360,8 +317,22 @@
 
 ;; Any ACC register (acc0_hi, acc0_lo, acc1_hi, acc1_lo)
 (define_predicate "ubicom32_acc_register_operand"
-  (and (match_operand 0 "register_operand")
-       (match_test "REGNO(op) >= FIRST_PSEUDO_REGISTER || IS_ACC_REG(op)")))
+  (match_code "subreg, reg")
+{
+  unsigned int regno;
+
+  if (GET_CODE (op) == SUBREG)
+    op = SUBREG_REG (op);
+
+  if (! REG_P (op))
+    return false;
+
+  regno = REGNO (op);
+  return ((regno >= FIRST_PSEUDO_REGISTER 
+	   && regno != REGNO (virtual_stack_vars_rtx))
+	  || REGNO_REG_CLASS (regno) == ACC_REGS
+	  || REGNO_REG_CLASS (regno) == ACC_LO_REGS);
+})
 
 (define_predicate "ubicom32_call_address_operand"
   (match_code "symbol_ref, subreg, reg")
@@ -375,11 +346,21 @@
 
 ;; Even data register or acc0_hi/acc1_hi
 (define_predicate "ubicom32_dbl_acc_register_operand"
-  (match_operand 0 "register_operand")
+  (match_code "subreg, reg")
 {
-  return (REGNO(op) >= FIRST_PSEUDO_REGISTER)
-	  || IS_DOUBLE_REG(op)
-	  || IS_ACC_HI_REG(op);
-})
+  unsigned int regno;
 
+  if (GET_CODE (op) == SUBREG)
+    op = SUBREG_REG (op);
+
+  if (! REG_P (op))
+    return false;
+
+  regno = REGNO (op);
+  return ((regno >= FIRST_PSEUDO_REGISTER 
+	   && regno != REGNO (virtual_stack_vars_rtx))
+	  || REGNO_REG_CLASS (regno) == ACC_REGS
+	  || (REGNO_REG_CLASS (regno) == DATA_REGS
+	      && (regno % 2) == 0));
+})
 

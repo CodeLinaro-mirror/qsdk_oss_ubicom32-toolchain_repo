@@ -2316,7 +2316,7 @@ spu-*-elf*)
 	;;
 ubicom32-*-elf)
 	tm_file="${tm_file} dbxelf.h elfos.h ubicom32/elf.h"
-	tmake_file="ubicom32/t-ubicom32 ubicom32/t-fprules-softfp soft-fp/t-softfp"
+	tmake_file="ubicom32/t-ubicom32-elf ubicom32/t-fprules-softfp soft-fp/t-softfp"
 	;;
 ubicom32-*-uclinux*)
 	tm_defines="${tm_defines} UCLIBC_DEFAULT=1"
