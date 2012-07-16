@@ -540,6 +540,7 @@
   [(set (match_operand:SI 0 "memory_operand" "")
 	(match_operand:SI 1 "const_int_operand" ""))]
   "! satisfies_constraint_I (operands[1])
+   && ! MEM_VOLATILE_P (operands[0])
    && ubicom32_legitimate_address_p (HImode, plus_constant (XEXP (operands[0], 0), 2), 1)"
   [(set (match_dup 4) (match_dup 2))
    (set (match_dup 5) (match_dup 3))]
