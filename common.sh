@@ -1,23 +1,37 @@
 #!/bin/bash
+
+######################################################################
+# Build variables
+######################################################################
+ROOTDIR=`pwd`
+SRCDIR=$ROOTDIR/src
+BLDDIR=$ROOTDIR/build
+RELDIR=$ROOTDIR/release
+KERNEL_HDR=kernel_hdr
+
+PROCESSORS=$(grep -c processor /proc/cpuinfo)
+MAKE_JOBS=$(($PROCESSORS + 1))
+MAKE="nice make"
+SET_DATE=
+
 ######################################################################
 #  Helper functions for the ubicom32 build script
 #
-
 ######################################################################
 
 usage()
 {
     cat << EOF
-usage: $0 <options> install_dir
+usage: $0 <options> 
 
-Builds the toolchain in the current directory and install to install_dir
+Builds the ubicom32 toolchain
 
 OPTIONS:
    -h           Show this message
    -k <dir>     Explicity set the kernel source dir
    -c <dir>     Explicity set the uClibc source dir
    -f <file>    Load configuration from file.
-   -d   Set gcc/gcc/DATESTAMP today
+   -d           Set gcc/gcc/DATESTAMP today
 EOF
 }
 

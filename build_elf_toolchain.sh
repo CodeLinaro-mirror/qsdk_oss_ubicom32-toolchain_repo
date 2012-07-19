@@ -1,0 +1,77 @@
+#!/bin/bash
+
+######################################################################
+#  Build script for ubicom32 toolchain (-elf target)
+#
+######################################################################
+
+# Source common variables and functions
+. common.sh
+
+# Source config for the build
+. config.build
+
+######################################################################
+#
+# main script starts here
+#
+
+# private variables
+SET_DATE=
+CLEAN_UP_DATE=
+
+# Process command line options
+process_cmd_options
+KERNEL_SRC=$CONFIG_KERNEL_SRC
+UCLIBC_SRC=$CONFIG_UCLIBC_SRC
+
+mkdir -p $BLDDIR
+mkdir -p $RELDIR
+
+Status "Configuration Parameters"
+Info "Sources from  = $SRCDIR"
+Info "Build using   = $BLDDIR"
+Info "Release to    = $RELDIR"
+Info "uClibc dir    = $UCLIBC_SRC"
+Info "Kernel source = $KERNEL_SRC"
+
+# always use elf toolchain
+CROSS_COMPILE=$RELDIR/bin/ubicom32-elf-
+
+# Info Fixing broken cvs install scripts
+find $SRCDIR -name install-sh | xargs chmod +x
+
+if [ "$CONFIG_SET_DATE" == "y" ]; then
+    SET_DATE=$(date +%Y%m%d)
+    CLEAN_UP_DATE="$SRCDIR/gcc/gcc/DATESTAMP.build_all_sav"
+    mv $SRCDIR/gcc/gcc/DATESTAMP $CLEAN_UP_DATE
+    echo $SET_DATE
+ > $SRCDIR/gcc/gcc/DATESTAMP
+fi
+
+[ -z $SET_DATE ] || \
+Info "Date	= $SET_DATE"
+
+export LD_LIBRARY_PATH="$RELDIR/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+
+######################################################################
+# Configure and build host libraries (gmp and mpfr) if needed
+
+if $CONFIG_BUILD_HOST_LIBS; then
+    Status "Build Support Libraries"
+    configure_and_build gmp $SRCDIR/gmp-4.3.1/configure --prefix="$RELDIR"
+    configure_and_build mpfr $SRCDIR/mpfr-2.3.1/configure --prefix="$RELDIR" \
+        --with-gmp="$RELDIR"
+fi
+
+######################################################################
+
+# set elf target!!
+set_target elf
+
+configure_and_build_toolchain $CONFIG_BUILD_ELF_LANGUAGES
+
+######################################################################
+Status "BUILD COMPLETE"
+clean_up
+######################################################################

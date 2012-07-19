@@ -5,23 +5,11 @@
 #
 ######################################################################
 
-# Build variables
-ROOTDIR=`pwd`
-SRCDIR=$ROOTDIR/src
-BLDDIR=$ROOTDIR/build
-RELDIR=$ROOTDIR/release
-KERNEL_HDR=$SRCDIR/kernel_hdr
+# Source common variables and functions
+. common.sh
 
-# Source build config
+# Source config for the build
 . config.build
-
-# Source helper functions
-. functions.sh
-
-PROCESSORS=$(grep -c processor /proc/cpuinfo)
-MAKE_JOBS=$(($PROCESSORS + 1))
-MAKE="nice make"
-SET_DATE=
 
 ######################################################################
 #
@@ -74,12 +62,10 @@ if $CONFIG_BUILD_UCLINUX_UCLIBC || $CONFIG_BUILD_LINUX_UCLIBC; then
     if [ ! -e "$UCLIBC_SRC" ]; then
 	error_and_exit "$UCLIBC_SRC not found";
     fi
-    UCLIBC_SRC=$(cd $UCLIBC_SRC; pwd);
 
     if [ ! -e "$KERNEL_SRC" ]; then
 	error_and_exit "$KERNEL_SRC not found";
     fi
-    KERNEL_SRC=$(cd $KERNEL_SRC; pwd);
 
 fi
 
@@ -197,7 +183,7 @@ if $CONFIG_BUILD_LINUX_TOOLCHAIN; then
 	    || error_and_exit "Error Copying Kernel Headers"
 	EXTRA=--with-sysroot=$CROSS_RUNTIME
     fi
-    # now build the c++ toolchain
+    # now build the c,c++ toolchain
 
     configure_and_build_toolchain $CONFIG_BUILD_LINUX_LANGUAGES \
 	--enable-threads=posix $EXTRA
