@@ -1,9 +1,9 @@
 [submodule "linux-2.6.28"]
-	path = linux-2.6.28
+	path = src/linux-2.6.28
 	url = gitserver.scenix.com:/home/scm/central/kernel/ubicom/v2.6.28-ubi.git
-[submodule "uClibc"]
-	path = uClibc
-	url = gitserver.scenix.com:/home/scm/central/uClinux/uClinux_uClibc.git
-[submodule "linux-2.6.36-android"]
-	path = linux-2.6.36-android
-	url = gitserver.scenix.com:/home/scm/central/kernel/ubicom/v2.6.36-android-ubi.git
+[submodule "src/linux-2.6.36-android"]
+	path = src/linux-2.6.36-android
+	url = eager_git@eagerm.com:qualcomm-linux.git
+[submodule "src/uClibc"]
+	path = src/uClibc
+	url = eager_git@eagerm.com:qualcomm-uclibc.git
