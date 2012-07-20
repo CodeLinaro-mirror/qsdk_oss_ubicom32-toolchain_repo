@@ -135,6 +135,8 @@ static symbolS *ubicom32_register_table[40];	/* 32 data & 8 address */
 #define OPTION_CPU_UBICOM32V4 (OPTION_MD_BASE + 2)
 #define OPTION_CPU_UBICOM32V5 (OPTION_MD_BASE + 3)
 #define OPTION_CPU_UBICOM32_FDPIC (OPTION_MD_BASE + 4)
+#define OPTION_EB (OPTION_MD_BASE + 5)
+#define OPTION_EL (OPTION_MD_BASE + 6)
 
 struct option md_longopts[] =
 {
@@ -144,6 +146,8 @@ struct option md_longopts[] =
   { "mubicom32v4", no_argument, NULL, OPTION_CPU_UBICOM32V4 },
   { "mubicom32v5", no_argument, NULL, OPTION_CPU_UBICOM32V5 },
   { "mfdpic", no_argument, NULL, OPTION_CPU_UBICOM32_FDPIC },
+  { "EB", no_argument, NULL, OPTION_EB},
+  { "EL", no_argument, NULL, OPTION_EL},
   { NULL, no_argument, NULL, 0 },
 };
 size_t md_longopts_size = sizeof (md_longopts);
@@ -186,6 +190,14 @@ md_parse_option (c, arg)
       ubicom32_mach |= EF_UBICOM32_FDPIC;
       break;
 
+    case OPTION_EB:
+      target_big_endian = 1;
+      break;
+
+    case OPTION_EL:
+      target_big_endian = 0;
+      break;
+
     default:
       return 0;
     }
@@ -206,6 +218,8 @@ md_show_usage (stream)
   fprintf (stream, _("  -mubicom32v4  ISA v4 (IP7k)\n"));
   fprintf (stream, _("  -mubicom32v5  ISA v5 (IP8k)\n"));
   fprintf (stream, _("  -mfdpic       This in addition to the v3, v4 or v5 flags will produce an FD-PIC .o.\n"));
+  fprintf (stream, _("  -EB                        Assemble code for a big-endian cpu\n"));
+  fprintf (stream, _("  -EL                        Assemble code for a little-endian cpu\n"));
 }
 
 

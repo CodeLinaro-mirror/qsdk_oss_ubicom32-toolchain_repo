@@ -32,9 +32,12 @@
 /* The target BFD architecture.  */
 #define TARGET_ARCH bfd_arch_ubicom32
 
-#define TARGET_FORMAT "elf32-ubicom32"
+/* Default to big endian.  */
+#ifndef TARGET_BYTES_BIG_ENDIAN
+#define TARGET_BYTES_BIG_ENDIAN	1
+#endif
 
-#define TARGET_BYTES_BIG_ENDIAN 1
+#define TARGET_FORMAT (target_big_endian ? "elf32-bigubicom32" : "elf32-littleubicom32")
 
 /* Permit temporary numeric labels. */
 #define LOCAL_LABELS_FB 1
