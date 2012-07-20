@@ -20,32 +20,6 @@
    along with GCC; see the file COPYING3.  If not see
    <http://www.gnu.org/licenses/>.  */
 
-/* Target CPU builtins.  */
-#define TARGET_CPU_CPP_BUILTINS()			\
-  do							\
-    {							\
-      builtin_define_std ("__UBICOM32__");		\
-      builtin_define_std ("__ubicom32__");		\
-							\
-      if (ubicom32_arch == UBICOM32_V5)			\
-	builtin_define ("__UBICOM32_V5__");		\
-      else if (ubicom32_arch == UBICOM32_V4)		\
-	builtin_define ("__UBICOM32_V4__");		\
-      else if (ubicom32_arch == UBICOM32_V3)		\
-	builtin_define ("__UBICOM32_V3__");		\
-      else						\
-	builtin_define ("__UBICOM32_V2__");		\
-							\
-      if (TARGET_FDPIC)					\
-	{						\
-	  builtin_define ("__UBICOM32_FDPIC__");	\
-	  builtin_define ("__FDPIC__");			\
-	}						\
-							\
-      builtin_define ("NO_TRAMPOLINES");		\
-    }							\
-  while (0)
-
 #define TARGET_DEFAULT (MASK_SOFT_FLOAT)
 
 extern int ubicom32_case_values_threshold;
@@ -81,6 +55,8 @@ extern enum ubicom32_processor_type ubicom32_arch;
    define `TARGET_VERSION'. */
 #define TARGET_VERSION fprintf (stderr, " (UBICOM32)");
 
+#define TARGET_BIG_ENDIAN (!TARGET_LITTLE_ENDIAN)
+
 /* We don't need a frame pointer to debug things.  Doing this means
    that gcc can turn on -fomit-frame-pointer when '-O' is specified.  */
 #define CAN_DEBUG_WITHOUT_FP
@@ -95,13 +71,9 @@ extern enum ubicom32_processor_type ubicom32_arch;
    so we define this to be 0.  */
 #define BITS_BIG_ENDIAN 0
 
-/* For Ubicom32 the most significant byte in a word has the lowest
-   number.  */
-#define BYTES_BIG_ENDIAN 1
+#define BYTES_BIG_ENDIAN TARGET_BIG_ENDIAN
 
-/* For Ubicom32, in a multiword object, the most signifant word has the
-   lowest number.  */
-#define WORDS_BIG_ENDIAN 1
+#define WORDS_BIG_ENDIAN TARGET_BIG_ENDIAN
 
 /* Ubicom32 has 8 bits per byte.  */
 #define BITS_PER_UNIT 8
@@ -1351,7 +1323,9 @@ typedef struct ubicom32_args
 #define ASM_SPEC \
   "%{march=*:-m%*} " \
   "%{!march=*:-mubicom32v5} " \
-  "%{mfdpic:-mfdpic}"
+  "%{mfdpic:-mfdpic} " \
+  "%{mlittle-endian: -EL} " \
+  "%{mbig-endian: -EB}"
 
 #define LINK_SPEC \
   "%{h*} " \
@@ -1364,7 +1338,9 @@ typedef struct ubicom32_args
   "%{G*} " \
   "%{YP,*} " \
   "%{Qy:} " \
-  "%{!Qn:-Qy}"
+  "%{!Qn:-Qy} " \
+  "%{mlittle-endian: -EL} " \
+  "%{mbig-endian: -EB}"
 
 #undef STARTFILE_SPEC
 #undef ENDFILE_SPEC
@@ -1379,6 +1355,41 @@ typedef struct ubicom32_args
 
 #define HANDLE_SYSV_PRAGMA 1
 #undef HANDLE_PRAGMA_PACK
+
+
+/* Target CPU builtins.  */
+#define TARGET_CPU_CPP_BUILTINS()			\
+  do							\
+    {							\
+      builtin_define_std ("__UBICOM32__");		\
+      builtin_define_std ("__ubicom32__");		\
+							\
+      if (ubicom32_arch == UBICOM32_V5)			\
+	builtin_define ("__UBICOM32_V5__");		\
+      else if (ubicom32_arch == UBICOM32_V4)		\
+	builtin_define ("__UBICOM32_V4__");		\
+      else if (ubicom32_arch == UBICOM32_V3)		\
+	builtin_define ("__UBICOM32_V3__");		\
+      else						\
+	builtin_define ("__UBICOM32_V2__");		\
+							\
+      if (TARGET_FDPIC)					\
+	{						\
+	  builtin_define ("__UBICOM32_FDPIC__");	\
+	  builtin_define ("__FDPIC__");			\
+	}						\
+							\
+      builtin_define ("NO_TRAMPOLINES");		\
+      if (BYTES_BIG_ENDIAN)                             \
+        {                                               \
+          builtin_define ("__BIG_ENDIAN__");            \
+        }                                               \
+      else                                              \
+        {                                               \
+          builtin_define ("__LITTLE_ENDIAN__");         \
+        }                                               \
+    }							\
+  while (0)
 
 /* Define builtins for selected special-purpose instructions. */
 enum ubicom32_builtins
