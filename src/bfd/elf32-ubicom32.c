@@ -341,8 +341,14 @@ static reloc_howto_type ubicom32_elf_vtentry_howto =
 	 0,                     /* dst_mask */
 	 FALSE);                /* pcrel_offset */
 
-extern const bfd_target bfd_elf32_ubicom32fdpic_vec;
-#define IS_FDPIC(bfd) ((bfd)->xvec == &bfd_elf32_ubicom32fdpic_vec)
+#ifdef TARGET_BIG_SYM
+extern const bfd_target bfd_elf32_bigubicom32fdpic_vec;
+#define IS_FDPIC(bfd) ((bfd)->xvec == &bfd_elf32_bigubicom32fdpic_vec)
+#else
+extern const bfd_target bfd_elf32_littleubicom32fdpic_vec;
+#define IS_FDPIC(bfd) ((bfd)->xvec == &bfd_elf32_littleubicom32fdpic_vec)
+#endif
+
 
 /* Relocation helpers */
 bfd_reloc_status_type
@@ -5186,8 +5192,11 @@ elf32_ubicom32_grok_psinfo (bfd *abfd, Elf_Internal_Note *note)
 
 #define bfd_elf32_bfd_extcode_relax		NULL
 
-#define TARGET_BIG_SYM	 bfd_elf32_ubicom32_vec
-#define TARGET_BIG_NAME  "elf32-ubicom32"
+#define TARGET_BIG_SYM	 bfd_elf32_bigubicom32_vec
+#define TARGET_BIG_NAME  "elf32-bigubicom32"
+
+#define TARGET_LITTLE_SYM  bfd_elf32_littleubicom32_vec
+#define TARGET_LITTLE_NAME  "elf32-littleubicom32"
 
 #define ELF_ARCH	 bfd_arch_ubicom32
 #define ELF_MACHINE_CODE EM_UBICOM32
@@ -5196,9 +5205,15 @@ elf32_ubicom32_grok_psinfo (bfd *abfd, Elf_Internal_Note *note)
 #include "elf32-target.h"
 
 #undef TARGET_BIG_SYM
-#define TARGET_BIG_SYM	 bfd_elf32_ubicom32fdpic_vec
+#define TARGET_BIG_SYM	 bfd_elf32_bigubicom32fdpic_vec
 #undef TARGET_BIG_NAME
-#define TARGET_BIG_NAME  "elf32-ubicom32fdpic"
+#define TARGET_BIG_NAME  "elf32-bigubicom32fdpic"
+
+#undef TARGET_LITTLE_SYM
+#define TARGET_LITTLE_SYM  bfd_elf32_littleubicom32fdpic_vec
+#undef TARGET_LITTLE_NAME
+#define TARGET_LITTLE_NAME "elf32-littleubicom32fdpic"
+
 #undef	elf32_bed
 #define	elf32_bed		elf32_ubicom32fdpic_bed
 
