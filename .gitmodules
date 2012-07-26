@@ -1,6 +1,6 @@
 [submodule "src/linux-2.6.28"]
 	path = src/linux-2.6.28
-	url = gitserver.scenix.com:/home/scm/central/kernel/ubicom/v2.6.28-ubi.git
+	url = eager_git@eagerm.com:linux-2.6.28.git
 [submodule "src/linux-2.6.36-android"]
 	path = src/linux-2.6.36-android
 	url = /store/Ubicom/linux-2.6.36-android.git
