@@ -33,7 +33,7 @@
   ; cpu names must be distinct from the architecture name and machine names.
   (name ubicom32bf)
   (comment "Ubicom IP ubicom32")
-  (endian big)
+  (endian either)
   (word-bitsize 32)
 )
 
