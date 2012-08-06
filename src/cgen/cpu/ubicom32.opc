@@ -1531,7 +1531,7 @@ parse_offset16 (CGEN_CPU_DESC cd,
   if ((long)value > 131071 || (long)value < -131072)
     return _("16-bit calli offset out of range");
 
-  *valuep = value & 0x0003fffc; /* address is actually 18 bits before shift */
+  *valuep = value & 0x0003fffc; /* offset is actually 18 bits before shift */
   return NULL;
 }
 
@@ -1549,7 +1549,7 @@ parse_leai_offset16 (CGEN_CPU_DESC cd,
   if (strncasecmp (*strp, "%lo(", 4) == 0)
     {
       *strp += 4;
-      errmsg = cgen_parse_address (cd, strp, opindex, BFD_RELOC_UBICOM32_LO_LEAI,
+      errmsg = cgen_parse_address (cd, strp, opindex, BFD_RELOC_UBICOM32_LO7_LEAI,
 				   &result_type, &value);
       if (errmsg != NULL)
         return errmsg;
@@ -1559,7 +1559,7 @@ parse_leai_offset16 (CGEN_CPU_DESC cd,
       ++*strp;
 
       if (result_type == CGEN_PARSE_OPERAND_RESULT_NUMBER)
-        *valuep = value & 0xffff;
+        *valuep = value & 0x7c;
 
       return NULL;
     }
@@ -1622,7 +1622,7 @@ parse_leai_offset16 (CGEN_CPU_DESC cd,
   if (errmsg != NULL)
     return errmsg;
 
-  /* ensure calli constant within limits and is multiple of 4 */
+  /* ensure leai constant within limits and is multiple of 4 */
   if (value & 0x3)
     return _("leai offset must be multiple of 4");
 
