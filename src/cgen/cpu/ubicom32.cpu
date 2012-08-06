@@ -411,7 +411,7 @@
 ; insn-op1: bits 31-27
 (define-normal-insn-enum insn-op1 "insn format enums" () OP_ f-op1
   (
-   (X0        #x00) (UNUSED_01 #x01) (X2        #x02) (FPU       #x03)
+   (X0        #x00) (X1        #x01) (X2        #x02) (FPU       #x03)
    (BSET      #x04) (BCLR      #x05) (DSP       #x06) (UNUSED_07 #x07)
    (AND_2     #x08) (AND_4     #x09) (OR_2      #x0a) (OR_4      #x0b) 
    (XOR_2     #x0c) (XOR_4     #x0d) (ADD_2     #x0e) (ADD_4     #x0f) 
@@ -433,6 +433,20 @@
    (TBCLR     #x14) (EXT_2     #x15) (INVAL     #x16) (EXT_1     #x17)
    (SWAPB_2   #x18) (SWAPB_4   #x19) (PXCNV     #x1a) (PXCNV_T   #x1b)
    (LEA_4     #x1c) (LEA_2     #x1d) (PDEC      #x1e) (LEA_1     #x1f)
+  )
+)
+
+; insn-X01: bits 15-11
+(define-normal-insn-enum insn-x01 "insn x01 opcode ext enums" () OPX01_ f-op2
+  (
+   (MOVEIO_4  #x00) (MOVEIO_2  #x01) (MOVEIO_1   #x02) (UNUSED_03 #x03) 
+   (UNUSED_04 #x04) (UNUSED_05 #x05) (UNUSED_06  #x06) (UNUSED_07 #x07) 
+   (UNUSED_08 #x08) (UNUSED_09 #x09) (UNUSED_0a  #x0a) (UNUSED_0b #x0b)
+   (UNUSED_0c #x0c) (UNUSED_0d #x0d) (UNUSED_0e  #x0e) (UNUSED_0f #x0f)
+   (UNUSED_10 #x10) (UNUSED_11 #x11) (UNUSED_12  #x12) (UNUSED_13 #x13)
+   (UNUSED_14 #x14) (UNUSED_15 #x15) (UNUSED_16  #x16) (UNUSED_17 #x17)
+   (UNUSED_18 #x18) (UNUSED_19 #x19) (UNUSED_1a  #x1a) (UNUSED_1b #x1b)
+   (UNUSED_1c #x1c) (UNUSED_1d #x1d) (UNUSED_1e  #x1e) (UNUSED_1f #x1f)
   )
 )
 
@@ -3190,7 +3204,6 @@
      ()
 )
 
-
 ; move.4
 ;               (set-z-and-n result))
 (dni (move.4)
@@ -3226,6 +3239,44 @@
      (+ OP_MOVEI (f-d 0) (f-imm16-2 0))
      (sequence ()
 	       (nop))
+     ()
+)
+
+; moveio.1
+(dni (moveio.1)
+     ("moveio.1 d,s")
+     ()
+     ("moveio.1 ${d-1},${s1-1}")
+     (+ OP_X1 OPX01_MOVEIO_1 d-1 s1-1)
+     (sequence ((SI result))
+               (set result (zext SI (trunc QI s1-1)))
+               (set d-1 result))
+     ()
+)
+
+; moveio.2
+;               (set-z-and-n result))
+(dni (moveio.2)
+     ("moveio.2 d,s")
+     ()
+     ("moveio.2 ${d-2},${s1-2}")
+     (+ OP_X1 OPX01_MOVEIO_2 d-2 s1-2)
+     (sequence ((SI result))
+               (set result (zext SI (trunc HI s1-2)))
+               (set d-2 result))
+     ()
+)
+
+; moveio.4
+;               (set-z-and-n result))
+(dni (moveio.4)
+     ("moveio.4 d,s")
+     ()
+     ("moveio.4 ${d-4},${s1-4}")
+     (+ OP_X1 OPX01_MOVEIO_4 d-4 s1-4)
+     (sequence ((SI result))
+               (set result s1-4)
+               (set d-4 result))
      ()
 )
 
@@ -4496,7 +4547,7 @@
 (unused-op2 OP_X2 OPX2_UNUSED_1b 02_1B)
 (unused-op2 OP_X2 OPX2_UNUSED_1d 02_1D)
 
-(unused-op OP_UNUSED_01 x-op2 "01")
+;(unused-op OP_UNUSED_01 x-op2 "01")
 ;(unused-op OP_UNUSED_03 x-op2 "03")
 (unused-op OP_UNUSED_07 x-op2 "07")
 ;(unused-op OP_UNUSED_14 x-op2 14)
