@@ -1924,6 +1924,10 @@ ubicom32_elf_merge_private_bfd_data (ibfd, obfd)
   flagword old_flags, new_flags;
   bfd_boolean error = FALSE;
 
+  /* Check if we have the same endianess.  */
+  if (! _bfd_generic_verify_endian_match (ibfd, obfd))
+    return FALSE;
+
   new_flags = elf_elfheader (ibfd)->e_flags;
   old_flags = elf_elfheader (obfd)->e_flags;
 
