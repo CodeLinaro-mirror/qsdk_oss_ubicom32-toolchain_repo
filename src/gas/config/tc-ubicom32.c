@@ -241,7 +241,9 @@ md_begin ()
   gas_cgen_cpu_desc = ubicom32_cgen_cpu_open (CGEN_CPU_OPEN_MACHS,
 					  ubicom32_mach_bitmask,
 					  CGEN_CPU_OPEN_ENDIAN,
-					  CGEN_ENDIAN_BIG,
+                                          (target_big_endian
+                                            ? CGEN_ENDIAN_BIG
+                                            : CGEN_ENDIAN_LITTLE),
 					  CGEN_CPU_OPEN_END);
   ubicom32_cgen_init_asm (gas_cgen_cpu_desc);
 
@@ -522,7 +524,11 @@ md_number_to_chars (buf, val, n)
      valueT val;
      int    n;
 {
-  number_to_chars_bigendian (buf, val, n);
+  if (target_big_endian)
+    number_to_chars_bigendian (buf, val, n);
+  else
+    number_to_chars_littleendian (buf, val, n);
+
 }
 
 /* Turn a string in input_line_pointer into a floating point constant of type

@@ -341,14 +341,10 @@ static reloc_howto_type ubicom32_elf_vtentry_howto =
 	 0,                     /* dst_mask */
 	 FALSE);                /* pcrel_offset */
 
-#ifdef TARGET_BIG_SYM
 extern const bfd_target bfd_elf32_bigubicom32fdpic_vec;
-#define IS_FDPIC(bfd) ((bfd)->xvec == &bfd_elf32_bigubicom32fdpic_vec)
-#else
 extern const bfd_target bfd_elf32_littleubicom32fdpic_vec;
-#define IS_FDPIC(bfd) ((bfd)->xvec == &bfd_elf32_littleubicom32fdpic_vec)
-#endif
-
+#define IS_FDPIC(bfd) (((bfd)->xvec == &bfd_elf32_bigubicom32fdpic_vec) \
+		       || ((bfd)->xvec == &bfd_elf32_littleubicom32fdpic_vec))
 
 /* Relocation helpers */
 bfd_reloc_status_type
