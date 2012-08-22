@@ -281,12 +281,12 @@
 #define _DOUBLE_IS_32BITS
 #endif
 
-#ifdef __UBICOM32__
+#if defined(__UBICOM32__) || defined(__ubicom32__)
+#ifdef __BIG_ENDIAN__
 #define __IEEE_BIG_ENDIAN
+#else
+#define __IEEE_LITTLE_ENDIAN
 #endif
-
-#ifdef __ubicom32__
-#define __IEEE_BIG_ENDIAN
 #endif
 
 #ifdef __iq2000__
