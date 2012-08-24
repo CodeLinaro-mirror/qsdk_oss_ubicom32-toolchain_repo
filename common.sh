@@ -155,6 +155,11 @@ function configure_and_build_toolchain()
         $languages=c
     fi
 
+    BUILD_CGEN=
+    if $CONFIG_BUILD_CGEN; then
+	BUILD_CGEN=-enable-cgen-maint
+    fi
+
     # clean the folder
     rm $BLDDIR/$TARGET -rf
     Status "Build $languages Toolchain"
@@ -173,6 +178,7 @@ function configure_and_build_toolchain()
         --with-gmp=$RELDIR \
         --with-mpfr=$RELDIR \
         --without-newlib \
+	$BUILD_CGEN \
         "$@"
 
 }
