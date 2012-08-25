@@ -6279,6 +6279,8 @@ i960 KB, and 68020 and 68030 for Motorola 68020 and 68030.
      #define bfd_mach_ubicom32dsp       1
      #define bfd_mach_ubicom32ver4      2
      #define bfd_mach_ubicom32posix     3
+     #define bfd_mach_ubicom32ver5      4
+     #define bfd_mach_ubicom32ver6      5
       bfd_arch_iq2000,     /* Vitesse IQ2000.  */
      #define bfd_mach_iq2000        1
      #define bfd_mach_iq10          2
