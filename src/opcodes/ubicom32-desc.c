@@ -501,7 +501,7 @@ const CGEN_IFLD ubicom32_cgen_ifld_table[] =
   { UBICOM32_F_IMM23_21, "f-imm23-21", 0, 32, 26, 3, { 0, { { { (1<<MACH_UBICOM32_OLDMOVEAI), 0 } } } }  },
   { UBICOM32_F_IMM24, "f-imm24", 0, 0, 0, 0,{ 0|A(VIRTUAL), { { { (1<<MACH_UBICOM32_OLDMOVEAI), 0 } } } }  },
   { UBICOM32_F_IMM24_21, "f-imm24-21", 0, 32, 27, 4, { 0, { { { (1<<MACH_UBICOM32_NEWMOVEAI), 0 } } } }  },
-  { UBICOM32_F_IMM25, "f-imm25", 0, 0, 0, 0,{ 0|A(VIRTUAL), { { { (1<<MACH_UBICOM32_NEWMOVEAI), 0 } } } }  },
+  { UBICOM32_F_IMM25, "f-imm25", 0, 0, 0, 0,{ 0|A(VIRTUAL), { { { (1<<MACH_UBICOM32_NEWMOVEAI)|(1<<MACH_UBICOM32_VER6), 0 } } } }  },
   { UBICOM32_F_O15_13, "f-o15-13", 0, 32, 26, 3, { 0, { { { (1<<MACH_BASE), 0 } } } }  },
   { UBICOM32_F_O12_8, "f-o12-8", 0, 32, 20, 5, { 0, { { { (1<<MACH_BASE), 0 } } } }  },
   { UBICOM32_F_O7_5, "f-o7-5", 0, 32, 10, 3, { 0, { { { (1<<MACH_BASE), 0 } } } }  },
@@ -870,7 +870,7 @@ const CGEN_OPERAND ubicom32_cgen_operand_table[] =
 /* imm25: 25-bit immediate */
   { "imm25", UBICOM32_OPERAND_IMM25, HW_H_UINT, 20, 25,
     { 2, { (const PTR) &UBICOM32_F_IMM25_MULTI_IFIELD[0] } }, 
-    { 0|A(VIRTUAL), { { { (1<<MACH_UBICOM32_NEWMOVEAI), 0 } } } }  },
+    { 0|A(VIRTUAL), { { { (1<<MACH_UBICOM32_NEWMOVEAI)|(1<<MACH_UBICOM32_VER6), 0 } } } }  },
 /* nbit-16: 16-bit negative    bit */
   { "nbit-16", UBICOM32_OPERAND_NBIT_16, HW_H_NBIT_16, 0, 0,
     { 0, { (const PTR) 0 } }, 
@@ -17503,12 +17503,12 @@ static const CGEN_IBASE ubicom32_cgen_insn_table[MAX_INSNS] =
 /* moveai ${An},#${imm25} */
   {
     UBICOM32_INSN_MOVEAI_V5, "moveai_v5", "moveai", 32,
-    { 0, { { { (1<<MACH_UBICOM32_NEWMOVEAI), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_NEWMOVEAI)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* moveaih ${An},#${imm24} */
   {
     UBICOM32_INSN_MOVEAIH, "moveaih", "moveaih", 32,
-    { 0, { { { (1<<MACH_UBICOM32_NEWMOVEAISIMULATE)|(1<<MACH_UBICOM32_VER6), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_NEWMOVEAISIMULATE), 0 } } } }
   },
 /* moveai ${An},#${imm24} */
   {

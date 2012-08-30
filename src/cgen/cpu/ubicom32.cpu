@@ -311,7 +311,7 @@
 (define-multi-ifield
   (name f-imm25)
   (comment "25 bit immediate offset")
-  (attrs (MACH ubicom32_newmoveai))
+  (attrs (MACH ubicom32_newmoveai,ubicom32_ver6))
   (mode UINT)
   (subfields f-imm24-21 f-o20-0)
   (insert (sequence ()
@@ -411,7 +411,7 @@
 ; Enums.
 
 ; insn-moveai: bits 31-28
-(define-normal-insn-enum insn-opmoveai "insn format enums for moveai" ((MACH ubicom32_newmoveai)) OP_MOVEAI_ f-opmoveai
+(define-normal-insn-enum insn-opmoveai "insn format enums for moveai" ((MACH ubicom32_newmoveai,ubicom32_ver6)) OP_MOVEAI_ f-opmoveai
   ((MOVEAI #xe))
 )
 
@@ -3110,7 +3110,7 @@
 ; moveai
 (dni (moveai_v5)
      ("moveai An,#imm-25")
-     ((MACH ubicom32_newmoveai))
+     ((MACH ubicom32_newmoveai,ubicom32_ver6))
      ("moveai ${An},#${imm25}")
      (+ OP_MOVEAI_MOVEAI An imm25)
      (sequence ()
@@ -3121,7 +3121,7 @@
 ; moveaiH
 (dni (moveaih)
      ("moveaih An,#imm-24")
-     ((MACH ubicom32_newmoveaisimulate,ubicom32_ver6))
+     ((MACH ubicom32_newmoveaisimulate))
      ("moveaih ${An},#${imm24}")
      (+ OP_MOVEAIH An imm24)
      (sequence ()
