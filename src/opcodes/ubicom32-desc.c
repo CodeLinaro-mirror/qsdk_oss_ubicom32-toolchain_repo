@@ -54,6 +54,7 @@ static const CGEN_ATTR_ENTRY MACH_attr[] ATTRIBUTE_UNUSED =
   { "ubicom32_oldmoveai", MACH_UBICOM32_OLDMOVEAI },
   { "ubicom32_newmoveai", MACH_UBICOM32_NEWMOVEAI },
   { "ubicom32_newmoveaisimulate", MACH_UBICOM32_NEWMOVEAISIMULATE },
+  { "ubicom32_ver6", MACH_UBICOM32_VER6 },
   { "max", MACH_MAX },
   { 0, 0 }
 };
@@ -132,6 +133,7 @@ static const CGEN_MACH ubicom32_cgen_mach_table[] = {
   { "ip3023compatibility", "ubicom32dsp", MACH_IP3023COMPATIBILITY, 0 },
   { "ubicom32_ver4", "ubicom32ver4", MACH_UBICOM32_VER4, 0 },
   { "ubicom32_ver5", "ubicom32ver5", MACH_UBICOM32_VER5, 0 },
+  { "ubicom32_ver6", "ubicom32ver6", MACH_UBICOM32_VER6, 0 },
   { "ubicom32_oldmoveai", "ubicom32ver4", MACH_UBICOM32_OLDMOVEAI, 0 },
   { "ubicom32_newmoveai", "ubicom32ver5", MACH_UBICOM32_NEWMOVEAI, 0 },
   { 0, 0, 0, 0 }
@@ -499,7 +501,7 @@ const CGEN_IFLD ubicom32_cgen_ifld_table[] =
   { UBICOM32_F_IMM23_21, "f-imm23-21", 0, 32, 26, 3, { 0, { { { (1<<MACH_UBICOM32_OLDMOVEAI), 0 } } } }  },
   { UBICOM32_F_IMM24, "f-imm24", 0, 0, 0, 0,{ 0|A(VIRTUAL), { { { (1<<MACH_UBICOM32_OLDMOVEAI), 0 } } } }  },
   { UBICOM32_F_IMM24_21, "f-imm24-21", 0, 32, 27, 4, { 0, { { { (1<<MACH_UBICOM32_NEWMOVEAI), 0 } } } }  },
-  { UBICOM32_F_IMM25, "f-imm25", 0, 0, 0, 0,{ 0|A(VIRTUAL), { { { (1<<MACH_UBICOM32_NEWMOVEAI), 0 } } } }  },
+  { UBICOM32_F_IMM25, "f-imm25", 0, 0, 0, 0,{ 0|A(VIRTUAL), { { { (1<<MACH_UBICOM32_NEWMOVEAI)|(1<<MACH_UBICOM32_VER6), 0 } } } }  },
   { UBICOM32_F_O15_13, "f-o15-13", 0, 32, 26, 3, { 0, { { { (1<<MACH_BASE), 0 } } } }  },
   { UBICOM32_F_O12_8, "f-o12-8", 0, 32, 20, 5, { 0, { { { (1<<MACH_BASE), 0 } } } }  },
   { UBICOM32_F_O7_5, "f-o7-5", 0, 32, 10, 3, { 0, { { { (1<<MACH_BASE), 0 } } } }  },
@@ -868,7 +870,7 @@ const CGEN_OPERAND ubicom32_cgen_operand_table[] =
 /* imm25: 25-bit immediate */
   { "imm25", UBICOM32_OPERAND_IMM25, HW_H_UINT, 20, 25,
     { 2, { (const PTR) &UBICOM32_F_IMM25_MULTI_IFIELD[0] } }, 
-    { 0|A(VIRTUAL), { { { (1<<MACH_UBICOM32_NEWMOVEAI), 0 } } } }  },
+    { 0|A(VIRTUAL), { { { (1<<MACH_UBICOM32_NEWMOVEAI)|(1<<MACH_UBICOM32_VER6), 0 } } } }  },
 /* nbit-16: 16-bit negative    bit */
   { "nbit-16", UBICOM32_OPERAND_NBIT_16, HW_H_NBIT_16, 0, 0,
     { 0, { (const PTR) 0 } }, 
@@ -2781,107 +2783,107 @@ static const CGEN_IBASE ubicom32_cgen_insn_table[MAX_INSNS] =
 /* mulu.4 ${dsp-destA},${s1-direct-addr},${dsp-S2-data-reg} */
   {
     UBICOM32_INSN_DSP_MULU_4_S1_DIRECT_DSP_SRC2_DATA_REG, "dsp-mulu.4-s1-direct-dsp-src2-data-reg", "mulu.4", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* mulu.4 ${dsp-destA},#${s1-imm8},${dsp-S2-data-reg} */
   {
     UBICOM32_INSN_DSP_MULU_4_S1_IMMEDIATE_DSP_SRC2_DATA_REG, "dsp-mulu.4-s1-immediate-dsp-src2-data-reg", "mulu.4", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* mulu.4 ${dsp-destA},(${s1-An},${s1-r}),${dsp-S2-data-reg} */
   {
     UBICOM32_INSN_DSP_MULU_4_S1_INDIRECT_WITH_INDEX_4_DSP_SRC2_DATA_REG, "dsp-mulu.4-s1-indirect-with-index-4-dsp-src2-data-reg", "mulu.4", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* mulu.4 ${dsp-destA},${s1-imm7-4}(${s1-An}),${dsp-S2-data-reg} */
   {
     UBICOM32_INSN_DSP_MULU_4_S1_INDIRECT_WITH_OFFSET_4_DSP_SRC2_DATA_REG, "dsp-mulu.4-s1-indirect-with-offset-4-dsp-src2-data-reg", "mulu.4", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* mulu.4 ${dsp-destA},(${s1-An}),${dsp-S2-data-reg} */
   {
     UBICOM32_INSN_DSP_MULU_4_S1_INDIRECT_4_DSP_SRC2_DATA_REG, "dsp-mulu.4-s1-indirect-4-dsp-src2-data-reg", "mulu.4", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* mulu.4 ${dsp-destA},(${s1-An})${s1-i4-4}++,${dsp-S2-data-reg} */
   {
     UBICOM32_INSN_DSP_MULU_4_S1_INDIRECT_WITH_POST_INCREMENT_4_DSP_SRC2_DATA_REG, "dsp-mulu.4-s1-indirect-with-post-increment-4-dsp-src2-data-reg", "mulu.4", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* mulu.4 ${dsp-destA},${s1-i4-4}(${s1-An})++,${dsp-S2-data-reg} */
   {
     UBICOM32_INSN_DSP_MULU_4_S1_INDIRECT_WITH_PRE_INCREMENT_4_DSP_SRC2_DATA_REG, "dsp-mulu.4-s1-indirect-with-pre-increment-4-dsp-src2-data-reg", "mulu.4", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* mulu.4 ${dsp-destA},${s1-direct-addr},${dsp-S2-acc-reg-mul} */
   {
     UBICOM32_INSN_DSP_MULU_4_S1_DIRECT_DSP_SRC2_REG_ACC_REG_MUL, "dsp-mulu.4-s1-direct-dsp-src2-reg-acc-reg-mul", "mulu.4", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* mulu.4 ${dsp-destA},#${s1-imm8},${dsp-S2-acc-reg-mul} */
   {
     UBICOM32_INSN_DSP_MULU_4_S1_IMMEDIATE_DSP_SRC2_REG_ACC_REG_MUL, "dsp-mulu.4-s1-immediate-dsp-src2-reg-acc-reg-mul", "mulu.4", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* mulu.4 ${dsp-destA},(${s1-An},${s1-r}),${dsp-S2-acc-reg-mul} */
   {
     UBICOM32_INSN_DSP_MULU_4_S1_INDIRECT_WITH_INDEX_4_DSP_SRC2_REG_ACC_REG_MUL, "dsp-mulu.4-s1-indirect-with-index-4-dsp-src2-reg-acc-reg-mul", "mulu.4", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* mulu.4 ${dsp-destA},${s1-imm7-4}(${s1-An}),${dsp-S2-acc-reg-mul} */
   {
     UBICOM32_INSN_DSP_MULU_4_S1_INDIRECT_WITH_OFFSET_4_DSP_SRC2_REG_ACC_REG_MUL, "dsp-mulu.4-s1-indirect-with-offset-4-dsp-src2-reg-acc-reg-mul", "mulu.4", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* mulu.4 ${dsp-destA},(${s1-An}),${dsp-S2-acc-reg-mul} */
   {
     UBICOM32_INSN_DSP_MULU_4_S1_INDIRECT_4_DSP_SRC2_REG_ACC_REG_MUL, "dsp-mulu.4-s1-indirect-4-dsp-src2-reg-acc-reg-mul", "mulu.4", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* mulu.4 ${dsp-destA},(${s1-An})${s1-i4-4}++,${dsp-S2-acc-reg-mul} */
   {
     UBICOM32_INSN_DSP_MULU_4_S1_INDIRECT_WITH_POST_INCREMENT_4_DSP_SRC2_REG_ACC_REG_MUL, "dsp-mulu.4-s1-indirect-with-post-increment-4-dsp-src2-reg-acc-reg-mul", "mulu.4", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* mulu.4 ${dsp-destA},${s1-i4-4}(${s1-An})++,${dsp-S2-acc-reg-mul} */
   {
     UBICOM32_INSN_DSP_MULU_4_S1_INDIRECT_WITH_PRE_INCREMENT_4_DSP_SRC2_REG_ACC_REG_MUL, "dsp-mulu.4-s1-indirect-with-pre-increment-4-dsp-src2-reg-acc-reg-mul", "mulu.4", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* mulu.4 ${dsp-destA},${s1-direct-addr},#${bit5} */
   {
     UBICOM32_INSN_DSP_MULU_4_S1_DIRECT_DSP_IMM_BIT5, "dsp-mulu.4-s1-direct-dsp-imm-bit5", "mulu.4", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* mulu.4 ${dsp-destA},#${s1-imm8},#${bit5} */
   {
     UBICOM32_INSN_DSP_MULU_4_S1_IMMEDIATE_DSP_IMM_BIT5, "dsp-mulu.4-s1-immediate-dsp-imm-bit5", "mulu.4", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* mulu.4 ${dsp-destA},(${s1-An},${s1-r}),#${bit5} */
   {
     UBICOM32_INSN_DSP_MULU_4_S1_INDIRECT_WITH_INDEX_4_DSP_IMM_BIT5, "dsp-mulu.4-s1-indirect-with-index-4-dsp-imm-bit5", "mulu.4", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* mulu.4 ${dsp-destA},${s1-imm7-4}(${s1-An}),#${bit5} */
   {
     UBICOM32_INSN_DSP_MULU_4_S1_INDIRECT_WITH_OFFSET_4_DSP_IMM_BIT5, "dsp-mulu.4-s1-indirect-with-offset-4-dsp-imm-bit5", "mulu.4", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* mulu.4 ${dsp-destA},(${s1-An}),#${bit5} */
   {
     UBICOM32_INSN_DSP_MULU_4_S1_INDIRECT_4_DSP_IMM_BIT5, "dsp-mulu.4-s1-indirect-4-dsp-imm-bit5", "mulu.4", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* mulu.4 ${dsp-destA},(${s1-An})${s1-i4-4}++,#${bit5} */
   {
     UBICOM32_INSN_DSP_MULU_4_S1_INDIRECT_WITH_POST_INCREMENT_4_DSP_IMM_BIT5, "dsp-mulu.4-s1-indirect-with-post-increment-4-dsp-imm-bit5", "mulu.4", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* mulu.4 ${dsp-destA},${s1-i4-4}(${s1-An})++,#${bit5} */
   {
     UBICOM32_INSN_DSP_MULU_4_S1_INDIRECT_WITH_PRE_INCREMENT_4_DSP_IMM_BIT5, "dsp-mulu.4-s1-indirect-with-pre-increment-4-dsp-imm-bit5", "mulu.4", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* mulu${dsp-t} ${dsp-destA},${s1-direct-addr},${dsp-S2-data-reg} */
   {
@@ -3201,107 +3203,107 @@ static const CGEN_IBASE ubicom32_cgen_insn_table[MAX_INSNS] =
 /* muls.4 ${dsp-destA},${s1-direct-addr},${dsp-S2-data-reg} */
   {
     UBICOM32_INSN_DSP_MULS_4_S1_DIRECT_DSP_SRC2_DATA_REG, "dsp-muls.4-s1-direct-dsp-src2-data-reg", "muls.4", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* muls.4 ${dsp-destA},#${s1-imm8},${dsp-S2-data-reg} */
   {
     UBICOM32_INSN_DSP_MULS_4_S1_IMMEDIATE_DSP_SRC2_DATA_REG, "dsp-muls.4-s1-immediate-dsp-src2-data-reg", "muls.4", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* muls.4 ${dsp-destA},(${s1-An},${s1-r}),${dsp-S2-data-reg} */
   {
     UBICOM32_INSN_DSP_MULS_4_S1_INDIRECT_WITH_INDEX_4_DSP_SRC2_DATA_REG, "dsp-muls.4-s1-indirect-with-index-4-dsp-src2-data-reg", "muls.4", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* muls.4 ${dsp-destA},${s1-imm7-4}(${s1-An}),${dsp-S2-data-reg} */
   {
     UBICOM32_INSN_DSP_MULS_4_S1_INDIRECT_WITH_OFFSET_4_DSP_SRC2_DATA_REG, "dsp-muls.4-s1-indirect-with-offset-4-dsp-src2-data-reg", "muls.4", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* muls.4 ${dsp-destA},(${s1-An}),${dsp-S2-data-reg} */
   {
     UBICOM32_INSN_DSP_MULS_4_S1_INDIRECT_4_DSP_SRC2_DATA_REG, "dsp-muls.4-s1-indirect-4-dsp-src2-data-reg", "muls.4", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* muls.4 ${dsp-destA},(${s1-An})${s1-i4-4}++,${dsp-S2-data-reg} */
   {
     UBICOM32_INSN_DSP_MULS_4_S1_INDIRECT_WITH_POST_INCREMENT_4_DSP_SRC2_DATA_REG, "dsp-muls.4-s1-indirect-with-post-increment-4-dsp-src2-data-reg", "muls.4", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* muls.4 ${dsp-destA},${s1-i4-4}(${s1-An})++,${dsp-S2-data-reg} */
   {
     UBICOM32_INSN_DSP_MULS_4_S1_INDIRECT_WITH_PRE_INCREMENT_4_DSP_SRC2_DATA_REG, "dsp-muls.4-s1-indirect-with-pre-increment-4-dsp-src2-data-reg", "muls.4", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* muls.4 ${dsp-destA},${s1-direct-addr},${dsp-S2-acc-reg-mul} */
   {
     UBICOM32_INSN_DSP_MULS_4_S1_DIRECT_DSP_SRC2_REG_ACC_REG_MUL, "dsp-muls.4-s1-direct-dsp-src2-reg-acc-reg-mul", "muls.4", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* muls.4 ${dsp-destA},#${s1-imm8},${dsp-S2-acc-reg-mul} */
   {
     UBICOM32_INSN_DSP_MULS_4_S1_IMMEDIATE_DSP_SRC2_REG_ACC_REG_MUL, "dsp-muls.4-s1-immediate-dsp-src2-reg-acc-reg-mul", "muls.4", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* muls.4 ${dsp-destA},(${s1-An},${s1-r}),${dsp-S2-acc-reg-mul} */
   {
     UBICOM32_INSN_DSP_MULS_4_S1_INDIRECT_WITH_INDEX_4_DSP_SRC2_REG_ACC_REG_MUL, "dsp-muls.4-s1-indirect-with-index-4-dsp-src2-reg-acc-reg-mul", "muls.4", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* muls.4 ${dsp-destA},${s1-imm7-4}(${s1-An}),${dsp-S2-acc-reg-mul} */
   {
     UBICOM32_INSN_DSP_MULS_4_S1_INDIRECT_WITH_OFFSET_4_DSP_SRC2_REG_ACC_REG_MUL, "dsp-muls.4-s1-indirect-with-offset-4-dsp-src2-reg-acc-reg-mul", "muls.4", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* muls.4 ${dsp-destA},(${s1-An}),${dsp-S2-acc-reg-mul} */
   {
     UBICOM32_INSN_DSP_MULS_4_S1_INDIRECT_4_DSP_SRC2_REG_ACC_REG_MUL, "dsp-muls.4-s1-indirect-4-dsp-src2-reg-acc-reg-mul", "muls.4", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* muls.4 ${dsp-destA},(${s1-An})${s1-i4-4}++,${dsp-S2-acc-reg-mul} */
   {
     UBICOM32_INSN_DSP_MULS_4_S1_INDIRECT_WITH_POST_INCREMENT_4_DSP_SRC2_REG_ACC_REG_MUL, "dsp-muls.4-s1-indirect-with-post-increment-4-dsp-src2-reg-acc-reg-mul", "muls.4", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* muls.4 ${dsp-destA},${s1-i4-4}(${s1-An})++,${dsp-S2-acc-reg-mul} */
   {
     UBICOM32_INSN_DSP_MULS_4_S1_INDIRECT_WITH_PRE_INCREMENT_4_DSP_SRC2_REG_ACC_REG_MUL, "dsp-muls.4-s1-indirect-with-pre-increment-4-dsp-src2-reg-acc-reg-mul", "muls.4", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* muls.4 ${dsp-destA},${s1-direct-addr},#${bit5} */
   {
     UBICOM32_INSN_DSP_MULS_4_S1_DIRECT_DSP_IMM_BIT5, "dsp-muls.4-s1-direct-dsp-imm-bit5", "muls.4", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* muls.4 ${dsp-destA},#${s1-imm8},#${bit5} */
   {
     UBICOM32_INSN_DSP_MULS_4_S1_IMMEDIATE_DSP_IMM_BIT5, "dsp-muls.4-s1-immediate-dsp-imm-bit5", "muls.4", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* muls.4 ${dsp-destA},(${s1-An},${s1-r}),#${bit5} */
   {
     UBICOM32_INSN_DSP_MULS_4_S1_INDIRECT_WITH_INDEX_4_DSP_IMM_BIT5, "dsp-muls.4-s1-indirect-with-index-4-dsp-imm-bit5", "muls.4", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* muls.4 ${dsp-destA},${s1-imm7-4}(${s1-An}),#${bit5} */
   {
     UBICOM32_INSN_DSP_MULS_4_S1_INDIRECT_WITH_OFFSET_4_DSP_IMM_BIT5, "dsp-muls.4-s1-indirect-with-offset-4-dsp-imm-bit5", "muls.4", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* muls.4 ${dsp-destA},(${s1-An}),#${bit5} */
   {
     UBICOM32_INSN_DSP_MULS_4_S1_INDIRECT_4_DSP_IMM_BIT5, "dsp-muls.4-s1-indirect-4-dsp-imm-bit5", "muls.4", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* muls.4 ${dsp-destA},(${s1-An})${s1-i4-4}++,#${bit5} */
   {
     UBICOM32_INSN_DSP_MULS_4_S1_INDIRECT_WITH_POST_INCREMENT_4_DSP_IMM_BIT5, "dsp-muls.4-s1-indirect-with-post-increment-4-dsp-imm-bit5", "muls.4", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* muls.4 ${dsp-destA},${s1-i4-4}(${s1-An})++,#${bit5} */
   {
     UBICOM32_INSN_DSP_MULS_4_S1_INDIRECT_WITH_PRE_INCREMENT_4_DSP_IMM_BIT5, "dsp-muls.4-s1-indirect-with-pre-increment-4-dsp-imm-bit5", "muls.4", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* muls${dsp-t} ${dsp-destA},${s1-direct-addr},${dsp-S2-data-reg} */
   {
@@ -3411,457 +3413,457 @@ static const CGEN_IBASE ubicom32_cgen_insn_table[MAX_INSNS] =
 /* sysret ${d-direct-addr},${s1-direct-addr} */
   {
     UBICOM32_INSN_SYSRET_D_DIRECT_S1_DIRECT, "sysret-d-direct-s1-direct", "sysret", 32,
-    { 0|A(UNCOND_CTI), { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0|A(UNCOND_CTI), { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* sysret #${d-imm8},${s1-direct-addr} */
   {
     UBICOM32_INSN_SYSRET_D_IMMEDIATE_4_S1_DIRECT, "sysret-d-immediate-4-s1-direct", "sysret", 32,
-    { 0|A(UNCOND_CTI), { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0|A(UNCOND_CTI), { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* sysret (${d-An},${d-r}),${s1-direct-addr} */
   {
     UBICOM32_INSN_SYSRET_D_INDIRECT_WITH_INDEX_4_S1_DIRECT, "sysret-d-indirect-with-index-4-s1-direct", "sysret", 32,
-    { 0|A(UNCOND_CTI), { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0|A(UNCOND_CTI), { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* sysret ${d-imm7-4}(${d-An}),${s1-direct-addr} */
   {
     UBICOM32_INSN_SYSRET_D_INDIRECT_WITH_OFFSET_4_S1_DIRECT, "sysret-d-indirect-with-offset-4-s1-direct", "sysret", 32,
-    { 0|A(UNCOND_CTI), { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0|A(UNCOND_CTI), { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* sysret (${d-An}),${s1-direct-addr} */
   {
     UBICOM32_INSN_SYSRET_D_INDIRECT_4_S1_DIRECT, "sysret-d-indirect-4-s1-direct", "sysret", 32,
-    { 0|A(UNCOND_CTI), { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0|A(UNCOND_CTI), { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* sysret (${d-An})${d-i4-4}++,${s1-direct-addr} */
   {
     UBICOM32_INSN_SYSRET_D_INDIRECT_WITH_POST_INCREMENT_4_S1_DIRECT, "sysret-d-indirect-with-post-increment-4-s1-direct", "sysret", 32,
-    { 0|A(UNCOND_CTI), { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0|A(UNCOND_CTI), { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* sysret ${d-i4-4}(${d-An})++,${s1-direct-addr} */
   {
     UBICOM32_INSN_SYSRET_D_INDIRECT_WITH_PRE_INCREMENT_4_S1_DIRECT, "sysret-d-indirect-with-pre-increment-4-s1-direct", "sysret", 32,
-    { 0|A(UNCOND_CTI), { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0|A(UNCOND_CTI), { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* sysret ${d-direct-addr},#${s1-imm8} */
   {
     UBICOM32_INSN_SYSRET_D_DIRECT_S1_IMMEDIATE, "sysret-d-direct-s1-immediate", "sysret", 32,
-    { 0|A(UNCOND_CTI), { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0|A(UNCOND_CTI), { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* sysret #${d-imm8},#${s1-imm8} */
   {
     UBICOM32_INSN_SYSRET_D_IMMEDIATE_4_S1_IMMEDIATE, "sysret-d-immediate-4-s1-immediate", "sysret", 32,
-    { 0|A(UNCOND_CTI), { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0|A(UNCOND_CTI), { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* sysret (${d-An},${d-r}),#${s1-imm8} */
   {
     UBICOM32_INSN_SYSRET_D_INDIRECT_WITH_INDEX_4_S1_IMMEDIATE, "sysret-d-indirect-with-index-4-s1-immediate", "sysret", 32,
-    { 0|A(UNCOND_CTI), { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0|A(UNCOND_CTI), { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* sysret ${d-imm7-4}(${d-An}),#${s1-imm8} */
   {
     UBICOM32_INSN_SYSRET_D_INDIRECT_WITH_OFFSET_4_S1_IMMEDIATE, "sysret-d-indirect-with-offset-4-s1-immediate", "sysret", 32,
-    { 0|A(UNCOND_CTI), { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0|A(UNCOND_CTI), { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* sysret (${d-An}),#${s1-imm8} */
   {
     UBICOM32_INSN_SYSRET_D_INDIRECT_4_S1_IMMEDIATE, "sysret-d-indirect-4-s1-immediate", "sysret", 32,
-    { 0|A(UNCOND_CTI), { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0|A(UNCOND_CTI), { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* sysret (${d-An})${d-i4-4}++,#${s1-imm8} */
   {
     UBICOM32_INSN_SYSRET_D_INDIRECT_WITH_POST_INCREMENT_4_S1_IMMEDIATE, "sysret-d-indirect-with-post-increment-4-s1-immediate", "sysret", 32,
-    { 0|A(UNCOND_CTI), { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0|A(UNCOND_CTI), { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* sysret ${d-i4-4}(${d-An})++,#${s1-imm8} */
   {
     UBICOM32_INSN_SYSRET_D_INDIRECT_WITH_PRE_INCREMENT_4_S1_IMMEDIATE, "sysret-d-indirect-with-pre-increment-4-s1-immediate", "sysret", 32,
-    { 0|A(UNCOND_CTI), { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0|A(UNCOND_CTI), { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* sysret ${d-direct-addr},(${s1-An},${s1-r}) */
   {
     UBICOM32_INSN_SYSRET_D_DIRECT_S1_INDIRECT_WITH_INDEX_4, "sysret-d-direct-s1-indirect-with-index-4", "sysret", 32,
-    { 0|A(UNCOND_CTI), { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0|A(UNCOND_CTI), { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* sysret #${d-imm8},(${s1-An},${s1-r}) */
   {
     UBICOM32_INSN_SYSRET_D_IMMEDIATE_4_S1_INDIRECT_WITH_INDEX_4, "sysret-d-immediate-4-s1-indirect-with-index-4", "sysret", 32,
-    { 0|A(UNCOND_CTI), { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0|A(UNCOND_CTI), { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* sysret (${d-An},${d-r}),(${s1-An},${s1-r}) */
   {
     UBICOM32_INSN_SYSRET_D_INDIRECT_WITH_INDEX_4_S1_INDIRECT_WITH_INDEX_4, "sysret-d-indirect-with-index-4-s1-indirect-with-index-4", "sysret", 32,
-    { 0|A(UNCOND_CTI), { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0|A(UNCOND_CTI), { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* sysret ${d-imm7-4}(${d-An}),(${s1-An},${s1-r}) */
   {
     UBICOM32_INSN_SYSRET_D_INDIRECT_WITH_OFFSET_4_S1_INDIRECT_WITH_INDEX_4, "sysret-d-indirect-with-offset-4-s1-indirect-with-index-4", "sysret", 32,
-    { 0|A(UNCOND_CTI), { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0|A(UNCOND_CTI), { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* sysret (${d-An}),(${s1-An},${s1-r}) */
   {
     UBICOM32_INSN_SYSRET_D_INDIRECT_4_S1_INDIRECT_WITH_INDEX_4, "sysret-d-indirect-4-s1-indirect-with-index-4", "sysret", 32,
-    { 0|A(UNCOND_CTI), { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0|A(UNCOND_CTI), { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* sysret (${d-An})${d-i4-4}++,(${s1-An},${s1-r}) */
   {
     UBICOM32_INSN_SYSRET_D_INDIRECT_WITH_POST_INCREMENT_4_S1_INDIRECT_WITH_INDEX_4, "sysret-d-indirect-with-post-increment-4-s1-indirect-with-index-4", "sysret", 32,
-    { 0|A(UNCOND_CTI), { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0|A(UNCOND_CTI), { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* sysret ${d-i4-4}(${d-An})++,(${s1-An},${s1-r}) */
   {
     UBICOM32_INSN_SYSRET_D_INDIRECT_WITH_PRE_INCREMENT_4_S1_INDIRECT_WITH_INDEX_4, "sysret-d-indirect-with-pre-increment-4-s1-indirect-with-index-4", "sysret", 32,
-    { 0|A(UNCOND_CTI), { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0|A(UNCOND_CTI), { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* sysret ${d-direct-addr},${s1-imm7-4}(${s1-An}) */
   {
     UBICOM32_INSN_SYSRET_D_DIRECT_S1_INDIRECT_WITH_OFFSET_4, "sysret-d-direct-s1-indirect-with-offset-4", "sysret", 32,
-    { 0|A(UNCOND_CTI), { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0|A(UNCOND_CTI), { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* sysret #${d-imm8},${s1-imm7-4}(${s1-An}) */
   {
     UBICOM32_INSN_SYSRET_D_IMMEDIATE_4_S1_INDIRECT_WITH_OFFSET_4, "sysret-d-immediate-4-s1-indirect-with-offset-4", "sysret", 32,
-    { 0|A(UNCOND_CTI), { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0|A(UNCOND_CTI), { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* sysret (${d-An},${d-r}),${s1-imm7-4}(${s1-An}) */
   {
     UBICOM32_INSN_SYSRET_D_INDIRECT_WITH_INDEX_4_S1_INDIRECT_WITH_OFFSET_4, "sysret-d-indirect-with-index-4-s1-indirect-with-offset-4", "sysret", 32,
-    { 0|A(UNCOND_CTI), { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0|A(UNCOND_CTI), { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* sysret ${d-imm7-4}(${d-An}),${s1-imm7-4}(${s1-An}) */
   {
     UBICOM32_INSN_SYSRET_D_INDIRECT_WITH_OFFSET_4_S1_INDIRECT_WITH_OFFSET_4, "sysret-d-indirect-with-offset-4-s1-indirect-with-offset-4", "sysret", 32,
-    { 0|A(UNCOND_CTI), { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0|A(UNCOND_CTI), { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* sysret (${d-An}),${s1-imm7-4}(${s1-An}) */
   {
     UBICOM32_INSN_SYSRET_D_INDIRECT_4_S1_INDIRECT_WITH_OFFSET_4, "sysret-d-indirect-4-s1-indirect-with-offset-4", "sysret", 32,
-    { 0|A(UNCOND_CTI), { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0|A(UNCOND_CTI), { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* sysret (${d-An})${d-i4-4}++,${s1-imm7-4}(${s1-An}) */
   {
     UBICOM32_INSN_SYSRET_D_INDIRECT_WITH_POST_INCREMENT_4_S1_INDIRECT_WITH_OFFSET_4, "sysret-d-indirect-with-post-increment-4-s1-indirect-with-offset-4", "sysret", 32,
-    { 0|A(UNCOND_CTI), { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0|A(UNCOND_CTI), { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* sysret ${d-i4-4}(${d-An})++,${s1-imm7-4}(${s1-An}) */
   {
     UBICOM32_INSN_SYSRET_D_INDIRECT_WITH_PRE_INCREMENT_4_S1_INDIRECT_WITH_OFFSET_4, "sysret-d-indirect-with-pre-increment-4-s1-indirect-with-offset-4", "sysret", 32,
-    { 0|A(UNCOND_CTI), { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0|A(UNCOND_CTI), { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* sysret ${d-direct-addr},(${s1-An}) */
   {
     UBICOM32_INSN_SYSRET_D_DIRECT_S1_INDIRECT_4, "sysret-d-direct-s1-indirect-4", "sysret", 32,
-    { 0|A(UNCOND_CTI), { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0|A(UNCOND_CTI), { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* sysret #${d-imm8},(${s1-An}) */
   {
     UBICOM32_INSN_SYSRET_D_IMMEDIATE_4_S1_INDIRECT_4, "sysret-d-immediate-4-s1-indirect-4", "sysret", 32,
-    { 0|A(UNCOND_CTI), { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0|A(UNCOND_CTI), { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* sysret (${d-An},${d-r}),(${s1-An}) */
   {
     UBICOM32_INSN_SYSRET_D_INDIRECT_WITH_INDEX_4_S1_INDIRECT_4, "sysret-d-indirect-with-index-4-s1-indirect-4", "sysret", 32,
-    { 0|A(UNCOND_CTI), { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0|A(UNCOND_CTI), { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* sysret ${d-imm7-4}(${d-An}),(${s1-An}) */
   {
     UBICOM32_INSN_SYSRET_D_INDIRECT_WITH_OFFSET_4_S1_INDIRECT_4, "sysret-d-indirect-with-offset-4-s1-indirect-4", "sysret", 32,
-    { 0|A(UNCOND_CTI), { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0|A(UNCOND_CTI), { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* sysret (${d-An}),(${s1-An}) */
   {
     UBICOM32_INSN_SYSRET_D_INDIRECT_4_S1_INDIRECT_4, "sysret-d-indirect-4-s1-indirect-4", "sysret", 32,
-    { 0|A(UNCOND_CTI), { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0|A(UNCOND_CTI), { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* sysret (${d-An})${d-i4-4}++,(${s1-An}) */
   {
     UBICOM32_INSN_SYSRET_D_INDIRECT_WITH_POST_INCREMENT_4_S1_INDIRECT_4, "sysret-d-indirect-with-post-increment-4-s1-indirect-4", "sysret", 32,
-    { 0|A(UNCOND_CTI), { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0|A(UNCOND_CTI), { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* sysret ${d-i4-4}(${d-An})++,(${s1-An}) */
   {
     UBICOM32_INSN_SYSRET_D_INDIRECT_WITH_PRE_INCREMENT_4_S1_INDIRECT_4, "sysret-d-indirect-with-pre-increment-4-s1-indirect-4", "sysret", 32,
-    { 0|A(UNCOND_CTI), { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0|A(UNCOND_CTI), { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* sysret ${d-direct-addr},(${s1-An})${s1-i4-4}++ */
   {
     UBICOM32_INSN_SYSRET_D_DIRECT_S1_INDIRECT_WITH_POST_INCREMENT_4, "sysret-d-direct-s1-indirect-with-post-increment-4", "sysret", 32,
-    { 0|A(UNCOND_CTI), { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0|A(UNCOND_CTI), { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* sysret #${d-imm8},(${s1-An})${s1-i4-4}++ */
   {
     UBICOM32_INSN_SYSRET_D_IMMEDIATE_4_S1_INDIRECT_WITH_POST_INCREMENT_4, "sysret-d-immediate-4-s1-indirect-with-post-increment-4", "sysret", 32,
-    { 0|A(UNCOND_CTI), { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0|A(UNCOND_CTI), { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* sysret (${d-An},${d-r}),(${s1-An})${s1-i4-4}++ */
   {
     UBICOM32_INSN_SYSRET_D_INDIRECT_WITH_INDEX_4_S1_INDIRECT_WITH_POST_INCREMENT_4, "sysret-d-indirect-with-index-4-s1-indirect-with-post-increment-4", "sysret", 32,
-    { 0|A(UNCOND_CTI), { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0|A(UNCOND_CTI), { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* sysret ${d-imm7-4}(${d-An}),(${s1-An})${s1-i4-4}++ */
   {
     UBICOM32_INSN_SYSRET_D_INDIRECT_WITH_OFFSET_4_S1_INDIRECT_WITH_POST_INCREMENT_4, "sysret-d-indirect-with-offset-4-s1-indirect-with-post-increment-4", "sysret", 32,
-    { 0|A(UNCOND_CTI), { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0|A(UNCOND_CTI), { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* sysret (${d-An}),(${s1-An})${s1-i4-4}++ */
   {
     UBICOM32_INSN_SYSRET_D_INDIRECT_4_S1_INDIRECT_WITH_POST_INCREMENT_4, "sysret-d-indirect-4-s1-indirect-with-post-increment-4", "sysret", 32,
-    { 0|A(UNCOND_CTI), { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0|A(UNCOND_CTI), { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* sysret (${d-An})${d-i4-4}++,(${s1-An})${s1-i4-4}++ */
   {
     UBICOM32_INSN_SYSRET_D_INDIRECT_WITH_POST_INCREMENT_4_S1_INDIRECT_WITH_POST_INCREMENT_4, "sysret-d-indirect-with-post-increment-4-s1-indirect-with-post-increment-4", "sysret", 32,
-    { 0|A(UNCOND_CTI), { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0|A(UNCOND_CTI), { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* sysret ${d-i4-4}(${d-An})++,(${s1-An})${s1-i4-4}++ */
   {
     UBICOM32_INSN_SYSRET_D_INDIRECT_WITH_PRE_INCREMENT_4_S1_INDIRECT_WITH_POST_INCREMENT_4, "sysret-d-indirect-with-pre-increment-4-s1-indirect-with-post-increment-4", "sysret", 32,
-    { 0|A(UNCOND_CTI), { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0|A(UNCOND_CTI), { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* sysret ${d-direct-addr},${s1-i4-4}(${s1-An})++ */
   {
     UBICOM32_INSN_SYSRET_D_DIRECT_S1_INDIRECT_WITH_PRE_INCREMENT_4, "sysret-d-direct-s1-indirect-with-pre-increment-4", "sysret", 32,
-    { 0|A(UNCOND_CTI), { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0|A(UNCOND_CTI), { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* sysret #${d-imm8},${s1-i4-4}(${s1-An})++ */
   {
     UBICOM32_INSN_SYSRET_D_IMMEDIATE_4_S1_INDIRECT_WITH_PRE_INCREMENT_4, "sysret-d-immediate-4-s1-indirect-with-pre-increment-4", "sysret", 32,
-    { 0|A(UNCOND_CTI), { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0|A(UNCOND_CTI), { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* sysret (${d-An},${d-r}),${s1-i4-4}(${s1-An})++ */
   {
     UBICOM32_INSN_SYSRET_D_INDIRECT_WITH_INDEX_4_S1_INDIRECT_WITH_PRE_INCREMENT_4, "sysret-d-indirect-with-index-4-s1-indirect-with-pre-increment-4", "sysret", 32,
-    { 0|A(UNCOND_CTI), { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0|A(UNCOND_CTI), { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* sysret ${d-imm7-4}(${d-An}),${s1-i4-4}(${s1-An})++ */
   {
     UBICOM32_INSN_SYSRET_D_INDIRECT_WITH_OFFSET_4_S1_INDIRECT_WITH_PRE_INCREMENT_4, "sysret-d-indirect-with-offset-4-s1-indirect-with-pre-increment-4", "sysret", 32,
-    { 0|A(UNCOND_CTI), { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0|A(UNCOND_CTI), { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* sysret (${d-An}),${s1-i4-4}(${s1-An})++ */
   {
     UBICOM32_INSN_SYSRET_D_INDIRECT_4_S1_INDIRECT_WITH_PRE_INCREMENT_4, "sysret-d-indirect-4-s1-indirect-with-pre-increment-4", "sysret", 32,
-    { 0|A(UNCOND_CTI), { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0|A(UNCOND_CTI), { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* sysret (${d-An})${d-i4-4}++,${s1-i4-4}(${s1-An})++ */
   {
     UBICOM32_INSN_SYSRET_D_INDIRECT_WITH_POST_INCREMENT_4_S1_INDIRECT_WITH_PRE_INCREMENT_4, "sysret-d-indirect-with-post-increment-4-s1-indirect-with-pre-increment-4", "sysret", 32,
-    { 0|A(UNCOND_CTI), { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0|A(UNCOND_CTI), { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* sysret ${d-i4-4}(${d-An})++,${s1-i4-4}(${s1-An})++ */
   {
     UBICOM32_INSN_SYSRET_D_INDIRECT_WITH_PRE_INCREMENT_4_S1_INDIRECT_WITH_PRE_INCREMENT_4, "sysret-d-indirect-with-pre-increment-4-s1-indirect-with-pre-increment-4", "sysret", 32,
-    { 0|A(UNCOND_CTI), { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0|A(UNCOND_CTI), { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* syscall ${d-direct-addr} */
   {
     UBICOM32_INSN_SYSCALL_D_DIRECT, "syscall-d-direct", "syscall", 32,
-    { 0|A(UNCOND_CTI), { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0|A(UNCOND_CTI), { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* syscall #${d-imm8} */
   {
     UBICOM32_INSN_SYSCALL_D_IMMEDIATE_4, "syscall-d-immediate-4", "syscall", 32,
-    { 0|A(UNCOND_CTI), { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0|A(UNCOND_CTI), { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* syscall (${d-An},${d-r}) */
   {
     UBICOM32_INSN_SYSCALL_D_INDIRECT_WITH_INDEX_4, "syscall-d-indirect-with-index-4", "syscall", 32,
-    { 0|A(UNCOND_CTI), { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0|A(UNCOND_CTI), { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* syscall ${d-imm7-4}(${d-An}) */
   {
     UBICOM32_INSN_SYSCALL_D_INDIRECT_WITH_OFFSET_4, "syscall-d-indirect-with-offset-4", "syscall", 32,
-    { 0|A(UNCOND_CTI), { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0|A(UNCOND_CTI), { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* syscall (${d-An}) */
   {
     UBICOM32_INSN_SYSCALL_D_INDIRECT_4, "syscall-d-indirect-4", "syscall", 32,
-    { 0|A(UNCOND_CTI), { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0|A(UNCOND_CTI), { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* syscall (${d-An})${d-i4-4}++ */
   {
     UBICOM32_INSN_SYSCALL_D_INDIRECT_WITH_POST_INCREMENT_4, "syscall-d-indirect-with-post-increment-4", "syscall", 32,
-    { 0|A(UNCOND_CTI), { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0|A(UNCOND_CTI), { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* syscall ${d-i4-4}(${d-An})++ */
   {
     UBICOM32_INSN_SYSCALL_D_INDIRECT_WITH_PRE_INCREMENT_4, "syscall-d-indirect-with-pre-increment-4", "syscall", 32,
-    { 0|A(UNCOND_CTI), { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0|A(UNCOND_CTI), { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* prefetch ${d-direct-addr} */
   {
     UBICOM32_INSN_PREFETCH_D_DIRECT, "prefetch-d-direct", "prefetch", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* prefetch #${d-imm8} */
   {
     UBICOM32_INSN_PREFETCH_D_IMMEDIATE_4, "prefetch-d-immediate-4", "prefetch", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* prefetch (${d-An},${d-r}) */
   {
     UBICOM32_INSN_PREFETCH_D_INDIRECT_WITH_INDEX_4, "prefetch-d-indirect-with-index-4", "prefetch", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* prefetch ${d-imm7-4}(${d-An}) */
   {
     UBICOM32_INSN_PREFETCH_D_INDIRECT_WITH_OFFSET_4, "prefetch-d-indirect-with-offset-4", "prefetch", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* prefetch (${d-An}) */
   {
     UBICOM32_INSN_PREFETCH_D_INDIRECT_4, "prefetch-d-indirect-4", "prefetch", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* prefetch (${d-An})${d-i4-4}++ */
   {
     UBICOM32_INSN_PREFETCH_D_INDIRECT_WITH_POST_INCREMENT_4, "prefetch-d-indirect-with-post-increment-4", "prefetch", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* prefetch ${d-i4-4}(${d-An})++ */
   {
     UBICOM32_INSN_PREFETCH_D_INDIRECT_WITH_PRE_INCREMENT_4, "prefetch-d-indirect-with-pre-increment-4", "prefetch", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* sync ${d-direct-addr} */
   {
     UBICOM32_INSN_SYNC_D_DIRECT, "sync-d-direct", "sync", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* sync #${d-imm8} */
   {
     UBICOM32_INSN_SYNC_D_IMMEDIATE_4, "sync-d-immediate-4", "sync", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* sync (${d-An},${d-r}) */
   {
     UBICOM32_INSN_SYNC_D_INDIRECT_WITH_INDEX_4, "sync-d-indirect-with-index-4", "sync", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* sync ${d-imm7-4}(${d-An}) */
   {
     UBICOM32_INSN_SYNC_D_INDIRECT_WITH_OFFSET_4, "sync-d-indirect-with-offset-4", "sync", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* sync (${d-An}) */
   {
     UBICOM32_INSN_SYNC_D_INDIRECT_4, "sync-d-indirect-4", "sync", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* sync (${d-An})${d-i4-4}++ */
   {
     UBICOM32_INSN_SYNC_D_INDIRECT_WITH_POST_INCREMENT_4, "sync-d-indirect-with-post-increment-4", "sync", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* sync ${d-i4-4}(${d-An})++ */
   {
     UBICOM32_INSN_SYNC_D_INDIRECT_WITH_PRE_INCREMENT_4, "sync-d-indirect-with-pre-increment-4", "sync", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* inval ${d-direct-addr} */
   {
     UBICOM32_INSN_INVAL_D_DIRECT, "inval-d-direct", "inval", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* inval #${d-imm8} */
   {
     UBICOM32_INSN_INVAL_D_IMMEDIATE_4, "inval-d-immediate-4", "inval", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* inval (${d-An},${d-r}) */
   {
     UBICOM32_INSN_INVAL_D_INDIRECT_WITH_INDEX_4, "inval-d-indirect-with-index-4", "inval", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* inval ${d-imm7-4}(${d-An}) */
   {
     UBICOM32_INSN_INVAL_D_INDIRECT_WITH_OFFSET_4, "inval-d-indirect-with-offset-4", "inval", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* inval (${d-An}) */
   {
     UBICOM32_INSN_INVAL_D_INDIRECT_4, "inval-d-indirect-4", "inval", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* inval (${d-An})${d-i4-4}++ */
   {
     UBICOM32_INSN_INVAL_D_INDIRECT_WITH_POST_INCREMENT_4, "inval-d-indirect-with-post-increment-4", "inval", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* inval ${d-i4-4}(${d-An})++ */
   {
     UBICOM32_INSN_INVAL_D_INDIRECT_WITH_PRE_INCREMENT_4, "inval-d-indirect-with-pre-increment-4", "inval", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* flushni ${d-direct-addr} */
   {
     UBICOM32_INSN_FLUSHNI_D_DIRECT, "flushni-d-direct", "flushni", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* flushni #${d-imm8} */
   {
     UBICOM32_INSN_FLUSHNI_D_IMMEDIATE_4, "flushni-d-immediate-4", "flushni", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* flushni (${d-An},${d-r}) */
   {
     UBICOM32_INSN_FLUSHNI_D_INDIRECT_WITH_INDEX_4, "flushni-d-indirect-with-index-4", "flushni", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* flushni ${d-imm7-4}(${d-An}) */
   {
     UBICOM32_INSN_FLUSHNI_D_INDIRECT_WITH_OFFSET_4, "flushni-d-indirect-with-offset-4", "flushni", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* flushni (${d-An}) */
   {
     UBICOM32_INSN_FLUSHNI_D_INDIRECT_4, "flushni-d-indirect-4", "flushni", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* flushni (${d-An})${d-i4-4}++ */
   {
     UBICOM32_INSN_FLUSHNI_D_INDIRECT_WITH_POST_INCREMENT_4, "flushni-d-indirect-with-post-increment-4", "flushni", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* flushni ${d-i4-4}(${d-An})++ */
   {
     UBICOM32_INSN_FLUSHNI_D_INDIRECT_WITH_PRE_INCREMENT_4, "flushni-d-indirect-with-pre-increment-4", "flushni", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* flush ${d-direct-addr} */
   {
     UBICOM32_INSN_FLUSH_D_DIRECT, "flush-d-direct", "flush", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* flush #${d-imm8} */
   {
     UBICOM32_INSN_FLUSH_D_IMMEDIATE_4, "flush-d-immediate-4", "flush", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* flush (${d-An},${d-r}) */
   {
     UBICOM32_INSN_FLUSH_D_INDIRECT_WITH_INDEX_4, "flush-d-indirect-with-index-4", "flush", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* flush ${d-imm7-4}(${d-An}) */
   {
     UBICOM32_INSN_FLUSH_D_INDIRECT_WITH_OFFSET_4, "flush-d-indirect-with-offset-4", "flush", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* flush (${d-An}) */
   {
     UBICOM32_INSN_FLUSH_D_INDIRECT_4, "flush-d-indirect-4", "flush", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* flush (${d-An})${d-i4-4}++ */
   {
     UBICOM32_INSN_FLUSH_D_INDIRECT_WITH_POST_INCREMENT_4, "flush-d-indirect-with-post-increment-4", "flush", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* flush ${d-i4-4}(${d-An})++ */
   {
     UBICOM32_INSN_FLUSH_D_INDIRECT_WITH_PRE_INCREMENT_4, "flush-d-indirect-with-pre-increment-4", "flush", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* iread (${s1-An}) */
   {
@@ -4066,772 +4068,772 @@ static const CGEN_IBASE ubicom32_cgen_insn_table[MAX_INSNS] =
 /* tbrest ${d-direct-addr},${s1-direct-addr} */
   {
     UBICOM32_INSN_TBREST_D_DIRECT_S1_DIRECT, "tbrest-d-direct-s1-direct", "tbrest", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* tbrest #${d-imm8},${s1-direct-addr} */
   {
     UBICOM32_INSN_TBREST_D_IMMEDIATE_4_S1_DIRECT, "tbrest-d-immediate-4-s1-direct", "tbrest", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* tbrest (${d-An},${d-r}),${s1-direct-addr} */
   {
     UBICOM32_INSN_TBREST_D_INDIRECT_WITH_INDEX_4_S1_DIRECT, "tbrest-d-indirect-with-index-4-s1-direct", "tbrest", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* tbrest ${d-imm7-4}(${d-An}),${s1-direct-addr} */
   {
     UBICOM32_INSN_TBREST_D_INDIRECT_WITH_OFFSET_4_S1_DIRECT, "tbrest-d-indirect-with-offset-4-s1-direct", "tbrest", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* tbrest (${d-An}),${s1-direct-addr} */
   {
     UBICOM32_INSN_TBREST_D_INDIRECT_4_S1_DIRECT, "tbrest-d-indirect-4-s1-direct", "tbrest", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* tbrest (${d-An})${d-i4-4}++,${s1-direct-addr} */
   {
     UBICOM32_INSN_TBREST_D_INDIRECT_WITH_POST_INCREMENT_4_S1_DIRECT, "tbrest-d-indirect-with-post-increment-4-s1-direct", "tbrest", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* tbrest ${d-i4-4}(${d-An})++,${s1-direct-addr} */
   {
     UBICOM32_INSN_TBREST_D_INDIRECT_WITH_PRE_INCREMENT_4_S1_DIRECT, "tbrest-d-indirect-with-pre-increment-4-s1-direct", "tbrest", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* tbrest ${d-direct-addr},#${s1-imm8} */
   {
     UBICOM32_INSN_TBREST_D_DIRECT_S1_IMMEDIATE, "tbrest-d-direct-s1-immediate", "tbrest", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* tbrest #${d-imm8},#${s1-imm8} */
   {
     UBICOM32_INSN_TBREST_D_IMMEDIATE_4_S1_IMMEDIATE, "tbrest-d-immediate-4-s1-immediate", "tbrest", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* tbrest (${d-An},${d-r}),#${s1-imm8} */
   {
     UBICOM32_INSN_TBREST_D_INDIRECT_WITH_INDEX_4_S1_IMMEDIATE, "tbrest-d-indirect-with-index-4-s1-immediate", "tbrest", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* tbrest ${d-imm7-4}(${d-An}),#${s1-imm8} */
   {
     UBICOM32_INSN_TBREST_D_INDIRECT_WITH_OFFSET_4_S1_IMMEDIATE, "tbrest-d-indirect-with-offset-4-s1-immediate", "tbrest", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* tbrest (${d-An}),#${s1-imm8} */
   {
     UBICOM32_INSN_TBREST_D_INDIRECT_4_S1_IMMEDIATE, "tbrest-d-indirect-4-s1-immediate", "tbrest", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* tbrest (${d-An})${d-i4-4}++,#${s1-imm8} */
   {
     UBICOM32_INSN_TBREST_D_INDIRECT_WITH_POST_INCREMENT_4_S1_IMMEDIATE, "tbrest-d-indirect-with-post-increment-4-s1-immediate", "tbrest", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* tbrest ${d-i4-4}(${d-An})++,#${s1-imm8} */
   {
     UBICOM32_INSN_TBREST_D_INDIRECT_WITH_PRE_INCREMENT_4_S1_IMMEDIATE, "tbrest-d-indirect-with-pre-increment-4-s1-immediate", "tbrest", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* tbrest ${d-direct-addr},(${s1-An},${s1-r}) */
   {
     UBICOM32_INSN_TBREST_D_DIRECT_S1_INDIRECT_WITH_INDEX_4, "tbrest-d-direct-s1-indirect-with-index-4", "tbrest", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* tbrest #${d-imm8},(${s1-An},${s1-r}) */
   {
     UBICOM32_INSN_TBREST_D_IMMEDIATE_4_S1_INDIRECT_WITH_INDEX_4, "tbrest-d-immediate-4-s1-indirect-with-index-4", "tbrest", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* tbrest (${d-An},${d-r}),(${s1-An},${s1-r}) */
   {
     UBICOM32_INSN_TBREST_D_INDIRECT_WITH_INDEX_4_S1_INDIRECT_WITH_INDEX_4, "tbrest-d-indirect-with-index-4-s1-indirect-with-index-4", "tbrest", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* tbrest ${d-imm7-4}(${d-An}),(${s1-An},${s1-r}) */
   {
     UBICOM32_INSN_TBREST_D_INDIRECT_WITH_OFFSET_4_S1_INDIRECT_WITH_INDEX_4, "tbrest-d-indirect-with-offset-4-s1-indirect-with-index-4", "tbrest", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* tbrest (${d-An}),(${s1-An},${s1-r}) */
   {
     UBICOM32_INSN_TBREST_D_INDIRECT_4_S1_INDIRECT_WITH_INDEX_4, "tbrest-d-indirect-4-s1-indirect-with-index-4", "tbrest", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* tbrest (${d-An})${d-i4-4}++,(${s1-An},${s1-r}) */
   {
     UBICOM32_INSN_TBREST_D_INDIRECT_WITH_POST_INCREMENT_4_S1_INDIRECT_WITH_INDEX_4, "tbrest-d-indirect-with-post-increment-4-s1-indirect-with-index-4", "tbrest", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* tbrest ${d-i4-4}(${d-An})++,(${s1-An},${s1-r}) */
   {
     UBICOM32_INSN_TBREST_D_INDIRECT_WITH_PRE_INCREMENT_4_S1_INDIRECT_WITH_INDEX_4, "tbrest-d-indirect-with-pre-increment-4-s1-indirect-with-index-4", "tbrest", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* tbrest ${d-direct-addr},${s1-imm7-4}(${s1-An}) */
   {
     UBICOM32_INSN_TBREST_D_DIRECT_S1_INDIRECT_WITH_OFFSET_4, "tbrest-d-direct-s1-indirect-with-offset-4", "tbrest", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* tbrest #${d-imm8},${s1-imm7-4}(${s1-An}) */
   {
     UBICOM32_INSN_TBREST_D_IMMEDIATE_4_S1_INDIRECT_WITH_OFFSET_4, "tbrest-d-immediate-4-s1-indirect-with-offset-4", "tbrest", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* tbrest (${d-An},${d-r}),${s1-imm7-4}(${s1-An}) */
   {
     UBICOM32_INSN_TBREST_D_INDIRECT_WITH_INDEX_4_S1_INDIRECT_WITH_OFFSET_4, "tbrest-d-indirect-with-index-4-s1-indirect-with-offset-4", "tbrest", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* tbrest ${d-imm7-4}(${d-An}),${s1-imm7-4}(${s1-An}) */
   {
     UBICOM32_INSN_TBREST_D_INDIRECT_WITH_OFFSET_4_S1_INDIRECT_WITH_OFFSET_4, "tbrest-d-indirect-with-offset-4-s1-indirect-with-offset-4", "tbrest", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* tbrest (${d-An}),${s1-imm7-4}(${s1-An}) */
   {
     UBICOM32_INSN_TBREST_D_INDIRECT_4_S1_INDIRECT_WITH_OFFSET_4, "tbrest-d-indirect-4-s1-indirect-with-offset-4", "tbrest", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* tbrest (${d-An})${d-i4-4}++,${s1-imm7-4}(${s1-An}) */
   {
     UBICOM32_INSN_TBREST_D_INDIRECT_WITH_POST_INCREMENT_4_S1_INDIRECT_WITH_OFFSET_4, "tbrest-d-indirect-with-post-increment-4-s1-indirect-with-offset-4", "tbrest", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* tbrest ${d-i4-4}(${d-An})++,${s1-imm7-4}(${s1-An}) */
   {
     UBICOM32_INSN_TBREST_D_INDIRECT_WITH_PRE_INCREMENT_4_S1_INDIRECT_WITH_OFFSET_4, "tbrest-d-indirect-with-pre-increment-4-s1-indirect-with-offset-4", "tbrest", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* tbrest ${d-direct-addr},(${s1-An}) */
   {
     UBICOM32_INSN_TBREST_D_DIRECT_S1_INDIRECT_4, "tbrest-d-direct-s1-indirect-4", "tbrest", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* tbrest #${d-imm8},(${s1-An}) */
   {
     UBICOM32_INSN_TBREST_D_IMMEDIATE_4_S1_INDIRECT_4, "tbrest-d-immediate-4-s1-indirect-4", "tbrest", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* tbrest (${d-An},${d-r}),(${s1-An}) */
   {
     UBICOM32_INSN_TBREST_D_INDIRECT_WITH_INDEX_4_S1_INDIRECT_4, "tbrest-d-indirect-with-index-4-s1-indirect-4", "tbrest", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* tbrest ${d-imm7-4}(${d-An}),(${s1-An}) */
   {
     UBICOM32_INSN_TBREST_D_INDIRECT_WITH_OFFSET_4_S1_INDIRECT_4, "tbrest-d-indirect-with-offset-4-s1-indirect-4", "tbrest", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* tbrest (${d-An}),(${s1-An}) */
   {
     UBICOM32_INSN_TBREST_D_INDIRECT_4_S1_INDIRECT_4, "tbrest-d-indirect-4-s1-indirect-4", "tbrest", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* tbrest (${d-An})${d-i4-4}++,(${s1-An}) */
   {
     UBICOM32_INSN_TBREST_D_INDIRECT_WITH_POST_INCREMENT_4_S1_INDIRECT_4, "tbrest-d-indirect-with-post-increment-4-s1-indirect-4", "tbrest", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* tbrest ${d-i4-4}(${d-An})++,(${s1-An}) */
   {
     UBICOM32_INSN_TBREST_D_INDIRECT_WITH_PRE_INCREMENT_4_S1_INDIRECT_4, "tbrest-d-indirect-with-pre-increment-4-s1-indirect-4", "tbrest", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* tbrest ${d-direct-addr},(${s1-An})${s1-i4-4}++ */
   {
     UBICOM32_INSN_TBREST_D_DIRECT_S1_INDIRECT_WITH_POST_INCREMENT_4, "tbrest-d-direct-s1-indirect-with-post-increment-4", "tbrest", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* tbrest #${d-imm8},(${s1-An})${s1-i4-4}++ */
   {
     UBICOM32_INSN_TBREST_D_IMMEDIATE_4_S1_INDIRECT_WITH_POST_INCREMENT_4, "tbrest-d-immediate-4-s1-indirect-with-post-increment-4", "tbrest", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* tbrest (${d-An},${d-r}),(${s1-An})${s1-i4-4}++ */
   {
     UBICOM32_INSN_TBREST_D_INDIRECT_WITH_INDEX_4_S1_INDIRECT_WITH_POST_INCREMENT_4, "tbrest-d-indirect-with-index-4-s1-indirect-with-post-increment-4", "tbrest", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* tbrest ${d-imm7-4}(${d-An}),(${s1-An})${s1-i4-4}++ */
   {
     UBICOM32_INSN_TBREST_D_INDIRECT_WITH_OFFSET_4_S1_INDIRECT_WITH_POST_INCREMENT_4, "tbrest-d-indirect-with-offset-4-s1-indirect-with-post-increment-4", "tbrest", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* tbrest (${d-An}),(${s1-An})${s1-i4-4}++ */
   {
     UBICOM32_INSN_TBREST_D_INDIRECT_4_S1_INDIRECT_WITH_POST_INCREMENT_4, "tbrest-d-indirect-4-s1-indirect-with-post-increment-4", "tbrest", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* tbrest (${d-An})${d-i4-4}++,(${s1-An})${s1-i4-4}++ */
   {
     UBICOM32_INSN_TBREST_D_INDIRECT_WITH_POST_INCREMENT_4_S1_INDIRECT_WITH_POST_INCREMENT_4, "tbrest-d-indirect-with-post-increment-4-s1-indirect-with-post-increment-4", "tbrest", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* tbrest ${d-i4-4}(${d-An})++,(${s1-An})${s1-i4-4}++ */
   {
     UBICOM32_INSN_TBREST_D_INDIRECT_WITH_PRE_INCREMENT_4_S1_INDIRECT_WITH_POST_INCREMENT_4, "tbrest-d-indirect-with-pre-increment-4-s1-indirect-with-post-increment-4", "tbrest", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* tbrest ${d-direct-addr},${s1-i4-4}(${s1-An})++ */
   {
     UBICOM32_INSN_TBREST_D_DIRECT_S1_INDIRECT_WITH_PRE_INCREMENT_4, "tbrest-d-direct-s1-indirect-with-pre-increment-4", "tbrest", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* tbrest #${d-imm8},${s1-i4-4}(${s1-An})++ */
   {
     UBICOM32_INSN_TBREST_D_IMMEDIATE_4_S1_INDIRECT_WITH_PRE_INCREMENT_4, "tbrest-d-immediate-4-s1-indirect-with-pre-increment-4", "tbrest", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* tbrest (${d-An},${d-r}),${s1-i4-4}(${s1-An})++ */
   {
     UBICOM32_INSN_TBREST_D_INDIRECT_WITH_INDEX_4_S1_INDIRECT_WITH_PRE_INCREMENT_4, "tbrest-d-indirect-with-index-4-s1-indirect-with-pre-increment-4", "tbrest", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* tbrest ${d-imm7-4}(${d-An}),${s1-i4-4}(${s1-An})++ */
   {
     UBICOM32_INSN_TBREST_D_INDIRECT_WITH_OFFSET_4_S1_INDIRECT_WITH_PRE_INCREMENT_4, "tbrest-d-indirect-with-offset-4-s1-indirect-with-pre-increment-4", "tbrest", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* tbrest (${d-An}),${s1-i4-4}(${s1-An})++ */
   {
     UBICOM32_INSN_TBREST_D_INDIRECT_4_S1_INDIRECT_WITH_PRE_INCREMENT_4, "tbrest-d-indirect-4-s1-indirect-with-pre-increment-4", "tbrest", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* tbrest (${d-An})${d-i4-4}++,${s1-i4-4}(${s1-An})++ */
   {
     UBICOM32_INSN_TBREST_D_INDIRECT_WITH_POST_INCREMENT_4_S1_INDIRECT_WITH_PRE_INCREMENT_4, "tbrest-d-indirect-with-post-increment-4-s1-indirect-with-pre-increment-4", "tbrest", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* tbrest ${d-i4-4}(${d-An})++,${s1-i4-4}(${s1-An})++ */
   {
     UBICOM32_INSN_TBREST_D_INDIRECT_WITH_PRE_INCREMENT_4_S1_INDIRECT_WITH_PRE_INCREMENT_4, "tbrest-d-indirect-with-pre-increment-4-s1-indirect-with-pre-increment-4", "tbrest", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* tbtst ${s1-direct-addr} */
   {
     UBICOM32_INSN_TBTST_S1_DIRECT, "tbtst-s1-direct", "tbtst", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* tbtst #${s1-imm8} */
   {
     UBICOM32_INSN_TBTST_S1_IMMEDIATE, "tbtst-s1-immediate", "tbtst", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* tbtst (${s1-An},${s1-r}) */
   {
     UBICOM32_INSN_TBTST_S1_INDIRECT_WITH_INDEX_4, "tbtst-s1-indirect-with-index-4", "tbtst", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* tbtst ${s1-imm7-4}(${s1-An}) */
   {
     UBICOM32_INSN_TBTST_S1_INDIRECT_WITH_OFFSET_4, "tbtst-s1-indirect-with-offset-4", "tbtst", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* tbtst (${s1-An}) */
   {
     UBICOM32_INSN_TBTST_S1_INDIRECT_4, "tbtst-s1-indirect-4", "tbtst", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* tbtst (${s1-An})${s1-i4-4}++ */
   {
     UBICOM32_INSN_TBTST_S1_INDIRECT_WITH_POST_INCREMENT_4, "tbtst-s1-indirect-with-post-increment-4", "tbtst", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* tbtst ${s1-i4-4}(${s1-An})++ */
   {
     UBICOM32_INSN_TBTST_S1_INDIRECT_WITH_PRE_INCREMENT_4, "tbtst-s1-indirect-with-pre-increment-4", "tbtst", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* tbclr ${d-direct-addr},${s1-direct-addr} */
   {
     UBICOM32_INSN_TBCLR_D_DIRECT_S1_DIRECT, "tbclr-d-direct-s1-direct", "tbclr", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* tbclr #${d-imm8},${s1-direct-addr} */
   {
     UBICOM32_INSN_TBCLR_D_IMMEDIATE_4_S1_DIRECT, "tbclr-d-immediate-4-s1-direct", "tbclr", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* tbclr (${d-An},${d-r}),${s1-direct-addr} */
   {
     UBICOM32_INSN_TBCLR_D_INDIRECT_WITH_INDEX_4_S1_DIRECT, "tbclr-d-indirect-with-index-4-s1-direct", "tbclr", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* tbclr ${d-imm7-4}(${d-An}),${s1-direct-addr} */
   {
     UBICOM32_INSN_TBCLR_D_INDIRECT_WITH_OFFSET_4_S1_DIRECT, "tbclr-d-indirect-with-offset-4-s1-direct", "tbclr", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* tbclr (${d-An}),${s1-direct-addr} */
   {
     UBICOM32_INSN_TBCLR_D_INDIRECT_4_S1_DIRECT, "tbclr-d-indirect-4-s1-direct", "tbclr", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* tbclr (${d-An})${d-i4-4}++,${s1-direct-addr} */
   {
     UBICOM32_INSN_TBCLR_D_INDIRECT_WITH_POST_INCREMENT_4_S1_DIRECT, "tbclr-d-indirect-with-post-increment-4-s1-direct", "tbclr", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* tbclr ${d-i4-4}(${d-An})++,${s1-direct-addr} */
   {
     UBICOM32_INSN_TBCLR_D_INDIRECT_WITH_PRE_INCREMENT_4_S1_DIRECT, "tbclr-d-indirect-with-pre-increment-4-s1-direct", "tbclr", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* tbclr ${d-direct-addr},#${s1-imm8} */
   {
     UBICOM32_INSN_TBCLR_D_DIRECT_S1_IMMEDIATE, "tbclr-d-direct-s1-immediate", "tbclr", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* tbclr #${d-imm8},#${s1-imm8} */
   {
     UBICOM32_INSN_TBCLR_D_IMMEDIATE_4_S1_IMMEDIATE, "tbclr-d-immediate-4-s1-immediate", "tbclr", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* tbclr (${d-An},${d-r}),#${s1-imm8} */
   {
     UBICOM32_INSN_TBCLR_D_INDIRECT_WITH_INDEX_4_S1_IMMEDIATE, "tbclr-d-indirect-with-index-4-s1-immediate", "tbclr", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* tbclr ${d-imm7-4}(${d-An}),#${s1-imm8} */
   {
     UBICOM32_INSN_TBCLR_D_INDIRECT_WITH_OFFSET_4_S1_IMMEDIATE, "tbclr-d-indirect-with-offset-4-s1-immediate", "tbclr", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* tbclr (${d-An}),#${s1-imm8} */
   {
     UBICOM32_INSN_TBCLR_D_INDIRECT_4_S1_IMMEDIATE, "tbclr-d-indirect-4-s1-immediate", "tbclr", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* tbclr (${d-An})${d-i4-4}++,#${s1-imm8} */
   {
     UBICOM32_INSN_TBCLR_D_INDIRECT_WITH_POST_INCREMENT_4_S1_IMMEDIATE, "tbclr-d-indirect-with-post-increment-4-s1-immediate", "tbclr", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* tbclr ${d-i4-4}(${d-An})++,#${s1-imm8} */
   {
     UBICOM32_INSN_TBCLR_D_INDIRECT_WITH_PRE_INCREMENT_4_S1_IMMEDIATE, "tbclr-d-indirect-with-pre-increment-4-s1-immediate", "tbclr", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* tbclr ${d-direct-addr},(${s1-An},${s1-r}) */
   {
     UBICOM32_INSN_TBCLR_D_DIRECT_S1_INDIRECT_WITH_INDEX_4, "tbclr-d-direct-s1-indirect-with-index-4", "tbclr", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* tbclr #${d-imm8},(${s1-An},${s1-r}) */
   {
     UBICOM32_INSN_TBCLR_D_IMMEDIATE_4_S1_INDIRECT_WITH_INDEX_4, "tbclr-d-immediate-4-s1-indirect-with-index-4", "tbclr", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* tbclr (${d-An},${d-r}),(${s1-An},${s1-r}) */
   {
     UBICOM32_INSN_TBCLR_D_INDIRECT_WITH_INDEX_4_S1_INDIRECT_WITH_INDEX_4, "tbclr-d-indirect-with-index-4-s1-indirect-with-index-4", "tbclr", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* tbclr ${d-imm7-4}(${d-An}),(${s1-An},${s1-r}) */
   {
     UBICOM32_INSN_TBCLR_D_INDIRECT_WITH_OFFSET_4_S1_INDIRECT_WITH_INDEX_4, "tbclr-d-indirect-with-offset-4-s1-indirect-with-index-4", "tbclr", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* tbclr (${d-An}),(${s1-An},${s1-r}) */
   {
     UBICOM32_INSN_TBCLR_D_INDIRECT_4_S1_INDIRECT_WITH_INDEX_4, "tbclr-d-indirect-4-s1-indirect-with-index-4", "tbclr", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* tbclr (${d-An})${d-i4-4}++,(${s1-An},${s1-r}) */
   {
     UBICOM32_INSN_TBCLR_D_INDIRECT_WITH_POST_INCREMENT_4_S1_INDIRECT_WITH_INDEX_4, "tbclr-d-indirect-with-post-increment-4-s1-indirect-with-index-4", "tbclr", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* tbclr ${d-i4-4}(${d-An})++,(${s1-An},${s1-r}) */
   {
     UBICOM32_INSN_TBCLR_D_INDIRECT_WITH_PRE_INCREMENT_4_S1_INDIRECT_WITH_INDEX_4, "tbclr-d-indirect-with-pre-increment-4-s1-indirect-with-index-4", "tbclr", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* tbclr ${d-direct-addr},${s1-imm7-4}(${s1-An}) */
   {
     UBICOM32_INSN_TBCLR_D_DIRECT_S1_INDIRECT_WITH_OFFSET_4, "tbclr-d-direct-s1-indirect-with-offset-4", "tbclr", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* tbclr #${d-imm8},${s1-imm7-4}(${s1-An}) */
   {
     UBICOM32_INSN_TBCLR_D_IMMEDIATE_4_S1_INDIRECT_WITH_OFFSET_4, "tbclr-d-immediate-4-s1-indirect-with-offset-4", "tbclr", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* tbclr (${d-An},${d-r}),${s1-imm7-4}(${s1-An}) */
   {
     UBICOM32_INSN_TBCLR_D_INDIRECT_WITH_INDEX_4_S1_INDIRECT_WITH_OFFSET_4, "tbclr-d-indirect-with-index-4-s1-indirect-with-offset-4", "tbclr", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* tbclr ${d-imm7-4}(${d-An}),${s1-imm7-4}(${s1-An}) */
   {
     UBICOM32_INSN_TBCLR_D_INDIRECT_WITH_OFFSET_4_S1_INDIRECT_WITH_OFFSET_4, "tbclr-d-indirect-with-offset-4-s1-indirect-with-offset-4", "tbclr", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* tbclr (${d-An}),${s1-imm7-4}(${s1-An}) */
   {
     UBICOM32_INSN_TBCLR_D_INDIRECT_4_S1_INDIRECT_WITH_OFFSET_4, "tbclr-d-indirect-4-s1-indirect-with-offset-4", "tbclr", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* tbclr (${d-An})${d-i4-4}++,${s1-imm7-4}(${s1-An}) */
   {
     UBICOM32_INSN_TBCLR_D_INDIRECT_WITH_POST_INCREMENT_4_S1_INDIRECT_WITH_OFFSET_4, "tbclr-d-indirect-with-post-increment-4-s1-indirect-with-offset-4", "tbclr", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* tbclr ${d-i4-4}(${d-An})++,${s1-imm7-4}(${s1-An}) */
   {
     UBICOM32_INSN_TBCLR_D_INDIRECT_WITH_PRE_INCREMENT_4_S1_INDIRECT_WITH_OFFSET_4, "tbclr-d-indirect-with-pre-increment-4-s1-indirect-with-offset-4", "tbclr", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* tbclr ${d-direct-addr},(${s1-An}) */
   {
     UBICOM32_INSN_TBCLR_D_DIRECT_S1_INDIRECT_4, "tbclr-d-direct-s1-indirect-4", "tbclr", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* tbclr #${d-imm8},(${s1-An}) */
   {
     UBICOM32_INSN_TBCLR_D_IMMEDIATE_4_S1_INDIRECT_4, "tbclr-d-immediate-4-s1-indirect-4", "tbclr", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* tbclr (${d-An},${d-r}),(${s1-An}) */
   {
     UBICOM32_INSN_TBCLR_D_INDIRECT_WITH_INDEX_4_S1_INDIRECT_4, "tbclr-d-indirect-with-index-4-s1-indirect-4", "tbclr", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* tbclr ${d-imm7-4}(${d-An}),(${s1-An}) */
   {
     UBICOM32_INSN_TBCLR_D_INDIRECT_WITH_OFFSET_4_S1_INDIRECT_4, "tbclr-d-indirect-with-offset-4-s1-indirect-4", "tbclr", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* tbclr (${d-An}),(${s1-An}) */
   {
     UBICOM32_INSN_TBCLR_D_INDIRECT_4_S1_INDIRECT_4, "tbclr-d-indirect-4-s1-indirect-4", "tbclr", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* tbclr (${d-An})${d-i4-4}++,(${s1-An}) */
   {
     UBICOM32_INSN_TBCLR_D_INDIRECT_WITH_POST_INCREMENT_4_S1_INDIRECT_4, "tbclr-d-indirect-with-post-increment-4-s1-indirect-4", "tbclr", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* tbclr ${d-i4-4}(${d-An})++,(${s1-An}) */
   {
     UBICOM32_INSN_TBCLR_D_INDIRECT_WITH_PRE_INCREMENT_4_S1_INDIRECT_4, "tbclr-d-indirect-with-pre-increment-4-s1-indirect-4", "tbclr", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* tbclr ${d-direct-addr},(${s1-An})${s1-i4-4}++ */
   {
     UBICOM32_INSN_TBCLR_D_DIRECT_S1_INDIRECT_WITH_POST_INCREMENT_4, "tbclr-d-direct-s1-indirect-with-post-increment-4", "tbclr", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* tbclr #${d-imm8},(${s1-An})${s1-i4-4}++ */
   {
     UBICOM32_INSN_TBCLR_D_IMMEDIATE_4_S1_INDIRECT_WITH_POST_INCREMENT_4, "tbclr-d-immediate-4-s1-indirect-with-post-increment-4", "tbclr", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* tbclr (${d-An},${d-r}),(${s1-An})${s1-i4-4}++ */
   {
     UBICOM32_INSN_TBCLR_D_INDIRECT_WITH_INDEX_4_S1_INDIRECT_WITH_POST_INCREMENT_4, "tbclr-d-indirect-with-index-4-s1-indirect-with-post-increment-4", "tbclr", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* tbclr ${d-imm7-4}(${d-An}),(${s1-An})${s1-i4-4}++ */
   {
     UBICOM32_INSN_TBCLR_D_INDIRECT_WITH_OFFSET_4_S1_INDIRECT_WITH_POST_INCREMENT_4, "tbclr-d-indirect-with-offset-4-s1-indirect-with-post-increment-4", "tbclr", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* tbclr (${d-An}),(${s1-An})${s1-i4-4}++ */
   {
     UBICOM32_INSN_TBCLR_D_INDIRECT_4_S1_INDIRECT_WITH_POST_INCREMENT_4, "tbclr-d-indirect-4-s1-indirect-with-post-increment-4", "tbclr", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* tbclr (${d-An})${d-i4-4}++,(${s1-An})${s1-i4-4}++ */
   {
     UBICOM32_INSN_TBCLR_D_INDIRECT_WITH_POST_INCREMENT_4_S1_INDIRECT_WITH_POST_INCREMENT_4, "tbclr-d-indirect-with-post-increment-4-s1-indirect-with-post-increment-4", "tbclr", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* tbclr ${d-i4-4}(${d-An})++,(${s1-An})${s1-i4-4}++ */
   {
     UBICOM32_INSN_TBCLR_D_INDIRECT_WITH_PRE_INCREMENT_4_S1_INDIRECT_WITH_POST_INCREMENT_4, "tbclr-d-indirect-with-pre-increment-4-s1-indirect-with-post-increment-4", "tbclr", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* tbclr ${d-direct-addr},${s1-i4-4}(${s1-An})++ */
   {
     UBICOM32_INSN_TBCLR_D_DIRECT_S1_INDIRECT_WITH_PRE_INCREMENT_4, "tbclr-d-direct-s1-indirect-with-pre-increment-4", "tbclr", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* tbclr #${d-imm8},${s1-i4-4}(${s1-An})++ */
   {
     UBICOM32_INSN_TBCLR_D_IMMEDIATE_4_S1_INDIRECT_WITH_PRE_INCREMENT_4, "tbclr-d-immediate-4-s1-indirect-with-pre-increment-4", "tbclr", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* tbclr (${d-An},${d-r}),${s1-i4-4}(${s1-An})++ */
   {
     UBICOM32_INSN_TBCLR_D_INDIRECT_WITH_INDEX_4_S1_INDIRECT_WITH_PRE_INCREMENT_4, "tbclr-d-indirect-with-index-4-s1-indirect-with-pre-increment-4", "tbclr", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* tbclr ${d-imm7-4}(${d-An}),${s1-i4-4}(${s1-An})++ */
   {
     UBICOM32_INSN_TBCLR_D_INDIRECT_WITH_OFFSET_4_S1_INDIRECT_WITH_PRE_INCREMENT_4, "tbclr-d-indirect-with-offset-4-s1-indirect-with-pre-increment-4", "tbclr", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* tbclr (${d-An}),${s1-i4-4}(${s1-An})++ */
   {
     UBICOM32_INSN_TBCLR_D_INDIRECT_4_S1_INDIRECT_WITH_PRE_INCREMENT_4, "tbclr-d-indirect-4-s1-indirect-with-pre-increment-4", "tbclr", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* tbclr (${d-An})${d-i4-4}++,${s1-i4-4}(${s1-An})++ */
   {
     UBICOM32_INSN_TBCLR_D_INDIRECT_WITH_POST_INCREMENT_4_S1_INDIRECT_WITH_PRE_INCREMENT_4, "tbclr-d-indirect-with-post-increment-4-s1-indirect-with-pre-increment-4", "tbclr", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* tbclr ${d-i4-4}(${d-An})++,${s1-i4-4}(${s1-An})++ */
   {
     UBICOM32_INSN_TBCLR_D_INDIRECT_WITH_PRE_INCREMENT_4_S1_INDIRECT_WITH_PRE_INCREMENT_4, "tbclr-d-indirect-with-pre-increment-4-s1-indirect-with-pre-increment-4", "tbclr", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* tbset ${d-direct-addr},${s1-direct-addr} */
   {
     UBICOM32_INSN_TBSET_D_DIRECT_S1_DIRECT, "tbset-d-direct-s1-direct", "tbset", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* tbset #${d-imm8},${s1-direct-addr} */
   {
     UBICOM32_INSN_TBSET_D_IMMEDIATE_4_S1_DIRECT, "tbset-d-immediate-4-s1-direct", "tbset", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* tbset (${d-An},${d-r}),${s1-direct-addr} */
   {
     UBICOM32_INSN_TBSET_D_INDIRECT_WITH_INDEX_4_S1_DIRECT, "tbset-d-indirect-with-index-4-s1-direct", "tbset", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* tbset ${d-imm7-4}(${d-An}),${s1-direct-addr} */
   {
     UBICOM32_INSN_TBSET_D_INDIRECT_WITH_OFFSET_4_S1_DIRECT, "tbset-d-indirect-with-offset-4-s1-direct", "tbset", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* tbset (${d-An}),${s1-direct-addr} */
   {
     UBICOM32_INSN_TBSET_D_INDIRECT_4_S1_DIRECT, "tbset-d-indirect-4-s1-direct", "tbset", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* tbset (${d-An})${d-i4-4}++,${s1-direct-addr} */
   {
     UBICOM32_INSN_TBSET_D_INDIRECT_WITH_POST_INCREMENT_4_S1_DIRECT, "tbset-d-indirect-with-post-increment-4-s1-direct", "tbset", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* tbset ${d-i4-4}(${d-An})++,${s1-direct-addr} */
   {
     UBICOM32_INSN_TBSET_D_INDIRECT_WITH_PRE_INCREMENT_4_S1_DIRECT, "tbset-d-indirect-with-pre-increment-4-s1-direct", "tbset", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* tbset ${d-direct-addr},#${s1-imm8} */
   {
     UBICOM32_INSN_TBSET_D_DIRECT_S1_IMMEDIATE, "tbset-d-direct-s1-immediate", "tbset", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* tbset #${d-imm8},#${s1-imm8} */
   {
     UBICOM32_INSN_TBSET_D_IMMEDIATE_4_S1_IMMEDIATE, "tbset-d-immediate-4-s1-immediate", "tbset", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* tbset (${d-An},${d-r}),#${s1-imm8} */
   {
     UBICOM32_INSN_TBSET_D_INDIRECT_WITH_INDEX_4_S1_IMMEDIATE, "tbset-d-indirect-with-index-4-s1-immediate", "tbset", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* tbset ${d-imm7-4}(${d-An}),#${s1-imm8} */
   {
     UBICOM32_INSN_TBSET_D_INDIRECT_WITH_OFFSET_4_S1_IMMEDIATE, "tbset-d-indirect-with-offset-4-s1-immediate", "tbset", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* tbset (${d-An}),#${s1-imm8} */
   {
     UBICOM32_INSN_TBSET_D_INDIRECT_4_S1_IMMEDIATE, "tbset-d-indirect-4-s1-immediate", "tbset", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* tbset (${d-An})${d-i4-4}++,#${s1-imm8} */
   {
     UBICOM32_INSN_TBSET_D_INDIRECT_WITH_POST_INCREMENT_4_S1_IMMEDIATE, "tbset-d-indirect-with-post-increment-4-s1-immediate", "tbset", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* tbset ${d-i4-4}(${d-An})++,#${s1-imm8} */
   {
     UBICOM32_INSN_TBSET_D_INDIRECT_WITH_PRE_INCREMENT_4_S1_IMMEDIATE, "tbset-d-indirect-with-pre-increment-4-s1-immediate", "tbset", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* tbset ${d-direct-addr},(${s1-An},${s1-r}) */
   {
     UBICOM32_INSN_TBSET_D_DIRECT_S1_INDIRECT_WITH_INDEX_4, "tbset-d-direct-s1-indirect-with-index-4", "tbset", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* tbset #${d-imm8},(${s1-An},${s1-r}) */
   {
     UBICOM32_INSN_TBSET_D_IMMEDIATE_4_S1_INDIRECT_WITH_INDEX_4, "tbset-d-immediate-4-s1-indirect-with-index-4", "tbset", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* tbset (${d-An},${d-r}),(${s1-An},${s1-r}) */
   {
     UBICOM32_INSN_TBSET_D_INDIRECT_WITH_INDEX_4_S1_INDIRECT_WITH_INDEX_4, "tbset-d-indirect-with-index-4-s1-indirect-with-index-4", "tbset", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* tbset ${d-imm7-4}(${d-An}),(${s1-An},${s1-r}) */
   {
     UBICOM32_INSN_TBSET_D_INDIRECT_WITH_OFFSET_4_S1_INDIRECT_WITH_INDEX_4, "tbset-d-indirect-with-offset-4-s1-indirect-with-index-4", "tbset", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* tbset (${d-An}),(${s1-An},${s1-r}) */
   {
     UBICOM32_INSN_TBSET_D_INDIRECT_4_S1_INDIRECT_WITH_INDEX_4, "tbset-d-indirect-4-s1-indirect-with-index-4", "tbset", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* tbset (${d-An})${d-i4-4}++,(${s1-An},${s1-r}) */
   {
     UBICOM32_INSN_TBSET_D_INDIRECT_WITH_POST_INCREMENT_4_S1_INDIRECT_WITH_INDEX_4, "tbset-d-indirect-with-post-increment-4-s1-indirect-with-index-4", "tbset", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* tbset ${d-i4-4}(${d-An})++,(${s1-An},${s1-r}) */
   {
     UBICOM32_INSN_TBSET_D_INDIRECT_WITH_PRE_INCREMENT_4_S1_INDIRECT_WITH_INDEX_4, "tbset-d-indirect-with-pre-increment-4-s1-indirect-with-index-4", "tbset", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* tbset ${d-direct-addr},${s1-imm7-4}(${s1-An}) */
   {
     UBICOM32_INSN_TBSET_D_DIRECT_S1_INDIRECT_WITH_OFFSET_4, "tbset-d-direct-s1-indirect-with-offset-4", "tbset", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* tbset #${d-imm8},${s1-imm7-4}(${s1-An}) */
   {
     UBICOM32_INSN_TBSET_D_IMMEDIATE_4_S1_INDIRECT_WITH_OFFSET_4, "tbset-d-immediate-4-s1-indirect-with-offset-4", "tbset", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* tbset (${d-An},${d-r}),${s1-imm7-4}(${s1-An}) */
   {
     UBICOM32_INSN_TBSET_D_INDIRECT_WITH_INDEX_4_S1_INDIRECT_WITH_OFFSET_4, "tbset-d-indirect-with-index-4-s1-indirect-with-offset-4", "tbset", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* tbset ${d-imm7-4}(${d-An}),${s1-imm7-4}(${s1-An}) */
   {
     UBICOM32_INSN_TBSET_D_INDIRECT_WITH_OFFSET_4_S1_INDIRECT_WITH_OFFSET_4, "tbset-d-indirect-with-offset-4-s1-indirect-with-offset-4", "tbset", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* tbset (${d-An}),${s1-imm7-4}(${s1-An}) */
   {
     UBICOM32_INSN_TBSET_D_INDIRECT_4_S1_INDIRECT_WITH_OFFSET_4, "tbset-d-indirect-4-s1-indirect-with-offset-4", "tbset", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* tbset (${d-An})${d-i4-4}++,${s1-imm7-4}(${s1-An}) */
   {
     UBICOM32_INSN_TBSET_D_INDIRECT_WITH_POST_INCREMENT_4_S1_INDIRECT_WITH_OFFSET_4, "tbset-d-indirect-with-post-increment-4-s1-indirect-with-offset-4", "tbset", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* tbset ${d-i4-4}(${d-An})++,${s1-imm7-4}(${s1-An}) */
   {
     UBICOM32_INSN_TBSET_D_INDIRECT_WITH_PRE_INCREMENT_4_S1_INDIRECT_WITH_OFFSET_4, "tbset-d-indirect-with-pre-increment-4-s1-indirect-with-offset-4", "tbset", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* tbset ${d-direct-addr},(${s1-An}) */
   {
     UBICOM32_INSN_TBSET_D_DIRECT_S1_INDIRECT_4, "tbset-d-direct-s1-indirect-4", "tbset", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* tbset #${d-imm8},(${s1-An}) */
   {
     UBICOM32_INSN_TBSET_D_IMMEDIATE_4_S1_INDIRECT_4, "tbset-d-immediate-4-s1-indirect-4", "tbset", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* tbset (${d-An},${d-r}),(${s1-An}) */
   {
     UBICOM32_INSN_TBSET_D_INDIRECT_WITH_INDEX_4_S1_INDIRECT_4, "tbset-d-indirect-with-index-4-s1-indirect-4", "tbset", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* tbset ${d-imm7-4}(${d-An}),(${s1-An}) */
   {
     UBICOM32_INSN_TBSET_D_INDIRECT_WITH_OFFSET_4_S1_INDIRECT_4, "tbset-d-indirect-with-offset-4-s1-indirect-4", "tbset", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* tbset (${d-An}),(${s1-An}) */
   {
     UBICOM32_INSN_TBSET_D_INDIRECT_4_S1_INDIRECT_4, "tbset-d-indirect-4-s1-indirect-4", "tbset", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* tbset (${d-An})${d-i4-4}++,(${s1-An}) */
   {
     UBICOM32_INSN_TBSET_D_INDIRECT_WITH_POST_INCREMENT_4_S1_INDIRECT_4, "tbset-d-indirect-with-post-increment-4-s1-indirect-4", "tbset", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* tbset ${d-i4-4}(${d-An})++,(${s1-An}) */
   {
     UBICOM32_INSN_TBSET_D_INDIRECT_WITH_PRE_INCREMENT_4_S1_INDIRECT_4, "tbset-d-indirect-with-pre-increment-4-s1-indirect-4", "tbset", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* tbset ${d-direct-addr},(${s1-An})${s1-i4-4}++ */
   {
     UBICOM32_INSN_TBSET_D_DIRECT_S1_INDIRECT_WITH_POST_INCREMENT_4, "tbset-d-direct-s1-indirect-with-post-increment-4", "tbset", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* tbset #${d-imm8},(${s1-An})${s1-i4-4}++ */
   {
     UBICOM32_INSN_TBSET_D_IMMEDIATE_4_S1_INDIRECT_WITH_POST_INCREMENT_4, "tbset-d-immediate-4-s1-indirect-with-post-increment-4", "tbset", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* tbset (${d-An},${d-r}),(${s1-An})${s1-i4-4}++ */
   {
     UBICOM32_INSN_TBSET_D_INDIRECT_WITH_INDEX_4_S1_INDIRECT_WITH_POST_INCREMENT_4, "tbset-d-indirect-with-index-4-s1-indirect-with-post-increment-4", "tbset", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* tbset ${d-imm7-4}(${d-An}),(${s1-An})${s1-i4-4}++ */
   {
     UBICOM32_INSN_TBSET_D_INDIRECT_WITH_OFFSET_4_S1_INDIRECT_WITH_POST_INCREMENT_4, "tbset-d-indirect-with-offset-4-s1-indirect-with-post-increment-4", "tbset", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* tbset (${d-An}),(${s1-An})${s1-i4-4}++ */
   {
     UBICOM32_INSN_TBSET_D_INDIRECT_4_S1_INDIRECT_WITH_POST_INCREMENT_4, "tbset-d-indirect-4-s1-indirect-with-post-increment-4", "tbset", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* tbset (${d-An})${d-i4-4}++,(${s1-An})${s1-i4-4}++ */
   {
     UBICOM32_INSN_TBSET_D_INDIRECT_WITH_POST_INCREMENT_4_S1_INDIRECT_WITH_POST_INCREMENT_4, "tbset-d-indirect-with-post-increment-4-s1-indirect-with-post-increment-4", "tbset", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* tbset ${d-i4-4}(${d-An})++,(${s1-An})${s1-i4-4}++ */
   {
     UBICOM32_INSN_TBSET_D_INDIRECT_WITH_PRE_INCREMENT_4_S1_INDIRECT_WITH_POST_INCREMENT_4, "tbset-d-indirect-with-pre-increment-4-s1-indirect-with-post-increment-4", "tbset", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* tbset ${d-direct-addr},${s1-i4-4}(${s1-An})++ */
   {
     UBICOM32_INSN_TBSET_D_DIRECT_S1_INDIRECT_WITH_PRE_INCREMENT_4, "tbset-d-direct-s1-indirect-with-pre-increment-4", "tbset", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* tbset #${d-imm8},${s1-i4-4}(${s1-An})++ */
   {
     UBICOM32_INSN_TBSET_D_IMMEDIATE_4_S1_INDIRECT_WITH_PRE_INCREMENT_4, "tbset-d-immediate-4-s1-indirect-with-pre-increment-4", "tbset", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* tbset (${d-An},${d-r}),${s1-i4-4}(${s1-An})++ */
   {
     UBICOM32_INSN_TBSET_D_INDIRECT_WITH_INDEX_4_S1_INDIRECT_WITH_PRE_INCREMENT_4, "tbset-d-indirect-with-index-4-s1-indirect-with-pre-increment-4", "tbset", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* tbset ${d-imm7-4}(${d-An}),${s1-i4-4}(${s1-An})++ */
   {
     UBICOM32_INSN_TBSET_D_INDIRECT_WITH_OFFSET_4_S1_INDIRECT_WITH_PRE_INCREMENT_4, "tbset-d-indirect-with-offset-4-s1-indirect-with-pre-increment-4", "tbset", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* tbset (${d-An}),${s1-i4-4}(${s1-An})++ */
   {
     UBICOM32_INSN_TBSET_D_INDIRECT_4_S1_INDIRECT_WITH_PRE_INCREMENT_4, "tbset-d-indirect-4-s1-indirect-with-pre-increment-4", "tbset", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* tbset (${d-An})${d-i4-4}++,${s1-i4-4}(${s1-An})++ */
   {
     UBICOM32_INSN_TBSET_D_INDIRECT_WITH_POST_INCREMENT_4_S1_INDIRECT_WITH_PRE_INCREMENT_4, "tbset-d-indirect-with-post-increment-4-s1-indirect-with-pre-increment-4", "tbset", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* tbset ${d-i4-4}(${d-An})++,${s1-i4-4}(${s1-An})++ */
   {
     UBICOM32_INSN_TBSET_D_INDIRECT_WITH_PRE_INCREMENT_4_S1_INDIRECT_WITH_PRE_INCREMENT_4, "tbset-d-indirect-with-pre-increment-4-s1-indirect-with-pre-increment-4", "tbset", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER5), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER5)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* setcsr ${s1-direct-addr} */
   {
@@ -4941,982 +4943,982 @@ static const CGEN_IBASE ubicom32_cgen_insn_table[MAX_INSNS] =
 /* moveio.4 ${d-direct-addr},${s1-direct-addr} */
   {
     UBICOM32_INSN_MOVEIO_4_D_DIRECT_S1_DIRECT, "moveio.4-d-direct-s1-direct", "moveio.4", 32,
-    { 0, { { { (1<<MACH_BASE), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* moveio.4 #${d-imm8},${s1-direct-addr} */
   {
     UBICOM32_INSN_MOVEIO_4_D_IMMEDIATE_4_S1_DIRECT, "moveio.4-d-immediate-4-s1-direct", "moveio.4", 32,
-    { 0, { { { (1<<MACH_BASE), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* moveio.4 (${d-An},${d-r}),${s1-direct-addr} */
   {
     UBICOM32_INSN_MOVEIO_4_D_INDIRECT_WITH_INDEX_4_S1_DIRECT, "moveio.4-d-indirect-with-index-4-s1-direct", "moveio.4", 32,
-    { 0, { { { (1<<MACH_BASE), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* moveio.4 ${d-imm7-4}(${d-An}),${s1-direct-addr} */
   {
     UBICOM32_INSN_MOVEIO_4_D_INDIRECT_WITH_OFFSET_4_S1_DIRECT, "moveio.4-d-indirect-with-offset-4-s1-direct", "moveio.4", 32,
-    { 0, { { { (1<<MACH_BASE), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* moveio.4 (${d-An}),${s1-direct-addr} */
   {
     UBICOM32_INSN_MOVEIO_4_D_INDIRECT_4_S1_DIRECT, "moveio.4-d-indirect-4-s1-direct", "moveio.4", 32,
-    { 0, { { { (1<<MACH_BASE), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* moveio.4 (${d-An})${d-i4-4}++,${s1-direct-addr} */
   {
     UBICOM32_INSN_MOVEIO_4_D_INDIRECT_WITH_POST_INCREMENT_4_S1_DIRECT, "moveio.4-d-indirect-with-post-increment-4-s1-direct", "moveio.4", 32,
-    { 0, { { { (1<<MACH_BASE), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* moveio.4 ${d-i4-4}(${d-An})++,${s1-direct-addr} */
   {
     UBICOM32_INSN_MOVEIO_4_D_INDIRECT_WITH_PRE_INCREMENT_4_S1_DIRECT, "moveio.4-d-indirect-with-pre-increment-4-s1-direct", "moveio.4", 32,
-    { 0, { { { (1<<MACH_BASE), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* moveio.4 ${d-direct-addr},#${s1-imm8} */
   {
     UBICOM32_INSN_MOVEIO_4_D_DIRECT_S1_IMMEDIATE, "moveio.4-d-direct-s1-immediate", "moveio.4", 32,
-    { 0, { { { (1<<MACH_BASE), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* moveio.4 #${d-imm8},#${s1-imm8} */
   {
     UBICOM32_INSN_MOVEIO_4_D_IMMEDIATE_4_S1_IMMEDIATE, "moveio.4-d-immediate-4-s1-immediate", "moveio.4", 32,
-    { 0, { { { (1<<MACH_BASE), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* moveio.4 (${d-An},${d-r}),#${s1-imm8} */
   {
     UBICOM32_INSN_MOVEIO_4_D_INDIRECT_WITH_INDEX_4_S1_IMMEDIATE, "moveio.4-d-indirect-with-index-4-s1-immediate", "moveio.4", 32,
-    { 0, { { { (1<<MACH_BASE), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* moveio.4 ${d-imm7-4}(${d-An}),#${s1-imm8} */
   {
     UBICOM32_INSN_MOVEIO_4_D_INDIRECT_WITH_OFFSET_4_S1_IMMEDIATE, "moveio.4-d-indirect-with-offset-4-s1-immediate", "moveio.4", 32,
-    { 0, { { { (1<<MACH_BASE), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* moveio.4 (${d-An}),#${s1-imm8} */
   {
     UBICOM32_INSN_MOVEIO_4_D_INDIRECT_4_S1_IMMEDIATE, "moveio.4-d-indirect-4-s1-immediate", "moveio.4", 32,
-    { 0, { { { (1<<MACH_BASE), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* moveio.4 (${d-An})${d-i4-4}++,#${s1-imm8} */
   {
     UBICOM32_INSN_MOVEIO_4_D_INDIRECT_WITH_POST_INCREMENT_4_S1_IMMEDIATE, "moveio.4-d-indirect-with-post-increment-4-s1-immediate", "moveio.4", 32,
-    { 0, { { { (1<<MACH_BASE), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* moveio.4 ${d-i4-4}(${d-An})++,#${s1-imm8} */
   {
     UBICOM32_INSN_MOVEIO_4_D_INDIRECT_WITH_PRE_INCREMENT_4_S1_IMMEDIATE, "moveio.4-d-indirect-with-pre-increment-4-s1-immediate", "moveio.4", 32,
-    { 0, { { { (1<<MACH_BASE), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* moveio.4 ${d-direct-addr},(${s1-An},${s1-r}) */
   {
     UBICOM32_INSN_MOVEIO_4_D_DIRECT_S1_INDIRECT_WITH_INDEX_4, "moveio.4-d-direct-s1-indirect-with-index-4", "moveio.4", 32,
-    { 0, { { { (1<<MACH_BASE), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* moveio.4 #${d-imm8},(${s1-An},${s1-r}) */
   {
     UBICOM32_INSN_MOVEIO_4_D_IMMEDIATE_4_S1_INDIRECT_WITH_INDEX_4, "moveio.4-d-immediate-4-s1-indirect-with-index-4", "moveio.4", 32,
-    { 0, { { { (1<<MACH_BASE), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* moveio.4 (${d-An},${d-r}),(${s1-An},${s1-r}) */
   {
     UBICOM32_INSN_MOVEIO_4_D_INDIRECT_WITH_INDEX_4_S1_INDIRECT_WITH_INDEX_4, "moveio.4-d-indirect-with-index-4-s1-indirect-with-index-4", "moveio.4", 32,
-    { 0, { { { (1<<MACH_BASE), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* moveio.4 ${d-imm7-4}(${d-An}),(${s1-An},${s1-r}) */
   {
     UBICOM32_INSN_MOVEIO_4_D_INDIRECT_WITH_OFFSET_4_S1_INDIRECT_WITH_INDEX_4, "moveio.4-d-indirect-with-offset-4-s1-indirect-with-index-4", "moveio.4", 32,
-    { 0, { { { (1<<MACH_BASE), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* moveio.4 (${d-An}),(${s1-An},${s1-r}) */
   {
     UBICOM32_INSN_MOVEIO_4_D_INDIRECT_4_S1_INDIRECT_WITH_INDEX_4, "moveio.4-d-indirect-4-s1-indirect-with-index-4", "moveio.4", 32,
-    { 0, { { { (1<<MACH_BASE), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* moveio.4 (${d-An})${d-i4-4}++,(${s1-An},${s1-r}) */
   {
     UBICOM32_INSN_MOVEIO_4_D_INDIRECT_WITH_POST_INCREMENT_4_S1_INDIRECT_WITH_INDEX_4, "moveio.4-d-indirect-with-post-increment-4-s1-indirect-with-index-4", "moveio.4", 32,
-    { 0, { { { (1<<MACH_BASE), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* moveio.4 ${d-i4-4}(${d-An})++,(${s1-An},${s1-r}) */
   {
     UBICOM32_INSN_MOVEIO_4_D_INDIRECT_WITH_PRE_INCREMENT_4_S1_INDIRECT_WITH_INDEX_4, "moveio.4-d-indirect-with-pre-increment-4-s1-indirect-with-index-4", "moveio.4", 32,
-    { 0, { { { (1<<MACH_BASE), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* moveio.4 ${d-direct-addr},${s1-imm7-4}(${s1-An}) */
   {
     UBICOM32_INSN_MOVEIO_4_D_DIRECT_S1_INDIRECT_WITH_OFFSET_4, "moveio.4-d-direct-s1-indirect-with-offset-4", "moveio.4", 32,
-    { 0, { { { (1<<MACH_BASE), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* moveio.4 #${d-imm8},${s1-imm7-4}(${s1-An}) */
   {
     UBICOM32_INSN_MOVEIO_4_D_IMMEDIATE_4_S1_INDIRECT_WITH_OFFSET_4, "moveio.4-d-immediate-4-s1-indirect-with-offset-4", "moveio.4", 32,
-    { 0, { { { (1<<MACH_BASE), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* moveio.4 (${d-An},${d-r}),${s1-imm7-4}(${s1-An}) */
   {
     UBICOM32_INSN_MOVEIO_4_D_INDIRECT_WITH_INDEX_4_S1_INDIRECT_WITH_OFFSET_4, "moveio.4-d-indirect-with-index-4-s1-indirect-with-offset-4", "moveio.4", 32,
-    { 0, { { { (1<<MACH_BASE), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* moveio.4 ${d-imm7-4}(${d-An}),${s1-imm7-4}(${s1-An}) */
   {
     UBICOM32_INSN_MOVEIO_4_D_INDIRECT_WITH_OFFSET_4_S1_INDIRECT_WITH_OFFSET_4, "moveio.4-d-indirect-with-offset-4-s1-indirect-with-offset-4", "moveio.4", 32,
-    { 0, { { { (1<<MACH_BASE), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* moveio.4 (${d-An}),${s1-imm7-4}(${s1-An}) */
   {
     UBICOM32_INSN_MOVEIO_4_D_INDIRECT_4_S1_INDIRECT_WITH_OFFSET_4, "moveio.4-d-indirect-4-s1-indirect-with-offset-4", "moveio.4", 32,
-    { 0, { { { (1<<MACH_BASE), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* moveio.4 (${d-An})${d-i4-4}++,${s1-imm7-4}(${s1-An}) */
   {
     UBICOM32_INSN_MOVEIO_4_D_INDIRECT_WITH_POST_INCREMENT_4_S1_INDIRECT_WITH_OFFSET_4, "moveio.4-d-indirect-with-post-increment-4-s1-indirect-with-offset-4", "moveio.4", 32,
-    { 0, { { { (1<<MACH_BASE), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* moveio.4 ${d-i4-4}(${d-An})++,${s1-imm7-4}(${s1-An}) */
   {
     UBICOM32_INSN_MOVEIO_4_D_INDIRECT_WITH_PRE_INCREMENT_4_S1_INDIRECT_WITH_OFFSET_4, "moveio.4-d-indirect-with-pre-increment-4-s1-indirect-with-offset-4", "moveio.4", 32,
-    { 0, { { { (1<<MACH_BASE), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* moveio.4 ${d-direct-addr},(${s1-An}) */
   {
     UBICOM32_INSN_MOVEIO_4_D_DIRECT_S1_INDIRECT_4, "moveio.4-d-direct-s1-indirect-4", "moveio.4", 32,
-    { 0, { { { (1<<MACH_BASE), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* moveio.4 #${d-imm8},(${s1-An}) */
   {
     UBICOM32_INSN_MOVEIO_4_D_IMMEDIATE_4_S1_INDIRECT_4, "moveio.4-d-immediate-4-s1-indirect-4", "moveio.4", 32,
-    { 0, { { { (1<<MACH_BASE), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* moveio.4 (${d-An},${d-r}),(${s1-An}) */
   {
     UBICOM32_INSN_MOVEIO_4_D_INDIRECT_WITH_INDEX_4_S1_INDIRECT_4, "moveio.4-d-indirect-with-index-4-s1-indirect-4", "moveio.4", 32,
-    { 0, { { { (1<<MACH_BASE), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* moveio.4 ${d-imm7-4}(${d-An}),(${s1-An}) */
   {
     UBICOM32_INSN_MOVEIO_4_D_INDIRECT_WITH_OFFSET_4_S1_INDIRECT_4, "moveio.4-d-indirect-with-offset-4-s1-indirect-4", "moveio.4", 32,
-    { 0, { { { (1<<MACH_BASE), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* moveio.4 (${d-An}),(${s1-An}) */
   {
     UBICOM32_INSN_MOVEIO_4_D_INDIRECT_4_S1_INDIRECT_4, "moveio.4-d-indirect-4-s1-indirect-4", "moveio.4", 32,
-    { 0, { { { (1<<MACH_BASE), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* moveio.4 (${d-An})${d-i4-4}++,(${s1-An}) */
   {
     UBICOM32_INSN_MOVEIO_4_D_INDIRECT_WITH_POST_INCREMENT_4_S1_INDIRECT_4, "moveio.4-d-indirect-with-post-increment-4-s1-indirect-4", "moveio.4", 32,
-    { 0, { { { (1<<MACH_BASE), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* moveio.4 ${d-i4-4}(${d-An})++,(${s1-An}) */
   {
     UBICOM32_INSN_MOVEIO_4_D_INDIRECT_WITH_PRE_INCREMENT_4_S1_INDIRECT_4, "moveio.4-d-indirect-with-pre-increment-4-s1-indirect-4", "moveio.4", 32,
-    { 0, { { { (1<<MACH_BASE), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* moveio.4 ${d-direct-addr},(${s1-An})${s1-i4-4}++ */
   {
     UBICOM32_INSN_MOVEIO_4_D_DIRECT_S1_INDIRECT_WITH_POST_INCREMENT_4, "moveio.4-d-direct-s1-indirect-with-post-increment-4", "moveio.4", 32,
-    { 0, { { { (1<<MACH_BASE), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* moveio.4 #${d-imm8},(${s1-An})${s1-i4-4}++ */
   {
     UBICOM32_INSN_MOVEIO_4_D_IMMEDIATE_4_S1_INDIRECT_WITH_POST_INCREMENT_4, "moveio.4-d-immediate-4-s1-indirect-with-post-increment-4", "moveio.4", 32,
-    { 0, { { { (1<<MACH_BASE), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* moveio.4 (${d-An},${d-r}),(${s1-An})${s1-i4-4}++ */
   {
     UBICOM32_INSN_MOVEIO_4_D_INDIRECT_WITH_INDEX_4_S1_INDIRECT_WITH_POST_INCREMENT_4, "moveio.4-d-indirect-with-index-4-s1-indirect-with-post-increment-4", "moveio.4", 32,
-    { 0, { { { (1<<MACH_BASE), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* moveio.4 ${d-imm7-4}(${d-An}),(${s1-An})${s1-i4-4}++ */
   {
     UBICOM32_INSN_MOVEIO_4_D_INDIRECT_WITH_OFFSET_4_S1_INDIRECT_WITH_POST_INCREMENT_4, "moveio.4-d-indirect-with-offset-4-s1-indirect-with-post-increment-4", "moveio.4", 32,
-    { 0, { { { (1<<MACH_BASE), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* moveio.4 (${d-An}),(${s1-An})${s1-i4-4}++ */
   {
     UBICOM32_INSN_MOVEIO_4_D_INDIRECT_4_S1_INDIRECT_WITH_POST_INCREMENT_4, "moveio.4-d-indirect-4-s1-indirect-with-post-increment-4", "moveio.4", 32,
-    { 0, { { { (1<<MACH_BASE), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* moveio.4 (${d-An})${d-i4-4}++,(${s1-An})${s1-i4-4}++ */
   {
     UBICOM32_INSN_MOVEIO_4_D_INDIRECT_WITH_POST_INCREMENT_4_S1_INDIRECT_WITH_POST_INCREMENT_4, "moveio.4-d-indirect-with-post-increment-4-s1-indirect-with-post-increment-4", "moveio.4", 32,
-    { 0, { { { (1<<MACH_BASE), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* moveio.4 ${d-i4-4}(${d-An})++,(${s1-An})${s1-i4-4}++ */
   {
     UBICOM32_INSN_MOVEIO_4_D_INDIRECT_WITH_PRE_INCREMENT_4_S1_INDIRECT_WITH_POST_INCREMENT_4, "moveio.4-d-indirect-with-pre-increment-4-s1-indirect-with-post-increment-4", "moveio.4", 32,
-    { 0, { { { (1<<MACH_BASE), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* moveio.4 ${d-direct-addr},${s1-i4-4}(${s1-An})++ */
   {
     UBICOM32_INSN_MOVEIO_4_D_DIRECT_S1_INDIRECT_WITH_PRE_INCREMENT_4, "moveio.4-d-direct-s1-indirect-with-pre-increment-4", "moveio.4", 32,
-    { 0, { { { (1<<MACH_BASE), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* moveio.4 #${d-imm8},${s1-i4-4}(${s1-An})++ */
   {
     UBICOM32_INSN_MOVEIO_4_D_IMMEDIATE_4_S1_INDIRECT_WITH_PRE_INCREMENT_4, "moveio.4-d-immediate-4-s1-indirect-with-pre-increment-4", "moveio.4", 32,
-    { 0, { { { (1<<MACH_BASE), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* moveio.4 (${d-An},${d-r}),${s1-i4-4}(${s1-An})++ */
   {
     UBICOM32_INSN_MOVEIO_4_D_INDIRECT_WITH_INDEX_4_S1_INDIRECT_WITH_PRE_INCREMENT_4, "moveio.4-d-indirect-with-index-4-s1-indirect-with-pre-increment-4", "moveio.4", 32,
-    { 0, { { { (1<<MACH_BASE), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* moveio.4 ${d-imm7-4}(${d-An}),${s1-i4-4}(${s1-An})++ */
   {
     UBICOM32_INSN_MOVEIO_4_D_INDIRECT_WITH_OFFSET_4_S1_INDIRECT_WITH_PRE_INCREMENT_4, "moveio.4-d-indirect-with-offset-4-s1-indirect-with-pre-increment-4", "moveio.4", 32,
-    { 0, { { { (1<<MACH_BASE), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* moveio.4 (${d-An}),${s1-i4-4}(${s1-An})++ */
   {
     UBICOM32_INSN_MOVEIO_4_D_INDIRECT_4_S1_INDIRECT_WITH_PRE_INCREMENT_4, "moveio.4-d-indirect-4-s1-indirect-with-pre-increment-4", "moveio.4", 32,
-    { 0, { { { (1<<MACH_BASE), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* moveio.4 (${d-An})${d-i4-4}++,${s1-i4-4}(${s1-An})++ */
   {
     UBICOM32_INSN_MOVEIO_4_D_INDIRECT_WITH_POST_INCREMENT_4_S1_INDIRECT_WITH_PRE_INCREMENT_4, "moveio.4-d-indirect-with-post-increment-4-s1-indirect-with-pre-increment-4", "moveio.4", 32,
-    { 0, { { { (1<<MACH_BASE), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* moveio.4 ${d-i4-4}(${d-An})++,${s1-i4-4}(${s1-An})++ */
   {
     UBICOM32_INSN_MOVEIO_4_D_INDIRECT_WITH_PRE_INCREMENT_4_S1_INDIRECT_WITH_PRE_INCREMENT_4, "moveio.4-d-indirect-with-pre-increment-4-s1-indirect-with-pre-increment-4", "moveio.4", 32,
-    { 0, { { { (1<<MACH_BASE), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* moveio.2 ${d-direct-addr},${s1-direct-addr} */
   {
     UBICOM32_INSN_MOVEIO_2_D_DIRECT_S1_DIRECT, "moveio.2-d-direct-s1-direct", "moveio.2", 32,
-    { 0, { { { (1<<MACH_BASE), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* moveio.2 #${d-imm8},${s1-direct-addr} */
   {
     UBICOM32_INSN_MOVEIO_2_D_IMMEDIATE_2_S1_DIRECT, "moveio.2-d-immediate-2-s1-direct", "moveio.2", 32,
-    { 0, { { { (1<<MACH_BASE), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* moveio.2 (${d-An},${d-r}),${s1-direct-addr} */
   {
     UBICOM32_INSN_MOVEIO_2_D_INDIRECT_WITH_INDEX_2_S1_DIRECT, "moveio.2-d-indirect-with-index-2-s1-direct", "moveio.2", 32,
-    { 0, { { { (1<<MACH_BASE), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* moveio.2 ${d-imm7-2}(${d-An}),${s1-direct-addr} */
   {
     UBICOM32_INSN_MOVEIO_2_D_INDIRECT_WITH_OFFSET_2_S1_DIRECT, "moveio.2-d-indirect-with-offset-2-s1-direct", "moveio.2", 32,
-    { 0, { { { (1<<MACH_BASE), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* moveio.2 (${d-An}),${s1-direct-addr} */
   {
     UBICOM32_INSN_MOVEIO_2_D_INDIRECT_2_S1_DIRECT, "moveio.2-d-indirect-2-s1-direct", "moveio.2", 32,
-    { 0, { { { (1<<MACH_BASE), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* moveio.2 (${d-An})${d-i4-2}++,${s1-direct-addr} */
   {
     UBICOM32_INSN_MOVEIO_2_D_INDIRECT_WITH_POST_INCREMENT_2_S1_DIRECT, "moveio.2-d-indirect-with-post-increment-2-s1-direct", "moveio.2", 32,
-    { 0, { { { (1<<MACH_BASE), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* moveio.2 ${d-i4-2}(${d-An})++,${s1-direct-addr} */
   {
     UBICOM32_INSN_MOVEIO_2_D_INDIRECT_WITH_PRE_INCREMENT_2_S1_DIRECT, "moveio.2-d-indirect-with-pre-increment-2-s1-direct", "moveio.2", 32,
-    { 0, { { { (1<<MACH_BASE), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* moveio.2 ${d-direct-addr},#${s1-imm8} */
   {
     UBICOM32_INSN_MOVEIO_2_D_DIRECT_S1_IMMEDIATE, "moveio.2-d-direct-s1-immediate", "moveio.2", 32,
-    { 0, { { { (1<<MACH_BASE), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* moveio.2 #${d-imm8},#${s1-imm8} */
   {
     UBICOM32_INSN_MOVEIO_2_D_IMMEDIATE_2_S1_IMMEDIATE, "moveio.2-d-immediate-2-s1-immediate", "moveio.2", 32,
-    { 0, { { { (1<<MACH_BASE), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* moveio.2 (${d-An},${d-r}),#${s1-imm8} */
   {
     UBICOM32_INSN_MOVEIO_2_D_INDIRECT_WITH_INDEX_2_S1_IMMEDIATE, "moveio.2-d-indirect-with-index-2-s1-immediate", "moveio.2", 32,
-    { 0, { { { (1<<MACH_BASE), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* moveio.2 ${d-imm7-2}(${d-An}),#${s1-imm8} */
   {
     UBICOM32_INSN_MOVEIO_2_D_INDIRECT_WITH_OFFSET_2_S1_IMMEDIATE, "moveio.2-d-indirect-with-offset-2-s1-immediate", "moveio.2", 32,
-    { 0, { { { (1<<MACH_BASE), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* moveio.2 (${d-An}),#${s1-imm8} */
   {
     UBICOM32_INSN_MOVEIO_2_D_INDIRECT_2_S1_IMMEDIATE, "moveio.2-d-indirect-2-s1-immediate", "moveio.2", 32,
-    { 0, { { { (1<<MACH_BASE), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* moveio.2 (${d-An})${d-i4-2}++,#${s1-imm8} */
   {
     UBICOM32_INSN_MOVEIO_2_D_INDIRECT_WITH_POST_INCREMENT_2_S1_IMMEDIATE, "moveio.2-d-indirect-with-post-increment-2-s1-immediate", "moveio.2", 32,
-    { 0, { { { (1<<MACH_BASE), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* moveio.2 ${d-i4-2}(${d-An})++,#${s1-imm8} */
   {
     UBICOM32_INSN_MOVEIO_2_D_INDIRECT_WITH_PRE_INCREMENT_2_S1_IMMEDIATE, "moveio.2-d-indirect-with-pre-increment-2-s1-immediate", "moveio.2", 32,
-    { 0, { { { (1<<MACH_BASE), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* moveio.2 ${d-direct-addr},(${s1-An},${s1-r}) */
   {
     UBICOM32_INSN_MOVEIO_2_D_DIRECT_S1_INDIRECT_WITH_INDEX_2, "moveio.2-d-direct-s1-indirect-with-index-2", "moveio.2", 32,
-    { 0, { { { (1<<MACH_BASE), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* moveio.2 #${d-imm8},(${s1-An},${s1-r}) */
   {
     UBICOM32_INSN_MOVEIO_2_D_IMMEDIATE_2_S1_INDIRECT_WITH_INDEX_2, "moveio.2-d-immediate-2-s1-indirect-with-index-2", "moveio.2", 32,
-    { 0, { { { (1<<MACH_BASE), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* moveio.2 (${d-An},${d-r}),(${s1-An},${s1-r}) */
   {
     UBICOM32_INSN_MOVEIO_2_D_INDIRECT_WITH_INDEX_2_S1_INDIRECT_WITH_INDEX_2, "moveio.2-d-indirect-with-index-2-s1-indirect-with-index-2", "moveio.2", 32,
-    { 0, { { { (1<<MACH_BASE), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* moveio.2 ${d-imm7-2}(${d-An}),(${s1-An},${s1-r}) */
   {
     UBICOM32_INSN_MOVEIO_2_D_INDIRECT_WITH_OFFSET_2_S1_INDIRECT_WITH_INDEX_2, "moveio.2-d-indirect-with-offset-2-s1-indirect-with-index-2", "moveio.2", 32,
-    { 0, { { { (1<<MACH_BASE), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* moveio.2 (${d-An}),(${s1-An},${s1-r}) */
   {
     UBICOM32_INSN_MOVEIO_2_D_INDIRECT_2_S1_INDIRECT_WITH_INDEX_2, "moveio.2-d-indirect-2-s1-indirect-with-index-2", "moveio.2", 32,
-    { 0, { { { (1<<MACH_BASE), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* moveio.2 (${d-An})${d-i4-2}++,(${s1-An},${s1-r}) */
   {
     UBICOM32_INSN_MOVEIO_2_D_INDIRECT_WITH_POST_INCREMENT_2_S1_INDIRECT_WITH_INDEX_2, "moveio.2-d-indirect-with-post-increment-2-s1-indirect-with-index-2", "moveio.2", 32,
-    { 0, { { { (1<<MACH_BASE), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* moveio.2 ${d-i4-2}(${d-An})++,(${s1-An},${s1-r}) */
   {
     UBICOM32_INSN_MOVEIO_2_D_INDIRECT_WITH_PRE_INCREMENT_2_S1_INDIRECT_WITH_INDEX_2, "moveio.2-d-indirect-with-pre-increment-2-s1-indirect-with-index-2", "moveio.2", 32,
-    { 0, { { { (1<<MACH_BASE), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* moveio.2 ${d-direct-addr},${s1-imm7-2}(${s1-An}) */
   {
     UBICOM32_INSN_MOVEIO_2_D_DIRECT_S1_INDIRECT_WITH_OFFSET_2, "moveio.2-d-direct-s1-indirect-with-offset-2", "moveio.2", 32,
-    { 0, { { { (1<<MACH_BASE), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* moveio.2 #${d-imm8},${s1-imm7-2}(${s1-An}) */
   {
     UBICOM32_INSN_MOVEIO_2_D_IMMEDIATE_2_S1_INDIRECT_WITH_OFFSET_2, "moveio.2-d-immediate-2-s1-indirect-with-offset-2", "moveio.2", 32,
-    { 0, { { { (1<<MACH_BASE), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* moveio.2 (${d-An},${d-r}),${s1-imm7-2}(${s1-An}) */
   {
     UBICOM32_INSN_MOVEIO_2_D_INDIRECT_WITH_INDEX_2_S1_INDIRECT_WITH_OFFSET_2, "moveio.2-d-indirect-with-index-2-s1-indirect-with-offset-2", "moveio.2", 32,
-    { 0, { { { (1<<MACH_BASE), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* moveio.2 ${d-imm7-2}(${d-An}),${s1-imm7-2}(${s1-An}) */
   {
     UBICOM32_INSN_MOVEIO_2_D_INDIRECT_WITH_OFFSET_2_S1_INDIRECT_WITH_OFFSET_2, "moveio.2-d-indirect-with-offset-2-s1-indirect-with-offset-2", "moveio.2", 32,
-    { 0, { { { (1<<MACH_BASE), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* moveio.2 (${d-An}),${s1-imm7-2}(${s1-An}) */
   {
     UBICOM32_INSN_MOVEIO_2_D_INDIRECT_2_S1_INDIRECT_WITH_OFFSET_2, "moveio.2-d-indirect-2-s1-indirect-with-offset-2", "moveio.2", 32,
-    { 0, { { { (1<<MACH_BASE), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* moveio.2 (${d-An})${d-i4-2}++,${s1-imm7-2}(${s1-An}) */
   {
     UBICOM32_INSN_MOVEIO_2_D_INDIRECT_WITH_POST_INCREMENT_2_S1_INDIRECT_WITH_OFFSET_2, "moveio.2-d-indirect-with-post-increment-2-s1-indirect-with-offset-2", "moveio.2", 32,
-    { 0, { { { (1<<MACH_BASE), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* moveio.2 ${d-i4-2}(${d-An})++,${s1-imm7-2}(${s1-An}) */
   {
     UBICOM32_INSN_MOVEIO_2_D_INDIRECT_WITH_PRE_INCREMENT_2_S1_INDIRECT_WITH_OFFSET_2, "moveio.2-d-indirect-with-pre-increment-2-s1-indirect-with-offset-2", "moveio.2", 32,
-    { 0, { { { (1<<MACH_BASE), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* moveio.2 ${d-direct-addr},(${s1-An}) */
   {
     UBICOM32_INSN_MOVEIO_2_D_DIRECT_S1_INDIRECT_2, "moveio.2-d-direct-s1-indirect-2", "moveio.2", 32,
-    { 0, { { { (1<<MACH_BASE), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* moveio.2 #${d-imm8},(${s1-An}) */
   {
     UBICOM32_INSN_MOVEIO_2_D_IMMEDIATE_2_S1_INDIRECT_2, "moveio.2-d-immediate-2-s1-indirect-2", "moveio.2", 32,
-    { 0, { { { (1<<MACH_BASE), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* moveio.2 (${d-An},${d-r}),(${s1-An}) */
   {
     UBICOM32_INSN_MOVEIO_2_D_INDIRECT_WITH_INDEX_2_S1_INDIRECT_2, "moveio.2-d-indirect-with-index-2-s1-indirect-2", "moveio.2", 32,
-    { 0, { { { (1<<MACH_BASE), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* moveio.2 ${d-imm7-2}(${d-An}),(${s1-An}) */
   {
     UBICOM32_INSN_MOVEIO_2_D_INDIRECT_WITH_OFFSET_2_S1_INDIRECT_2, "moveio.2-d-indirect-with-offset-2-s1-indirect-2", "moveio.2", 32,
-    { 0, { { { (1<<MACH_BASE), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* moveio.2 (${d-An}),(${s1-An}) */
   {
     UBICOM32_INSN_MOVEIO_2_D_INDIRECT_2_S1_INDIRECT_2, "moveio.2-d-indirect-2-s1-indirect-2", "moveio.2", 32,
-    { 0, { { { (1<<MACH_BASE), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* moveio.2 (${d-An})${d-i4-2}++,(${s1-An}) */
   {
     UBICOM32_INSN_MOVEIO_2_D_INDIRECT_WITH_POST_INCREMENT_2_S1_INDIRECT_2, "moveio.2-d-indirect-with-post-increment-2-s1-indirect-2", "moveio.2", 32,
-    { 0, { { { (1<<MACH_BASE), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* moveio.2 ${d-i4-2}(${d-An})++,(${s1-An}) */
   {
     UBICOM32_INSN_MOVEIO_2_D_INDIRECT_WITH_PRE_INCREMENT_2_S1_INDIRECT_2, "moveio.2-d-indirect-with-pre-increment-2-s1-indirect-2", "moveio.2", 32,
-    { 0, { { { (1<<MACH_BASE), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* moveio.2 ${d-direct-addr},(${s1-An})${s1-i4-2}++ */
   {
     UBICOM32_INSN_MOVEIO_2_D_DIRECT_S1_INDIRECT_WITH_POST_INCREMENT_2, "moveio.2-d-direct-s1-indirect-with-post-increment-2", "moveio.2", 32,
-    { 0, { { { (1<<MACH_BASE), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* moveio.2 #${d-imm8},(${s1-An})${s1-i4-2}++ */
   {
     UBICOM32_INSN_MOVEIO_2_D_IMMEDIATE_2_S1_INDIRECT_WITH_POST_INCREMENT_2, "moveio.2-d-immediate-2-s1-indirect-with-post-increment-2", "moveio.2", 32,
-    { 0, { { { (1<<MACH_BASE), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* moveio.2 (${d-An},${d-r}),(${s1-An})${s1-i4-2}++ */
   {
     UBICOM32_INSN_MOVEIO_2_D_INDIRECT_WITH_INDEX_2_S1_INDIRECT_WITH_POST_INCREMENT_2, "moveio.2-d-indirect-with-index-2-s1-indirect-with-post-increment-2", "moveio.2", 32,
-    { 0, { { { (1<<MACH_BASE), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* moveio.2 ${d-imm7-2}(${d-An}),(${s1-An})${s1-i4-2}++ */
   {
     UBICOM32_INSN_MOVEIO_2_D_INDIRECT_WITH_OFFSET_2_S1_INDIRECT_WITH_POST_INCREMENT_2, "moveio.2-d-indirect-with-offset-2-s1-indirect-with-post-increment-2", "moveio.2", 32,
-    { 0, { { { (1<<MACH_BASE), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* moveio.2 (${d-An}),(${s1-An})${s1-i4-2}++ */
   {
     UBICOM32_INSN_MOVEIO_2_D_INDIRECT_2_S1_INDIRECT_WITH_POST_INCREMENT_2, "moveio.2-d-indirect-2-s1-indirect-with-post-increment-2", "moveio.2", 32,
-    { 0, { { { (1<<MACH_BASE), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* moveio.2 (${d-An})${d-i4-2}++,(${s1-An})${s1-i4-2}++ */
   {
     UBICOM32_INSN_MOVEIO_2_D_INDIRECT_WITH_POST_INCREMENT_2_S1_INDIRECT_WITH_POST_INCREMENT_2, "moveio.2-d-indirect-with-post-increment-2-s1-indirect-with-post-increment-2", "moveio.2", 32,
-    { 0, { { { (1<<MACH_BASE), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* moveio.2 ${d-i4-2}(${d-An})++,(${s1-An})${s1-i4-2}++ */
   {
     UBICOM32_INSN_MOVEIO_2_D_INDIRECT_WITH_PRE_INCREMENT_2_S1_INDIRECT_WITH_POST_INCREMENT_2, "moveio.2-d-indirect-with-pre-increment-2-s1-indirect-with-post-increment-2", "moveio.2", 32,
-    { 0, { { { (1<<MACH_BASE), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* moveio.2 ${d-direct-addr},${s1-i4-2}(${s1-An})++ */
   {
     UBICOM32_INSN_MOVEIO_2_D_DIRECT_S1_INDIRECT_WITH_PRE_INCREMENT_2, "moveio.2-d-direct-s1-indirect-with-pre-increment-2", "moveio.2", 32,
-    { 0, { { { (1<<MACH_BASE), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* moveio.2 #${d-imm8},${s1-i4-2}(${s1-An})++ */
   {
     UBICOM32_INSN_MOVEIO_2_D_IMMEDIATE_2_S1_INDIRECT_WITH_PRE_INCREMENT_2, "moveio.2-d-immediate-2-s1-indirect-with-pre-increment-2", "moveio.2", 32,
-    { 0, { { { (1<<MACH_BASE), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* moveio.2 (${d-An},${d-r}),${s1-i4-2}(${s1-An})++ */
   {
     UBICOM32_INSN_MOVEIO_2_D_INDIRECT_WITH_INDEX_2_S1_INDIRECT_WITH_PRE_INCREMENT_2, "moveio.2-d-indirect-with-index-2-s1-indirect-with-pre-increment-2", "moveio.2", 32,
-    { 0, { { { (1<<MACH_BASE), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* moveio.2 ${d-imm7-2}(${d-An}),${s1-i4-2}(${s1-An})++ */
   {
     UBICOM32_INSN_MOVEIO_2_D_INDIRECT_WITH_OFFSET_2_S1_INDIRECT_WITH_PRE_INCREMENT_2, "moveio.2-d-indirect-with-offset-2-s1-indirect-with-pre-increment-2", "moveio.2", 32,
-    { 0, { { { (1<<MACH_BASE), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* moveio.2 (${d-An}),${s1-i4-2}(${s1-An})++ */
   {
     UBICOM32_INSN_MOVEIO_2_D_INDIRECT_2_S1_INDIRECT_WITH_PRE_INCREMENT_2, "moveio.2-d-indirect-2-s1-indirect-with-pre-increment-2", "moveio.2", 32,
-    { 0, { { { (1<<MACH_BASE), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* moveio.2 (${d-An})${d-i4-2}++,${s1-i4-2}(${s1-An})++ */
   {
     UBICOM32_INSN_MOVEIO_2_D_INDIRECT_WITH_POST_INCREMENT_2_S1_INDIRECT_WITH_PRE_INCREMENT_2, "moveio.2-d-indirect-with-post-increment-2-s1-indirect-with-pre-increment-2", "moveio.2", 32,
-    { 0, { { { (1<<MACH_BASE), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* moveio.2 ${d-i4-2}(${d-An})++,${s1-i4-2}(${s1-An})++ */
   {
     UBICOM32_INSN_MOVEIO_2_D_INDIRECT_WITH_PRE_INCREMENT_2_S1_INDIRECT_WITH_PRE_INCREMENT_2, "moveio.2-d-indirect-with-pre-increment-2-s1-indirect-with-pre-increment-2", "moveio.2", 32,
-    { 0, { { { (1<<MACH_BASE), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* moveio.1 ${d-direct-addr},${s1-direct-addr} */
   {
     UBICOM32_INSN_MOVEIO_1_D_DIRECT_S1_DIRECT, "moveio.1-d-direct-s1-direct", "moveio.1", 32,
-    { 0, { { { (1<<MACH_BASE), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* moveio.1 #${d-imm8},${s1-direct-addr} */
   {
     UBICOM32_INSN_MOVEIO_1_D_IMMEDIATE_1_S1_DIRECT, "moveio.1-d-immediate-1-s1-direct", "moveio.1", 32,
-    { 0, { { { (1<<MACH_BASE), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* moveio.1 (${d-An},${d-r}),${s1-direct-addr} */
   {
     UBICOM32_INSN_MOVEIO_1_D_INDIRECT_WITH_INDEX_1_S1_DIRECT, "moveio.1-d-indirect-with-index-1-s1-direct", "moveio.1", 32,
-    { 0, { { { (1<<MACH_BASE), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* moveio.1 ${d-imm7-1}(${d-An}),${s1-direct-addr} */
   {
     UBICOM32_INSN_MOVEIO_1_D_INDIRECT_WITH_OFFSET_1_S1_DIRECT, "moveio.1-d-indirect-with-offset-1-s1-direct", "moveio.1", 32,
-    { 0, { { { (1<<MACH_BASE), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* moveio.1 (${d-An}),${s1-direct-addr} */
   {
     UBICOM32_INSN_MOVEIO_1_D_INDIRECT_1_S1_DIRECT, "moveio.1-d-indirect-1-s1-direct", "moveio.1", 32,
-    { 0, { { { (1<<MACH_BASE), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* moveio.1 (${d-An})${d-i4-1}++,${s1-direct-addr} */
   {
     UBICOM32_INSN_MOVEIO_1_D_INDIRECT_WITH_POST_INCREMENT_1_S1_DIRECT, "moveio.1-d-indirect-with-post-increment-1-s1-direct", "moveio.1", 32,
-    { 0, { { { (1<<MACH_BASE), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* moveio.1 ${d-i4-1}(${d-An})++,${s1-direct-addr} */
   {
     UBICOM32_INSN_MOVEIO_1_D_INDIRECT_WITH_PRE_INCREMENT_1_S1_DIRECT, "moveio.1-d-indirect-with-pre-increment-1-s1-direct", "moveio.1", 32,
-    { 0, { { { (1<<MACH_BASE), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* moveio.1 ${d-direct-addr},#${s1-imm8} */
   {
     UBICOM32_INSN_MOVEIO_1_D_DIRECT_S1_IMMEDIATE, "moveio.1-d-direct-s1-immediate", "moveio.1", 32,
-    { 0, { { { (1<<MACH_BASE), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* moveio.1 #${d-imm8},#${s1-imm8} */
   {
     UBICOM32_INSN_MOVEIO_1_D_IMMEDIATE_1_S1_IMMEDIATE, "moveio.1-d-immediate-1-s1-immediate", "moveio.1", 32,
-    { 0, { { { (1<<MACH_BASE), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* moveio.1 (${d-An},${d-r}),#${s1-imm8} */
   {
     UBICOM32_INSN_MOVEIO_1_D_INDIRECT_WITH_INDEX_1_S1_IMMEDIATE, "moveio.1-d-indirect-with-index-1-s1-immediate", "moveio.1", 32,
-    { 0, { { { (1<<MACH_BASE), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* moveio.1 ${d-imm7-1}(${d-An}),#${s1-imm8} */
   {
     UBICOM32_INSN_MOVEIO_1_D_INDIRECT_WITH_OFFSET_1_S1_IMMEDIATE, "moveio.1-d-indirect-with-offset-1-s1-immediate", "moveio.1", 32,
-    { 0, { { { (1<<MACH_BASE), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* moveio.1 (${d-An}),#${s1-imm8} */
   {
     UBICOM32_INSN_MOVEIO_1_D_INDIRECT_1_S1_IMMEDIATE, "moveio.1-d-indirect-1-s1-immediate", "moveio.1", 32,
-    { 0, { { { (1<<MACH_BASE), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* moveio.1 (${d-An})${d-i4-1}++,#${s1-imm8} */
   {
     UBICOM32_INSN_MOVEIO_1_D_INDIRECT_WITH_POST_INCREMENT_1_S1_IMMEDIATE, "moveio.1-d-indirect-with-post-increment-1-s1-immediate", "moveio.1", 32,
-    { 0, { { { (1<<MACH_BASE), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* moveio.1 ${d-i4-1}(${d-An})++,#${s1-imm8} */
   {
     UBICOM32_INSN_MOVEIO_1_D_INDIRECT_WITH_PRE_INCREMENT_1_S1_IMMEDIATE, "moveio.1-d-indirect-with-pre-increment-1-s1-immediate", "moveio.1", 32,
-    { 0, { { { (1<<MACH_BASE), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* moveio.1 ${d-direct-addr},(${s1-An},${s1-r}) */
   {
     UBICOM32_INSN_MOVEIO_1_D_DIRECT_S1_INDIRECT_WITH_INDEX_1, "moveio.1-d-direct-s1-indirect-with-index-1", "moveio.1", 32,
-    { 0, { { { (1<<MACH_BASE), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* moveio.1 #${d-imm8},(${s1-An},${s1-r}) */
   {
     UBICOM32_INSN_MOVEIO_1_D_IMMEDIATE_1_S1_INDIRECT_WITH_INDEX_1, "moveio.1-d-immediate-1-s1-indirect-with-index-1", "moveio.1", 32,
-    { 0, { { { (1<<MACH_BASE), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* moveio.1 (${d-An},${d-r}),(${s1-An},${s1-r}) */
   {
     UBICOM32_INSN_MOVEIO_1_D_INDIRECT_WITH_INDEX_1_S1_INDIRECT_WITH_INDEX_1, "moveio.1-d-indirect-with-index-1-s1-indirect-with-index-1", "moveio.1", 32,
-    { 0, { { { (1<<MACH_BASE), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* moveio.1 ${d-imm7-1}(${d-An}),(${s1-An},${s1-r}) */
   {
     UBICOM32_INSN_MOVEIO_1_D_INDIRECT_WITH_OFFSET_1_S1_INDIRECT_WITH_INDEX_1, "moveio.1-d-indirect-with-offset-1-s1-indirect-with-index-1", "moveio.1", 32,
-    { 0, { { { (1<<MACH_BASE), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* moveio.1 (${d-An}),(${s1-An},${s1-r}) */
   {
     UBICOM32_INSN_MOVEIO_1_D_INDIRECT_1_S1_INDIRECT_WITH_INDEX_1, "moveio.1-d-indirect-1-s1-indirect-with-index-1", "moveio.1", 32,
-    { 0, { { { (1<<MACH_BASE), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* moveio.1 (${d-An})${d-i4-1}++,(${s1-An},${s1-r}) */
   {
     UBICOM32_INSN_MOVEIO_1_D_INDIRECT_WITH_POST_INCREMENT_1_S1_INDIRECT_WITH_INDEX_1, "moveio.1-d-indirect-with-post-increment-1-s1-indirect-with-index-1", "moveio.1", 32,
-    { 0, { { { (1<<MACH_BASE), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* moveio.1 ${d-i4-1}(${d-An})++,(${s1-An},${s1-r}) */
   {
     UBICOM32_INSN_MOVEIO_1_D_INDIRECT_WITH_PRE_INCREMENT_1_S1_INDIRECT_WITH_INDEX_1, "moveio.1-d-indirect-with-pre-increment-1-s1-indirect-with-index-1", "moveio.1", 32,
-    { 0, { { { (1<<MACH_BASE), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* moveio.1 ${d-direct-addr},${s1-imm7-1}(${s1-An}) */
   {
     UBICOM32_INSN_MOVEIO_1_D_DIRECT_S1_INDIRECT_WITH_OFFSET_1, "moveio.1-d-direct-s1-indirect-with-offset-1", "moveio.1", 32,
-    { 0, { { { (1<<MACH_BASE), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* moveio.1 #${d-imm8},${s1-imm7-1}(${s1-An}) */
   {
     UBICOM32_INSN_MOVEIO_1_D_IMMEDIATE_1_S1_INDIRECT_WITH_OFFSET_1, "moveio.1-d-immediate-1-s1-indirect-with-offset-1", "moveio.1", 32,
-    { 0, { { { (1<<MACH_BASE), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* moveio.1 (${d-An},${d-r}),${s1-imm7-1}(${s1-An}) */
   {
     UBICOM32_INSN_MOVEIO_1_D_INDIRECT_WITH_INDEX_1_S1_INDIRECT_WITH_OFFSET_1, "moveio.1-d-indirect-with-index-1-s1-indirect-with-offset-1", "moveio.1", 32,
-    { 0, { { { (1<<MACH_BASE), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* moveio.1 ${d-imm7-1}(${d-An}),${s1-imm7-1}(${s1-An}) */
   {
     UBICOM32_INSN_MOVEIO_1_D_INDIRECT_WITH_OFFSET_1_S1_INDIRECT_WITH_OFFSET_1, "moveio.1-d-indirect-with-offset-1-s1-indirect-with-offset-1", "moveio.1", 32,
-    { 0, { { { (1<<MACH_BASE), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* moveio.1 (${d-An}),${s1-imm7-1}(${s1-An}) */
   {
     UBICOM32_INSN_MOVEIO_1_D_INDIRECT_1_S1_INDIRECT_WITH_OFFSET_1, "moveio.1-d-indirect-1-s1-indirect-with-offset-1", "moveio.1", 32,
-    { 0, { { { (1<<MACH_BASE), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* moveio.1 (${d-An})${d-i4-1}++,${s1-imm7-1}(${s1-An}) */
   {
     UBICOM32_INSN_MOVEIO_1_D_INDIRECT_WITH_POST_INCREMENT_1_S1_INDIRECT_WITH_OFFSET_1, "moveio.1-d-indirect-with-post-increment-1-s1-indirect-with-offset-1", "moveio.1", 32,
-    { 0, { { { (1<<MACH_BASE), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* moveio.1 ${d-i4-1}(${d-An})++,${s1-imm7-1}(${s1-An}) */
   {
     UBICOM32_INSN_MOVEIO_1_D_INDIRECT_WITH_PRE_INCREMENT_1_S1_INDIRECT_WITH_OFFSET_1, "moveio.1-d-indirect-with-pre-increment-1-s1-indirect-with-offset-1", "moveio.1", 32,
-    { 0, { { { (1<<MACH_BASE), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* moveio.1 ${d-direct-addr},(${s1-An}) */
   {
     UBICOM32_INSN_MOVEIO_1_D_DIRECT_S1_INDIRECT_1, "moveio.1-d-direct-s1-indirect-1", "moveio.1", 32,
-    { 0, { { { (1<<MACH_BASE), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* moveio.1 #${d-imm8},(${s1-An}) */
   {
     UBICOM32_INSN_MOVEIO_1_D_IMMEDIATE_1_S1_INDIRECT_1, "moveio.1-d-immediate-1-s1-indirect-1", "moveio.1", 32,
-    { 0, { { { (1<<MACH_BASE), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* moveio.1 (${d-An},${d-r}),(${s1-An}) */
   {
     UBICOM32_INSN_MOVEIO_1_D_INDIRECT_WITH_INDEX_1_S1_INDIRECT_1, "moveio.1-d-indirect-with-index-1-s1-indirect-1", "moveio.1", 32,
-    { 0, { { { (1<<MACH_BASE), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* moveio.1 ${d-imm7-1}(${d-An}),(${s1-An}) */
   {
     UBICOM32_INSN_MOVEIO_1_D_INDIRECT_WITH_OFFSET_1_S1_INDIRECT_1, "moveio.1-d-indirect-with-offset-1-s1-indirect-1", "moveio.1", 32,
-    { 0, { { { (1<<MACH_BASE), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* moveio.1 (${d-An}),(${s1-An}) */
   {
     UBICOM32_INSN_MOVEIO_1_D_INDIRECT_1_S1_INDIRECT_1, "moveio.1-d-indirect-1-s1-indirect-1", "moveio.1", 32,
-    { 0, { { { (1<<MACH_BASE), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* moveio.1 (${d-An})${d-i4-1}++,(${s1-An}) */
   {
     UBICOM32_INSN_MOVEIO_1_D_INDIRECT_WITH_POST_INCREMENT_1_S1_INDIRECT_1, "moveio.1-d-indirect-with-post-increment-1-s1-indirect-1", "moveio.1", 32,
-    { 0, { { { (1<<MACH_BASE), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* moveio.1 ${d-i4-1}(${d-An})++,(${s1-An}) */
   {
     UBICOM32_INSN_MOVEIO_1_D_INDIRECT_WITH_PRE_INCREMENT_1_S1_INDIRECT_1, "moveio.1-d-indirect-with-pre-increment-1-s1-indirect-1", "moveio.1", 32,
-    { 0, { { { (1<<MACH_BASE), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* moveio.1 ${d-direct-addr},(${s1-An})${s1-i4-1}++ */
   {
     UBICOM32_INSN_MOVEIO_1_D_DIRECT_S1_INDIRECT_WITH_POST_INCREMENT_1, "moveio.1-d-direct-s1-indirect-with-post-increment-1", "moveio.1", 32,
-    { 0, { { { (1<<MACH_BASE), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* moveio.1 #${d-imm8},(${s1-An})${s1-i4-1}++ */
   {
     UBICOM32_INSN_MOVEIO_1_D_IMMEDIATE_1_S1_INDIRECT_WITH_POST_INCREMENT_1, "moveio.1-d-immediate-1-s1-indirect-with-post-increment-1", "moveio.1", 32,
-    { 0, { { { (1<<MACH_BASE), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* moveio.1 (${d-An},${d-r}),(${s1-An})${s1-i4-1}++ */
   {
     UBICOM32_INSN_MOVEIO_1_D_INDIRECT_WITH_INDEX_1_S1_INDIRECT_WITH_POST_INCREMENT_1, "moveio.1-d-indirect-with-index-1-s1-indirect-with-post-increment-1", "moveio.1", 32,
-    { 0, { { { (1<<MACH_BASE), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* moveio.1 ${d-imm7-1}(${d-An}),(${s1-An})${s1-i4-1}++ */
   {
     UBICOM32_INSN_MOVEIO_1_D_INDIRECT_WITH_OFFSET_1_S1_INDIRECT_WITH_POST_INCREMENT_1, "moveio.1-d-indirect-with-offset-1-s1-indirect-with-post-increment-1", "moveio.1", 32,
-    { 0, { { { (1<<MACH_BASE), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* moveio.1 (${d-An}),(${s1-An})${s1-i4-1}++ */
   {
     UBICOM32_INSN_MOVEIO_1_D_INDIRECT_1_S1_INDIRECT_WITH_POST_INCREMENT_1, "moveio.1-d-indirect-1-s1-indirect-with-post-increment-1", "moveio.1", 32,
-    { 0, { { { (1<<MACH_BASE), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* moveio.1 (${d-An})${d-i4-1}++,(${s1-An})${s1-i4-1}++ */
   {
     UBICOM32_INSN_MOVEIO_1_D_INDIRECT_WITH_POST_INCREMENT_1_S1_INDIRECT_WITH_POST_INCREMENT_1, "moveio.1-d-indirect-with-post-increment-1-s1-indirect-with-post-increment-1", "moveio.1", 32,
-    { 0, { { { (1<<MACH_BASE), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* moveio.1 ${d-i4-1}(${d-An})++,(${s1-An})${s1-i4-1}++ */
   {
     UBICOM32_INSN_MOVEIO_1_D_INDIRECT_WITH_PRE_INCREMENT_1_S1_INDIRECT_WITH_POST_INCREMENT_1, "moveio.1-d-indirect-with-pre-increment-1-s1-indirect-with-post-increment-1", "moveio.1", 32,
-    { 0, { { { (1<<MACH_BASE), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* moveio.1 ${d-direct-addr},${s1-i4-1}(${s1-An})++ */
   {
     UBICOM32_INSN_MOVEIO_1_D_DIRECT_S1_INDIRECT_WITH_PRE_INCREMENT_1, "moveio.1-d-direct-s1-indirect-with-pre-increment-1", "moveio.1", 32,
-    { 0, { { { (1<<MACH_BASE), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* moveio.1 #${d-imm8},${s1-i4-1}(${s1-An})++ */
   {
     UBICOM32_INSN_MOVEIO_1_D_IMMEDIATE_1_S1_INDIRECT_WITH_PRE_INCREMENT_1, "moveio.1-d-immediate-1-s1-indirect-with-pre-increment-1", "moveio.1", 32,
-    { 0, { { { (1<<MACH_BASE), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* moveio.1 (${d-An},${d-r}),${s1-i4-1}(${s1-An})++ */
   {
     UBICOM32_INSN_MOVEIO_1_D_INDIRECT_WITH_INDEX_1_S1_INDIRECT_WITH_PRE_INCREMENT_1, "moveio.1-d-indirect-with-index-1-s1-indirect-with-pre-increment-1", "moveio.1", 32,
-    { 0, { { { (1<<MACH_BASE), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* moveio.1 ${d-imm7-1}(${d-An}),${s1-i4-1}(${s1-An})++ */
   {
     UBICOM32_INSN_MOVEIO_1_D_INDIRECT_WITH_OFFSET_1_S1_INDIRECT_WITH_PRE_INCREMENT_1, "moveio.1-d-indirect-with-offset-1-s1-indirect-with-pre-increment-1", "moveio.1", 32,
-    { 0, { { { (1<<MACH_BASE), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* moveio.1 (${d-An}),${s1-i4-1}(${s1-An})++ */
   {
     UBICOM32_INSN_MOVEIO_1_D_INDIRECT_1_S1_INDIRECT_WITH_PRE_INCREMENT_1, "moveio.1-d-indirect-1-s1-indirect-with-pre-increment-1", "moveio.1", 32,
-    { 0, { { { (1<<MACH_BASE), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* moveio.1 (${d-An})${d-i4-1}++,${s1-i4-1}(${s1-An})++ */
   {
     UBICOM32_INSN_MOVEIO_1_D_INDIRECT_WITH_POST_INCREMENT_1_S1_INDIRECT_WITH_PRE_INCREMENT_1, "moveio.1-d-indirect-with-post-increment-1-s1-indirect-with-pre-increment-1", "moveio.1", 32,
-    { 0, { { { (1<<MACH_BASE), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* moveio.1 ${d-i4-1}(${d-An})++,${s1-i4-1}(${s1-An})++ */
   {
     UBICOM32_INSN_MOVEIO_1_D_INDIRECT_WITH_PRE_INCREMENT_1_S1_INDIRECT_WITH_PRE_INCREMENT_1, "moveio.1-d-indirect-with-pre-increment-1-s1-indirect-with-pre-increment-1", "moveio.1", 32,
-    { 0, { { { (1<<MACH_BASE), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* movea ${d-direct-addr},${s1-direct-addr} */
   {
     UBICOM32_INSN_MOVEA_D_DIRECT_S1_DIRECT, "movea-d-direct-s1-direct", "movea", 32,
-    { 0, { { { (1<<MACH_UBICOM32DSP)|(1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32DSP)|(1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* movea #${d-imm8},${s1-direct-addr} */
   {
     UBICOM32_INSN_MOVEA_D_IMMEDIATE_4_S1_DIRECT, "movea-d-immediate-4-s1-direct", "movea", 32,
-    { 0, { { { (1<<MACH_UBICOM32DSP)|(1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32DSP)|(1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* movea (${d-An},${d-r}),${s1-direct-addr} */
   {
     UBICOM32_INSN_MOVEA_D_INDIRECT_WITH_INDEX_4_S1_DIRECT, "movea-d-indirect-with-index-4-s1-direct", "movea", 32,
-    { 0, { { { (1<<MACH_UBICOM32DSP)|(1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32DSP)|(1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* movea ${d-imm7-4}(${d-An}),${s1-direct-addr} */
   {
     UBICOM32_INSN_MOVEA_D_INDIRECT_WITH_OFFSET_4_S1_DIRECT, "movea-d-indirect-with-offset-4-s1-direct", "movea", 32,
-    { 0, { { { (1<<MACH_UBICOM32DSP)|(1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32DSP)|(1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* movea (${d-An}),${s1-direct-addr} */
   {
     UBICOM32_INSN_MOVEA_D_INDIRECT_4_S1_DIRECT, "movea-d-indirect-4-s1-direct", "movea", 32,
-    { 0, { { { (1<<MACH_UBICOM32DSP)|(1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32DSP)|(1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* movea (${d-An})${d-i4-4}++,${s1-direct-addr} */
   {
     UBICOM32_INSN_MOVEA_D_INDIRECT_WITH_POST_INCREMENT_4_S1_DIRECT, "movea-d-indirect-with-post-increment-4-s1-direct", "movea", 32,
-    { 0, { { { (1<<MACH_UBICOM32DSP)|(1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32DSP)|(1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* movea ${d-i4-4}(${d-An})++,${s1-direct-addr} */
   {
     UBICOM32_INSN_MOVEA_D_INDIRECT_WITH_PRE_INCREMENT_4_S1_DIRECT, "movea-d-indirect-with-pre-increment-4-s1-direct", "movea", 32,
-    { 0, { { { (1<<MACH_UBICOM32DSP)|(1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32DSP)|(1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* movea ${d-direct-addr},#${s1-imm8} */
   {
     UBICOM32_INSN_MOVEA_D_DIRECT_S1_IMMEDIATE, "movea-d-direct-s1-immediate", "movea", 32,
-    { 0, { { { (1<<MACH_UBICOM32DSP)|(1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32DSP)|(1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* movea #${d-imm8},#${s1-imm8} */
   {
     UBICOM32_INSN_MOVEA_D_IMMEDIATE_4_S1_IMMEDIATE, "movea-d-immediate-4-s1-immediate", "movea", 32,
-    { 0, { { { (1<<MACH_UBICOM32DSP)|(1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32DSP)|(1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* movea (${d-An},${d-r}),#${s1-imm8} */
   {
     UBICOM32_INSN_MOVEA_D_INDIRECT_WITH_INDEX_4_S1_IMMEDIATE, "movea-d-indirect-with-index-4-s1-immediate", "movea", 32,
-    { 0, { { { (1<<MACH_UBICOM32DSP)|(1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32DSP)|(1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* movea ${d-imm7-4}(${d-An}),#${s1-imm8} */
   {
     UBICOM32_INSN_MOVEA_D_INDIRECT_WITH_OFFSET_4_S1_IMMEDIATE, "movea-d-indirect-with-offset-4-s1-immediate", "movea", 32,
-    { 0, { { { (1<<MACH_UBICOM32DSP)|(1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32DSP)|(1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* movea (${d-An}),#${s1-imm8} */
   {
     UBICOM32_INSN_MOVEA_D_INDIRECT_4_S1_IMMEDIATE, "movea-d-indirect-4-s1-immediate", "movea", 32,
-    { 0, { { { (1<<MACH_UBICOM32DSP)|(1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32DSP)|(1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* movea (${d-An})${d-i4-4}++,#${s1-imm8} */
   {
     UBICOM32_INSN_MOVEA_D_INDIRECT_WITH_POST_INCREMENT_4_S1_IMMEDIATE, "movea-d-indirect-with-post-increment-4-s1-immediate", "movea", 32,
-    { 0, { { { (1<<MACH_UBICOM32DSP)|(1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32DSP)|(1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* movea ${d-i4-4}(${d-An})++,#${s1-imm8} */
   {
     UBICOM32_INSN_MOVEA_D_INDIRECT_WITH_PRE_INCREMENT_4_S1_IMMEDIATE, "movea-d-indirect-with-pre-increment-4-s1-immediate", "movea", 32,
-    { 0, { { { (1<<MACH_UBICOM32DSP)|(1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32DSP)|(1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* movea ${d-direct-addr},(${s1-An},${s1-r}) */
   {
     UBICOM32_INSN_MOVEA_D_DIRECT_S1_INDIRECT_WITH_INDEX_4, "movea-d-direct-s1-indirect-with-index-4", "movea", 32,
-    { 0, { { { (1<<MACH_UBICOM32DSP)|(1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32DSP)|(1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* movea #${d-imm8},(${s1-An},${s1-r}) */
   {
     UBICOM32_INSN_MOVEA_D_IMMEDIATE_4_S1_INDIRECT_WITH_INDEX_4, "movea-d-immediate-4-s1-indirect-with-index-4", "movea", 32,
-    { 0, { { { (1<<MACH_UBICOM32DSP)|(1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32DSP)|(1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* movea (${d-An},${d-r}),(${s1-An},${s1-r}) */
   {
     UBICOM32_INSN_MOVEA_D_INDIRECT_WITH_INDEX_4_S1_INDIRECT_WITH_INDEX_4, "movea-d-indirect-with-index-4-s1-indirect-with-index-4", "movea", 32,
-    { 0, { { { (1<<MACH_UBICOM32DSP)|(1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32DSP)|(1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* movea ${d-imm7-4}(${d-An}),(${s1-An},${s1-r}) */
   {
     UBICOM32_INSN_MOVEA_D_INDIRECT_WITH_OFFSET_4_S1_INDIRECT_WITH_INDEX_4, "movea-d-indirect-with-offset-4-s1-indirect-with-index-4", "movea", 32,
-    { 0, { { { (1<<MACH_UBICOM32DSP)|(1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32DSP)|(1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* movea (${d-An}),(${s1-An},${s1-r}) */
   {
     UBICOM32_INSN_MOVEA_D_INDIRECT_4_S1_INDIRECT_WITH_INDEX_4, "movea-d-indirect-4-s1-indirect-with-index-4", "movea", 32,
-    { 0, { { { (1<<MACH_UBICOM32DSP)|(1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32DSP)|(1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* movea (${d-An})${d-i4-4}++,(${s1-An},${s1-r}) */
   {
     UBICOM32_INSN_MOVEA_D_INDIRECT_WITH_POST_INCREMENT_4_S1_INDIRECT_WITH_INDEX_4, "movea-d-indirect-with-post-increment-4-s1-indirect-with-index-4", "movea", 32,
-    { 0, { { { (1<<MACH_UBICOM32DSP)|(1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32DSP)|(1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* movea ${d-i4-4}(${d-An})++,(${s1-An},${s1-r}) */
   {
     UBICOM32_INSN_MOVEA_D_INDIRECT_WITH_PRE_INCREMENT_4_S1_INDIRECT_WITH_INDEX_4, "movea-d-indirect-with-pre-increment-4-s1-indirect-with-index-4", "movea", 32,
-    { 0, { { { (1<<MACH_UBICOM32DSP)|(1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32DSP)|(1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* movea ${d-direct-addr},${s1-imm7-4}(${s1-An}) */
   {
     UBICOM32_INSN_MOVEA_D_DIRECT_S1_INDIRECT_WITH_OFFSET_4, "movea-d-direct-s1-indirect-with-offset-4", "movea", 32,
-    { 0, { { { (1<<MACH_UBICOM32DSP)|(1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32DSP)|(1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* movea #${d-imm8},${s1-imm7-4}(${s1-An}) */
   {
     UBICOM32_INSN_MOVEA_D_IMMEDIATE_4_S1_INDIRECT_WITH_OFFSET_4, "movea-d-immediate-4-s1-indirect-with-offset-4", "movea", 32,
-    { 0, { { { (1<<MACH_UBICOM32DSP)|(1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32DSP)|(1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* movea (${d-An},${d-r}),${s1-imm7-4}(${s1-An}) */
   {
     UBICOM32_INSN_MOVEA_D_INDIRECT_WITH_INDEX_4_S1_INDIRECT_WITH_OFFSET_4, "movea-d-indirect-with-index-4-s1-indirect-with-offset-4", "movea", 32,
-    { 0, { { { (1<<MACH_UBICOM32DSP)|(1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32DSP)|(1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* movea ${d-imm7-4}(${d-An}),${s1-imm7-4}(${s1-An}) */
   {
     UBICOM32_INSN_MOVEA_D_INDIRECT_WITH_OFFSET_4_S1_INDIRECT_WITH_OFFSET_4, "movea-d-indirect-with-offset-4-s1-indirect-with-offset-4", "movea", 32,
-    { 0, { { { (1<<MACH_UBICOM32DSP)|(1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32DSP)|(1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* movea (${d-An}),${s1-imm7-4}(${s1-An}) */
   {
     UBICOM32_INSN_MOVEA_D_INDIRECT_4_S1_INDIRECT_WITH_OFFSET_4, "movea-d-indirect-4-s1-indirect-with-offset-4", "movea", 32,
-    { 0, { { { (1<<MACH_UBICOM32DSP)|(1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32DSP)|(1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* movea (${d-An})${d-i4-4}++,${s1-imm7-4}(${s1-An}) */
   {
     UBICOM32_INSN_MOVEA_D_INDIRECT_WITH_POST_INCREMENT_4_S1_INDIRECT_WITH_OFFSET_4, "movea-d-indirect-with-post-increment-4-s1-indirect-with-offset-4", "movea", 32,
-    { 0, { { { (1<<MACH_UBICOM32DSP)|(1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32DSP)|(1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* movea ${d-i4-4}(${d-An})++,${s1-imm7-4}(${s1-An}) */
   {
     UBICOM32_INSN_MOVEA_D_INDIRECT_WITH_PRE_INCREMENT_4_S1_INDIRECT_WITH_OFFSET_4, "movea-d-indirect-with-pre-increment-4-s1-indirect-with-offset-4", "movea", 32,
-    { 0, { { { (1<<MACH_UBICOM32DSP)|(1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32DSP)|(1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* movea ${d-direct-addr},(${s1-An}) */
   {
     UBICOM32_INSN_MOVEA_D_DIRECT_S1_INDIRECT_4, "movea-d-direct-s1-indirect-4", "movea", 32,
-    { 0, { { { (1<<MACH_UBICOM32DSP)|(1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32DSP)|(1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* movea #${d-imm8},(${s1-An}) */
   {
     UBICOM32_INSN_MOVEA_D_IMMEDIATE_4_S1_INDIRECT_4, "movea-d-immediate-4-s1-indirect-4", "movea", 32,
-    { 0, { { { (1<<MACH_UBICOM32DSP)|(1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32DSP)|(1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* movea (${d-An},${d-r}),(${s1-An}) */
   {
     UBICOM32_INSN_MOVEA_D_INDIRECT_WITH_INDEX_4_S1_INDIRECT_4, "movea-d-indirect-with-index-4-s1-indirect-4", "movea", 32,
-    { 0, { { { (1<<MACH_UBICOM32DSP)|(1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32DSP)|(1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* movea ${d-imm7-4}(${d-An}),(${s1-An}) */
   {
     UBICOM32_INSN_MOVEA_D_INDIRECT_WITH_OFFSET_4_S1_INDIRECT_4, "movea-d-indirect-with-offset-4-s1-indirect-4", "movea", 32,
-    { 0, { { { (1<<MACH_UBICOM32DSP)|(1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32DSP)|(1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* movea (${d-An}),(${s1-An}) */
   {
     UBICOM32_INSN_MOVEA_D_INDIRECT_4_S1_INDIRECT_4, "movea-d-indirect-4-s1-indirect-4", "movea", 32,
-    { 0, { { { (1<<MACH_UBICOM32DSP)|(1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32DSP)|(1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* movea (${d-An})${d-i4-4}++,(${s1-An}) */
   {
     UBICOM32_INSN_MOVEA_D_INDIRECT_WITH_POST_INCREMENT_4_S1_INDIRECT_4, "movea-d-indirect-with-post-increment-4-s1-indirect-4", "movea", 32,
-    { 0, { { { (1<<MACH_UBICOM32DSP)|(1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32DSP)|(1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* movea ${d-i4-4}(${d-An})++,(${s1-An}) */
   {
     UBICOM32_INSN_MOVEA_D_INDIRECT_WITH_PRE_INCREMENT_4_S1_INDIRECT_4, "movea-d-indirect-with-pre-increment-4-s1-indirect-4", "movea", 32,
-    { 0, { { { (1<<MACH_UBICOM32DSP)|(1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32DSP)|(1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* movea ${d-direct-addr},(${s1-An})${s1-i4-4}++ */
   {
     UBICOM32_INSN_MOVEA_D_DIRECT_S1_INDIRECT_WITH_POST_INCREMENT_4, "movea-d-direct-s1-indirect-with-post-increment-4", "movea", 32,
-    { 0, { { { (1<<MACH_UBICOM32DSP)|(1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32DSP)|(1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* movea #${d-imm8},(${s1-An})${s1-i4-4}++ */
   {
     UBICOM32_INSN_MOVEA_D_IMMEDIATE_4_S1_INDIRECT_WITH_POST_INCREMENT_4, "movea-d-immediate-4-s1-indirect-with-post-increment-4", "movea", 32,
-    { 0, { { { (1<<MACH_UBICOM32DSP)|(1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32DSP)|(1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* movea (${d-An},${d-r}),(${s1-An})${s1-i4-4}++ */
   {
     UBICOM32_INSN_MOVEA_D_INDIRECT_WITH_INDEX_4_S1_INDIRECT_WITH_POST_INCREMENT_4, "movea-d-indirect-with-index-4-s1-indirect-with-post-increment-4", "movea", 32,
-    { 0, { { { (1<<MACH_UBICOM32DSP)|(1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32DSP)|(1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* movea ${d-imm7-4}(${d-An}),(${s1-An})${s1-i4-4}++ */
   {
     UBICOM32_INSN_MOVEA_D_INDIRECT_WITH_OFFSET_4_S1_INDIRECT_WITH_POST_INCREMENT_4, "movea-d-indirect-with-offset-4-s1-indirect-with-post-increment-4", "movea", 32,
-    { 0, { { { (1<<MACH_UBICOM32DSP)|(1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32DSP)|(1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* movea (${d-An}),(${s1-An})${s1-i4-4}++ */
   {
     UBICOM32_INSN_MOVEA_D_INDIRECT_4_S1_INDIRECT_WITH_POST_INCREMENT_4, "movea-d-indirect-4-s1-indirect-with-post-increment-4", "movea", 32,
-    { 0, { { { (1<<MACH_UBICOM32DSP)|(1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32DSP)|(1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* movea (${d-An})${d-i4-4}++,(${s1-An})${s1-i4-4}++ */
   {
     UBICOM32_INSN_MOVEA_D_INDIRECT_WITH_POST_INCREMENT_4_S1_INDIRECT_WITH_POST_INCREMENT_4, "movea-d-indirect-with-post-increment-4-s1-indirect-with-post-increment-4", "movea", 32,
-    { 0, { { { (1<<MACH_UBICOM32DSP)|(1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32DSP)|(1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* movea ${d-i4-4}(${d-An})++,(${s1-An})${s1-i4-4}++ */
   {
     UBICOM32_INSN_MOVEA_D_INDIRECT_WITH_PRE_INCREMENT_4_S1_INDIRECT_WITH_POST_INCREMENT_4, "movea-d-indirect-with-pre-increment-4-s1-indirect-with-post-increment-4", "movea", 32,
-    { 0, { { { (1<<MACH_UBICOM32DSP)|(1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32DSP)|(1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* movea ${d-direct-addr},${s1-i4-4}(${s1-An})++ */
   {
     UBICOM32_INSN_MOVEA_D_DIRECT_S1_INDIRECT_WITH_PRE_INCREMENT_4, "movea-d-direct-s1-indirect-with-pre-increment-4", "movea", 32,
-    { 0, { { { (1<<MACH_UBICOM32DSP)|(1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32DSP)|(1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* movea #${d-imm8},${s1-i4-4}(${s1-An})++ */
   {
     UBICOM32_INSN_MOVEA_D_IMMEDIATE_4_S1_INDIRECT_WITH_PRE_INCREMENT_4, "movea-d-immediate-4-s1-indirect-with-pre-increment-4", "movea", 32,
-    { 0, { { { (1<<MACH_UBICOM32DSP)|(1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32DSP)|(1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* movea (${d-An},${d-r}),${s1-i4-4}(${s1-An})++ */
   {
     UBICOM32_INSN_MOVEA_D_INDIRECT_WITH_INDEX_4_S1_INDIRECT_WITH_PRE_INCREMENT_4, "movea-d-indirect-with-index-4-s1-indirect-with-pre-increment-4", "movea", 32,
-    { 0, { { { (1<<MACH_UBICOM32DSP)|(1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32DSP)|(1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* movea ${d-imm7-4}(${d-An}),${s1-i4-4}(${s1-An})++ */
   {
     UBICOM32_INSN_MOVEA_D_INDIRECT_WITH_OFFSET_4_S1_INDIRECT_WITH_PRE_INCREMENT_4, "movea-d-indirect-with-offset-4-s1-indirect-with-pre-increment-4", "movea", 32,
-    { 0, { { { (1<<MACH_UBICOM32DSP)|(1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32DSP)|(1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* movea (${d-An}),${s1-i4-4}(${s1-An})++ */
   {
     UBICOM32_INSN_MOVEA_D_INDIRECT_4_S1_INDIRECT_WITH_PRE_INCREMENT_4, "movea-d-indirect-4-s1-indirect-with-pre-increment-4", "movea", 32,
-    { 0, { { { (1<<MACH_UBICOM32DSP)|(1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32DSP)|(1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* movea (${d-An})${d-i4-4}++,${s1-i4-4}(${s1-An})++ */
   {
     UBICOM32_INSN_MOVEA_D_INDIRECT_WITH_POST_INCREMENT_4_S1_INDIRECT_WITH_PRE_INCREMENT_4, "movea-d-indirect-with-post-increment-4-s1-indirect-with-pre-increment-4", "movea", 32,
-    { 0, { { { (1<<MACH_UBICOM32DSP)|(1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32DSP)|(1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* movea ${d-i4-4}(${d-An})++,${s1-i4-4}(${s1-An})++ */
   {
     UBICOM32_INSN_MOVEA_D_INDIRECT_WITH_PRE_INCREMENT_4_S1_INDIRECT_WITH_PRE_INCREMENT_4, "movea-d-indirect-with-pre-increment-4-s1-indirect-with-pre-increment-4", "movea", 32,
-    { 0, { { { (1<<MACH_UBICOM32DSP)|(1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32DSP)|(1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* move.4 ${d-direct-addr},${s1-direct-addr} */
   {
@@ -8081,72 +8083,72 @@ static const CGEN_IBASE ubicom32_cgen_insn_table[MAX_INSNS] =
 /* crcgen ${s1-direct-addr},#${bit5} */
   {
     UBICOM32_INSN_CRCGEN_S1_DIRECT_IMM_BIT5, "crcgen-s1-direct-imm-bit5", "crcgen", 32,
-    { 0, { { { (1<<MACH_BASE), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32DSP), 0 } } } }
   },
 /* crcgen #${s1-imm8},#${bit5} */
   {
     UBICOM32_INSN_CRCGEN_S1_IMMEDIATE_IMM_BIT5, "crcgen-s1-immediate-imm-bit5", "crcgen", 32,
-    { 0, { { { (1<<MACH_BASE), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32DSP), 0 } } } }
   },
 /* crcgen (${s1-An},${s1-r}),#${bit5} */
   {
     UBICOM32_INSN_CRCGEN_S1_INDIRECT_WITH_INDEX_1_IMM_BIT5, "crcgen-s1-indirect-with-index-1-imm-bit5", "crcgen", 32,
-    { 0, { { { (1<<MACH_BASE), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32DSP), 0 } } } }
   },
 /* crcgen ${s1-imm7-1}(${s1-An}),#${bit5} */
   {
     UBICOM32_INSN_CRCGEN_S1_INDIRECT_WITH_OFFSET_1_IMM_BIT5, "crcgen-s1-indirect-with-offset-1-imm-bit5", "crcgen", 32,
-    { 0, { { { (1<<MACH_BASE), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32DSP), 0 } } } }
   },
 /* crcgen (${s1-An}),#${bit5} */
   {
     UBICOM32_INSN_CRCGEN_S1_INDIRECT_1_IMM_BIT5, "crcgen-s1-indirect-1-imm-bit5", "crcgen", 32,
-    { 0, { { { (1<<MACH_BASE), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32DSP), 0 } } } }
   },
 /* crcgen (${s1-An})${s1-i4-1}++,#${bit5} */
   {
     UBICOM32_INSN_CRCGEN_S1_INDIRECT_WITH_POST_INCREMENT_1_IMM_BIT5, "crcgen-s1-indirect-with-post-increment-1-imm-bit5", "crcgen", 32,
-    { 0, { { { (1<<MACH_BASE), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32DSP), 0 } } } }
   },
 /* crcgen ${s1-i4-1}(${s1-An})++,#${bit5} */
   {
     UBICOM32_INSN_CRCGEN_S1_INDIRECT_WITH_PRE_INCREMENT_1_IMM_BIT5, "crcgen-s1-indirect-with-pre-increment-1-imm-bit5", "crcgen", 32,
-    { 0, { { { (1<<MACH_BASE), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32DSP), 0 } } } }
   },
 /* crcgen ${s1-direct-addr},${s2} */
   {
     UBICOM32_INSN_CRCGEN_S1_DIRECT_DYN_REG, "crcgen-s1-direct-dyn-reg", "crcgen", 32,
-    { 0, { { { (1<<MACH_BASE), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32DSP), 0 } } } }
   },
 /* crcgen #${s1-imm8},${s2} */
   {
     UBICOM32_INSN_CRCGEN_S1_IMMEDIATE_DYN_REG, "crcgen-s1-immediate-dyn-reg", "crcgen", 32,
-    { 0, { { { (1<<MACH_BASE), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32DSP), 0 } } } }
   },
 /* crcgen (${s1-An},${s1-r}),${s2} */
   {
     UBICOM32_INSN_CRCGEN_S1_INDIRECT_WITH_INDEX_1_DYN_REG, "crcgen-s1-indirect-with-index-1-dyn-reg", "crcgen", 32,
-    { 0, { { { (1<<MACH_BASE), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32DSP), 0 } } } }
   },
 /* crcgen ${s1-imm7-1}(${s1-An}),${s2} */
   {
     UBICOM32_INSN_CRCGEN_S1_INDIRECT_WITH_OFFSET_1_DYN_REG, "crcgen-s1-indirect-with-offset-1-dyn-reg", "crcgen", 32,
-    { 0, { { { (1<<MACH_BASE), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32DSP), 0 } } } }
   },
 /* crcgen (${s1-An}),${s2} */
   {
     UBICOM32_INSN_CRCGEN_S1_INDIRECT_1_DYN_REG, "crcgen-s1-indirect-1-dyn-reg", "crcgen", 32,
-    { 0, { { { (1<<MACH_BASE), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32DSP), 0 } } } }
   },
 /* crcgen (${s1-An})${s1-i4-1}++,${s2} */
   {
     UBICOM32_INSN_CRCGEN_S1_INDIRECT_WITH_POST_INCREMENT_1_DYN_REG, "crcgen-s1-indirect-with-post-increment-1-dyn-reg", "crcgen", 32,
-    { 0, { { { (1<<MACH_BASE), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32DSP), 0 } } } }
   },
 /* crcgen ${s1-i4-1}(${s1-An})++,${s2} */
   {
     UBICOM32_INSN_CRCGEN_S1_INDIRECT_WITH_PRE_INCREMENT_1_DYN_REG, "crcgen-s1-indirect-with-pre-increment-1-dyn-reg", "crcgen", 32,
-    { 0, { { { (1<<MACH_BASE), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32DSP), 0 } } } }
   },
 /* bfextu ${Dn},${s1-direct-addr},#${bit5} */
   {
@@ -8431,212 +8433,212 @@ static const CGEN_IBASE ubicom32_cgen_insn_table[MAX_INSNS] =
 /* asr.1 ${Dn},${s1-direct-addr},#${bit5} */
   {
     UBICOM32_INSN_ASR_1_IMM_BIT5_S1_DIRECT, "asr.1-imm-bit5-s1-direct", "asr.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* asr.1 ${Dn},${s1-direct-addr},${s2} */
   {
     UBICOM32_INSN_ASR_1_DYN_REG_S1_DIRECT, "asr.1-dyn-reg-s1-direct", "asr.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* asr.1 ${Dn},#${s1-imm8},#${bit5} */
   {
     UBICOM32_INSN_ASR_1_IMM_BIT5_S1_IMMEDIATE, "asr.1-imm-bit5-s1-immediate", "asr.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* asr.1 ${Dn},#${s1-imm8},${s2} */
   {
     UBICOM32_INSN_ASR_1_DYN_REG_S1_IMMEDIATE, "asr.1-dyn-reg-s1-immediate", "asr.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* asr.1 ${Dn},(${s1-An},${s1-r}),#${bit5} */
   {
     UBICOM32_INSN_ASR_1_IMM_BIT5_S1_INDIRECT_WITH_INDEX_1, "asr.1-imm-bit5-s1-indirect-with-index-1", "asr.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* asr.1 ${Dn},(${s1-An},${s1-r}),${s2} */
   {
     UBICOM32_INSN_ASR_1_DYN_REG_S1_INDIRECT_WITH_INDEX_1, "asr.1-dyn-reg-s1-indirect-with-index-1", "asr.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* asr.1 ${Dn},${s1-imm7-1}(${s1-An}),#${bit5} */
   {
     UBICOM32_INSN_ASR_1_IMM_BIT5_S1_INDIRECT_WITH_OFFSET_1, "asr.1-imm-bit5-s1-indirect-with-offset-1", "asr.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* asr.1 ${Dn},${s1-imm7-1}(${s1-An}),${s2} */
   {
     UBICOM32_INSN_ASR_1_DYN_REG_S1_INDIRECT_WITH_OFFSET_1, "asr.1-dyn-reg-s1-indirect-with-offset-1", "asr.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* asr.1 ${Dn},(${s1-An}),#${bit5} */
   {
     UBICOM32_INSN_ASR_1_IMM_BIT5_S1_INDIRECT_1, "asr.1-imm-bit5-s1-indirect-1", "asr.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* asr.1 ${Dn},(${s1-An}),${s2} */
   {
     UBICOM32_INSN_ASR_1_DYN_REG_S1_INDIRECT_1, "asr.1-dyn-reg-s1-indirect-1", "asr.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* asr.1 ${Dn},(${s1-An})${s1-i4-1}++,#${bit5} */
   {
     UBICOM32_INSN_ASR_1_IMM_BIT5_S1_INDIRECT_WITH_POST_INCREMENT_1, "asr.1-imm-bit5-s1-indirect-with-post-increment-1", "asr.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* asr.1 ${Dn},(${s1-An})${s1-i4-1}++,${s2} */
   {
     UBICOM32_INSN_ASR_1_DYN_REG_S1_INDIRECT_WITH_POST_INCREMENT_1, "asr.1-dyn-reg-s1-indirect-with-post-increment-1", "asr.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* asr.1 ${Dn},${s1-i4-1}(${s1-An})++,#${bit5} */
   {
     UBICOM32_INSN_ASR_1_IMM_BIT5_S1_INDIRECT_WITH_PRE_INCREMENT_1, "asr.1-imm-bit5-s1-indirect-with-pre-increment-1", "asr.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* asr.1 ${Dn},${s1-i4-1}(${s1-An})++,${s2} */
   {
     UBICOM32_INSN_ASR_1_DYN_REG_S1_INDIRECT_WITH_PRE_INCREMENT_1, "asr.1-dyn-reg-s1-indirect-with-pre-increment-1", "asr.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* lsl.1 ${Dn},${s1-direct-addr},#${bit5} */
   {
     UBICOM32_INSN_LSL_1_IMM_BIT5_S1_DIRECT, "lsl.1-imm-bit5-s1-direct", "lsl.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* lsl.1 ${Dn},${s1-direct-addr},${s2} */
   {
     UBICOM32_INSN_LSL_1_DYN_REG_S1_DIRECT, "lsl.1-dyn-reg-s1-direct", "lsl.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* lsl.1 ${Dn},#${s1-imm8},#${bit5} */
   {
     UBICOM32_INSN_LSL_1_IMM_BIT5_S1_IMMEDIATE, "lsl.1-imm-bit5-s1-immediate", "lsl.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* lsl.1 ${Dn},#${s1-imm8},${s2} */
   {
     UBICOM32_INSN_LSL_1_DYN_REG_S1_IMMEDIATE, "lsl.1-dyn-reg-s1-immediate", "lsl.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* lsl.1 ${Dn},(${s1-An},${s1-r}),#${bit5} */
   {
     UBICOM32_INSN_LSL_1_IMM_BIT5_S1_INDIRECT_WITH_INDEX_1, "lsl.1-imm-bit5-s1-indirect-with-index-1", "lsl.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* lsl.1 ${Dn},(${s1-An},${s1-r}),${s2} */
   {
     UBICOM32_INSN_LSL_1_DYN_REG_S1_INDIRECT_WITH_INDEX_1, "lsl.1-dyn-reg-s1-indirect-with-index-1", "lsl.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* lsl.1 ${Dn},${s1-imm7-1}(${s1-An}),#${bit5} */
   {
     UBICOM32_INSN_LSL_1_IMM_BIT5_S1_INDIRECT_WITH_OFFSET_1, "lsl.1-imm-bit5-s1-indirect-with-offset-1", "lsl.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* lsl.1 ${Dn},${s1-imm7-1}(${s1-An}),${s2} */
   {
     UBICOM32_INSN_LSL_1_DYN_REG_S1_INDIRECT_WITH_OFFSET_1, "lsl.1-dyn-reg-s1-indirect-with-offset-1", "lsl.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* lsl.1 ${Dn},(${s1-An}),#${bit5} */
   {
     UBICOM32_INSN_LSL_1_IMM_BIT5_S1_INDIRECT_1, "lsl.1-imm-bit5-s1-indirect-1", "lsl.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* lsl.1 ${Dn},(${s1-An}),${s2} */
   {
     UBICOM32_INSN_LSL_1_DYN_REG_S1_INDIRECT_1, "lsl.1-dyn-reg-s1-indirect-1", "lsl.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* lsl.1 ${Dn},(${s1-An})${s1-i4-1}++,#${bit5} */
   {
     UBICOM32_INSN_LSL_1_IMM_BIT5_S1_INDIRECT_WITH_POST_INCREMENT_1, "lsl.1-imm-bit5-s1-indirect-with-post-increment-1", "lsl.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* lsl.1 ${Dn},(${s1-An})${s1-i4-1}++,${s2} */
   {
     UBICOM32_INSN_LSL_1_DYN_REG_S1_INDIRECT_WITH_POST_INCREMENT_1, "lsl.1-dyn-reg-s1-indirect-with-post-increment-1", "lsl.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* lsl.1 ${Dn},${s1-i4-1}(${s1-An})++,#${bit5} */
   {
     UBICOM32_INSN_LSL_1_IMM_BIT5_S1_INDIRECT_WITH_PRE_INCREMENT_1, "lsl.1-imm-bit5-s1-indirect-with-pre-increment-1", "lsl.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* lsl.1 ${Dn},${s1-i4-1}(${s1-An})++,${s2} */
   {
     UBICOM32_INSN_LSL_1_DYN_REG_S1_INDIRECT_WITH_PRE_INCREMENT_1, "lsl.1-dyn-reg-s1-indirect-with-pre-increment-1", "lsl.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* lsr.1 ${Dn},${s1-direct-addr},#${bit5} */
   {
     UBICOM32_INSN_LSR_1_IMM_BIT5_S1_DIRECT, "lsr.1-imm-bit5-s1-direct", "lsr.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* lsr.1 ${Dn},${s1-direct-addr},${s2} */
   {
     UBICOM32_INSN_LSR_1_DYN_REG_S1_DIRECT, "lsr.1-dyn-reg-s1-direct", "lsr.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* lsr.1 ${Dn},#${s1-imm8},#${bit5} */
   {
     UBICOM32_INSN_LSR_1_IMM_BIT5_S1_IMMEDIATE, "lsr.1-imm-bit5-s1-immediate", "lsr.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* lsr.1 ${Dn},#${s1-imm8},${s2} */
   {
     UBICOM32_INSN_LSR_1_DYN_REG_S1_IMMEDIATE, "lsr.1-dyn-reg-s1-immediate", "lsr.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* lsr.1 ${Dn},(${s1-An},${s1-r}),#${bit5} */
   {
     UBICOM32_INSN_LSR_1_IMM_BIT5_S1_INDIRECT_WITH_INDEX_1, "lsr.1-imm-bit5-s1-indirect-with-index-1", "lsr.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* lsr.1 ${Dn},(${s1-An},${s1-r}),${s2} */
   {
     UBICOM32_INSN_LSR_1_DYN_REG_S1_INDIRECT_WITH_INDEX_1, "lsr.1-dyn-reg-s1-indirect-with-index-1", "lsr.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* lsr.1 ${Dn},${s1-imm7-1}(${s1-An}),#${bit5} */
   {
     UBICOM32_INSN_LSR_1_IMM_BIT5_S1_INDIRECT_WITH_OFFSET_1, "lsr.1-imm-bit5-s1-indirect-with-offset-1", "lsr.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* lsr.1 ${Dn},${s1-imm7-1}(${s1-An}),${s2} */
   {
     UBICOM32_INSN_LSR_1_DYN_REG_S1_INDIRECT_WITH_OFFSET_1, "lsr.1-dyn-reg-s1-indirect-with-offset-1", "lsr.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* lsr.1 ${Dn},(${s1-An}),#${bit5} */
   {
     UBICOM32_INSN_LSR_1_IMM_BIT5_S1_INDIRECT_1, "lsr.1-imm-bit5-s1-indirect-1", "lsr.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* lsr.1 ${Dn},(${s1-An}),${s2} */
   {
     UBICOM32_INSN_LSR_1_DYN_REG_S1_INDIRECT_1, "lsr.1-dyn-reg-s1-indirect-1", "lsr.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* lsr.1 ${Dn},(${s1-An})${s1-i4-1}++,#${bit5} */
   {
     UBICOM32_INSN_LSR_1_IMM_BIT5_S1_INDIRECT_WITH_POST_INCREMENT_1, "lsr.1-imm-bit5-s1-indirect-with-post-increment-1", "lsr.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* lsr.1 ${Dn},(${s1-An})${s1-i4-1}++,${s2} */
   {
     UBICOM32_INSN_LSR_1_DYN_REG_S1_INDIRECT_WITH_POST_INCREMENT_1, "lsr.1-dyn-reg-s1-indirect-with-post-increment-1", "lsr.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* lsr.1 ${Dn},${s1-i4-1}(${s1-An})++,#${bit5} */
   {
     UBICOM32_INSN_LSR_1_IMM_BIT5_S1_INDIRECT_WITH_PRE_INCREMENT_1, "lsr.1-imm-bit5-s1-indirect-with-pre-increment-1", "lsr.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* lsr.1 ${Dn},${s1-i4-1}(${s1-An})++,${s2} */
   {
     UBICOM32_INSN_LSR_1_DYN_REG_S1_INDIRECT_WITH_PRE_INCREMENT_1, "lsr.1-dyn-reg-s1-indirect-with-pre-increment-1", "lsr.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* asr.2 ${Dn},${s1-direct-addr},#${bit5} */
   {
@@ -9621,492 +9623,492 @@ static const CGEN_IBASE ubicom32_cgen_insn_table[MAX_INSNS] =
 /* swapb.4 ${d-direct-addr},${s1-direct-addr} */
   {
     UBICOM32_INSN_SWAPB_4_D_DIRECT_S1_DIRECT, "swapb.4-d-direct-s1-direct", "swapb.4", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* swapb.4 #${d-imm8},${s1-direct-addr} */
   {
     UBICOM32_INSN_SWAPB_4_D_IMMEDIATE_4_S1_DIRECT, "swapb.4-d-immediate-4-s1-direct", "swapb.4", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* swapb.4 (${d-An},${d-r}),${s1-direct-addr} */
   {
     UBICOM32_INSN_SWAPB_4_D_INDIRECT_WITH_INDEX_4_S1_DIRECT, "swapb.4-d-indirect-with-index-4-s1-direct", "swapb.4", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* swapb.4 ${d-imm7-4}(${d-An}),${s1-direct-addr} */
   {
     UBICOM32_INSN_SWAPB_4_D_INDIRECT_WITH_OFFSET_4_S1_DIRECT, "swapb.4-d-indirect-with-offset-4-s1-direct", "swapb.4", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* swapb.4 (${d-An}),${s1-direct-addr} */
   {
     UBICOM32_INSN_SWAPB_4_D_INDIRECT_4_S1_DIRECT, "swapb.4-d-indirect-4-s1-direct", "swapb.4", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* swapb.4 (${d-An})${d-i4-4}++,${s1-direct-addr} */
   {
     UBICOM32_INSN_SWAPB_4_D_INDIRECT_WITH_POST_INCREMENT_4_S1_DIRECT, "swapb.4-d-indirect-with-post-increment-4-s1-direct", "swapb.4", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* swapb.4 ${d-i4-4}(${d-An})++,${s1-direct-addr} */
   {
     UBICOM32_INSN_SWAPB_4_D_INDIRECT_WITH_PRE_INCREMENT_4_S1_DIRECT, "swapb.4-d-indirect-with-pre-increment-4-s1-direct", "swapb.4", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* swapb.4 ${d-direct-addr},#${s1-imm8} */
   {
     UBICOM32_INSN_SWAPB_4_D_DIRECT_S1_IMMEDIATE, "swapb.4-d-direct-s1-immediate", "swapb.4", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* swapb.4 #${d-imm8},#${s1-imm8} */
   {
     UBICOM32_INSN_SWAPB_4_D_IMMEDIATE_4_S1_IMMEDIATE, "swapb.4-d-immediate-4-s1-immediate", "swapb.4", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* swapb.4 (${d-An},${d-r}),#${s1-imm8} */
   {
     UBICOM32_INSN_SWAPB_4_D_INDIRECT_WITH_INDEX_4_S1_IMMEDIATE, "swapb.4-d-indirect-with-index-4-s1-immediate", "swapb.4", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* swapb.4 ${d-imm7-4}(${d-An}),#${s1-imm8} */
   {
     UBICOM32_INSN_SWAPB_4_D_INDIRECT_WITH_OFFSET_4_S1_IMMEDIATE, "swapb.4-d-indirect-with-offset-4-s1-immediate", "swapb.4", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* swapb.4 (${d-An}),#${s1-imm8} */
   {
     UBICOM32_INSN_SWAPB_4_D_INDIRECT_4_S1_IMMEDIATE, "swapb.4-d-indirect-4-s1-immediate", "swapb.4", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* swapb.4 (${d-An})${d-i4-4}++,#${s1-imm8} */
   {
     UBICOM32_INSN_SWAPB_4_D_INDIRECT_WITH_POST_INCREMENT_4_S1_IMMEDIATE, "swapb.4-d-indirect-with-post-increment-4-s1-immediate", "swapb.4", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* swapb.4 ${d-i4-4}(${d-An})++,#${s1-imm8} */
   {
     UBICOM32_INSN_SWAPB_4_D_INDIRECT_WITH_PRE_INCREMENT_4_S1_IMMEDIATE, "swapb.4-d-indirect-with-pre-increment-4-s1-immediate", "swapb.4", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* swapb.4 ${d-direct-addr},(${s1-An},${s1-r}) */
   {
     UBICOM32_INSN_SWAPB_4_D_DIRECT_S1_INDIRECT_WITH_INDEX_4, "swapb.4-d-direct-s1-indirect-with-index-4", "swapb.4", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* swapb.4 #${d-imm8},(${s1-An},${s1-r}) */
   {
     UBICOM32_INSN_SWAPB_4_D_IMMEDIATE_4_S1_INDIRECT_WITH_INDEX_4, "swapb.4-d-immediate-4-s1-indirect-with-index-4", "swapb.4", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* swapb.4 (${d-An},${d-r}),(${s1-An},${s1-r}) */
   {
     UBICOM32_INSN_SWAPB_4_D_INDIRECT_WITH_INDEX_4_S1_INDIRECT_WITH_INDEX_4, "swapb.4-d-indirect-with-index-4-s1-indirect-with-index-4", "swapb.4", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* swapb.4 ${d-imm7-4}(${d-An}),(${s1-An},${s1-r}) */
   {
     UBICOM32_INSN_SWAPB_4_D_INDIRECT_WITH_OFFSET_4_S1_INDIRECT_WITH_INDEX_4, "swapb.4-d-indirect-with-offset-4-s1-indirect-with-index-4", "swapb.4", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* swapb.4 (${d-An}),(${s1-An},${s1-r}) */
   {
     UBICOM32_INSN_SWAPB_4_D_INDIRECT_4_S1_INDIRECT_WITH_INDEX_4, "swapb.4-d-indirect-4-s1-indirect-with-index-4", "swapb.4", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* swapb.4 (${d-An})${d-i4-4}++,(${s1-An},${s1-r}) */
   {
     UBICOM32_INSN_SWAPB_4_D_INDIRECT_WITH_POST_INCREMENT_4_S1_INDIRECT_WITH_INDEX_4, "swapb.4-d-indirect-with-post-increment-4-s1-indirect-with-index-4", "swapb.4", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* swapb.4 ${d-i4-4}(${d-An})++,(${s1-An},${s1-r}) */
   {
     UBICOM32_INSN_SWAPB_4_D_INDIRECT_WITH_PRE_INCREMENT_4_S1_INDIRECT_WITH_INDEX_4, "swapb.4-d-indirect-with-pre-increment-4-s1-indirect-with-index-4", "swapb.4", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* swapb.4 ${d-direct-addr},${s1-imm7-4}(${s1-An}) */
   {
     UBICOM32_INSN_SWAPB_4_D_DIRECT_S1_INDIRECT_WITH_OFFSET_4, "swapb.4-d-direct-s1-indirect-with-offset-4", "swapb.4", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* swapb.4 #${d-imm8},${s1-imm7-4}(${s1-An}) */
   {
     UBICOM32_INSN_SWAPB_4_D_IMMEDIATE_4_S1_INDIRECT_WITH_OFFSET_4, "swapb.4-d-immediate-4-s1-indirect-with-offset-4", "swapb.4", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* swapb.4 (${d-An},${d-r}),${s1-imm7-4}(${s1-An}) */
   {
     UBICOM32_INSN_SWAPB_4_D_INDIRECT_WITH_INDEX_4_S1_INDIRECT_WITH_OFFSET_4, "swapb.4-d-indirect-with-index-4-s1-indirect-with-offset-4", "swapb.4", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* swapb.4 ${d-imm7-4}(${d-An}),${s1-imm7-4}(${s1-An}) */
   {
     UBICOM32_INSN_SWAPB_4_D_INDIRECT_WITH_OFFSET_4_S1_INDIRECT_WITH_OFFSET_4, "swapb.4-d-indirect-with-offset-4-s1-indirect-with-offset-4", "swapb.4", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* swapb.4 (${d-An}),${s1-imm7-4}(${s1-An}) */
   {
     UBICOM32_INSN_SWAPB_4_D_INDIRECT_4_S1_INDIRECT_WITH_OFFSET_4, "swapb.4-d-indirect-4-s1-indirect-with-offset-4", "swapb.4", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* swapb.4 (${d-An})${d-i4-4}++,${s1-imm7-4}(${s1-An}) */
   {
     UBICOM32_INSN_SWAPB_4_D_INDIRECT_WITH_POST_INCREMENT_4_S1_INDIRECT_WITH_OFFSET_4, "swapb.4-d-indirect-with-post-increment-4-s1-indirect-with-offset-4", "swapb.4", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* swapb.4 ${d-i4-4}(${d-An})++,${s1-imm7-4}(${s1-An}) */
   {
     UBICOM32_INSN_SWAPB_4_D_INDIRECT_WITH_PRE_INCREMENT_4_S1_INDIRECT_WITH_OFFSET_4, "swapb.4-d-indirect-with-pre-increment-4-s1-indirect-with-offset-4", "swapb.4", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* swapb.4 ${d-direct-addr},(${s1-An}) */
   {
     UBICOM32_INSN_SWAPB_4_D_DIRECT_S1_INDIRECT_4, "swapb.4-d-direct-s1-indirect-4", "swapb.4", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* swapb.4 #${d-imm8},(${s1-An}) */
   {
     UBICOM32_INSN_SWAPB_4_D_IMMEDIATE_4_S1_INDIRECT_4, "swapb.4-d-immediate-4-s1-indirect-4", "swapb.4", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* swapb.4 (${d-An},${d-r}),(${s1-An}) */
   {
     UBICOM32_INSN_SWAPB_4_D_INDIRECT_WITH_INDEX_4_S1_INDIRECT_4, "swapb.4-d-indirect-with-index-4-s1-indirect-4", "swapb.4", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* swapb.4 ${d-imm7-4}(${d-An}),(${s1-An}) */
   {
     UBICOM32_INSN_SWAPB_4_D_INDIRECT_WITH_OFFSET_4_S1_INDIRECT_4, "swapb.4-d-indirect-with-offset-4-s1-indirect-4", "swapb.4", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* swapb.4 (${d-An}),(${s1-An}) */
   {
     UBICOM32_INSN_SWAPB_4_D_INDIRECT_4_S1_INDIRECT_4, "swapb.4-d-indirect-4-s1-indirect-4", "swapb.4", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* swapb.4 (${d-An})${d-i4-4}++,(${s1-An}) */
   {
     UBICOM32_INSN_SWAPB_4_D_INDIRECT_WITH_POST_INCREMENT_4_S1_INDIRECT_4, "swapb.4-d-indirect-with-post-increment-4-s1-indirect-4", "swapb.4", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* swapb.4 ${d-i4-4}(${d-An})++,(${s1-An}) */
   {
     UBICOM32_INSN_SWAPB_4_D_INDIRECT_WITH_PRE_INCREMENT_4_S1_INDIRECT_4, "swapb.4-d-indirect-with-pre-increment-4-s1-indirect-4", "swapb.4", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* swapb.4 ${d-direct-addr},(${s1-An})${s1-i4-4}++ */
   {
     UBICOM32_INSN_SWAPB_4_D_DIRECT_S1_INDIRECT_WITH_POST_INCREMENT_4, "swapb.4-d-direct-s1-indirect-with-post-increment-4", "swapb.4", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* swapb.4 #${d-imm8},(${s1-An})${s1-i4-4}++ */
   {
     UBICOM32_INSN_SWAPB_4_D_IMMEDIATE_4_S1_INDIRECT_WITH_POST_INCREMENT_4, "swapb.4-d-immediate-4-s1-indirect-with-post-increment-4", "swapb.4", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* swapb.4 (${d-An},${d-r}),(${s1-An})${s1-i4-4}++ */
   {
     UBICOM32_INSN_SWAPB_4_D_INDIRECT_WITH_INDEX_4_S1_INDIRECT_WITH_POST_INCREMENT_4, "swapb.4-d-indirect-with-index-4-s1-indirect-with-post-increment-4", "swapb.4", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* swapb.4 ${d-imm7-4}(${d-An}),(${s1-An})${s1-i4-4}++ */
   {
     UBICOM32_INSN_SWAPB_4_D_INDIRECT_WITH_OFFSET_4_S1_INDIRECT_WITH_POST_INCREMENT_4, "swapb.4-d-indirect-with-offset-4-s1-indirect-with-post-increment-4", "swapb.4", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* swapb.4 (${d-An}),(${s1-An})${s1-i4-4}++ */
   {
     UBICOM32_INSN_SWAPB_4_D_INDIRECT_4_S1_INDIRECT_WITH_POST_INCREMENT_4, "swapb.4-d-indirect-4-s1-indirect-with-post-increment-4", "swapb.4", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* swapb.4 (${d-An})${d-i4-4}++,(${s1-An})${s1-i4-4}++ */
   {
     UBICOM32_INSN_SWAPB_4_D_INDIRECT_WITH_POST_INCREMENT_4_S1_INDIRECT_WITH_POST_INCREMENT_4, "swapb.4-d-indirect-with-post-increment-4-s1-indirect-with-post-increment-4", "swapb.4", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* swapb.4 ${d-i4-4}(${d-An})++,(${s1-An})${s1-i4-4}++ */
   {
     UBICOM32_INSN_SWAPB_4_D_INDIRECT_WITH_PRE_INCREMENT_4_S1_INDIRECT_WITH_POST_INCREMENT_4, "swapb.4-d-indirect-with-pre-increment-4-s1-indirect-with-post-increment-4", "swapb.4", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* swapb.4 ${d-direct-addr},${s1-i4-4}(${s1-An})++ */
   {
     UBICOM32_INSN_SWAPB_4_D_DIRECT_S1_INDIRECT_WITH_PRE_INCREMENT_4, "swapb.4-d-direct-s1-indirect-with-pre-increment-4", "swapb.4", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* swapb.4 #${d-imm8},${s1-i4-4}(${s1-An})++ */
   {
     UBICOM32_INSN_SWAPB_4_D_IMMEDIATE_4_S1_INDIRECT_WITH_PRE_INCREMENT_4, "swapb.4-d-immediate-4-s1-indirect-with-pre-increment-4", "swapb.4", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* swapb.4 (${d-An},${d-r}),${s1-i4-4}(${s1-An})++ */
   {
     UBICOM32_INSN_SWAPB_4_D_INDIRECT_WITH_INDEX_4_S1_INDIRECT_WITH_PRE_INCREMENT_4, "swapb.4-d-indirect-with-index-4-s1-indirect-with-pre-increment-4", "swapb.4", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* swapb.4 ${d-imm7-4}(${d-An}),${s1-i4-4}(${s1-An})++ */
   {
     UBICOM32_INSN_SWAPB_4_D_INDIRECT_WITH_OFFSET_4_S1_INDIRECT_WITH_PRE_INCREMENT_4, "swapb.4-d-indirect-with-offset-4-s1-indirect-with-pre-increment-4", "swapb.4", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* swapb.4 (${d-An}),${s1-i4-4}(${s1-An})++ */
   {
     UBICOM32_INSN_SWAPB_4_D_INDIRECT_4_S1_INDIRECT_WITH_PRE_INCREMENT_4, "swapb.4-d-indirect-4-s1-indirect-with-pre-increment-4", "swapb.4", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* swapb.4 (${d-An})${d-i4-4}++,${s1-i4-4}(${s1-An})++ */
   {
     UBICOM32_INSN_SWAPB_4_D_INDIRECT_WITH_POST_INCREMENT_4_S1_INDIRECT_WITH_PRE_INCREMENT_4, "swapb.4-d-indirect-with-post-increment-4-s1-indirect-with-pre-increment-4", "swapb.4", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* swapb.4 ${d-i4-4}(${d-An})++,${s1-i4-4}(${s1-An})++ */
   {
     UBICOM32_INSN_SWAPB_4_D_INDIRECT_WITH_PRE_INCREMENT_4_S1_INDIRECT_WITH_PRE_INCREMENT_4, "swapb.4-d-indirect-with-pre-increment-4-s1-indirect-with-pre-increment-4", "swapb.4", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* swapb.2 ${d-direct-addr},${s1-direct-addr} */
   {
     UBICOM32_INSN_SWAPB_2_D_DIRECT_S1_DIRECT, "swapb.2-d-direct-s1-direct", "swapb.2", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* swapb.2 #${d-imm8},${s1-direct-addr} */
   {
     UBICOM32_INSN_SWAPB_2_D_IMMEDIATE_2_S1_DIRECT, "swapb.2-d-immediate-2-s1-direct", "swapb.2", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* swapb.2 (${d-An},${d-r}),${s1-direct-addr} */
   {
     UBICOM32_INSN_SWAPB_2_D_INDIRECT_WITH_INDEX_2_S1_DIRECT, "swapb.2-d-indirect-with-index-2-s1-direct", "swapb.2", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* swapb.2 ${d-imm7-2}(${d-An}),${s1-direct-addr} */
   {
     UBICOM32_INSN_SWAPB_2_D_INDIRECT_WITH_OFFSET_2_S1_DIRECT, "swapb.2-d-indirect-with-offset-2-s1-direct", "swapb.2", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* swapb.2 (${d-An}),${s1-direct-addr} */
   {
     UBICOM32_INSN_SWAPB_2_D_INDIRECT_2_S1_DIRECT, "swapb.2-d-indirect-2-s1-direct", "swapb.2", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* swapb.2 (${d-An})${d-i4-2}++,${s1-direct-addr} */
   {
     UBICOM32_INSN_SWAPB_2_D_INDIRECT_WITH_POST_INCREMENT_2_S1_DIRECT, "swapb.2-d-indirect-with-post-increment-2-s1-direct", "swapb.2", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* swapb.2 ${d-i4-2}(${d-An})++,${s1-direct-addr} */
   {
     UBICOM32_INSN_SWAPB_2_D_INDIRECT_WITH_PRE_INCREMENT_2_S1_DIRECT, "swapb.2-d-indirect-with-pre-increment-2-s1-direct", "swapb.2", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* swapb.2 ${d-direct-addr},#${s1-imm8} */
   {
     UBICOM32_INSN_SWAPB_2_D_DIRECT_S1_IMMEDIATE, "swapb.2-d-direct-s1-immediate", "swapb.2", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* swapb.2 #${d-imm8},#${s1-imm8} */
   {
     UBICOM32_INSN_SWAPB_2_D_IMMEDIATE_2_S1_IMMEDIATE, "swapb.2-d-immediate-2-s1-immediate", "swapb.2", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* swapb.2 (${d-An},${d-r}),#${s1-imm8} */
   {
     UBICOM32_INSN_SWAPB_2_D_INDIRECT_WITH_INDEX_2_S1_IMMEDIATE, "swapb.2-d-indirect-with-index-2-s1-immediate", "swapb.2", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* swapb.2 ${d-imm7-2}(${d-An}),#${s1-imm8} */
   {
     UBICOM32_INSN_SWAPB_2_D_INDIRECT_WITH_OFFSET_2_S1_IMMEDIATE, "swapb.2-d-indirect-with-offset-2-s1-immediate", "swapb.2", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* swapb.2 (${d-An}),#${s1-imm8} */
   {
     UBICOM32_INSN_SWAPB_2_D_INDIRECT_2_S1_IMMEDIATE, "swapb.2-d-indirect-2-s1-immediate", "swapb.2", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* swapb.2 (${d-An})${d-i4-2}++,#${s1-imm8} */
   {
     UBICOM32_INSN_SWAPB_2_D_INDIRECT_WITH_POST_INCREMENT_2_S1_IMMEDIATE, "swapb.2-d-indirect-with-post-increment-2-s1-immediate", "swapb.2", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* swapb.2 ${d-i4-2}(${d-An})++,#${s1-imm8} */
   {
     UBICOM32_INSN_SWAPB_2_D_INDIRECT_WITH_PRE_INCREMENT_2_S1_IMMEDIATE, "swapb.2-d-indirect-with-pre-increment-2-s1-immediate", "swapb.2", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* swapb.2 ${d-direct-addr},(${s1-An},${s1-r}) */
   {
     UBICOM32_INSN_SWAPB_2_D_DIRECT_S1_INDIRECT_WITH_INDEX_2, "swapb.2-d-direct-s1-indirect-with-index-2", "swapb.2", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* swapb.2 #${d-imm8},(${s1-An},${s1-r}) */
   {
     UBICOM32_INSN_SWAPB_2_D_IMMEDIATE_2_S1_INDIRECT_WITH_INDEX_2, "swapb.2-d-immediate-2-s1-indirect-with-index-2", "swapb.2", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* swapb.2 (${d-An},${d-r}),(${s1-An},${s1-r}) */
   {
     UBICOM32_INSN_SWAPB_2_D_INDIRECT_WITH_INDEX_2_S1_INDIRECT_WITH_INDEX_2, "swapb.2-d-indirect-with-index-2-s1-indirect-with-index-2", "swapb.2", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* swapb.2 ${d-imm7-2}(${d-An}),(${s1-An},${s1-r}) */
   {
     UBICOM32_INSN_SWAPB_2_D_INDIRECT_WITH_OFFSET_2_S1_INDIRECT_WITH_INDEX_2, "swapb.2-d-indirect-with-offset-2-s1-indirect-with-index-2", "swapb.2", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* swapb.2 (${d-An}),(${s1-An},${s1-r}) */
   {
     UBICOM32_INSN_SWAPB_2_D_INDIRECT_2_S1_INDIRECT_WITH_INDEX_2, "swapb.2-d-indirect-2-s1-indirect-with-index-2", "swapb.2", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* swapb.2 (${d-An})${d-i4-2}++,(${s1-An},${s1-r}) */
   {
     UBICOM32_INSN_SWAPB_2_D_INDIRECT_WITH_POST_INCREMENT_2_S1_INDIRECT_WITH_INDEX_2, "swapb.2-d-indirect-with-post-increment-2-s1-indirect-with-index-2", "swapb.2", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* swapb.2 ${d-i4-2}(${d-An})++,(${s1-An},${s1-r}) */
   {
     UBICOM32_INSN_SWAPB_2_D_INDIRECT_WITH_PRE_INCREMENT_2_S1_INDIRECT_WITH_INDEX_2, "swapb.2-d-indirect-with-pre-increment-2-s1-indirect-with-index-2", "swapb.2", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* swapb.2 ${d-direct-addr},${s1-imm7-2}(${s1-An}) */
   {
     UBICOM32_INSN_SWAPB_2_D_DIRECT_S1_INDIRECT_WITH_OFFSET_2, "swapb.2-d-direct-s1-indirect-with-offset-2", "swapb.2", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* swapb.2 #${d-imm8},${s1-imm7-2}(${s1-An}) */
   {
     UBICOM32_INSN_SWAPB_2_D_IMMEDIATE_2_S1_INDIRECT_WITH_OFFSET_2, "swapb.2-d-immediate-2-s1-indirect-with-offset-2", "swapb.2", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* swapb.2 (${d-An},${d-r}),${s1-imm7-2}(${s1-An}) */
   {
     UBICOM32_INSN_SWAPB_2_D_INDIRECT_WITH_INDEX_2_S1_INDIRECT_WITH_OFFSET_2, "swapb.2-d-indirect-with-index-2-s1-indirect-with-offset-2", "swapb.2", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* swapb.2 ${d-imm7-2}(${d-An}),${s1-imm7-2}(${s1-An}) */
   {
     UBICOM32_INSN_SWAPB_2_D_INDIRECT_WITH_OFFSET_2_S1_INDIRECT_WITH_OFFSET_2, "swapb.2-d-indirect-with-offset-2-s1-indirect-with-offset-2", "swapb.2", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* swapb.2 (${d-An}),${s1-imm7-2}(${s1-An}) */
   {
     UBICOM32_INSN_SWAPB_2_D_INDIRECT_2_S1_INDIRECT_WITH_OFFSET_2, "swapb.2-d-indirect-2-s1-indirect-with-offset-2", "swapb.2", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* swapb.2 (${d-An})${d-i4-2}++,${s1-imm7-2}(${s1-An}) */
   {
     UBICOM32_INSN_SWAPB_2_D_INDIRECT_WITH_POST_INCREMENT_2_S1_INDIRECT_WITH_OFFSET_2, "swapb.2-d-indirect-with-post-increment-2-s1-indirect-with-offset-2", "swapb.2", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* swapb.2 ${d-i4-2}(${d-An})++,${s1-imm7-2}(${s1-An}) */
   {
     UBICOM32_INSN_SWAPB_2_D_INDIRECT_WITH_PRE_INCREMENT_2_S1_INDIRECT_WITH_OFFSET_2, "swapb.2-d-indirect-with-pre-increment-2-s1-indirect-with-offset-2", "swapb.2", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* swapb.2 ${d-direct-addr},(${s1-An}) */
   {
     UBICOM32_INSN_SWAPB_2_D_DIRECT_S1_INDIRECT_2, "swapb.2-d-direct-s1-indirect-2", "swapb.2", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* swapb.2 #${d-imm8},(${s1-An}) */
   {
     UBICOM32_INSN_SWAPB_2_D_IMMEDIATE_2_S1_INDIRECT_2, "swapb.2-d-immediate-2-s1-indirect-2", "swapb.2", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* swapb.2 (${d-An},${d-r}),(${s1-An}) */
   {
     UBICOM32_INSN_SWAPB_2_D_INDIRECT_WITH_INDEX_2_S1_INDIRECT_2, "swapb.2-d-indirect-with-index-2-s1-indirect-2", "swapb.2", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* swapb.2 ${d-imm7-2}(${d-An}),(${s1-An}) */
   {
     UBICOM32_INSN_SWAPB_2_D_INDIRECT_WITH_OFFSET_2_S1_INDIRECT_2, "swapb.2-d-indirect-with-offset-2-s1-indirect-2", "swapb.2", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* swapb.2 (${d-An}),(${s1-An}) */
   {
     UBICOM32_INSN_SWAPB_2_D_INDIRECT_2_S1_INDIRECT_2, "swapb.2-d-indirect-2-s1-indirect-2", "swapb.2", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* swapb.2 (${d-An})${d-i4-2}++,(${s1-An}) */
   {
     UBICOM32_INSN_SWAPB_2_D_INDIRECT_WITH_POST_INCREMENT_2_S1_INDIRECT_2, "swapb.2-d-indirect-with-post-increment-2-s1-indirect-2", "swapb.2", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* swapb.2 ${d-i4-2}(${d-An})++,(${s1-An}) */
   {
     UBICOM32_INSN_SWAPB_2_D_INDIRECT_WITH_PRE_INCREMENT_2_S1_INDIRECT_2, "swapb.2-d-indirect-with-pre-increment-2-s1-indirect-2", "swapb.2", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* swapb.2 ${d-direct-addr},(${s1-An})${s1-i4-2}++ */
   {
     UBICOM32_INSN_SWAPB_2_D_DIRECT_S1_INDIRECT_WITH_POST_INCREMENT_2, "swapb.2-d-direct-s1-indirect-with-post-increment-2", "swapb.2", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* swapb.2 #${d-imm8},(${s1-An})${s1-i4-2}++ */
   {
     UBICOM32_INSN_SWAPB_2_D_IMMEDIATE_2_S1_INDIRECT_WITH_POST_INCREMENT_2, "swapb.2-d-immediate-2-s1-indirect-with-post-increment-2", "swapb.2", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* swapb.2 (${d-An},${d-r}),(${s1-An})${s1-i4-2}++ */
   {
     UBICOM32_INSN_SWAPB_2_D_INDIRECT_WITH_INDEX_2_S1_INDIRECT_WITH_POST_INCREMENT_2, "swapb.2-d-indirect-with-index-2-s1-indirect-with-post-increment-2", "swapb.2", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* swapb.2 ${d-imm7-2}(${d-An}),(${s1-An})${s1-i4-2}++ */
   {
     UBICOM32_INSN_SWAPB_2_D_INDIRECT_WITH_OFFSET_2_S1_INDIRECT_WITH_POST_INCREMENT_2, "swapb.2-d-indirect-with-offset-2-s1-indirect-with-post-increment-2", "swapb.2", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* swapb.2 (${d-An}),(${s1-An})${s1-i4-2}++ */
   {
     UBICOM32_INSN_SWAPB_2_D_INDIRECT_2_S1_INDIRECT_WITH_POST_INCREMENT_2, "swapb.2-d-indirect-2-s1-indirect-with-post-increment-2", "swapb.2", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* swapb.2 (${d-An})${d-i4-2}++,(${s1-An})${s1-i4-2}++ */
   {
     UBICOM32_INSN_SWAPB_2_D_INDIRECT_WITH_POST_INCREMENT_2_S1_INDIRECT_WITH_POST_INCREMENT_2, "swapb.2-d-indirect-with-post-increment-2-s1-indirect-with-post-increment-2", "swapb.2", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* swapb.2 ${d-i4-2}(${d-An})++,(${s1-An})${s1-i4-2}++ */
   {
     UBICOM32_INSN_SWAPB_2_D_INDIRECT_WITH_PRE_INCREMENT_2_S1_INDIRECT_WITH_POST_INCREMENT_2, "swapb.2-d-indirect-with-pre-increment-2-s1-indirect-with-post-increment-2", "swapb.2", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* swapb.2 ${d-direct-addr},${s1-i4-2}(${s1-An})++ */
   {
     UBICOM32_INSN_SWAPB_2_D_DIRECT_S1_INDIRECT_WITH_PRE_INCREMENT_2, "swapb.2-d-direct-s1-indirect-with-pre-increment-2", "swapb.2", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* swapb.2 #${d-imm8},${s1-i4-2}(${s1-An})++ */
   {
     UBICOM32_INSN_SWAPB_2_D_IMMEDIATE_2_S1_INDIRECT_WITH_PRE_INCREMENT_2, "swapb.2-d-immediate-2-s1-indirect-with-pre-increment-2", "swapb.2", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* swapb.2 (${d-An},${d-r}),${s1-i4-2}(${s1-An})++ */
   {
     UBICOM32_INSN_SWAPB_2_D_INDIRECT_WITH_INDEX_2_S1_INDIRECT_WITH_PRE_INCREMENT_2, "swapb.2-d-indirect-with-index-2-s1-indirect-with-pre-increment-2", "swapb.2", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* swapb.2 ${d-imm7-2}(${d-An}),${s1-i4-2}(${s1-An})++ */
   {
     UBICOM32_INSN_SWAPB_2_D_INDIRECT_WITH_OFFSET_2_S1_INDIRECT_WITH_PRE_INCREMENT_2, "swapb.2-d-indirect-with-offset-2-s1-indirect-with-pre-increment-2", "swapb.2", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* swapb.2 (${d-An}),${s1-i4-2}(${s1-An})++ */
   {
     UBICOM32_INSN_SWAPB_2_D_INDIRECT_2_S1_INDIRECT_WITH_PRE_INCREMENT_2, "swapb.2-d-indirect-2-s1-indirect-with-pre-increment-2", "swapb.2", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* swapb.2 (${d-An})${d-i4-2}++,${s1-i4-2}(${s1-An})++ */
   {
     UBICOM32_INSN_SWAPB_2_D_INDIRECT_WITH_POST_INCREMENT_2_S1_INDIRECT_WITH_PRE_INCREMENT_2, "swapb.2-d-indirect-with-post-increment-2-s1-indirect-with-pre-increment-2", "swapb.2", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* swapb.2 ${d-i4-2}(${d-An})++,${s1-i4-2}(${s1-An})++ */
   {
     UBICOM32_INSN_SWAPB_2_D_INDIRECT_WITH_PRE_INCREMENT_2_S1_INDIRECT_WITH_PRE_INCREMENT_2, "swapb.2-d-indirect-with-pre-increment-2-s1-indirect-with-pre-increment-2", "swapb.2", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* pdec ${d-direct-addr},${pdec-s1-imm7-4}(${s1-An}) */
   {
@@ -13331,247 +13333,247 @@ static const CGEN_IBASE ubicom32_cgen_insn_table[MAX_INSNS] =
 /* sub.1 ${d-direct-addr},${s1-direct-addr},${s2} */
   {
     UBICOM32_INSN_SUB_1_D_DIRECT_S1_DIRECT, "sub.1-d-direct-s1-direct", "sub.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* sub.1 #${d-imm8},${s1-direct-addr},${s2} */
   {
     UBICOM32_INSN_SUB_1_D_IMMEDIATE_1_S1_DIRECT, "sub.1-d-immediate-1-s1-direct", "sub.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* sub.1 (${d-An},${d-r}),${s1-direct-addr},${s2} */
   {
     UBICOM32_INSN_SUB_1_D_INDIRECT_WITH_INDEX_1_S1_DIRECT, "sub.1-d-indirect-with-index-1-s1-direct", "sub.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* sub.1 ${d-imm7-1}(${d-An}),${s1-direct-addr},${s2} */
   {
     UBICOM32_INSN_SUB_1_D_INDIRECT_WITH_OFFSET_1_S1_DIRECT, "sub.1-d-indirect-with-offset-1-s1-direct", "sub.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* sub.1 (${d-An}),${s1-direct-addr},${s2} */
   {
     UBICOM32_INSN_SUB_1_D_INDIRECT_1_S1_DIRECT, "sub.1-d-indirect-1-s1-direct", "sub.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* sub.1 (${d-An})${d-i4-1}++,${s1-direct-addr},${s2} */
   {
     UBICOM32_INSN_SUB_1_D_INDIRECT_WITH_POST_INCREMENT_1_S1_DIRECT, "sub.1-d-indirect-with-post-increment-1-s1-direct", "sub.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* sub.1 ${d-i4-1}(${d-An})++,${s1-direct-addr},${s2} */
   {
     UBICOM32_INSN_SUB_1_D_INDIRECT_WITH_PRE_INCREMENT_1_S1_DIRECT, "sub.1-d-indirect-with-pre-increment-1-s1-direct", "sub.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* sub.1 ${d-direct-addr},#${s1-imm8},${s2} */
   {
     UBICOM32_INSN_SUB_1_D_DIRECT_S1_IMMEDIATE, "sub.1-d-direct-s1-immediate", "sub.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* sub.1 #${d-imm8},#${s1-imm8},${s2} */
   {
     UBICOM32_INSN_SUB_1_D_IMMEDIATE_1_S1_IMMEDIATE, "sub.1-d-immediate-1-s1-immediate", "sub.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* sub.1 (${d-An},${d-r}),#${s1-imm8},${s2} */
   {
     UBICOM32_INSN_SUB_1_D_INDIRECT_WITH_INDEX_1_S1_IMMEDIATE, "sub.1-d-indirect-with-index-1-s1-immediate", "sub.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* sub.1 ${d-imm7-1}(${d-An}),#${s1-imm8},${s2} */
   {
     UBICOM32_INSN_SUB_1_D_INDIRECT_WITH_OFFSET_1_S1_IMMEDIATE, "sub.1-d-indirect-with-offset-1-s1-immediate", "sub.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* sub.1 (${d-An}),#${s1-imm8},${s2} */
   {
     UBICOM32_INSN_SUB_1_D_INDIRECT_1_S1_IMMEDIATE, "sub.1-d-indirect-1-s1-immediate", "sub.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* sub.1 (${d-An})${d-i4-1}++,#${s1-imm8},${s2} */
   {
     UBICOM32_INSN_SUB_1_D_INDIRECT_WITH_POST_INCREMENT_1_S1_IMMEDIATE, "sub.1-d-indirect-with-post-increment-1-s1-immediate", "sub.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* sub.1 ${d-i4-1}(${d-An})++,#${s1-imm8},${s2} */
   {
     UBICOM32_INSN_SUB_1_D_INDIRECT_WITH_PRE_INCREMENT_1_S1_IMMEDIATE, "sub.1-d-indirect-with-pre-increment-1-s1-immediate", "sub.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* sub.1 ${d-direct-addr},(${s1-An},${s1-r}),${s2} */
   {
     UBICOM32_INSN_SUB_1_D_DIRECT_S1_INDIRECT_WITH_INDEX_1, "sub.1-d-direct-s1-indirect-with-index-1", "sub.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* sub.1 #${d-imm8},(${s1-An},${s1-r}),${s2} */
   {
     UBICOM32_INSN_SUB_1_D_IMMEDIATE_1_S1_INDIRECT_WITH_INDEX_1, "sub.1-d-immediate-1-s1-indirect-with-index-1", "sub.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* sub.1 (${d-An},${d-r}),(${s1-An},${s1-r}),${s2} */
   {
     UBICOM32_INSN_SUB_1_D_INDIRECT_WITH_INDEX_1_S1_INDIRECT_WITH_INDEX_1, "sub.1-d-indirect-with-index-1-s1-indirect-with-index-1", "sub.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* sub.1 ${d-imm7-1}(${d-An}),(${s1-An},${s1-r}),${s2} */
   {
     UBICOM32_INSN_SUB_1_D_INDIRECT_WITH_OFFSET_1_S1_INDIRECT_WITH_INDEX_1, "sub.1-d-indirect-with-offset-1-s1-indirect-with-index-1", "sub.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* sub.1 (${d-An}),(${s1-An},${s1-r}),${s2} */
   {
     UBICOM32_INSN_SUB_1_D_INDIRECT_1_S1_INDIRECT_WITH_INDEX_1, "sub.1-d-indirect-1-s1-indirect-with-index-1", "sub.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* sub.1 (${d-An})${d-i4-1}++,(${s1-An},${s1-r}),${s2} */
   {
     UBICOM32_INSN_SUB_1_D_INDIRECT_WITH_POST_INCREMENT_1_S1_INDIRECT_WITH_INDEX_1, "sub.1-d-indirect-with-post-increment-1-s1-indirect-with-index-1", "sub.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* sub.1 ${d-i4-1}(${d-An})++,(${s1-An},${s1-r}),${s2} */
   {
     UBICOM32_INSN_SUB_1_D_INDIRECT_WITH_PRE_INCREMENT_1_S1_INDIRECT_WITH_INDEX_1, "sub.1-d-indirect-with-pre-increment-1-s1-indirect-with-index-1", "sub.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* sub.1 ${d-direct-addr},${s1-imm7-1}(${s1-An}),${s2} */
   {
     UBICOM32_INSN_SUB_1_D_DIRECT_S1_INDIRECT_WITH_OFFSET_1, "sub.1-d-direct-s1-indirect-with-offset-1", "sub.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* sub.1 #${d-imm8},${s1-imm7-1}(${s1-An}),${s2} */
   {
     UBICOM32_INSN_SUB_1_D_IMMEDIATE_1_S1_INDIRECT_WITH_OFFSET_1, "sub.1-d-immediate-1-s1-indirect-with-offset-1", "sub.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* sub.1 (${d-An},${d-r}),${s1-imm7-1}(${s1-An}),${s2} */
   {
     UBICOM32_INSN_SUB_1_D_INDIRECT_WITH_INDEX_1_S1_INDIRECT_WITH_OFFSET_1, "sub.1-d-indirect-with-index-1-s1-indirect-with-offset-1", "sub.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* sub.1 ${d-imm7-1}(${d-An}),${s1-imm7-1}(${s1-An}),${s2} */
   {
     UBICOM32_INSN_SUB_1_D_INDIRECT_WITH_OFFSET_1_S1_INDIRECT_WITH_OFFSET_1, "sub.1-d-indirect-with-offset-1-s1-indirect-with-offset-1", "sub.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* sub.1 (${d-An}),${s1-imm7-1}(${s1-An}),${s2} */
   {
     UBICOM32_INSN_SUB_1_D_INDIRECT_1_S1_INDIRECT_WITH_OFFSET_1, "sub.1-d-indirect-1-s1-indirect-with-offset-1", "sub.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* sub.1 (${d-An})${d-i4-1}++,${s1-imm7-1}(${s1-An}),${s2} */
   {
     UBICOM32_INSN_SUB_1_D_INDIRECT_WITH_POST_INCREMENT_1_S1_INDIRECT_WITH_OFFSET_1, "sub.1-d-indirect-with-post-increment-1-s1-indirect-with-offset-1", "sub.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* sub.1 ${d-i4-1}(${d-An})++,${s1-imm7-1}(${s1-An}),${s2} */
   {
     UBICOM32_INSN_SUB_1_D_INDIRECT_WITH_PRE_INCREMENT_1_S1_INDIRECT_WITH_OFFSET_1, "sub.1-d-indirect-with-pre-increment-1-s1-indirect-with-offset-1", "sub.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* sub.1 ${d-direct-addr},(${s1-An}),${s2} */
   {
     UBICOM32_INSN_SUB_1_D_DIRECT_S1_INDIRECT_1, "sub.1-d-direct-s1-indirect-1", "sub.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* sub.1 #${d-imm8},(${s1-An}),${s2} */
   {
     UBICOM32_INSN_SUB_1_D_IMMEDIATE_1_S1_INDIRECT_1, "sub.1-d-immediate-1-s1-indirect-1", "sub.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* sub.1 (${d-An},${d-r}),(${s1-An}),${s2} */
   {
     UBICOM32_INSN_SUB_1_D_INDIRECT_WITH_INDEX_1_S1_INDIRECT_1, "sub.1-d-indirect-with-index-1-s1-indirect-1", "sub.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* sub.1 ${d-imm7-1}(${d-An}),(${s1-An}),${s2} */
   {
     UBICOM32_INSN_SUB_1_D_INDIRECT_WITH_OFFSET_1_S1_INDIRECT_1, "sub.1-d-indirect-with-offset-1-s1-indirect-1", "sub.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* sub.1 (${d-An}),(${s1-An}),${s2} */
   {
     UBICOM32_INSN_SUB_1_D_INDIRECT_1_S1_INDIRECT_1, "sub.1-d-indirect-1-s1-indirect-1", "sub.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* sub.1 (${d-An})${d-i4-1}++,(${s1-An}),${s2} */
   {
     UBICOM32_INSN_SUB_1_D_INDIRECT_WITH_POST_INCREMENT_1_S1_INDIRECT_1, "sub.1-d-indirect-with-post-increment-1-s1-indirect-1", "sub.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* sub.1 ${d-i4-1}(${d-An})++,(${s1-An}),${s2} */
   {
     UBICOM32_INSN_SUB_1_D_INDIRECT_WITH_PRE_INCREMENT_1_S1_INDIRECT_1, "sub.1-d-indirect-with-pre-increment-1-s1-indirect-1", "sub.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* sub.1 ${d-direct-addr},(${s1-An})${s1-i4-1}++,${s2} */
   {
     UBICOM32_INSN_SUB_1_D_DIRECT_S1_INDIRECT_WITH_POST_INCREMENT_1, "sub.1-d-direct-s1-indirect-with-post-increment-1", "sub.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* sub.1 #${d-imm8},(${s1-An})${s1-i4-1}++,${s2} */
   {
     UBICOM32_INSN_SUB_1_D_IMMEDIATE_1_S1_INDIRECT_WITH_POST_INCREMENT_1, "sub.1-d-immediate-1-s1-indirect-with-post-increment-1", "sub.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* sub.1 (${d-An},${d-r}),(${s1-An})${s1-i4-1}++,${s2} */
   {
     UBICOM32_INSN_SUB_1_D_INDIRECT_WITH_INDEX_1_S1_INDIRECT_WITH_POST_INCREMENT_1, "sub.1-d-indirect-with-index-1-s1-indirect-with-post-increment-1", "sub.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* sub.1 ${d-imm7-1}(${d-An}),(${s1-An})${s1-i4-1}++,${s2} */
   {
     UBICOM32_INSN_SUB_1_D_INDIRECT_WITH_OFFSET_1_S1_INDIRECT_WITH_POST_INCREMENT_1, "sub.1-d-indirect-with-offset-1-s1-indirect-with-post-increment-1", "sub.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* sub.1 (${d-An}),(${s1-An})${s1-i4-1}++,${s2} */
   {
     UBICOM32_INSN_SUB_1_D_INDIRECT_1_S1_INDIRECT_WITH_POST_INCREMENT_1, "sub.1-d-indirect-1-s1-indirect-with-post-increment-1", "sub.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* sub.1 (${d-An})${d-i4-1}++,(${s1-An})${s1-i4-1}++,${s2} */
   {
     UBICOM32_INSN_SUB_1_D_INDIRECT_WITH_POST_INCREMENT_1_S1_INDIRECT_WITH_POST_INCREMENT_1, "sub.1-d-indirect-with-post-increment-1-s1-indirect-with-post-increment-1", "sub.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* sub.1 ${d-i4-1}(${d-An})++,(${s1-An})${s1-i4-1}++,${s2} */
   {
     UBICOM32_INSN_SUB_1_D_INDIRECT_WITH_PRE_INCREMENT_1_S1_INDIRECT_WITH_POST_INCREMENT_1, "sub.1-d-indirect-with-pre-increment-1-s1-indirect-with-post-increment-1", "sub.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* sub.1 ${d-direct-addr},${s1-i4-1}(${s1-An})++,${s2} */
   {
     UBICOM32_INSN_SUB_1_D_DIRECT_S1_INDIRECT_WITH_PRE_INCREMENT_1, "sub.1-d-direct-s1-indirect-with-pre-increment-1", "sub.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* sub.1 #${d-imm8},${s1-i4-1}(${s1-An})++,${s2} */
   {
     UBICOM32_INSN_SUB_1_D_IMMEDIATE_1_S1_INDIRECT_WITH_PRE_INCREMENT_1, "sub.1-d-immediate-1-s1-indirect-with-pre-increment-1", "sub.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* sub.1 (${d-An},${d-r}),${s1-i4-1}(${s1-An})++,${s2} */
   {
     UBICOM32_INSN_SUB_1_D_INDIRECT_WITH_INDEX_1_S1_INDIRECT_WITH_PRE_INCREMENT_1, "sub.1-d-indirect-with-index-1-s1-indirect-with-pre-increment-1", "sub.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* sub.1 ${d-imm7-1}(${d-An}),${s1-i4-1}(${s1-An})++,${s2} */
   {
     UBICOM32_INSN_SUB_1_D_INDIRECT_WITH_OFFSET_1_S1_INDIRECT_WITH_PRE_INCREMENT_1, "sub.1-d-indirect-with-offset-1-s1-indirect-with-pre-increment-1", "sub.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* sub.1 (${d-An}),${s1-i4-1}(${s1-An})++,${s2} */
   {
     UBICOM32_INSN_SUB_1_D_INDIRECT_1_S1_INDIRECT_WITH_PRE_INCREMENT_1, "sub.1-d-indirect-1-s1-indirect-with-pre-increment-1", "sub.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* sub.1 (${d-An})${d-i4-1}++,${s1-i4-1}(${s1-An})++,${s2} */
   {
     UBICOM32_INSN_SUB_1_D_INDIRECT_WITH_POST_INCREMENT_1_S1_INDIRECT_WITH_PRE_INCREMENT_1, "sub.1-d-indirect-with-post-increment-1-s1-indirect-with-pre-increment-1", "sub.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* sub.1 ${d-i4-1}(${d-An})++,${s1-i4-1}(${s1-An})++,${s2} */
   {
     UBICOM32_INSN_SUB_1_D_INDIRECT_WITH_PRE_INCREMENT_1_S1_INDIRECT_WITH_PRE_INCREMENT_1, "sub.1-d-indirect-with-pre-increment-1-s1-indirect-with-pre-increment-1", "sub.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* sub.4 ${d-direct-addr},${s1-direct-addr},${s2} */
   {
@@ -14066,247 +14068,247 @@ static const CGEN_IBASE ubicom32_cgen_insn_table[MAX_INSNS] =
 /* add.1 ${d-direct-addr},${s1-direct-addr},${s2} */
   {
     UBICOM32_INSN_ADD_1_D_DIRECT_S1_DIRECT, "add.1-d-direct-s1-direct", "add.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* add.1 #${d-imm8},${s1-direct-addr},${s2} */
   {
     UBICOM32_INSN_ADD_1_D_IMMEDIATE_1_S1_DIRECT, "add.1-d-immediate-1-s1-direct", "add.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* add.1 (${d-An},${d-r}),${s1-direct-addr},${s2} */
   {
     UBICOM32_INSN_ADD_1_D_INDIRECT_WITH_INDEX_1_S1_DIRECT, "add.1-d-indirect-with-index-1-s1-direct", "add.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* add.1 ${d-imm7-1}(${d-An}),${s1-direct-addr},${s2} */
   {
     UBICOM32_INSN_ADD_1_D_INDIRECT_WITH_OFFSET_1_S1_DIRECT, "add.1-d-indirect-with-offset-1-s1-direct", "add.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* add.1 (${d-An}),${s1-direct-addr},${s2} */
   {
     UBICOM32_INSN_ADD_1_D_INDIRECT_1_S1_DIRECT, "add.1-d-indirect-1-s1-direct", "add.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* add.1 (${d-An})${d-i4-1}++,${s1-direct-addr},${s2} */
   {
     UBICOM32_INSN_ADD_1_D_INDIRECT_WITH_POST_INCREMENT_1_S1_DIRECT, "add.1-d-indirect-with-post-increment-1-s1-direct", "add.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* add.1 ${d-i4-1}(${d-An})++,${s1-direct-addr},${s2} */
   {
     UBICOM32_INSN_ADD_1_D_INDIRECT_WITH_PRE_INCREMENT_1_S1_DIRECT, "add.1-d-indirect-with-pre-increment-1-s1-direct", "add.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* add.1 ${d-direct-addr},#${s1-imm8},${s2} */
   {
     UBICOM32_INSN_ADD_1_D_DIRECT_S1_IMMEDIATE, "add.1-d-direct-s1-immediate", "add.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* add.1 #${d-imm8},#${s1-imm8},${s2} */
   {
     UBICOM32_INSN_ADD_1_D_IMMEDIATE_1_S1_IMMEDIATE, "add.1-d-immediate-1-s1-immediate", "add.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* add.1 (${d-An},${d-r}),#${s1-imm8},${s2} */
   {
     UBICOM32_INSN_ADD_1_D_INDIRECT_WITH_INDEX_1_S1_IMMEDIATE, "add.1-d-indirect-with-index-1-s1-immediate", "add.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* add.1 ${d-imm7-1}(${d-An}),#${s1-imm8},${s2} */
   {
     UBICOM32_INSN_ADD_1_D_INDIRECT_WITH_OFFSET_1_S1_IMMEDIATE, "add.1-d-indirect-with-offset-1-s1-immediate", "add.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* add.1 (${d-An}),#${s1-imm8},${s2} */
   {
     UBICOM32_INSN_ADD_1_D_INDIRECT_1_S1_IMMEDIATE, "add.1-d-indirect-1-s1-immediate", "add.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* add.1 (${d-An})${d-i4-1}++,#${s1-imm8},${s2} */
   {
     UBICOM32_INSN_ADD_1_D_INDIRECT_WITH_POST_INCREMENT_1_S1_IMMEDIATE, "add.1-d-indirect-with-post-increment-1-s1-immediate", "add.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* add.1 ${d-i4-1}(${d-An})++,#${s1-imm8},${s2} */
   {
     UBICOM32_INSN_ADD_1_D_INDIRECT_WITH_PRE_INCREMENT_1_S1_IMMEDIATE, "add.1-d-indirect-with-pre-increment-1-s1-immediate", "add.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* add.1 ${d-direct-addr},(${s1-An},${s1-r}),${s2} */
   {
     UBICOM32_INSN_ADD_1_D_DIRECT_S1_INDIRECT_WITH_INDEX_1, "add.1-d-direct-s1-indirect-with-index-1", "add.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* add.1 #${d-imm8},(${s1-An},${s1-r}),${s2} */
   {
     UBICOM32_INSN_ADD_1_D_IMMEDIATE_1_S1_INDIRECT_WITH_INDEX_1, "add.1-d-immediate-1-s1-indirect-with-index-1", "add.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* add.1 (${d-An},${d-r}),(${s1-An},${s1-r}),${s2} */
   {
     UBICOM32_INSN_ADD_1_D_INDIRECT_WITH_INDEX_1_S1_INDIRECT_WITH_INDEX_1, "add.1-d-indirect-with-index-1-s1-indirect-with-index-1", "add.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* add.1 ${d-imm7-1}(${d-An}),(${s1-An},${s1-r}),${s2} */
   {
     UBICOM32_INSN_ADD_1_D_INDIRECT_WITH_OFFSET_1_S1_INDIRECT_WITH_INDEX_1, "add.1-d-indirect-with-offset-1-s1-indirect-with-index-1", "add.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* add.1 (${d-An}),(${s1-An},${s1-r}),${s2} */
   {
     UBICOM32_INSN_ADD_1_D_INDIRECT_1_S1_INDIRECT_WITH_INDEX_1, "add.1-d-indirect-1-s1-indirect-with-index-1", "add.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* add.1 (${d-An})${d-i4-1}++,(${s1-An},${s1-r}),${s2} */
   {
     UBICOM32_INSN_ADD_1_D_INDIRECT_WITH_POST_INCREMENT_1_S1_INDIRECT_WITH_INDEX_1, "add.1-d-indirect-with-post-increment-1-s1-indirect-with-index-1", "add.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* add.1 ${d-i4-1}(${d-An})++,(${s1-An},${s1-r}),${s2} */
   {
     UBICOM32_INSN_ADD_1_D_INDIRECT_WITH_PRE_INCREMENT_1_S1_INDIRECT_WITH_INDEX_1, "add.1-d-indirect-with-pre-increment-1-s1-indirect-with-index-1", "add.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* add.1 ${d-direct-addr},${s1-imm7-1}(${s1-An}),${s2} */
   {
     UBICOM32_INSN_ADD_1_D_DIRECT_S1_INDIRECT_WITH_OFFSET_1, "add.1-d-direct-s1-indirect-with-offset-1", "add.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* add.1 #${d-imm8},${s1-imm7-1}(${s1-An}),${s2} */
   {
     UBICOM32_INSN_ADD_1_D_IMMEDIATE_1_S1_INDIRECT_WITH_OFFSET_1, "add.1-d-immediate-1-s1-indirect-with-offset-1", "add.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* add.1 (${d-An},${d-r}),${s1-imm7-1}(${s1-An}),${s2} */
   {
     UBICOM32_INSN_ADD_1_D_INDIRECT_WITH_INDEX_1_S1_INDIRECT_WITH_OFFSET_1, "add.1-d-indirect-with-index-1-s1-indirect-with-offset-1", "add.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* add.1 ${d-imm7-1}(${d-An}),${s1-imm7-1}(${s1-An}),${s2} */
   {
     UBICOM32_INSN_ADD_1_D_INDIRECT_WITH_OFFSET_1_S1_INDIRECT_WITH_OFFSET_1, "add.1-d-indirect-with-offset-1-s1-indirect-with-offset-1", "add.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* add.1 (${d-An}),${s1-imm7-1}(${s1-An}),${s2} */
   {
     UBICOM32_INSN_ADD_1_D_INDIRECT_1_S1_INDIRECT_WITH_OFFSET_1, "add.1-d-indirect-1-s1-indirect-with-offset-1", "add.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* add.1 (${d-An})${d-i4-1}++,${s1-imm7-1}(${s1-An}),${s2} */
   {
     UBICOM32_INSN_ADD_1_D_INDIRECT_WITH_POST_INCREMENT_1_S1_INDIRECT_WITH_OFFSET_1, "add.1-d-indirect-with-post-increment-1-s1-indirect-with-offset-1", "add.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* add.1 ${d-i4-1}(${d-An})++,${s1-imm7-1}(${s1-An}),${s2} */
   {
     UBICOM32_INSN_ADD_1_D_INDIRECT_WITH_PRE_INCREMENT_1_S1_INDIRECT_WITH_OFFSET_1, "add.1-d-indirect-with-pre-increment-1-s1-indirect-with-offset-1", "add.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* add.1 ${d-direct-addr},(${s1-An}),${s2} */
   {
     UBICOM32_INSN_ADD_1_D_DIRECT_S1_INDIRECT_1, "add.1-d-direct-s1-indirect-1", "add.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* add.1 #${d-imm8},(${s1-An}),${s2} */
   {
     UBICOM32_INSN_ADD_1_D_IMMEDIATE_1_S1_INDIRECT_1, "add.1-d-immediate-1-s1-indirect-1", "add.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* add.1 (${d-An},${d-r}),(${s1-An}),${s2} */
   {
     UBICOM32_INSN_ADD_1_D_INDIRECT_WITH_INDEX_1_S1_INDIRECT_1, "add.1-d-indirect-with-index-1-s1-indirect-1", "add.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* add.1 ${d-imm7-1}(${d-An}),(${s1-An}),${s2} */
   {
     UBICOM32_INSN_ADD_1_D_INDIRECT_WITH_OFFSET_1_S1_INDIRECT_1, "add.1-d-indirect-with-offset-1-s1-indirect-1", "add.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* add.1 (${d-An}),(${s1-An}),${s2} */
   {
     UBICOM32_INSN_ADD_1_D_INDIRECT_1_S1_INDIRECT_1, "add.1-d-indirect-1-s1-indirect-1", "add.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* add.1 (${d-An})${d-i4-1}++,(${s1-An}),${s2} */
   {
     UBICOM32_INSN_ADD_1_D_INDIRECT_WITH_POST_INCREMENT_1_S1_INDIRECT_1, "add.1-d-indirect-with-post-increment-1-s1-indirect-1", "add.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* add.1 ${d-i4-1}(${d-An})++,(${s1-An}),${s2} */
   {
     UBICOM32_INSN_ADD_1_D_INDIRECT_WITH_PRE_INCREMENT_1_S1_INDIRECT_1, "add.1-d-indirect-with-pre-increment-1-s1-indirect-1", "add.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* add.1 ${d-direct-addr},(${s1-An})${s1-i4-1}++,${s2} */
   {
     UBICOM32_INSN_ADD_1_D_DIRECT_S1_INDIRECT_WITH_POST_INCREMENT_1, "add.1-d-direct-s1-indirect-with-post-increment-1", "add.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* add.1 #${d-imm8},(${s1-An})${s1-i4-1}++,${s2} */
   {
     UBICOM32_INSN_ADD_1_D_IMMEDIATE_1_S1_INDIRECT_WITH_POST_INCREMENT_1, "add.1-d-immediate-1-s1-indirect-with-post-increment-1", "add.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* add.1 (${d-An},${d-r}),(${s1-An})${s1-i4-1}++,${s2} */
   {
     UBICOM32_INSN_ADD_1_D_INDIRECT_WITH_INDEX_1_S1_INDIRECT_WITH_POST_INCREMENT_1, "add.1-d-indirect-with-index-1-s1-indirect-with-post-increment-1", "add.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* add.1 ${d-imm7-1}(${d-An}),(${s1-An})${s1-i4-1}++,${s2} */
   {
     UBICOM32_INSN_ADD_1_D_INDIRECT_WITH_OFFSET_1_S1_INDIRECT_WITH_POST_INCREMENT_1, "add.1-d-indirect-with-offset-1-s1-indirect-with-post-increment-1", "add.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* add.1 (${d-An}),(${s1-An})${s1-i4-1}++,${s2} */
   {
     UBICOM32_INSN_ADD_1_D_INDIRECT_1_S1_INDIRECT_WITH_POST_INCREMENT_1, "add.1-d-indirect-1-s1-indirect-with-post-increment-1", "add.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* add.1 (${d-An})${d-i4-1}++,(${s1-An})${s1-i4-1}++,${s2} */
   {
     UBICOM32_INSN_ADD_1_D_INDIRECT_WITH_POST_INCREMENT_1_S1_INDIRECT_WITH_POST_INCREMENT_1, "add.1-d-indirect-with-post-increment-1-s1-indirect-with-post-increment-1", "add.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* add.1 ${d-i4-1}(${d-An})++,(${s1-An})${s1-i4-1}++,${s2} */
   {
     UBICOM32_INSN_ADD_1_D_INDIRECT_WITH_PRE_INCREMENT_1_S1_INDIRECT_WITH_POST_INCREMENT_1, "add.1-d-indirect-with-pre-increment-1-s1-indirect-with-post-increment-1", "add.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* add.1 ${d-direct-addr},${s1-i4-1}(${s1-An})++,${s2} */
   {
     UBICOM32_INSN_ADD_1_D_DIRECT_S1_INDIRECT_WITH_PRE_INCREMENT_1, "add.1-d-direct-s1-indirect-with-pre-increment-1", "add.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* add.1 #${d-imm8},${s1-i4-1}(${s1-An})++,${s2} */
   {
     UBICOM32_INSN_ADD_1_D_IMMEDIATE_1_S1_INDIRECT_WITH_PRE_INCREMENT_1, "add.1-d-immediate-1-s1-indirect-with-pre-increment-1", "add.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* add.1 (${d-An},${d-r}),${s1-i4-1}(${s1-An})++,${s2} */
   {
     UBICOM32_INSN_ADD_1_D_INDIRECT_WITH_INDEX_1_S1_INDIRECT_WITH_PRE_INCREMENT_1, "add.1-d-indirect-with-index-1-s1-indirect-with-pre-increment-1", "add.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* add.1 ${d-imm7-1}(${d-An}),${s1-i4-1}(${s1-An})++,${s2} */
   {
     UBICOM32_INSN_ADD_1_D_INDIRECT_WITH_OFFSET_1_S1_INDIRECT_WITH_PRE_INCREMENT_1, "add.1-d-indirect-with-offset-1-s1-indirect-with-pre-increment-1", "add.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* add.1 (${d-An}),${s1-i4-1}(${s1-An})++,${s2} */
   {
     UBICOM32_INSN_ADD_1_D_INDIRECT_1_S1_INDIRECT_WITH_PRE_INCREMENT_1, "add.1-d-indirect-1-s1-indirect-with-pre-increment-1", "add.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* add.1 (${d-An})${d-i4-1}++,${s1-i4-1}(${s1-An})++,${s2} */
   {
     UBICOM32_INSN_ADD_1_D_INDIRECT_WITH_POST_INCREMENT_1_S1_INDIRECT_WITH_PRE_INCREMENT_1, "add.1-d-indirect-with-post-increment-1-s1-indirect-with-pre-increment-1", "add.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* add.1 ${d-i4-1}(${d-An})++,${s1-i4-1}(${s1-An})++,${s2} */
   {
     UBICOM32_INSN_ADD_1_D_INDIRECT_WITH_PRE_INCREMENT_1_S1_INDIRECT_WITH_PRE_INCREMENT_1, "add.1-d-indirect-with-pre-increment-1-s1-indirect-with-pre-increment-1", "add.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* add.4 ${d-direct-addr},${s1-direct-addr},${s2} */
   {
@@ -15291,737 +15293,737 @@ static const CGEN_IBASE ubicom32_cgen_insn_table[MAX_INSNS] =
 /* xor.1 ${d-direct-addr},${s1-direct-addr},${s2} */
   {
     UBICOM32_INSN_XOR_1_D_DIRECT_S1_DIRECT, "xor.1-d-direct-s1-direct", "xor.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* xor.1 #${d-imm8},${s1-direct-addr},${s2} */
   {
     UBICOM32_INSN_XOR_1_D_IMMEDIATE_1_S1_DIRECT, "xor.1-d-immediate-1-s1-direct", "xor.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* xor.1 (${d-An},${d-r}),${s1-direct-addr},${s2} */
   {
     UBICOM32_INSN_XOR_1_D_INDIRECT_WITH_INDEX_1_S1_DIRECT, "xor.1-d-indirect-with-index-1-s1-direct", "xor.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* xor.1 ${d-imm7-1}(${d-An}),${s1-direct-addr},${s2} */
   {
     UBICOM32_INSN_XOR_1_D_INDIRECT_WITH_OFFSET_1_S1_DIRECT, "xor.1-d-indirect-with-offset-1-s1-direct", "xor.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* xor.1 (${d-An}),${s1-direct-addr},${s2} */
   {
     UBICOM32_INSN_XOR_1_D_INDIRECT_1_S1_DIRECT, "xor.1-d-indirect-1-s1-direct", "xor.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* xor.1 (${d-An})${d-i4-1}++,${s1-direct-addr},${s2} */
   {
     UBICOM32_INSN_XOR_1_D_INDIRECT_WITH_POST_INCREMENT_1_S1_DIRECT, "xor.1-d-indirect-with-post-increment-1-s1-direct", "xor.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* xor.1 ${d-i4-1}(${d-An})++,${s1-direct-addr},${s2} */
   {
     UBICOM32_INSN_XOR_1_D_INDIRECT_WITH_PRE_INCREMENT_1_S1_DIRECT, "xor.1-d-indirect-with-pre-increment-1-s1-direct", "xor.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* xor.1 ${d-direct-addr},#${s1-imm8},${s2} */
   {
     UBICOM32_INSN_XOR_1_D_DIRECT_S1_IMMEDIATE, "xor.1-d-direct-s1-immediate", "xor.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* xor.1 #${d-imm8},#${s1-imm8},${s2} */
   {
     UBICOM32_INSN_XOR_1_D_IMMEDIATE_1_S1_IMMEDIATE, "xor.1-d-immediate-1-s1-immediate", "xor.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* xor.1 (${d-An},${d-r}),#${s1-imm8},${s2} */
   {
     UBICOM32_INSN_XOR_1_D_INDIRECT_WITH_INDEX_1_S1_IMMEDIATE, "xor.1-d-indirect-with-index-1-s1-immediate", "xor.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* xor.1 ${d-imm7-1}(${d-An}),#${s1-imm8},${s2} */
   {
     UBICOM32_INSN_XOR_1_D_INDIRECT_WITH_OFFSET_1_S1_IMMEDIATE, "xor.1-d-indirect-with-offset-1-s1-immediate", "xor.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* xor.1 (${d-An}),#${s1-imm8},${s2} */
   {
     UBICOM32_INSN_XOR_1_D_INDIRECT_1_S1_IMMEDIATE, "xor.1-d-indirect-1-s1-immediate", "xor.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* xor.1 (${d-An})${d-i4-1}++,#${s1-imm8},${s2} */
   {
     UBICOM32_INSN_XOR_1_D_INDIRECT_WITH_POST_INCREMENT_1_S1_IMMEDIATE, "xor.1-d-indirect-with-post-increment-1-s1-immediate", "xor.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* xor.1 ${d-i4-1}(${d-An})++,#${s1-imm8},${s2} */
   {
     UBICOM32_INSN_XOR_1_D_INDIRECT_WITH_PRE_INCREMENT_1_S1_IMMEDIATE, "xor.1-d-indirect-with-pre-increment-1-s1-immediate", "xor.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* xor.1 ${d-direct-addr},(${s1-An},${s1-r}),${s2} */
   {
     UBICOM32_INSN_XOR_1_D_DIRECT_S1_INDIRECT_WITH_INDEX_1, "xor.1-d-direct-s1-indirect-with-index-1", "xor.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* xor.1 #${d-imm8},(${s1-An},${s1-r}),${s2} */
   {
     UBICOM32_INSN_XOR_1_D_IMMEDIATE_1_S1_INDIRECT_WITH_INDEX_1, "xor.1-d-immediate-1-s1-indirect-with-index-1", "xor.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* xor.1 (${d-An},${d-r}),(${s1-An},${s1-r}),${s2} */
   {
     UBICOM32_INSN_XOR_1_D_INDIRECT_WITH_INDEX_1_S1_INDIRECT_WITH_INDEX_1, "xor.1-d-indirect-with-index-1-s1-indirect-with-index-1", "xor.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* xor.1 ${d-imm7-1}(${d-An}),(${s1-An},${s1-r}),${s2} */
   {
     UBICOM32_INSN_XOR_1_D_INDIRECT_WITH_OFFSET_1_S1_INDIRECT_WITH_INDEX_1, "xor.1-d-indirect-with-offset-1-s1-indirect-with-index-1", "xor.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* xor.1 (${d-An}),(${s1-An},${s1-r}),${s2} */
   {
     UBICOM32_INSN_XOR_1_D_INDIRECT_1_S1_INDIRECT_WITH_INDEX_1, "xor.1-d-indirect-1-s1-indirect-with-index-1", "xor.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* xor.1 (${d-An})${d-i4-1}++,(${s1-An},${s1-r}),${s2} */
   {
     UBICOM32_INSN_XOR_1_D_INDIRECT_WITH_POST_INCREMENT_1_S1_INDIRECT_WITH_INDEX_1, "xor.1-d-indirect-with-post-increment-1-s1-indirect-with-index-1", "xor.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* xor.1 ${d-i4-1}(${d-An})++,(${s1-An},${s1-r}),${s2} */
   {
     UBICOM32_INSN_XOR_1_D_INDIRECT_WITH_PRE_INCREMENT_1_S1_INDIRECT_WITH_INDEX_1, "xor.1-d-indirect-with-pre-increment-1-s1-indirect-with-index-1", "xor.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* xor.1 ${d-direct-addr},${s1-imm7-1}(${s1-An}),${s2} */
   {
     UBICOM32_INSN_XOR_1_D_DIRECT_S1_INDIRECT_WITH_OFFSET_1, "xor.1-d-direct-s1-indirect-with-offset-1", "xor.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* xor.1 #${d-imm8},${s1-imm7-1}(${s1-An}),${s2} */
   {
     UBICOM32_INSN_XOR_1_D_IMMEDIATE_1_S1_INDIRECT_WITH_OFFSET_1, "xor.1-d-immediate-1-s1-indirect-with-offset-1", "xor.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* xor.1 (${d-An},${d-r}),${s1-imm7-1}(${s1-An}),${s2} */
   {
     UBICOM32_INSN_XOR_1_D_INDIRECT_WITH_INDEX_1_S1_INDIRECT_WITH_OFFSET_1, "xor.1-d-indirect-with-index-1-s1-indirect-with-offset-1", "xor.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* xor.1 ${d-imm7-1}(${d-An}),${s1-imm7-1}(${s1-An}),${s2} */
   {
     UBICOM32_INSN_XOR_1_D_INDIRECT_WITH_OFFSET_1_S1_INDIRECT_WITH_OFFSET_1, "xor.1-d-indirect-with-offset-1-s1-indirect-with-offset-1", "xor.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* xor.1 (${d-An}),${s1-imm7-1}(${s1-An}),${s2} */
   {
     UBICOM32_INSN_XOR_1_D_INDIRECT_1_S1_INDIRECT_WITH_OFFSET_1, "xor.1-d-indirect-1-s1-indirect-with-offset-1", "xor.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* xor.1 (${d-An})${d-i4-1}++,${s1-imm7-1}(${s1-An}),${s2} */
   {
     UBICOM32_INSN_XOR_1_D_INDIRECT_WITH_POST_INCREMENT_1_S1_INDIRECT_WITH_OFFSET_1, "xor.1-d-indirect-with-post-increment-1-s1-indirect-with-offset-1", "xor.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* xor.1 ${d-i4-1}(${d-An})++,${s1-imm7-1}(${s1-An}),${s2} */
   {
     UBICOM32_INSN_XOR_1_D_INDIRECT_WITH_PRE_INCREMENT_1_S1_INDIRECT_WITH_OFFSET_1, "xor.1-d-indirect-with-pre-increment-1-s1-indirect-with-offset-1", "xor.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* xor.1 ${d-direct-addr},(${s1-An}),${s2} */
   {
     UBICOM32_INSN_XOR_1_D_DIRECT_S1_INDIRECT_1, "xor.1-d-direct-s1-indirect-1", "xor.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* xor.1 #${d-imm8},(${s1-An}),${s2} */
   {
     UBICOM32_INSN_XOR_1_D_IMMEDIATE_1_S1_INDIRECT_1, "xor.1-d-immediate-1-s1-indirect-1", "xor.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* xor.1 (${d-An},${d-r}),(${s1-An}),${s2} */
   {
     UBICOM32_INSN_XOR_1_D_INDIRECT_WITH_INDEX_1_S1_INDIRECT_1, "xor.1-d-indirect-with-index-1-s1-indirect-1", "xor.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* xor.1 ${d-imm7-1}(${d-An}),(${s1-An}),${s2} */
   {
     UBICOM32_INSN_XOR_1_D_INDIRECT_WITH_OFFSET_1_S1_INDIRECT_1, "xor.1-d-indirect-with-offset-1-s1-indirect-1", "xor.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* xor.1 (${d-An}),(${s1-An}),${s2} */
   {
     UBICOM32_INSN_XOR_1_D_INDIRECT_1_S1_INDIRECT_1, "xor.1-d-indirect-1-s1-indirect-1", "xor.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* xor.1 (${d-An})${d-i4-1}++,(${s1-An}),${s2} */
   {
     UBICOM32_INSN_XOR_1_D_INDIRECT_WITH_POST_INCREMENT_1_S1_INDIRECT_1, "xor.1-d-indirect-with-post-increment-1-s1-indirect-1", "xor.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* xor.1 ${d-i4-1}(${d-An})++,(${s1-An}),${s2} */
   {
     UBICOM32_INSN_XOR_1_D_INDIRECT_WITH_PRE_INCREMENT_1_S1_INDIRECT_1, "xor.1-d-indirect-with-pre-increment-1-s1-indirect-1", "xor.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* xor.1 ${d-direct-addr},(${s1-An})${s1-i4-1}++,${s2} */
   {
     UBICOM32_INSN_XOR_1_D_DIRECT_S1_INDIRECT_WITH_POST_INCREMENT_1, "xor.1-d-direct-s1-indirect-with-post-increment-1", "xor.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* xor.1 #${d-imm8},(${s1-An})${s1-i4-1}++,${s2} */
   {
     UBICOM32_INSN_XOR_1_D_IMMEDIATE_1_S1_INDIRECT_WITH_POST_INCREMENT_1, "xor.1-d-immediate-1-s1-indirect-with-post-increment-1", "xor.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* xor.1 (${d-An},${d-r}),(${s1-An})${s1-i4-1}++,${s2} */
   {
     UBICOM32_INSN_XOR_1_D_INDIRECT_WITH_INDEX_1_S1_INDIRECT_WITH_POST_INCREMENT_1, "xor.1-d-indirect-with-index-1-s1-indirect-with-post-increment-1", "xor.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* xor.1 ${d-imm7-1}(${d-An}),(${s1-An})${s1-i4-1}++,${s2} */
   {
     UBICOM32_INSN_XOR_1_D_INDIRECT_WITH_OFFSET_1_S1_INDIRECT_WITH_POST_INCREMENT_1, "xor.1-d-indirect-with-offset-1-s1-indirect-with-post-increment-1", "xor.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* xor.1 (${d-An}),(${s1-An})${s1-i4-1}++,${s2} */
   {
     UBICOM32_INSN_XOR_1_D_INDIRECT_1_S1_INDIRECT_WITH_POST_INCREMENT_1, "xor.1-d-indirect-1-s1-indirect-with-post-increment-1", "xor.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* xor.1 (${d-An})${d-i4-1}++,(${s1-An})${s1-i4-1}++,${s2} */
   {
     UBICOM32_INSN_XOR_1_D_INDIRECT_WITH_POST_INCREMENT_1_S1_INDIRECT_WITH_POST_INCREMENT_1, "xor.1-d-indirect-with-post-increment-1-s1-indirect-with-post-increment-1", "xor.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* xor.1 ${d-i4-1}(${d-An})++,(${s1-An})${s1-i4-1}++,${s2} */
   {
     UBICOM32_INSN_XOR_1_D_INDIRECT_WITH_PRE_INCREMENT_1_S1_INDIRECT_WITH_POST_INCREMENT_1, "xor.1-d-indirect-with-pre-increment-1-s1-indirect-with-post-increment-1", "xor.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* xor.1 ${d-direct-addr},${s1-i4-1}(${s1-An})++,${s2} */
   {
     UBICOM32_INSN_XOR_1_D_DIRECT_S1_INDIRECT_WITH_PRE_INCREMENT_1, "xor.1-d-direct-s1-indirect-with-pre-increment-1", "xor.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* xor.1 #${d-imm8},${s1-i4-1}(${s1-An})++,${s2} */
   {
     UBICOM32_INSN_XOR_1_D_IMMEDIATE_1_S1_INDIRECT_WITH_PRE_INCREMENT_1, "xor.1-d-immediate-1-s1-indirect-with-pre-increment-1", "xor.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* xor.1 (${d-An},${d-r}),${s1-i4-1}(${s1-An})++,${s2} */
   {
     UBICOM32_INSN_XOR_1_D_INDIRECT_WITH_INDEX_1_S1_INDIRECT_WITH_PRE_INCREMENT_1, "xor.1-d-indirect-with-index-1-s1-indirect-with-pre-increment-1", "xor.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* xor.1 ${d-imm7-1}(${d-An}),${s1-i4-1}(${s1-An})++,${s2} */
   {
     UBICOM32_INSN_XOR_1_D_INDIRECT_WITH_OFFSET_1_S1_INDIRECT_WITH_PRE_INCREMENT_1, "xor.1-d-indirect-with-offset-1-s1-indirect-with-pre-increment-1", "xor.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* xor.1 (${d-An}),${s1-i4-1}(${s1-An})++,${s2} */
   {
     UBICOM32_INSN_XOR_1_D_INDIRECT_1_S1_INDIRECT_WITH_PRE_INCREMENT_1, "xor.1-d-indirect-1-s1-indirect-with-pre-increment-1", "xor.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* xor.1 (${d-An})${d-i4-1}++,${s1-i4-1}(${s1-An})++,${s2} */
   {
     UBICOM32_INSN_XOR_1_D_INDIRECT_WITH_POST_INCREMENT_1_S1_INDIRECT_WITH_PRE_INCREMENT_1, "xor.1-d-indirect-with-post-increment-1-s1-indirect-with-pre-increment-1", "xor.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* xor.1 ${d-i4-1}(${d-An})++,${s1-i4-1}(${s1-An})++,${s2} */
   {
     UBICOM32_INSN_XOR_1_D_INDIRECT_WITH_PRE_INCREMENT_1_S1_INDIRECT_WITH_PRE_INCREMENT_1, "xor.1-d-indirect-with-pre-increment-1-s1-indirect-with-pre-increment-1", "xor.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* or.1 ${d-direct-addr},${s1-direct-addr},${s2} */
   {
     UBICOM32_INSN_OR_1_D_DIRECT_S1_DIRECT, "or.1-d-direct-s1-direct", "or.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* or.1 #${d-imm8},${s1-direct-addr},${s2} */
   {
     UBICOM32_INSN_OR_1_D_IMMEDIATE_1_S1_DIRECT, "or.1-d-immediate-1-s1-direct", "or.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* or.1 (${d-An},${d-r}),${s1-direct-addr},${s2} */
   {
     UBICOM32_INSN_OR_1_D_INDIRECT_WITH_INDEX_1_S1_DIRECT, "or.1-d-indirect-with-index-1-s1-direct", "or.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* or.1 ${d-imm7-1}(${d-An}),${s1-direct-addr},${s2} */
   {
     UBICOM32_INSN_OR_1_D_INDIRECT_WITH_OFFSET_1_S1_DIRECT, "or.1-d-indirect-with-offset-1-s1-direct", "or.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* or.1 (${d-An}),${s1-direct-addr},${s2} */
   {
     UBICOM32_INSN_OR_1_D_INDIRECT_1_S1_DIRECT, "or.1-d-indirect-1-s1-direct", "or.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* or.1 (${d-An})${d-i4-1}++,${s1-direct-addr},${s2} */
   {
     UBICOM32_INSN_OR_1_D_INDIRECT_WITH_POST_INCREMENT_1_S1_DIRECT, "or.1-d-indirect-with-post-increment-1-s1-direct", "or.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* or.1 ${d-i4-1}(${d-An})++,${s1-direct-addr},${s2} */
   {
     UBICOM32_INSN_OR_1_D_INDIRECT_WITH_PRE_INCREMENT_1_S1_DIRECT, "or.1-d-indirect-with-pre-increment-1-s1-direct", "or.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* or.1 ${d-direct-addr},#${s1-imm8},${s2} */
   {
     UBICOM32_INSN_OR_1_D_DIRECT_S1_IMMEDIATE, "or.1-d-direct-s1-immediate", "or.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* or.1 #${d-imm8},#${s1-imm8},${s2} */
   {
     UBICOM32_INSN_OR_1_D_IMMEDIATE_1_S1_IMMEDIATE, "or.1-d-immediate-1-s1-immediate", "or.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* or.1 (${d-An},${d-r}),#${s1-imm8},${s2} */
   {
     UBICOM32_INSN_OR_1_D_INDIRECT_WITH_INDEX_1_S1_IMMEDIATE, "or.1-d-indirect-with-index-1-s1-immediate", "or.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* or.1 ${d-imm7-1}(${d-An}),#${s1-imm8},${s2} */
   {
     UBICOM32_INSN_OR_1_D_INDIRECT_WITH_OFFSET_1_S1_IMMEDIATE, "or.1-d-indirect-with-offset-1-s1-immediate", "or.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* or.1 (${d-An}),#${s1-imm8},${s2} */
   {
     UBICOM32_INSN_OR_1_D_INDIRECT_1_S1_IMMEDIATE, "or.1-d-indirect-1-s1-immediate", "or.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* or.1 (${d-An})${d-i4-1}++,#${s1-imm8},${s2} */
   {
     UBICOM32_INSN_OR_1_D_INDIRECT_WITH_POST_INCREMENT_1_S1_IMMEDIATE, "or.1-d-indirect-with-post-increment-1-s1-immediate", "or.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* or.1 ${d-i4-1}(${d-An})++,#${s1-imm8},${s2} */
   {
     UBICOM32_INSN_OR_1_D_INDIRECT_WITH_PRE_INCREMENT_1_S1_IMMEDIATE, "or.1-d-indirect-with-pre-increment-1-s1-immediate", "or.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* or.1 ${d-direct-addr},(${s1-An},${s1-r}),${s2} */
   {
     UBICOM32_INSN_OR_1_D_DIRECT_S1_INDIRECT_WITH_INDEX_1, "or.1-d-direct-s1-indirect-with-index-1", "or.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* or.1 #${d-imm8},(${s1-An},${s1-r}),${s2} */
   {
     UBICOM32_INSN_OR_1_D_IMMEDIATE_1_S1_INDIRECT_WITH_INDEX_1, "or.1-d-immediate-1-s1-indirect-with-index-1", "or.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* or.1 (${d-An},${d-r}),(${s1-An},${s1-r}),${s2} */
   {
     UBICOM32_INSN_OR_1_D_INDIRECT_WITH_INDEX_1_S1_INDIRECT_WITH_INDEX_1, "or.1-d-indirect-with-index-1-s1-indirect-with-index-1", "or.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* or.1 ${d-imm7-1}(${d-An}),(${s1-An},${s1-r}),${s2} */
   {
     UBICOM32_INSN_OR_1_D_INDIRECT_WITH_OFFSET_1_S1_INDIRECT_WITH_INDEX_1, "or.1-d-indirect-with-offset-1-s1-indirect-with-index-1", "or.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* or.1 (${d-An}),(${s1-An},${s1-r}),${s2} */
   {
     UBICOM32_INSN_OR_1_D_INDIRECT_1_S1_INDIRECT_WITH_INDEX_1, "or.1-d-indirect-1-s1-indirect-with-index-1", "or.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* or.1 (${d-An})${d-i4-1}++,(${s1-An},${s1-r}),${s2} */
   {
     UBICOM32_INSN_OR_1_D_INDIRECT_WITH_POST_INCREMENT_1_S1_INDIRECT_WITH_INDEX_1, "or.1-d-indirect-with-post-increment-1-s1-indirect-with-index-1", "or.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* or.1 ${d-i4-1}(${d-An})++,(${s1-An},${s1-r}),${s2} */
   {
     UBICOM32_INSN_OR_1_D_INDIRECT_WITH_PRE_INCREMENT_1_S1_INDIRECT_WITH_INDEX_1, "or.1-d-indirect-with-pre-increment-1-s1-indirect-with-index-1", "or.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* or.1 ${d-direct-addr},${s1-imm7-1}(${s1-An}),${s2} */
   {
     UBICOM32_INSN_OR_1_D_DIRECT_S1_INDIRECT_WITH_OFFSET_1, "or.1-d-direct-s1-indirect-with-offset-1", "or.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* or.1 #${d-imm8},${s1-imm7-1}(${s1-An}),${s2} */
   {
     UBICOM32_INSN_OR_1_D_IMMEDIATE_1_S1_INDIRECT_WITH_OFFSET_1, "or.1-d-immediate-1-s1-indirect-with-offset-1", "or.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* or.1 (${d-An},${d-r}),${s1-imm7-1}(${s1-An}),${s2} */
   {
     UBICOM32_INSN_OR_1_D_INDIRECT_WITH_INDEX_1_S1_INDIRECT_WITH_OFFSET_1, "or.1-d-indirect-with-index-1-s1-indirect-with-offset-1", "or.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* or.1 ${d-imm7-1}(${d-An}),${s1-imm7-1}(${s1-An}),${s2} */
   {
     UBICOM32_INSN_OR_1_D_INDIRECT_WITH_OFFSET_1_S1_INDIRECT_WITH_OFFSET_1, "or.1-d-indirect-with-offset-1-s1-indirect-with-offset-1", "or.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* or.1 (${d-An}),${s1-imm7-1}(${s1-An}),${s2} */
   {
     UBICOM32_INSN_OR_1_D_INDIRECT_1_S1_INDIRECT_WITH_OFFSET_1, "or.1-d-indirect-1-s1-indirect-with-offset-1", "or.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* or.1 (${d-An})${d-i4-1}++,${s1-imm7-1}(${s1-An}),${s2} */
   {
     UBICOM32_INSN_OR_1_D_INDIRECT_WITH_POST_INCREMENT_1_S1_INDIRECT_WITH_OFFSET_1, "or.1-d-indirect-with-post-increment-1-s1-indirect-with-offset-1", "or.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* or.1 ${d-i4-1}(${d-An})++,${s1-imm7-1}(${s1-An}),${s2} */
   {
     UBICOM32_INSN_OR_1_D_INDIRECT_WITH_PRE_INCREMENT_1_S1_INDIRECT_WITH_OFFSET_1, "or.1-d-indirect-with-pre-increment-1-s1-indirect-with-offset-1", "or.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* or.1 ${d-direct-addr},(${s1-An}),${s2} */
   {
     UBICOM32_INSN_OR_1_D_DIRECT_S1_INDIRECT_1, "or.1-d-direct-s1-indirect-1", "or.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* or.1 #${d-imm8},(${s1-An}),${s2} */
   {
     UBICOM32_INSN_OR_1_D_IMMEDIATE_1_S1_INDIRECT_1, "or.1-d-immediate-1-s1-indirect-1", "or.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* or.1 (${d-An},${d-r}),(${s1-An}),${s2} */
   {
     UBICOM32_INSN_OR_1_D_INDIRECT_WITH_INDEX_1_S1_INDIRECT_1, "or.1-d-indirect-with-index-1-s1-indirect-1", "or.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* or.1 ${d-imm7-1}(${d-An}),(${s1-An}),${s2} */
   {
     UBICOM32_INSN_OR_1_D_INDIRECT_WITH_OFFSET_1_S1_INDIRECT_1, "or.1-d-indirect-with-offset-1-s1-indirect-1", "or.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* or.1 (${d-An}),(${s1-An}),${s2} */
   {
     UBICOM32_INSN_OR_1_D_INDIRECT_1_S1_INDIRECT_1, "or.1-d-indirect-1-s1-indirect-1", "or.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* or.1 (${d-An})${d-i4-1}++,(${s1-An}),${s2} */
   {
     UBICOM32_INSN_OR_1_D_INDIRECT_WITH_POST_INCREMENT_1_S1_INDIRECT_1, "or.1-d-indirect-with-post-increment-1-s1-indirect-1", "or.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* or.1 ${d-i4-1}(${d-An})++,(${s1-An}),${s2} */
   {
     UBICOM32_INSN_OR_1_D_INDIRECT_WITH_PRE_INCREMENT_1_S1_INDIRECT_1, "or.1-d-indirect-with-pre-increment-1-s1-indirect-1", "or.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* or.1 ${d-direct-addr},(${s1-An})${s1-i4-1}++,${s2} */
   {
     UBICOM32_INSN_OR_1_D_DIRECT_S1_INDIRECT_WITH_POST_INCREMENT_1, "or.1-d-direct-s1-indirect-with-post-increment-1", "or.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* or.1 #${d-imm8},(${s1-An})${s1-i4-1}++,${s2} */
   {
     UBICOM32_INSN_OR_1_D_IMMEDIATE_1_S1_INDIRECT_WITH_POST_INCREMENT_1, "or.1-d-immediate-1-s1-indirect-with-post-increment-1", "or.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* or.1 (${d-An},${d-r}),(${s1-An})${s1-i4-1}++,${s2} */
   {
     UBICOM32_INSN_OR_1_D_INDIRECT_WITH_INDEX_1_S1_INDIRECT_WITH_POST_INCREMENT_1, "or.1-d-indirect-with-index-1-s1-indirect-with-post-increment-1", "or.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* or.1 ${d-imm7-1}(${d-An}),(${s1-An})${s1-i4-1}++,${s2} */
   {
     UBICOM32_INSN_OR_1_D_INDIRECT_WITH_OFFSET_1_S1_INDIRECT_WITH_POST_INCREMENT_1, "or.1-d-indirect-with-offset-1-s1-indirect-with-post-increment-1", "or.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* or.1 (${d-An}),(${s1-An})${s1-i4-1}++,${s2} */
   {
     UBICOM32_INSN_OR_1_D_INDIRECT_1_S1_INDIRECT_WITH_POST_INCREMENT_1, "or.1-d-indirect-1-s1-indirect-with-post-increment-1", "or.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* or.1 (${d-An})${d-i4-1}++,(${s1-An})${s1-i4-1}++,${s2} */
   {
     UBICOM32_INSN_OR_1_D_INDIRECT_WITH_POST_INCREMENT_1_S1_INDIRECT_WITH_POST_INCREMENT_1, "or.1-d-indirect-with-post-increment-1-s1-indirect-with-post-increment-1", "or.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* or.1 ${d-i4-1}(${d-An})++,(${s1-An})${s1-i4-1}++,${s2} */
   {
     UBICOM32_INSN_OR_1_D_INDIRECT_WITH_PRE_INCREMENT_1_S1_INDIRECT_WITH_POST_INCREMENT_1, "or.1-d-indirect-with-pre-increment-1-s1-indirect-with-post-increment-1", "or.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* or.1 ${d-direct-addr},${s1-i4-1}(${s1-An})++,${s2} */
   {
     UBICOM32_INSN_OR_1_D_DIRECT_S1_INDIRECT_WITH_PRE_INCREMENT_1, "or.1-d-direct-s1-indirect-with-pre-increment-1", "or.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* or.1 #${d-imm8},${s1-i4-1}(${s1-An})++,${s2} */
   {
     UBICOM32_INSN_OR_1_D_IMMEDIATE_1_S1_INDIRECT_WITH_PRE_INCREMENT_1, "or.1-d-immediate-1-s1-indirect-with-pre-increment-1", "or.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* or.1 (${d-An},${d-r}),${s1-i4-1}(${s1-An})++,${s2} */
   {
     UBICOM32_INSN_OR_1_D_INDIRECT_WITH_INDEX_1_S1_INDIRECT_WITH_PRE_INCREMENT_1, "or.1-d-indirect-with-index-1-s1-indirect-with-pre-increment-1", "or.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* or.1 ${d-imm7-1}(${d-An}),${s1-i4-1}(${s1-An})++,${s2} */
   {
     UBICOM32_INSN_OR_1_D_INDIRECT_WITH_OFFSET_1_S1_INDIRECT_WITH_PRE_INCREMENT_1, "or.1-d-indirect-with-offset-1-s1-indirect-with-pre-increment-1", "or.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* or.1 (${d-An}),${s1-i4-1}(${s1-An})++,${s2} */
   {
     UBICOM32_INSN_OR_1_D_INDIRECT_1_S1_INDIRECT_WITH_PRE_INCREMENT_1, "or.1-d-indirect-1-s1-indirect-with-pre-increment-1", "or.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* or.1 (${d-An})${d-i4-1}++,${s1-i4-1}(${s1-An})++,${s2} */
   {
     UBICOM32_INSN_OR_1_D_INDIRECT_WITH_POST_INCREMENT_1_S1_INDIRECT_WITH_PRE_INCREMENT_1, "or.1-d-indirect-with-post-increment-1-s1-indirect-with-pre-increment-1", "or.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* or.1 ${d-i4-1}(${d-An})++,${s1-i4-1}(${s1-An})++,${s2} */
   {
     UBICOM32_INSN_OR_1_D_INDIRECT_WITH_PRE_INCREMENT_1_S1_INDIRECT_WITH_PRE_INCREMENT_1, "or.1-d-indirect-with-pre-increment-1-s1-indirect-with-pre-increment-1", "or.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* and.1 ${d-direct-addr},${s1-direct-addr},${s2} */
   {
     UBICOM32_INSN_AND_1_D_DIRECT_S1_DIRECT, "and.1-d-direct-s1-direct", "and.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* and.1 #${d-imm8},${s1-direct-addr},${s2} */
   {
     UBICOM32_INSN_AND_1_D_IMMEDIATE_1_S1_DIRECT, "and.1-d-immediate-1-s1-direct", "and.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* and.1 (${d-An},${d-r}),${s1-direct-addr},${s2} */
   {
     UBICOM32_INSN_AND_1_D_INDIRECT_WITH_INDEX_1_S1_DIRECT, "and.1-d-indirect-with-index-1-s1-direct", "and.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* and.1 ${d-imm7-1}(${d-An}),${s1-direct-addr},${s2} */
   {
     UBICOM32_INSN_AND_1_D_INDIRECT_WITH_OFFSET_1_S1_DIRECT, "and.1-d-indirect-with-offset-1-s1-direct", "and.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* and.1 (${d-An}),${s1-direct-addr},${s2} */
   {
     UBICOM32_INSN_AND_1_D_INDIRECT_1_S1_DIRECT, "and.1-d-indirect-1-s1-direct", "and.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* and.1 (${d-An})${d-i4-1}++,${s1-direct-addr},${s2} */
   {
     UBICOM32_INSN_AND_1_D_INDIRECT_WITH_POST_INCREMENT_1_S1_DIRECT, "and.1-d-indirect-with-post-increment-1-s1-direct", "and.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* and.1 ${d-i4-1}(${d-An})++,${s1-direct-addr},${s2} */
   {
     UBICOM32_INSN_AND_1_D_INDIRECT_WITH_PRE_INCREMENT_1_S1_DIRECT, "and.1-d-indirect-with-pre-increment-1-s1-direct", "and.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* and.1 ${d-direct-addr},#${s1-imm8},${s2} */
   {
     UBICOM32_INSN_AND_1_D_DIRECT_S1_IMMEDIATE, "and.1-d-direct-s1-immediate", "and.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* and.1 #${d-imm8},#${s1-imm8},${s2} */
   {
     UBICOM32_INSN_AND_1_D_IMMEDIATE_1_S1_IMMEDIATE, "and.1-d-immediate-1-s1-immediate", "and.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* and.1 (${d-An},${d-r}),#${s1-imm8},${s2} */
   {
     UBICOM32_INSN_AND_1_D_INDIRECT_WITH_INDEX_1_S1_IMMEDIATE, "and.1-d-indirect-with-index-1-s1-immediate", "and.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* and.1 ${d-imm7-1}(${d-An}),#${s1-imm8},${s2} */
   {
     UBICOM32_INSN_AND_1_D_INDIRECT_WITH_OFFSET_1_S1_IMMEDIATE, "and.1-d-indirect-with-offset-1-s1-immediate", "and.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* and.1 (${d-An}),#${s1-imm8},${s2} */
   {
     UBICOM32_INSN_AND_1_D_INDIRECT_1_S1_IMMEDIATE, "and.1-d-indirect-1-s1-immediate", "and.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* and.1 (${d-An})${d-i4-1}++,#${s1-imm8},${s2} */
   {
     UBICOM32_INSN_AND_1_D_INDIRECT_WITH_POST_INCREMENT_1_S1_IMMEDIATE, "and.1-d-indirect-with-post-increment-1-s1-immediate", "and.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* and.1 ${d-i4-1}(${d-An})++,#${s1-imm8},${s2} */
   {
     UBICOM32_INSN_AND_1_D_INDIRECT_WITH_PRE_INCREMENT_1_S1_IMMEDIATE, "and.1-d-indirect-with-pre-increment-1-s1-immediate", "and.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* and.1 ${d-direct-addr},(${s1-An},${s1-r}),${s2} */
   {
     UBICOM32_INSN_AND_1_D_DIRECT_S1_INDIRECT_WITH_INDEX_1, "and.1-d-direct-s1-indirect-with-index-1", "and.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* and.1 #${d-imm8},(${s1-An},${s1-r}),${s2} */
   {
     UBICOM32_INSN_AND_1_D_IMMEDIATE_1_S1_INDIRECT_WITH_INDEX_1, "and.1-d-immediate-1-s1-indirect-with-index-1", "and.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* and.1 (${d-An},${d-r}),(${s1-An},${s1-r}),${s2} */
   {
     UBICOM32_INSN_AND_1_D_INDIRECT_WITH_INDEX_1_S1_INDIRECT_WITH_INDEX_1, "and.1-d-indirect-with-index-1-s1-indirect-with-index-1", "and.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* and.1 ${d-imm7-1}(${d-An}),(${s1-An},${s1-r}),${s2} */
   {
     UBICOM32_INSN_AND_1_D_INDIRECT_WITH_OFFSET_1_S1_INDIRECT_WITH_INDEX_1, "and.1-d-indirect-with-offset-1-s1-indirect-with-index-1", "and.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* and.1 (${d-An}),(${s1-An},${s1-r}),${s2} */
   {
     UBICOM32_INSN_AND_1_D_INDIRECT_1_S1_INDIRECT_WITH_INDEX_1, "and.1-d-indirect-1-s1-indirect-with-index-1", "and.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* and.1 (${d-An})${d-i4-1}++,(${s1-An},${s1-r}),${s2} */
   {
     UBICOM32_INSN_AND_1_D_INDIRECT_WITH_POST_INCREMENT_1_S1_INDIRECT_WITH_INDEX_1, "and.1-d-indirect-with-post-increment-1-s1-indirect-with-index-1", "and.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* and.1 ${d-i4-1}(${d-An})++,(${s1-An},${s1-r}),${s2} */
   {
     UBICOM32_INSN_AND_1_D_INDIRECT_WITH_PRE_INCREMENT_1_S1_INDIRECT_WITH_INDEX_1, "and.1-d-indirect-with-pre-increment-1-s1-indirect-with-index-1", "and.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* and.1 ${d-direct-addr},${s1-imm7-1}(${s1-An}),${s2} */
   {
     UBICOM32_INSN_AND_1_D_DIRECT_S1_INDIRECT_WITH_OFFSET_1, "and.1-d-direct-s1-indirect-with-offset-1", "and.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* and.1 #${d-imm8},${s1-imm7-1}(${s1-An}),${s2} */
   {
     UBICOM32_INSN_AND_1_D_IMMEDIATE_1_S1_INDIRECT_WITH_OFFSET_1, "and.1-d-immediate-1-s1-indirect-with-offset-1", "and.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* and.1 (${d-An},${d-r}),${s1-imm7-1}(${s1-An}),${s2} */
   {
     UBICOM32_INSN_AND_1_D_INDIRECT_WITH_INDEX_1_S1_INDIRECT_WITH_OFFSET_1, "and.1-d-indirect-with-index-1-s1-indirect-with-offset-1", "and.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* and.1 ${d-imm7-1}(${d-An}),${s1-imm7-1}(${s1-An}),${s2} */
   {
     UBICOM32_INSN_AND_1_D_INDIRECT_WITH_OFFSET_1_S1_INDIRECT_WITH_OFFSET_1, "and.1-d-indirect-with-offset-1-s1-indirect-with-offset-1", "and.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* and.1 (${d-An}),${s1-imm7-1}(${s1-An}),${s2} */
   {
     UBICOM32_INSN_AND_1_D_INDIRECT_1_S1_INDIRECT_WITH_OFFSET_1, "and.1-d-indirect-1-s1-indirect-with-offset-1", "and.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* and.1 (${d-An})${d-i4-1}++,${s1-imm7-1}(${s1-An}),${s2} */
   {
     UBICOM32_INSN_AND_1_D_INDIRECT_WITH_POST_INCREMENT_1_S1_INDIRECT_WITH_OFFSET_1, "and.1-d-indirect-with-post-increment-1-s1-indirect-with-offset-1", "and.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* and.1 ${d-i4-1}(${d-An})++,${s1-imm7-1}(${s1-An}),${s2} */
   {
     UBICOM32_INSN_AND_1_D_INDIRECT_WITH_PRE_INCREMENT_1_S1_INDIRECT_WITH_OFFSET_1, "and.1-d-indirect-with-pre-increment-1-s1-indirect-with-offset-1", "and.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* and.1 ${d-direct-addr},(${s1-An}),${s2} */
   {
     UBICOM32_INSN_AND_1_D_DIRECT_S1_INDIRECT_1, "and.1-d-direct-s1-indirect-1", "and.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* and.1 #${d-imm8},(${s1-An}),${s2} */
   {
     UBICOM32_INSN_AND_1_D_IMMEDIATE_1_S1_INDIRECT_1, "and.1-d-immediate-1-s1-indirect-1", "and.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* and.1 (${d-An},${d-r}),(${s1-An}),${s2} */
   {
     UBICOM32_INSN_AND_1_D_INDIRECT_WITH_INDEX_1_S1_INDIRECT_1, "and.1-d-indirect-with-index-1-s1-indirect-1", "and.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* and.1 ${d-imm7-1}(${d-An}),(${s1-An}),${s2} */
   {
     UBICOM32_INSN_AND_1_D_INDIRECT_WITH_OFFSET_1_S1_INDIRECT_1, "and.1-d-indirect-with-offset-1-s1-indirect-1", "and.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* and.1 (${d-An}),(${s1-An}),${s2} */
   {
     UBICOM32_INSN_AND_1_D_INDIRECT_1_S1_INDIRECT_1, "and.1-d-indirect-1-s1-indirect-1", "and.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* and.1 (${d-An})${d-i4-1}++,(${s1-An}),${s2} */
   {
     UBICOM32_INSN_AND_1_D_INDIRECT_WITH_POST_INCREMENT_1_S1_INDIRECT_1, "and.1-d-indirect-with-post-increment-1-s1-indirect-1", "and.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* and.1 ${d-i4-1}(${d-An})++,(${s1-An}),${s2} */
   {
     UBICOM32_INSN_AND_1_D_INDIRECT_WITH_PRE_INCREMENT_1_S1_INDIRECT_1, "and.1-d-indirect-with-pre-increment-1-s1-indirect-1", "and.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* and.1 ${d-direct-addr},(${s1-An})${s1-i4-1}++,${s2} */
   {
     UBICOM32_INSN_AND_1_D_DIRECT_S1_INDIRECT_WITH_POST_INCREMENT_1, "and.1-d-direct-s1-indirect-with-post-increment-1", "and.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* and.1 #${d-imm8},(${s1-An})${s1-i4-1}++,${s2} */
   {
     UBICOM32_INSN_AND_1_D_IMMEDIATE_1_S1_INDIRECT_WITH_POST_INCREMENT_1, "and.1-d-immediate-1-s1-indirect-with-post-increment-1", "and.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* and.1 (${d-An},${d-r}),(${s1-An})${s1-i4-1}++,${s2} */
   {
     UBICOM32_INSN_AND_1_D_INDIRECT_WITH_INDEX_1_S1_INDIRECT_WITH_POST_INCREMENT_1, "and.1-d-indirect-with-index-1-s1-indirect-with-post-increment-1", "and.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* and.1 ${d-imm7-1}(${d-An}),(${s1-An})${s1-i4-1}++,${s2} */
   {
     UBICOM32_INSN_AND_1_D_INDIRECT_WITH_OFFSET_1_S1_INDIRECT_WITH_POST_INCREMENT_1, "and.1-d-indirect-with-offset-1-s1-indirect-with-post-increment-1", "and.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* and.1 (${d-An}),(${s1-An})${s1-i4-1}++,${s2} */
   {
     UBICOM32_INSN_AND_1_D_INDIRECT_1_S1_INDIRECT_WITH_POST_INCREMENT_1, "and.1-d-indirect-1-s1-indirect-with-post-increment-1", "and.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* and.1 (${d-An})${d-i4-1}++,(${s1-An})${s1-i4-1}++,${s2} */
   {
     UBICOM32_INSN_AND_1_D_INDIRECT_WITH_POST_INCREMENT_1_S1_INDIRECT_WITH_POST_INCREMENT_1, "and.1-d-indirect-with-post-increment-1-s1-indirect-with-post-increment-1", "and.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* and.1 ${d-i4-1}(${d-An})++,(${s1-An})${s1-i4-1}++,${s2} */
   {
     UBICOM32_INSN_AND_1_D_INDIRECT_WITH_PRE_INCREMENT_1_S1_INDIRECT_WITH_POST_INCREMENT_1, "and.1-d-indirect-with-pre-increment-1-s1-indirect-with-post-increment-1", "and.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* and.1 ${d-direct-addr},${s1-i4-1}(${s1-An})++,${s2} */
   {
     UBICOM32_INSN_AND_1_D_DIRECT_S1_INDIRECT_WITH_PRE_INCREMENT_1, "and.1-d-direct-s1-indirect-with-pre-increment-1", "and.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* and.1 #${d-imm8},${s1-i4-1}(${s1-An})++,${s2} */
   {
     UBICOM32_INSN_AND_1_D_IMMEDIATE_1_S1_INDIRECT_WITH_PRE_INCREMENT_1, "and.1-d-immediate-1-s1-indirect-with-pre-increment-1", "and.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* and.1 (${d-An},${d-r}),${s1-i4-1}(${s1-An})++,${s2} */
   {
     UBICOM32_INSN_AND_1_D_INDIRECT_WITH_INDEX_1_S1_INDIRECT_WITH_PRE_INCREMENT_1, "and.1-d-indirect-with-index-1-s1-indirect-with-pre-increment-1", "and.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* and.1 ${d-imm7-1}(${d-An}),${s1-i4-1}(${s1-An})++,${s2} */
   {
     UBICOM32_INSN_AND_1_D_INDIRECT_WITH_OFFSET_1_S1_INDIRECT_WITH_PRE_INCREMENT_1, "and.1-d-indirect-with-offset-1-s1-indirect-with-pre-increment-1", "and.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* and.1 (${d-An}),${s1-i4-1}(${s1-An})++,${s2} */
   {
     UBICOM32_INSN_AND_1_D_INDIRECT_1_S1_INDIRECT_WITH_PRE_INCREMENT_1, "and.1-d-indirect-1-s1-indirect-with-pre-increment-1", "and.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* and.1 (${d-An})${d-i4-1}++,${s1-i4-1}(${s1-An})++,${s2} */
   {
     UBICOM32_INSN_AND_1_D_INDIRECT_WITH_POST_INCREMENT_1_S1_INDIRECT_WITH_PRE_INCREMENT_1, "and.1-d-indirect-with-post-increment-1-s1-indirect-with-pre-increment-1", "and.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* and.1 ${d-i4-1}(${d-An})++,${s1-i4-1}(${s1-An})++,${s2} */
   {
     UBICOM32_INSN_AND_1_D_INDIRECT_WITH_PRE_INCREMENT_1_S1_INDIRECT_WITH_PRE_INCREMENT_1, "and.1-d-indirect-with-pre-increment-1-s1-indirect-with-pre-increment-1", "and.1", 32,
-    { 0, { { { (1<<MACH_UBICOM32_VER4), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_VER4)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* xor.4 ${d-direct-addr},${s1-direct-addr},${s2} */
   {
@@ -17501,7 +17503,7 @@ static const CGEN_IBASE ubicom32_cgen_insn_table[MAX_INSNS] =
 /* moveai ${An},#${imm25} */
   {
     UBICOM32_INSN_MOVEAI_V5, "moveai_v5", "moveai", 32,
-    { 0, { { { (1<<MACH_UBICOM32_NEWMOVEAI), 0 } } } }
+    { 0, { { { (1<<MACH_UBICOM32_NEWMOVEAI)|(1<<MACH_UBICOM32_VER6), 0 } } } }
   },
 /* moveaih ${An},#${imm24} */
   {

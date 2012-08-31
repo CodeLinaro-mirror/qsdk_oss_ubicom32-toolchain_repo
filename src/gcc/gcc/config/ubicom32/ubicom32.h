@@ -33,6 +33,9 @@ extern int ubicom32_v4;
 /* Nonzero if this chip supports the Ubicom32 v5 ISA.  */
 extern int ubicom32_v5;
 
+/* Nonzero if this chip supports the Ubicom32 v6 ISA.  */
+extern int ubicom32_v6;
+
 /* Which processor to generate code or schedule for. The cpu attribute
    defines a list that mirrors this list, so changes to ubicom32.md must be
    made at the same time.  */
@@ -42,7 +45,8 @@ enum ubicom32_processor_type
   UBICOM32_V2,
   UBICOM32_V3,
   UBICOM32_V4,
-  UBICOM32_V5
+  UBICOM32_V5,
+  UBICOM32_V6
 };
 
 extern enum ubicom32_processor_type ubicom32_arch;
@@ -1363,8 +1367,10 @@ typedef struct ubicom32_args
     {							\
       builtin_define_std ("__UBICOM32__");		\
       builtin_define_std ("__ubicom32__");		\
-							\
-      if (ubicom32_arch == UBICOM32_V5)			\
+                                                        \
+      if (ubicom32_arch == UBICOM32_V6)			\
+	builtin_define ("__UBICOM32_V6__");		\
+      else if (ubicom32_arch == UBICOM32_V5)            \
 	builtin_define ("__UBICOM32_V5__");		\
       else if (ubicom32_arch == UBICOM32_V4)		\
 	builtin_define ("__UBICOM32_V4__");		\

@@ -60,7 +60,7 @@
 ; Processor type.  This attribute must exactly match the
 ; ubicom32_processor_type enumeration in ubicom32.h.
 
-(define_attr "arch" "ubicom32_v2,ubicom32_v3,ubicom32_v4,ubicom32_v5"
+(define_attr "arch" "ubicom32_v2,ubicom32_v3,ubicom32_v4,ubicom32_v5,ubicom32_v6"
   (const (symbol_ref "ubicom32_arch_attr")))
 
 ; Types of instructions (for scheduling purposes).

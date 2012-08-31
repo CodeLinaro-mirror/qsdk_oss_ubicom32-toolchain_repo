@@ -725,11 +725,13 @@ parse_direct_addr (CGEN_CPU_DESC cd,
       cur = ubicom32_cgen_data_space_map_mars;
     }
 
-  if(cd->machs & (1<<MACH_UBICOM32_VER5))
+  if ((cd->machs & (1<<MACH_UBICOM32_VER5)) || (cd->machs & (1<<MACH_UBICOM32_VER6)))
     {
       /* cpu is jupiter */
       cur = ubicom32_cgen_data_space_map_jupiter;
     }
+
+  assert (cur);
 
   /* First, try to look for the literal register name. */
   for (; cur->name; cur++)

@@ -27,6 +27,8 @@ This file is part of the GNU Binutils and/or GDB, the GNU debugger.
 
 /* -- opc.h */
 
+#include <assert.h>
+
 /* Check applicability of instructions against machines.  */
 #define CGEN_VALIDATE_INSN_SUPPORTED
 extern int ubicom32_cgen_insn_supported

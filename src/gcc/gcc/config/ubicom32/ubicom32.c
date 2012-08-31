@@ -94,6 +94,9 @@ int ubicom32_v4 = 1;
 /* Nonzero if this chip supports the Ubicom32 v5 ISA.  */
 int ubicom32_v5 = 0;
 
+/* Nonzero if this chip supports the Ubicom32 v6 ISA.  */
+int ubicom32_v6 = 0;
+
 /* Scheduling rate in terms of expected concurrent threads.  */
 int ubicom32_sched_rate = 0;
 
@@ -271,6 +274,7 @@ ubicom32_override_options (void)
       ubicom32_v3 = 0;
       ubicom32_v4 = 0;
       ubicom32_v5 = 0;
+      ubicom32_v6 = 0;
       ubicom32_arch = UBICOM32_V3;
     }
   else if (strcmp (ubicom32_arch_name, "ubicom32v2") == 0)
@@ -278,6 +282,7 @@ ubicom32_override_options (void)
       ubicom32_v3 = 0;
       ubicom32_v4 = 0;
       ubicom32_v5 = 0;
+      ubicom32_v6 = 0;
       ubicom32_arch = UBICOM32_V3;
     }
   else if (strcmp (ubicom32_arch_name, "ubicom32v3") == 0)
@@ -285,6 +290,7 @@ ubicom32_override_options (void)
       ubicom32_v3 = 1;
       ubicom32_v4 = 0;
       ubicom32_v5 = 0;
+      ubicom32_v6 = 0;
       ubicom32_arch = UBICOM32_V3;
     }
   else if (strcmp (ubicom32_arch_name, "ubicom32v4") == 0)
@@ -292,6 +298,7 @@ ubicom32_override_options (void)
       ubicom32_v3 = 1;
       ubicom32_v4 = 1;
       ubicom32_v5 = 0;
+      ubicom32_v6 = 0;
       ubicom32_arch = UBICOM32_V4;
     }
   else if (strcmp (ubicom32_arch_name, "ubicom32v5") == 0)
@@ -299,9 +306,18 @@ ubicom32_override_options (void)
       ubicom32_v3 = 1;
       ubicom32_v4 = 1;
       ubicom32_v5 = 1;
+      ubicom32_v6 = 0;
       ubicom32_arch = UBICOM32_V5;
       if (!force_soft_float) 
 	target_flags &= ~MASK_SOFT_FLOAT;
+    }
+  else if (strcmp (ubicom32_arch_name, "ubicom32v6") == 0)
+    {
+      ubicom32_v3 = 1;
+      ubicom32_v4 = 1;
+      ubicom32_v5 = 1;
+      ubicom32_v6 = 1;
+      ubicom32_arch = UBICOM32_V6;
     }
 
   /*  Only ubicom32v5 can have HARD_FLOAT.  */
