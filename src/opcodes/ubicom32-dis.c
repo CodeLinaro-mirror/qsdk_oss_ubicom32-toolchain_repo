@@ -779,6 +779,9 @@ print_insn_ubicom32 (bfd_vma pc, disassemble_info *info)
 		: CGEN_ENDIAN_LITTLE);
   enum bfd_architecture arch;
 
+  /* Print insns as single 32-bit chunks */
+  info->bytes_per_chunk = 4;
+
   /* ??? gdb will set mach but leave the architecture as "unknown" */
 #ifndef CGEN_BFD_ARCH
 #define CGEN_BFD_ARCH bfd_arch_ubicom32

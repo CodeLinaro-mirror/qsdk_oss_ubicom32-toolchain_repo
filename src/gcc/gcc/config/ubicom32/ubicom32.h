@@ -79,6 +79,12 @@ extern enum ubicom32_processor_type ubicom32_arch;
 
 #define WORDS_BIG_ENDIAN TARGET_BIG_ENDIAN
 
+#if defined(__LITTLE_ENDIAN__)
+#define LIBGCC2_WORDS_BIG_ENDIAN 0
+#else
+#define LIBGCC2_WORDS_BIG_ENDIAN 1
+#endif
+
 /* Ubicom32 has 8 bits per byte.  */
 #define BITS_PER_UNIT 8
 
