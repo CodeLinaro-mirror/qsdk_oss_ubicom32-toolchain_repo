@@ -34,7 +34,7 @@ This file is part of the GNU Binutils and/or GDB, the GNU debugger.
 #include "safe-ctype.h"
 
 unsigned int
-ubicom32_dis_hash (const char *buf ATTRIBUTE_UNUSED, CGEN_INSN_INT value)
+ubicom32_dis_hash (const char *buf ATTRIBUTE_UNUSED, CGEN_INSN_INT value ATTRIBUTE_UNUSED)
 {
   unsigned int hash = (value >> 27);
   hash &= 0x1f;
