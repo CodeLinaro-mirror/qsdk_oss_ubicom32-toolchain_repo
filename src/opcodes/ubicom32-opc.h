@@ -45,6 +45,8 @@ extern int ubicom32_cgen_insn_supported
 #define CGEN_ASM_HASH_SIZE 509
 #define CGEN_ASM_HASH(insn) ubicom32_asm_hash(insn)
 
+#define CGEN_DISASSEM_CHUNKSIZE 4
+
 extern unsigned int ubicom32_dis_hash (const char *buf, CGEN_INSN_INT value);
 extern unsigned int ubicom32_asm_hash (const char *insn);
 
