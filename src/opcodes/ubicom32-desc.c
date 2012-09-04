@@ -51,6 +51,7 @@ static const CGEN_ATTR_ENTRY MACH_attr[] ATTRIBUTE_UNUSED =
   { "ip3023compatibility", MACH_IP3023COMPATIBILITY },
   { "ubicom32_ver4", MACH_UBICOM32_VER4 },
   { "ubicom32_ver5", MACH_UBICOM32_VER5 },
+  { "ubicom32_ver6", MACH_UBICOM32_VER6 },
   { "ubicom32_oldmoveai", MACH_UBICOM32_OLDMOVEAI },
   { "ubicom32_newmoveai", MACH_UBICOM32_NEWMOVEAI },
   { "ubicom32_newmoveaisimulate", MACH_UBICOM32_NEWMOVEAISIMULATE },

@@ -96,9 +96,9 @@
   "ubicom32_v2v3v4_other,ubicom32_lea,ubicom32_call,ubicom32_v2v3v4_mul"
   "ubicom32_address_dep_p")
 
-(define_insn_reservation "ubicom32_v5_other"
+(define_insn_reservation "ubicom32_v5v6_other"
   0
-  (and (eq_attr "arch" "ubicom32_v5")
+  (and (eq_attr "arch" "ubicom32_v5,ubicom32_v6")
        (eq_attr "type" "other"))
   "i_pipeline")
 
@@ -106,8 +106,8 @@
 ; schedule 5 clocks if at all possible.
 ;
 (define_bypass 6
-  "ubicom32_v5_other"
-  "ubicom32_v5_other,ubicom32_lea,ubicom32_call,ubicom32_v5_mul,ubicom32_fpu"
+  "ubicom32_v5v6_other"
+  "ubicom32_v5v6_other,ubicom32_lea,ubicom32_call,ubicom32_v5v6_mul,ubicom32_fpu"
   "ubicom32_address_dep_p")
 
 ; Some moves don't generate hazards.
@@ -136,9 +136,9 @@
 ; We need 2 cycles between a multiply instruction and any use of the
 ; matching accumulator register(s) for the v5 ISA.
 ;
-(define_insn_reservation "ubicom32_v5_mul"
+(define_insn_reservation "ubicom32_v5v6_mul"
   3
-  (and (eq_attr "arch" "ubicom32_v5")
+  (and (eq_attr "arch" "ubicom32_v5,ubicom32_v6")
        (eq_attr "type" "mul"))
   "i_pipeline")
 
@@ -2891,7 +2891,7 @@
 	     (zero_extend:SI (match_operand:HI 1 "nonimmediate_operand" "%d,rm"))
 	     (zero_extend:SI (match_operand:HI 2 "nonimmediate_operand" "rm, d"))))
       (clobber (reg:HI ACC0_HI_REGNUM))])]
-  ""
+  "(! ubicom32_v6)"
   "{
      if (ubicom32_v3)
        {
@@ -2906,7 +2906,7 @@
 	  (zero_extend:SI (match_operand:HI 1 "nonimmediate_operand" "%d,rm"))
 	  (zero_extend:SI (match_operand:HI 2 "nonimmediate_operand" "rm, d"))))
    (clobber (reg:HI ACC0_HI_REGNUM))]
-  "(! ubicom32_v3)"
+  "(! ubicom32_v3 && ! ubicom32_v6)"
   "@
    mulu\\t%2, %1
    mulu\\t%1, %2"
@@ -2919,7 +2919,7 @@
 	  (zero_extend:SI (match_operand:HI 2 "nonimmediate_operand" "rm, d"))))
    (clobber (reg:HI ACC0_HI_REGNUM))
    (clobber (reg:HI ACC1_HI_REGNUM))]
-  "(ubicom32_v3)"
+  "(ubicom32_v3 && ! ubicom32_v6)"
   "@
    mulu\\t%A0, %2, %1
    mulu\\t%A0, %1, %2"
@@ -2932,7 +2932,7 @@
 	     (sign_extend:SI (match_operand:HI 1 "nonimmediate_operand" "%d,rm"))
 	     (sign_extend:SI (match_operand:HI 2 "nonimmediate_operand" "rm, d"))))
       (clobber (reg:HI ACC0_HI_REGNUM))])]
-  ""
+  "(! ubicom32_v6)"
   "{
      if (ubicom32_v3)
        {
@@ -2947,7 +2947,7 @@
 	  (sign_extend:SI (match_operand:HI 1 "nonimmediate_operand" "%d,rm"))
 	  (sign_extend:SI (match_operand:HI 2 "nonimmediate_operand" "rm, d"))))
    (clobber (reg:HI ACC0_HI_REGNUM))]
-  "(! ubicom32_v3)"
+  "(! ubicom32_v3 && ! ubicom32_v6)"
   "@
    muls\\t%2, %1
    muls\\t%1, %2"
@@ -2960,7 +2960,7 @@
 	  (sign_extend:SI (match_operand:HI 2 "nonimmediate_operand" "rm, d"))))
    (clobber (reg:HI ACC0_HI_REGNUM))
    (clobber (reg:HI ACC1_HI_REGNUM))]
-  "(ubicom32_v3)"
+  "(ubicom32_v3 && ! ubicom32_v6)"
   "@
    muls\\t%A0, %2, %1
    muls\\t%A0, %1, %2"
@@ -4278,19 +4278,34 @@
 	 DONE;
        }
 
-     emit_call_insn (gen_call_slow (addr, operands[1]));
+     if (ubicom32_v6)
+       emit_call_insn (gen_call_slow_v6 (addr, operands[1]));
+     else
+       emit_call_insn (gen_call_slow_v2 (addr, operands[1]));
      DONE;
    }")
 
-(define_insn "call_slow"
+(define_insn "call_slow_v2"
   [(call (mem:QI (match_operand:SI 0 "ubicom32_call_address_operand" "a,S"))
 	 (match_operand:SI 1 "general_operand"			     "g,g"))
    (clobber (reg:SI LINK_REGNUM))]
-  "(! TARGET_FDPIC && ! TARGET_FASTCALL)"
+  "(! ubicom32_v6 && ! TARGET_FDPIC && ! TARGET_FASTCALL)"
   "@
    calli\\ta5, 0(%0)
    moveai\\ta5, #%%hi(%C0)\;calli\\ta5, %%lo(%C0)(a5)"
-  [(set_attr "type" "call,call")])
+  [(set_attr "type" "call,call")
+   (set_attr "length" "4,8")])
+
+(define_insn "call_slow_v6"
+  [(call (mem:QI (match_operand:SI 0 "ubicom32_call_address_operand" "a,S"))
+	 (match_operand:SI 1 "general_operand"			     "g,g"))
+   (clobber (reg:SI LINK_REGNUM))]
+  "(ubicom32_v6 && ! TARGET_FDPIC && ! TARGET_FASTCALL)"
+  "@
+   calli\\ta5, 0(%0)
+   moveai\\ta5, #%%hi(%C0)\;lea.1\\ta5, %%lo(%C0)(a5)\;calli\\ta5, 0(a5)"
+  [(set_attr "type" "call,call")
+   (set_attr "length" "4,12")])
 
 (define_insn "call_fast"
   [(call (mem:QI (match_operand:SI 0 "ubicom32_call_address_operand" "a,S"))
@@ -4398,20 +4413,36 @@
 	 DONE;
        }
 
-     emit_call_insn (gen_sibcall_slow (addr, operands[1]));
+     if (ubicom32_v6)
+       emit_call_insn (gen_sibcall_slow_v6 (addr, operands[1]));
+     else
+       emit_call_insn (gen_sibcall_slow_v2 (addr, operands[1]));
      DONE;
    }")
 
-(define_insn "sibcall_slow"
+(define_insn "sibcall_slow_v2"
   [(call (mem:QI (match_operand:SI 0 "ubicom32_call_address_operand" "w,S"))
 	 (match_operand:SI 1 "general_operand"			     "g,g"))
    (clobber (reg:CC CC_REGNUM))
    (clobber (reg:SI SIBCALL_REGNUM))]
-  "(! TARGET_FDPIC && ! TARGET_FASTCALL)"
+  "(! ubicom32_v6 && ! TARGET_FDPIC && ! TARGET_FASTCALL)"
   "@
    calli\\ta4, 0(%0)
    moveai\\ta4, #%%hi(%C0)\;calli\\ta4, %%lo(%C0)(a4)"
-  [(set_attr "type" "call,call")])
+  [(set_attr "type" "call,call")
+   (set_attr "length" "4,8")])
+
+(define_insn "sibcall_slow_v6"
+  [(call (mem:QI (match_operand:SI 0 "ubicom32_call_address_operand" "w,S"))
+	 (match_operand:SI 1 "general_operand"			     "g,g"))
+   (clobber (reg:CC CC_REGNUM))
+   (clobber (reg:SI SIBCALL_REGNUM))]
+  "(ubicom32_v6 && ! TARGET_FDPIC && ! TARGET_FASTCALL)"
+  "@
+   calli\\ta4, 0(%0)
+   moveai\\ta4, #%%hi(%C0)\;lea.1\\ta4, %%lo(%C0)(a4)\;calli\\ta4, 0(a4)"
+  [(set_attr "type" "call,call")
+   (set_attr "length" "4,12")])
 
 (define_insn "sibcall_fast"
   [(call (mem:QI (match_operand:SI 0 "ubicom32_call_address_operand" "w,S"))
@@ -4525,20 +4556,36 @@
 	 DONE;
        }
 
-     emit_call_insn (gen_call_value_slow (operands[0], addr, operands[2]));
+     if (ubicom32_v6)
+       emit_call_insn (gen_call_value_slow_v6 (operands[0], addr, operands[2]));
+     else
+       emit_call_insn (gen_call_value_slow_v2 (operands[0], addr, operands[2]));
      DONE;
    }")
 
-(define_insn "call_value_slow"
+(define_insn "call_value_slow_v2"
   [(set (match_operand 0 "register_operand"				 "=r,r")
 	(call (mem:QI (match_operand:SI 1 "ubicom32_call_address_operand" "a,S"))
 	      (match_operand:SI 2 "general_operand"			  "g,g")))
    (clobber (reg:SI LINK_REGNUM))]
-  "(! TARGET_FDPIC && ! TARGET_FASTCALL)"
+  "(! ubicom32_v6 && ! TARGET_FDPIC && ! TARGET_FASTCALL)"
   "@
    calli\\ta5, 0(%1)
    moveai\\ta5, #%%hi(%C1)\;calli\\ta5, %%lo(%C1)(a5)"
-  [(set_attr "type" "call,call")])
+  [(set_attr "type" "call,call")
+   (set_attr "length" "4,8")])
+
+(define_insn "call_value_slow_v6"
+  [(set (match_operand 0 "register_operand"				 "=r,r")
+	(call (mem:QI (match_operand:SI 1 "ubicom32_call_address_operand" "a,S"))
+	      (match_operand:SI 2 "general_operand"			  "g,g")))
+   (clobber (reg:SI LINK_REGNUM))]
+  "(ubicom32_v6 && ! TARGET_FDPIC && ! TARGET_FASTCALL)"
+  "@
+   calli\\ta5, 0(%1)
+   moveai\\ta5, #%%hi(%C1)\;lea.1\\ta5, %%lo(%C1)(a5)\;calli\\ta5, 0(a5)"
+  [(set_attr "type" "call,call")
+   (set_attr "length" "4,12")])
 
 (define_insn "call_value_fast"
   [(set (match_operand 0 "register_operand"				 "=r,r")
@@ -4652,21 +4699,38 @@
 	 DONE;
        }
 
-     emit_call_insn (gen_sibcall_value_slow (operands[0], addr, operands[2]));
+     if (ubicom32_v6)
+       emit_call_insn (gen_sibcall_value_slow_v6 (operands[0], addr, operands[2]));
+     else
+       emit_call_insn (gen_sibcall_value_slow_v2 (operands[0], addr, operands[2]));
      DONE;
    }")
 
-(define_insn "sibcall_value_slow"
+(define_insn "sibcall_value_slow_v2"
   [(set (match_operand 0 "register_operand"				 "=r,r")
 	(call (mem:QI (match_operand:SI 1 "ubicom32_call_address_operand" "w,S"))
 	      (match_operand:SI 2 "general_operand"			  "g,g")))
    (clobber (reg:CC CC_REGNUM))
    (clobber (reg:SI SIBCALL_REGNUM))]
-  "(! TARGET_FDPIC && ! TARGET_FASTCALL)"
+  "(! ubicom32_v6 && ! TARGET_FDPIC && ! TARGET_FASTCALL)"
   "@
    calli\\ta4, 0(%1)
    moveai\\ta4, #%%hi(%C1)\;calli\\ta4, %%lo(%C1)(a4)"
-  [(set_attr "type" "call,call")])
+  [(set_attr "type" "call,call")
+   (set_attr "length" "4,8")])
+
+(define_insn "sibcall_value_slow_v6"
+  [(set (match_operand 0 "register_operand"				 "=r,r")
+	(call (mem:QI (match_operand:SI 1 "ubicom32_call_address_operand" "w,S"))
+	      (match_operand:SI 2 "general_operand"			  "g,g")))
+   (clobber (reg:CC CC_REGNUM))
+   (clobber (reg:SI SIBCALL_REGNUM))]
+  "(ubicom32_v6 && ! TARGET_FDPIC && ! TARGET_FASTCALL)"
+  "@
+   calli\\ta4, 0(%1)
+   moveai\\ta4, #%%hi(%C1)\;lea.1\\ta4, %%lo(%C1)(a4)\;calli\\ta4, 0(a4)"
+  [(set_attr "type" "call,call")
+   (set_attr "length" "4,12")])
 
 (define_insn "sibcall_value_fast"
   [(set (match_operand 0 "register_operand"				 "=r,r")

@@ -92,7 +92,10 @@ int ubicom32_v3 = 1;
 int ubicom32_v4 = 1;
 
 /* Nonzero if this chip supports the Ubicom32 v5 ISA.  */
-int ubicom32_v5 = 0;
+int ubicom32_v5 = 1;
+
+/* Nonzero if this chip supports the Ubicom32 v6 ISA.  */
+int ubicom32_v6 = 0;
 
 /* Nonzero if this chip supports the Ubicom32 v6 ISA.  */
 int ubicom32_v6 = 0;
@@ -101,7 +104,7 @@ int ubicom32_v6 = 0;
 int ubicom32_sched_rate = 0;
 
 /* Which instruction set architecture to use.  */
-enum ubicom32_processor_type ubicom32_arch = UBICOM32_V4;
+enum ubicom32_processor_type ubicom32_arch = UBICOM32_V5;
 
 /* Valid attributes:
    naked - don't generate function prologue/epilogue and `ret' command.  */
@@ -321,7 +324,7 @@ ubicom32_override_options (void)
     }
 
   /*  Only ubicom32v5 can have HARD_FLOAT.  */
-  if (TARGET_HARD_FLOAT && !ubicom32_v5) 
+  if (TARGET_HARD_FLOAT && (ubicom32_v6 || !ubicom32_v5)) 
     {
       warning (0, "-mhard_float invalid for -march=%s", ubicom32_arch_name);
       target_flags |= MASK_SOFT_FLOAT;
@@ -2192,9 +2195,6 @@ ubicom32_emit_move_const_int (rtx dest, rtx imm)
      extended.  */
   if (MEM_P (dest))
     {
-      rtx low_hword_mem;
-      rtx low_hword_addr;
-
       /* Emit shorter sequence for signed 7-bit quantities.  */
       if (satisfies_constraint_I (imm))
 	{
@@ -2202,28 +2202,41 @@ ubicom32_emit_move_const_int (rtx dest, rtx imm)
 	  return;
 	}
 
-      /* Special case for pushing constants.  */
-      if (GET_CODE (XEXP (dest, 0)) == PRE_DEC
-	  && XEXP (XEXP (dest, 0), 0) == stack_pointer_rtx)
-	{
-	  output_asm_insn ("movei\t-4(sp)++, #%%hi(%E1)", xoperands);
-	  output_asm_insn ("movei\t2(sp), #%%lo(%E1)", xoperands);
-	  return;
-	}
-
       /* See if we can turn our single write into two writes that are half
          the size.  */
-      if (!MEM_VOLATILE_P (dest))
+      if (! MEM_VOLATILE_P (dest))
 	{
-	  low_hword_addr = plus_constant (XEXP (dest, 0), 2);
-	  if (ubicom32_legitimate_address_p (HImode, low_hword_addr, 1))
+	  if (ubicom32_v6)
 	    {
-	      low_hword_mem = gen_rtx_MEM (HImode, low_hword_addr);
-	      MEM_COPY_ATTRIBUTES (low_hword_mem, dest);
-	      output_asm_insn ("movei\t%0, #%%hi(%E1)", xoperands);
-	      xoperands[0] = low_hword_mem;
-	      output_asm_insn ("movei\t%0, #%%lo(%E1)", xoperands);
-	      return;
+	      rtx high_hword_mem;
+	      rtx high_hword_addr;
+
+	      high_hword_addr = plus_constant (XEXP (dest, 0), 2);
+	      if (ubicom32_legitimate_address_p (HImode, high_hword_addr, 1))
+		{
+		  high_hword_mem = gen_rtx_MEM (HImode, high_hword_addr);
+		  MEM_COPY_ATTRIBUTES (high_hword_mem, dest);
+		  output_asm_insn ("movei\t%0, #%%lo(%E1)", xoperands);
+		  xoperands[0] = high_hword_mem;
+		  output_asm_insn ("movei\t%0, #%%hi(%E1)", xoperands);
+		  return;
+		}
+	    }
+	  else
+	    {
+	      rtx low_hword_mem;
+	      rtx low_hword_addr;
+
+	      low_hword_addr = plus_constant (XEXP (dest, 0), 2);
+	      if (ubicom32_legitimate_address_p (HImode, low_hword_addr, 1))
+		{
+		  low_hword_mem = gen_rtx_MEM (HImode, low_hword_addr);
+		  MEM_COPY_ATTRIBUTES (low_hword_mem, dest);
+		  output_asm_insn ("movei\t%0, #%%hi(%E1)", xoperands);
+		  xoperands[0] = low_hword_mem;
+		  output_asm_insn ("movei\t%0, #%%lo(%E1)", xoperands);
+		  return;
+		}
 	    }
 	}
 
@@ -2232,8 +2245,17 @@ ubicom32_emit_move_const_int (rtx dest, rtx imm)
 	 destination.  */
       if (! reg_mentioned_p (stack_pointer_rtx, dest))
 	{
-	  output_asm_insn ("movei\t-4(sp)++, #%%hi(%E1)", xoperands);
-	  output_asm_insn ("movei\t2(sp), #%%lo(%E1)", xoperands);
+	  if (ubicom32_v6)
+	    {
+	      output_asm_insn ("movei\t-4(sp)++, #%%lo(%E1)", xoperands);
+	      output_asm_insn ("movei\t2(sp), #%%hi(%E1)", xoperands);
+	    }
+	  else
+	    {
+	      output_asm_insn ("movei\t-4(sp)++, #%%hi(%E1)", xoperands);
+	      output_asm_insn ("movei\t2(sp), #%%lo(%E1)", xoperands);
+	    }
+
 	  output_asm_insn ("move.4\t%0, (sp)4++", xoperands);
 	  return;
 	}
@@ -2241,8 +2263,17 @@ ubicom32_emit_move_const_int (rtx dest, rtx imm)
       /* Our address mentions the stack pointer so we need to
 	 use our scratch data register here as well as scratch
 	 memory.  */
-      output_asm_insn ("movei\t-4(sp)++, #%%hi(%E1)", xoperands);
-      output_asm_insn ("movei\t2(sp), #%%lo(%E1)", xoperands);
+      if (ubicom32_v6)
+	{
+	  output_asm_insn ("movei\t-4(sp)++, #%%lo(%E1)", xoperands);
+	  output_asm_insn ("movei\t2(sp), #%%hi(%E1)", xoperands);
+	}
+      else
+	{
+	  output_asm_insn ("movei\t-4(sp)++, #%%hi(%E1)", xoperands);
+	  output_asm_insn ("movei\t2(sp), #%%lo(%E1)", xoperands);
+	}
+
       output_asm_insn ("move.4\td15, (sp)4++", xoperands);
       output_asm_insn ("move.4\t%0, d15", xoperands);
       return;
@@ -2287,8 +2318,16 @@ ubicom32_emit_move_const_int (rtx dest, rtx imm)
 
   /* This is very expensive.  The constant is so large that we
      need to use the stack to do the load.  */
-  output_asm_insn ("movei\t-4(sp)++, #%%hi(%E1)", xoperands);
-  output_asm_insn ("movei\t2(sp), #%%lo(%E1)", xoperands);
+  if (ubicom32_v6)
+    {
+      output_asm_insn ("movei\t-4(sp)++, #%%lo(%E1)", xoperands);
+      output_asm_insn ("movei\t2(sp), #%%hi(%E1)", xoperands);
+    }
+  else
+    {
+      output_asm_insn ("movei\t-4(sp)++, #%%hi(%E1)", xoperands);
+      output_asm_insn ("movei\t2(sp), #%%lo(%E1)", xoperands);
+    }
   output_asm_insn ("move.4\t%0, (sp)4++", xoperands);
 }
 
@@ -4274,10 +4313,10 @@ ubicom32_machine_dependent_reorg (void)
 			     fpu_ext - i);
     }
 
-  /* Ubicom32 v3, v4 and v5 are both implemented with a write buffer that
+  /* Ubicom32 v3, v4, v5 and v6 are all implemented with a write buffer that
      can overfill at a scheduling rate of 1.  Look at whether we should
      try to work-around that with nop padding.  */
-  if ((ubicom32_v3 || ubicom32_v4 || ubicom32_v5)
+  if ((ubicom32_v3 || ubicom32_v4 || ubicom32_v5 || ubicom32_v6)
       && ubicom32_sched_rate == 1)
     FOR_EACH_BB (bb)
       ubicom32_write_buffer_scan(bb);
