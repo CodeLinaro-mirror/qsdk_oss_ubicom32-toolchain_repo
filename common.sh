@@ -190,7 +190,7 @@ function make_uClibc()
     local DEVEL_PREFIX=/usr/
     local RUNTIME_PREFIX=/
 
-    true echo RUNNING: $MAKE -C "$UCLIBC_SRC" \
+    echo RUNNING: $MAKE -C "$UCLIBC_SRC" \
         ARCH_CFLAGS="$UCLIBC_CFLAGS" \
         DESTDIR="$DESTDIR" \
         DEVEL_PREFIX=$DEVEL_PREFIX \

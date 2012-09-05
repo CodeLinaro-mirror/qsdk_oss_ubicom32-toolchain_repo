@@ -34,9 +34,9 @@ This file is part of the GNU Binutils and/or GDB, the GNU debugger.
 #include "safe-ctype.h"
 
 unsigned int
-ubicom32_dis_hash (const char *buf, CGEN_INSN_INT value ATTRIBUTE_UNUSED)
+ubicom32_dis_hash (const char *buf ATTRIBUTE_UNUSED, CGEN_INSN_INT value ATTRIBUTE_UNUSED)
 {
-  unsigned int hash = (*buf >> 3);
+  unsigned int hash = (value >> 27);
   hash &= 0x1f;
   hash = (hash == 0x1d) ? 0x1c : hash;
   return hash % CGEN_DIS_HASH_SIZE;

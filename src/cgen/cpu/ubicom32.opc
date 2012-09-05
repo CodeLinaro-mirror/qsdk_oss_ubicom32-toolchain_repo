@@ -38,6 +38,8 @@ extern int ubicom32_cgen_insn_supported
 #define CGEN_ASM_HASH_SIZE 509
 #define CGEN_ASM_HASH(insn) ubicom32_asm_hash(insn)
 
+#define CGEN_DISASSEM_CHUNKSIZE 4
+
 extern unsigned int ubicom32_dis_hash (const char *buf, CGEN_INSN_INT value);
 extern unsigned int ubicom32_asm_hash (const char *insn);
 
@@ -72,9 +74,9 @@ typedef unsigned char UQI;
 #include "safe-ctype.h"
 
 unsigned int
-ubicom32_dis_hash (const char *buf, CGEN_INSN_INT value ATTRIBUTE_UNUSED)
+ubicom32_dis_hash (const char *buf ATTRIBUTE_UNUSED, CGEN_INSN_INT value ATTRIBUTE_UNUSED)
 {
-  unsigned int hash = (*buf >> 3);
+  unsigned int hash = (value >> 27);
   hash &= 0x1f;
   hash = (hash == 0x1d) ? 0x1c : hash;
   return hash % CGEN_DIS_HASH_SIZE;

@@ -341,14 +341,10 @@ static reloc_howto_type ubicom32_elf_vtentry_howto =
 	 0,                     /* dst_mask */
 	 FALSE);                /* pcrel_offset */
 
-#ifdef TARGET_BIG_SYM
 extern const bfd_target bfd_elf32_bigubicom32fdpic_vec;
-#define IS_FDPIC(bfd) ((bfd)->xvec == &bfd_elf32_bigubicom32fdpic_vec)
-#else
 extern const bfd_target bfd_elf32_littleubicom32fdpic_vec;
-#define IS_FDPIC(bfd) ((bfd)->xvec == &bfd_elf32_littleubicom32fdpic_vec)
-#endif
-
+#define IS_FDPIC(bfd) (((bfd)->xvec == &bfd_elf32_bigubicom32fdpic_vec) \
+		       || ((bfd)->xvec == &bfd_elf32_littleubicom32fdpic_vec))
 
 /* Relocation helpers */
 bfd_reloc_status_type
@@ -1927,6 +1923,10 @@ ubicom32_elf_merge_private_bfd_data (ibfd, obfd)
 {
   flagword old_flags, new_flags;
   bfd_boolean error = FALSE;
+
+  /* Check if we have the same endianess.  */
+  if (! _bfd_generic_verify_endian_match (ibfd, obfd))
+    return FALSE;
 
   new_flags = elf_elfheader (ibfd)->e_flags;
   old_flags = elf_elfheader (obfd)->e_flags;
