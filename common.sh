@@ -127,7 +127,8 @@ function configure_and_build()
     echo >> reconfigure
     cat reconfigure
     chmod +x reconfigure
-    ./reconfigure > /dev/null || error_and_exit "Failed to configure"
+    Info "Logging to $PWD/configure.txt"
+    ./reconfigure > $PWD/configure.txt || error_and_exit "Failed to configure"
 
     make_and_install
 

@@ -94,7 +94,7 @@
 
     case CONST_INT:
       /* For v4 and earlier we can only handle 31 bits but
-         we can handle the full 32 bits for v5.  */
+         we can handle the full 32 bits for v5 and v6.  */
       if (ubicom32_v5)
 	return true;
 

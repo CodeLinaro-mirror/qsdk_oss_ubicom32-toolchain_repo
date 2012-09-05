@@ -92,7 +92,7 @@ int ubicom32_v3 = 1;
 int ubicom32_v4 = 1;
 
 /* Nonzero if this chip supports the Ubicom32 v5 ISA.  */
-int ubicom32_v5 = 0;
+int ubicom32_v5 = 1;
 
 /* Nonzero if this chip supports the Ubicom32 v6 ISA.  */
 int ubicom32_v6 = 0;
@@ -101,7 +101,7 @@ int ubicom32_v6 = 0;
 int ubicom32_sched_rate = 0;
 
 /* Which instruction set architecture to use.  */
-enum ubicom32_processor_type ubicom32_arch = UBICOM32_V4;
+enum ubicom32_processor_type ubicom32_arch = UBICOM32_V5;
 
 /* Valid attributes:
    naked - don't generate function prologue/epilogue and `ret' command.  */
@@ -321,7 +321,7 @@ ubicom32_override_options (void)
     }
 
   /*  Only ubicom32v5 can have HARD_FLOAT.  */
-  if (TARGET_HARD_FLOAT && !ubicom32_v5) 
+  if (TARGET_HARD_FLOAT && (ubicom32_v6 || !ubicom32_v5))
     {
       warning (0, "-mhard_float invalid for -march=%s", ubicom32_arch_name);
       target_flags |= MASK_SOFT_FLOAT;
@@ -4275,7 +4275,7 @@ ubicom32_machine_dependent_reorg (void)
   /* Ubicom32 v3, v4 and v5 are both implemented with a write buffer that
      can overfill at a scheduling rate of 1.  Look at whether we should
      try to work-around that with nop padding.  */
-  if ((ubicom32_v3 || ubicom32_v4 || ubicom32_v5)
+  if ((ubicom32_v3 || ubicom32_v4 || ubicom32_v5 || ubicom32_v6)
       && ubicom32_sched_rate == 1)
     FOR_EACH_BB (bb)
       ubicom32_write_buffer_scan(bb);
