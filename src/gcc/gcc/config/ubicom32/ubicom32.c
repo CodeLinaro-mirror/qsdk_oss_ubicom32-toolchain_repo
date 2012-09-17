@@ -2211,18 +2211,20 @@ ubicom32_emit_move_const_int (rtx dest, rtx imm)
 	  return;
 	}
 
-      /* See if we can add 2 to the original address.  This is only
-	 possible if the original address is of the form REG or
-	 REG+const.  */
-      low_hword_addr = plus_constant (XEXP (dest, 0), 2);
-      if (ubicom32_legitimate_address_p (HImode, low_hword_addr, 1))
+      /* See if we can turn our single write into two writes that are half
+         the size.  */
+      if (!MEM_VOLATILE_P (dest))
 	{
-	  low_hword_mem = gen_rtx_MEM (HImode, low_hword_addr);
-	  MEM_COPY_ATTRIBUTES (low_hword_mem, dest);
-	  output_asm_insn ("movei\t%0, #%%hi(%E1)", xoperands);
-	  xoperands[0] = low_hword_mem;
-	  output_asm_insn ("movei\t%0, #%%lo(%E1)", xoperands);
-	  return;
+	  low_hword_addr = plus_constant (XEXP (dest, 0), 2);
+	  if (ubicom32_legitimate_address_p (HImode, low_hword_addr, 1))
+	    {
+	      low_hword_mem = gen_rtx_MEM (HImode, low_hword_addr);
+	      MEM_COPY_ATTRIBUTES (low_hword_mem, dest);
+	      output_asm_insn ("movei\t%0, #%%hi(%E1)", xoperands);
+	      xoperands[0] = low_hword_mem;
+	      output_asm_insn ("movei\t%0, #%%lo(%E1)", xoperands);
+	      return;
+	    }
 	}
 
       /* The original address is too complex.  We need to use a
