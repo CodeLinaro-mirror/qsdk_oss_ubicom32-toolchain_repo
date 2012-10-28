@@ -117,19 +117,17 @@ extern enum ubicom32_processor_type ubicom32_arch;
    so we define this to be 0.  */
 #define BITS_BIG_ENDIAN 0
 
-#if defined(__LITTLE_ENDIAN__)
-#define LIBGCC2_WORDS_BIG_ENDIAN 0
-#else
+/* Most ubicom32 variants are big-endian but v6 switched to
+   little-endian.  */
+#define BYTES_BIG_ENDIAN (ubicom32_big_endian != 0)
+#define WORDS_BIG_ENDIAN BYTES_BIG_ENDIAN
+
+/* This must be a constant!  */
+#if defined(__UBICOM32_BIG_ENDIAN__)
 #define LIBGCC2_WORDS_BIG_ENDIAN 1
+#else
+#define LIBGCC2_WORDS_BIG_ENDIAN 0
 #endif
-
-/* For Ubicom32 the most significant byte in a word has the lowest
-   offset.  */
-#define BYTES_BIG_ENDIAN (ubicom32_big_endian ? 1 : 0)
-
-/* For Ubicom32, in a multiword object, the most signifant word has the
-   lowest offset.  */
-#define WORDS_BIG_ENDIAN (ubicom32_big_endian ? 1 : 0)
 
 /* Ubicom32 has 8 bits per byte.  */
 #define BITS_PER_UNIT 8

@@ -247,29 +247,11 @@ enum reg_class const ubicom32_regclass_map[FIRST_PSEUDO_REGISTER] =
 rtx ubicom32_compare_op0;
 rtx ubicom32_compare_op1;
 
-static int ubicom32_force_soft_float;
-static int ubicom32_force_big_endian;
-static int ubicom32_force_little_endian;
-
 /* Handle options. */
 static bool
 ubicom32_handle_option (size_t code, const char *arg ATTRIBUTE_UNUSED, 
 			int value ATTRIBUTE_UNUSED)
 {
-  switch (code)
-    {
-    case OPT_msoft_float:
-      ubicom32_force_soft_float = 1;
-      break;
-
-    case OPT_mbig_endian:
-      ubicom32_force_big_endian = 1;
-      break;
-
-    case OPT_mlittle_endian:
-      ubicom32_force_little_endian = 1;
-      break;
-    }
   return true;
 }
 
@@ -326,7 +308,7 @@ ubicom32_override_options (void)
       ubicom32_v6 = 0;
       ubicom32_arch = UBICOM32_V5;
       ubicom32_big_endian = 1;
-      if (!ubicom32_force_soft_float)
+      if (!TARGET_SOFT_FLOAT)
 	target_flags &= ~MASK_SOFT_FLOAT;
     }
   else if (strcmp (ubicom32_arch_name, "ubicom32v6") == 0)
@@ -337,10 +319,8 @@ ubicom32_override_options (void)
       ubicom32_v6 = 1;
       ubicom32_arch = UBICOM32_V6;
       ubicom32_big_endian = 0;
-      if (ubicom32_force_big_endian)
+      if (TARGET_BIG_ENDIAN && !TARGET_LITTLE_ENDIAN)
         ubicom32_big_endian = 1;
-      if (ubicom32_force_little_endian)
-        ubicom32_big_endian = 0;
     }
 
   /*  Only ubicom32v5 can have HARD_FLOAT.  */
