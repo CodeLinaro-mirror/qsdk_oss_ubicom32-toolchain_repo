@@ -20,6 +20,45 @@
    along with GCC; see the file COPYING3.  If not see
    <http://www.gnu.org/licenses/>.  */
 
+/* Target CPU builtins.  */
+#define TARGET_CPU_CPP_BUILTINS()			\
+  do							\
+    {							\
+      builtin_define_std ("__UBICOM32__");		\
+      builtin_define_std ("__ubicom32__");		\
+							\
+      if (ubicom32_arch == UBICOM32_V6)			\
+	builtin_define ("__UBICOM32_V6__");		\
+      else if (ubicom32_arch == UBICOM32_V5)		\
+	builtin_define ("__UBICOM32_V5__");		\
+      else if (ubicom32_arch == UBICOM32_V4)		\
+	builtin_define ("__UBICOM32_V4__");		\
+      else if (ubicom32_arch == UBICOM32_V3)		\
+	builtin_define ("__UBICOM32_V3__");		\
+      else						\
+	builtin_define ("__UBICOM32_V2__");		\
+							\
+      if (ubicom32_big_endian)				\
+	{						\
+	  builtin_define ("__UBICOM32_BIG_ENDIAN__");	\
+	  builtin_define ("__BIG_ENDIAN__");		\
+	}						\
+      else						\
+	{						\
+	  builtin_define ("__UBICOM32_LITTLE_ENDIAN__");\
+	  builtin_define ("__LITTLE_ENDIAN__");		\
+	}						\
+							\
+      if (TARGET_FDPIC)					\
+	{						\
+	  builtin_define ("__UBICOM32_FDPIC__");	\
+	  builtin_define ("__FDPIC__");			\
+	}						\
+							\
+      builtin_define ("NO_TRAMPOLINES");		\
+    }							\
+  while (0)
+
 #define TARGET_DEFAULT (MASK_SOFT_FLOAT)
 
 extern int ubicom32_case_values_threshold;
@@ -35,6 +74,9 @@ extern int ubicom32_v5;
 
 /* Nonzero if this chip supports the Ubicom32 v6 ISA.  */
 extern int ubicom32_v6;
+
+/* Nonzero if the chip is big-endian.  */
+extern int ubicom32_big_endian;
 
 /* Which processor to generate code or schedule for. The cpu attribute
    defines a list that mirrors this list, so changes to ubicom32.md must be
@@ -75,14 +117,16 @@ extern enum ubicom32_processor_type ubicom32_arch;
    so we define this to be 0.  */
 #define BITS_BIG_ENDIAN 0
 
-#define BYTES_BIG_ENDIAN TARGET_BIG_ENDIAN
+/* Most ubicom32 variants are big-endian but v6 switched to
+   little-endian.  */
+#define BYTES_BIG_ENDIAN (ubicom32_big_endian != 0)
+#define WORDS_BIG_ENDIAN BYTES_BIG_ENDIAN
 
-#define WORDS_BIG_ENDIAN TARGET_BIG_ENDIAN
-
-#if defined(__LITTLE_ENDIAN__)
-#define LIBGCC2_WORDS_BIG_ENDIAN 0
-#else
+/* This must be a constant!  */
+#if defined(__UBICOM32_BIG_ENDIAN__)
 #define LIBGCC2_WORDS_BIG_ENDIAN 1
+#else
+#define LIBGCC2_WORDS_BIG_ENDIAN 0
 #endif
 
 /* Ubicom32 has 8 bits per byte.  */
@@ -1333,9 +1377,9 @@ typedef struct ubicom32_args
 #define ASM_SPEC \
   "%{march=*:-m%*} " \
   "%{!march=*:-mubicom32v5} " \
-  "%{mfdpic:-mfdpic} " \
-  "%{mlittle-endian: -EL} " \
-  "%{mbig-endian: -EB}"
+  "%{mfdpic:-mfdpic}" \
+  "%{mlittle-endian:-EL}" \
+  "%{mbig-endian:-EB}"
 
 #define LINK_SPEC \
   "%{h*} " \
@@ -1348,9 +1392,9 @@ typedef struct ubicom32_args
   "%{G*} " \
   "%{YP,*} " \
   "%{Qy:} " \
-  "%{!Qn:-Qy} " \
-  "%{mlittle-endian: -EL} " \
-  "%{mbig-endian: -EB}"
+  "%{!Qn:-Qy}" \
+  "%{mlittle-endian:-EL}" \
+  "%{mbig-endian:-EB}"
 
 #undef STARTFILE_SPEC
 #undef ENDFILE_SPEC
@@ -1366,42 +1410,6 @@ typedef struct ubicom32_args
 #define HANDLE_SYSV_PRAGMA 1
 #undef HANDLE_PRAGMA_PACK
 
-
-/* Target CPU builtins.  */
-#define TARGET_CPU_CPP_BUILTINS()			\
-  do							\
-    {							\
-      builtin_define_std ("__UBICOM32__");		\
-      builtin_define_std ("__ubicom32__");		\
-                                                        \
-      if (ubicom32_arch == UBICOM32_V6)			\
-	builtin_define ("__UBICOM32_V6__");		\
-      else if (ubicom32_arch == UBICOM32_V5)            \
-	builtin_define ("__UBICOM32_V5__");		\
-      else if (ubicom32_arch == UBICOM32_V4)		\
-	builtin_define ("__UBICOM32_V4__");		\
-      else if (ubicom32_arch == UBICOM32_V3)		\
-	builtin_define ("__UBICOM32_V3__");		\
-      else						\
-	builtin_define ("__UBICOM32_V2__");		\
-							\
-      if (TARGET_FDPIC)					\
-	{						\
-	  builtin_define ("__UBICOM32_FDPIC__");	\
-	  builtin_define ("__FDPIC__");			\
-	}						\
-							\
-      builtin_define ("NO_TRAMPOLINES");		\
-      if (BYTES_BIG_ENDIAN)                             \
-        {                                               \
-          builtin_define ("__BIG_ENDIAN__");            \
-        }                                               \
-      else                                              \
-        {                                               \
-          builtin_define ("__LITTLE_ENDIAN__");         \
-        }                                               \
-    }							\
-  while (0)
 
 /* Define builtins for selected special-purpose instructions. */
 enum ubicom32_builtins
