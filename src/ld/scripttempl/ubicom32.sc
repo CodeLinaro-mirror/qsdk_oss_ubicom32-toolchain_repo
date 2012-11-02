@@ -89,7 +89,7 @@ CTOR=".ctors ${CONSTRUCTING-0} :
     KEEP (*(SORT(.ctors.*)))
     KEEP (*(.ctors))
     LONG (0)
-    ${CONSTRUCTING+${CTOR_END}}
+    ${CONSTRUCTING+__ctors_end = . ; }
   } ${RELOCATING+ > datamem}"
 
 DTOR=" .dtors       ${CONSTRUCTING-0} :
@@ -169,6 +169,22 @@ SECTIONS
       ${RELOCATING+*(.rela.gnu.linkonce.t*)}
     } ${RELOCATING+ > progmem}
 
+  .init        ${RELOCATING-0} : 
+  { 
+    ${RELOCATING+${INIT_START}}
+    KEEP (*(.init))
+    ${RELOCATING+${INIT_END}}
+  } ${RELOCATING+ > datamem} =${NOP-0}
+
+  ${DATA_PLT-${BSS_PLT-${PLT}}}
+
+  .fini    ${RELOCATING-0} :
+  {
+    ${RELOCATING+${FINI_START}}
+    KEEP (*(.fini))
+    ${RELOCATING+${FINI_END}}
+  } ${RELOCATING+ > datamem} =${NOP-0}
+
   ${RELOCATING+PROVIDE (__etext = .);}
   ${RELOCATING+PROVIDE (_etext = .);}
   ${RELOCATING+PROVIDE (etext = .);}
@@ -190,13 +206,13 @@ SECTIONS
     ${CONSTRUCTING+SORT(CONSTRUCTORS)}
   } ${RELOCATING+ > datamem}
   .data1 ${RELOCATING-0} : { *(.data1) } ${RELOCATING+ > datamem}
+  ${RELOCATING+PROVIDE (___eh_frame_begin = .);}
   .eh_frame ${RELOCATING-0} : 
   { 
-    ${RELOCATING+PROVIDE (___eh_frame_begin = .);}
     *(.eh_frame) 
     LONG (0);
-    ${RELOCATING+PROVIDE (___eh_frame_end = .);}
   } ${RELOCATING+ > datamem}
+  ${RELOCATING+PROVIDE (___eh_frame_end = .);}
   .gcc_except_table : { *(.gcc_except_table) } ${RELOCATING+ > datamem}
   
   /* Read-only sections, placed in data space: */
@@ -269,22 +285,6 @@ SECTIONS
   .rel.plt     ${RELOCATING-0} : { *(.rel.plt)		} ${RELOCATING+ > datamem}
   .rela.plt    ${RELOCATING-0} : { *(.rela.plt)		} ${RELOCATING+ > datamem}
   ${OTHER_PLT_RELOC_SECTIONS}
-
-  .init        ${RELOCATING-0} : 
-  { 
-    ${RELOCATING+${INIT_START}}
-    KEEP (*(.init))
-    ${RELOCATING+${INIT_END}}
-  } ${RELOCATING+ > datamem} =${NOP-0}
-
-  ${DATA_PLT-${BSS_PLT-${PLT}}}
-
-  .fini    ${RELOCATING-0} :
-  {
-    ${RELOCATING+${FINI_START}}
-    KEEP (*(.fini))
-    ${RELOCATING+${FINI_END}}
-  } ${RELOCATING+ > datamem} =${NOP-0}
 
   ${WRITABLE_RODATA-${RODATA}}
   .rodata1 ${RELOCATING-0} : { *(.rodata1) } ${RELOCATING+ > datamem}
@@ -391,5 +391,12 @@ SECTIONS
 
   /* These must appear regardless of ${RELOCATING}.  */
   ${OTHER_SECTIONS}
+
+  /* Define _heapsize on at the commandline using -Wl,--defsym,_heapsize=value   */
+  /* if you want to make the heap smaller than the default, effectively limiting */
+  /* how much memory can be allocated.                                           */
+  . = (DEFINED(_heapsize) ? (. + _heapsize) : 0x10c000);
+  _heaplimit = .;
+
 }
 EOF

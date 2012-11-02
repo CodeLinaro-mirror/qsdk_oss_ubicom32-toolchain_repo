@@ -5,6 +5,11 @@
 #
 ######################################################################
 
+echo 
+echo "Building Ubicom32 ELF toolchain"
+date
+echo 
+
 # Source common variables and functions
 . common.sh
 
@@ -72,6 +77,9 @@ set_target elf
 configure_and_build_toolchain $CONFIG_BUILD_ELF_LANGUAGES
 
 ######################################################################
+echo 
 Status "BUILD COMPLETE"
+date
+
 clean_up
 ######################################################################

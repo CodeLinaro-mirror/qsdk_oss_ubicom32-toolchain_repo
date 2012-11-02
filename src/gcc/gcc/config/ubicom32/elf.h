@@ -1,6 +1,6 @@
 #undef STARTFILE_SPEC
 #define STARTFILE_SPEC \
-  "crti%O%s crtbegin%O%s"
+  "crt0%O%s crti%O%s crtbegin%O%s"
 
 #undef ENDFILE_SPEC
 #define ENDFILE_SPEC \

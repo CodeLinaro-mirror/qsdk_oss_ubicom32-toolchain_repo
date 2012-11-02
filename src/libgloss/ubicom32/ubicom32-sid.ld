@@ -1,5 +1,5 @@
 /* Default linker script, for normal executables */
-OUTPUT_FORMAT("elf32-ubicom32", "elf32-ubicom32",
+OUTPUT_FORMAT("elf32-bigubicom32", "elf32-bigubicom32",
 	      "elf32-ubicom32")
 OUTPUT_ARCH(ubicom32)
 ENTRY(_start)

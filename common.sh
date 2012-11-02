@@ -11,6 +11,7 @@ KERNEL_HDR=kernel_hdr
 
 PROCESSORS=$(grep -c processor /proc/cpuinfo)
 MAKE_JOBS=$(($PROCESSORS + 1))
+MAKE_JOBS=1
 MAKE="nice make"
 SET_DATE=
 
@@ -94,12 +95,12 @@ function make_and_install()
 {
     Info "Build $PWD"
     rm -f build_log.txt
-    rm -f build_log2.txt
+    #rm -f build_log2.txt
     rm -f install_log.txt
     Info "Logging to $PWD/build_log.txt"
-    $MAKE -j$MAKE_JOBS > build_log.txt 2>&1
-    Info "Logging to $PWD/build_log2.txt"
-    $MAKE  > build_log2.txt 2>&1 || error_and_exit "Failed building"
+    $MAKE -j$MAKE_JOBS > build_log.txt 2>&1 || error_and_exit "Failed building"
+    #Info "Logging to $PWD/build_log2.txt"
+    #$MAKE  > build_log2.txt 2>&1 || error_and_exit "Failed building"
     Info "Install $PWD"
     Info "Logging to $PWD/install_log.txt"
     $MAKE  install > install_log.txt 2>&1 || error_and_exit "Failed installing"
@@ -127,7 +128,8 @@ function configure_and_build()
     echo >> reconfigure
     cat reconfigure
     chmod +x reconfigure
-    ./reconfigure > /dev/null || error_and_exit "Failed to configure"
+    Info "Logging to $PWD/configure_log.txt"
+    ./reconfigure > $PWD/configure_log.txt || error_and_exit "Failed to configure"
 
     make_and_install
 
