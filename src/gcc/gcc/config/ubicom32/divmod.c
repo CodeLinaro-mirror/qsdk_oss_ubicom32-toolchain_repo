@@ -387,13 +387,11 @@ __divsi3 (long a, long b)
 	"	sub.4		d2, d3, d1	\n\t"
 	"	jmplo.w.f	8f		\n\t"
 
-	/*
-	 * Now we do an early-out optimization.  Lots of divides end up with
-	 * a result of +/-1 and we can check for this really easily.  If we
-	 * do have such a result then we bypass a huge amount of work which
-	 * will on average more than compensate for slowing the other cases
-	 * by two instructions.
-	 */
+	/* Now we do an early-out optimization.  Lots of divides end up with
+	   a result of +/-1 and we can check for this really easily.  If we
+	   do have such a result then we bypass a huge amount of work which
+	   will on average more than compensate for slowing the other cases
+	   by two instructions.  */
 	"	sub.4		#0, d2, d1	\n\t"
 	"	jmplo.w.f	9f		\n\t"
 
@@ -751,3 +749,4 @@ __modsi3 (long a, long b)
 #endif
 	);
 }
+

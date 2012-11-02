@@ -4,19 +4,20 @@ LIB2FUNCS_EXTRA = \
 # We have rather a lot of multilib permutations.  v1 wasn't an interesting ISA
 # version as it never went to production.
 #
-MULTILIB_OPTIONS = march=ubicom32v2/march=ubicom32v3/march=ubicom32v4/march=ubicom32v5
+MULTILIB_OPTIONS = march=ubicom32v2/march=ubicom32v3/march=ubicom32v4/march=ubicom32v5/march=ubicom32v6
 MULTILIB_OPTIONS += mfdpic
 MULTILIB_OPTIONS += mno-ipos-abi/mipos-abi
 MULTILIB_OPTIONS += fno-leading-underscore/fleading-underscore
 MULTILIB_OPTIONS += mlittle-endian
 
-# For v2 and v3 we don't support FD-PIC
+# For v2, v3 and v6 we don't support FD-PIC
 #
 MULTILIB_EXCEPTIONS = march=ubicom32v2/*mfdpic*
 MULTILIB_EXCEPTIONS += march=ubicom32v3/*mfdpic*
 MULTILIB_EXCEPTIONS += march=ubicom32v2/*mlittle-endian*
 MULTILIB_EXCEPTIONS += march=ubicom32v3/*mlittle-endian*
 MULTILIB_EXCEPTIONS += march=ubicom32v4/*mlittle-endian*
+MULTILIB_EXCEPTIONS += *mfdpic/*mlittle-endian*
 
 # Assemble startup files.
 $(T)crti.o: $(srcdir)/config/ubicom32/crti.S $(GCC_PASSES)
