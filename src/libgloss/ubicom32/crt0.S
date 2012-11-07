@@ -79,7 +79,3 @@ _start0:
 	lea.4 a5,%lo(_exit)(a5)
 	calli a5,0(a5)	; all done, no need to return or
 				; deallocate our stack.
-
-	.align 2
-	.section .stack
-_stack:	.long 	1
