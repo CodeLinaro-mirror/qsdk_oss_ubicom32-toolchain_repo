@@ -224,7 +224,7 @@ md_show_usage (stream)
   fprintf (stream, _("  -mubicom32v3  ISA v3 (IP5k)\n"));
   fprintf (stream, _("  -mubicom32v4  ISA v4 (IP7k)\n"));
   fprintf (stream, _("  -mubicom32v5  ISA v5 (IP8k)\n"));
-  fprintf (stream, _("  -mubicom32v6  ISA v6 (IP8k)\n"));
+  fprintf (stream, _("  -mubicom32v6  ISA v6 (Akronite)\n"));
   fprintf (stream, _("  -mfdpic       This in addition to the v3, v4 or v5 flags will produce an FD-PIC .o.\n"));
   fprintf (stream, _("  -EB                        Assemble code for a big-endian cpu\n"));
   fprintf (stream, _("  -EL                        Assemble code for a little-endian cpu\n"));
