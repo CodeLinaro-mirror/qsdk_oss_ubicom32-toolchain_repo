@@ -1374,27 +1374,29 @@ typedef struct ubicom32_args
 
    Defined in svr4.h.  */
 #undef ASM_SPEC
-#define ASM_SPEC \
-  "%{march=*:-m%*} " \
-  "%{!march=*:-mubicom32v5} " \
-  "%{mfdpic:-mfdpic}" \
-  "%{mlittle-endian:-EL}" \
-  "%{mbig-endian:-EB}"
+#define ASM_SPEC "\
+  %{march=*:-m%*} \
+  %{!march=*:-mubicom32v5} \
+  %{!mbig-endian: %{march=ubicom32v6:-EL}} \
+  %{mfdpic:-mfdpic} \
+  %{mlittle-endian:-EL} \
+  %{mbig-endian:-EB}"
 
-#define LINK_SPEC \
-  "%{h*} " \
-  "%{v:-V} " \
-  "%{b} " \
-  "%{mfdpic:-melf32ubicom32fdpic -z text} " \
-  "%{static:-dn -Bstatic} " \
-  "%{shared:-G -Bdynamic} " \
-  "%{symbolic:-Bsymbolic} " \
-  "%{G*} " \
-  "%{YP,*} " \
-  "%{Qy:} " \
-  "%{!Qn:-Qy}" \
-  "%{mlittle-endian:-EL}" \
-  "%{mbig-endian:-EB}"
+#undef LINK_SPEC
+#define LINK_SPEC "\
+  %{h*} \
+  %{v:-V} \
+  %{b} \
+  %{mfdpic:-melf32ubicom32fdpic -z text} \
+  %{static:-dn -Bstatic} \
+  %{shared:-G -Bdynamic} \
+  %{symbolic:-Bsymbolic} \
+  %{G*} \
+  %{YP,*} \
+  %{Qy:} \
+  %{!Qn:-Qy} \
+  %{mlittle-endian:-EL} \
+  %{mbig-endian:-EB}"
 
 #undef STARTFILE_SPEC
 #undef ENDFILE_SPEC
