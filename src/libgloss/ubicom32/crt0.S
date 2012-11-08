@@ -26,6 +26,11 @@
 ##------------------------------------------------------------------------------
 ## Startup code
 	#include "regs.h"
+
+# Create a label for the start of the eh_frame section.
+	.section .eh_frame
+___eh_frame_begin:
+
 	.section ".start","ax"
 	.global	_start
 	.global prog_start
@@ -78,9 +83,3 @@ _start0:
 	.align 2
 	.section .stack
 _stack:	.long 	1
-
-	.align 2
-	.section .data
-	.global __dso_handle
-__dso_handle:
-	.long __dso_handle

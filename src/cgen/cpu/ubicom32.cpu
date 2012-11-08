@@ -357,6 +357,8 @@
   (attrs)
   (mode INT)
   (subfields f-o15-13 f-o12-8 f-o7-5 f-o4-0)
+  (encode (value pc) (sra SI value (const 2)))
+  (decode (value pc) (sll SI value (const 2)))
   (insert (sequence ()
                     (set (ifield f-o15-13) (and (srl (ifield f-leai-o16) (const 13)) (const #x7)))
                     (set (ifield f-o12-8)  (and (srl (ifield f-leai-o16) (const 8)) (const #x1f)))

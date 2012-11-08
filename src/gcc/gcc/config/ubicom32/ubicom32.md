@@ -540,22 +540,12 @@
   [(set (match_operand:SI 0 "memory_operand" "")
 	(match_operand:SI 1 "const_int_operand" ""))]
   "! satisfies_constraint_I (operands[1])
+   && ! MEM_VOLATILE_P (operands[0])
    && ubicom32_legitimate_address_p (HImode, plus_constant (XEXP (operands[0], 0), 2), 1)"
   [(set (match_dup 4) (match_dup 2))
    (set (match_dup 5) (match_dup 3))]
   "{
-     if (ubicom32_v6)
-       {
-	 rtx high_hword_addr;
-
-	 operands[4] = gen_rtx_MEM (HImode, XEXP (operands[0], 0));
-	 operands[2] = gen_lowpart (HImode, operands[1]);
-
-	 high_hword_addr = plus_constant (XEXP (operands[0], 0), 2);
-	 operands[5] = gen_rtx_MEM (HImode, high_hword_addr);
-	 operands[3] = gen_highpart_mode (HImode, SImode, operands[1]);
-       }
-     else
+     if (ubicom32_big_endian)
        {
 	 rtx low_hword_addr;
 
@@ -565,6 +555,17 @@
 	 low_hword_addr = plus_constant (XEXP (operands[0], 0), 2);
 	 operands[5] = gen_rtx_MEM (HImode, low_hword_addr);
 	 operands[3] = gen_lowpart (HImode, operands[1]);
+       }
+     else
+       {
+	 rtx high_hword_addr;
+
+	 operands[4] = gen_rtx_MEM (HImode, XEXP (operands[0], 0));
+	 operands[2] = gen_lowpart (HImode, operands[1]);
+
+	 high_hword_addr = plus_constant (XEXP (operands[0], 0), 2);
+	 operands[5] = gen_rtx_MEM (HImode, high_hword_addr);
+	 operands[3] = gen_highpart_mode (HImode, SImode, operands[1]);
        }
 
      MEM_COPY_ATTRIBUTES (operands[4], operands[0]);
@@ -2945,7 +2946,7 @@
 	     (sign_extend:SI (match_operand:HI 1 "nonimmediate_operand" "%d,rm"))
 	     (sign_extend:SI (match_operand:HI 2 "nonimmediate_operand" "rm, d"))))
       (clobber (reg:HI ACC0_HI_REGNUM))])]
-  ""
+  "(! ubicom32_v6)"
   "{
      if (ubicom32_v3)
        {
