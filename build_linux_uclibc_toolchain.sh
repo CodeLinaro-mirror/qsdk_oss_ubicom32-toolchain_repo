@@ -98,8 +98,6 @@ cp -v "$UCLIBC_SRC/utils/ldconfig.host" \
     
 build_and_install_uClibc_v5 march-ubicom32v5 -march=ubicom32v5 \
     -DUBICOM32_ARCH_VERSION=5
-build_and_install_uClibc march-ubicom32v4 -march=ubicom32v4 \
-    -DUBICOM32_ARCH_VERSION=4
 
 Status "Copy kernel headers to $CROSS_RUNTIME"
 set_dir .
