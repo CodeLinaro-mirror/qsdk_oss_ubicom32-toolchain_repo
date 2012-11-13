@@ -15,6 +15,9 @@
 #
 # main script starts here
 #
+echo ""
+date
+echo ""
 
 # private variables
 SET_DATE=
@@ -115,8 +118,6 @@ if $CONFIG_BUILD_UCLINUX_TOOLCHAIN; then
 	build_and_install_uClibc "" -DUBICOM32_ARCH_VERSION=5
 	build_and_install_uClibc_v5 march-ubicom32v5 -march=ubicom32v5 \
             -DUBICOM32_ARCH_VERSION=5
-	build_and_install_uClibc march-ubicom32v4 -march=ubicom32v4 \
-            -DUBICOM32_ARCH_VERSION=4
 
 	Status "Copy kernel headers to $CROSS_RUNTIME"
 	set_dir .
@@ -174,8 +175,6 @@ if $CONFIG_BUILD_LINUX_TOOLCHAIN; then
 
 	build_and_install_uClibc_v5 march-ubicom32v5 -march=ubicom32v5 \
             -DUBICOM32_ARCH_VERSION=5
-	build_and_install_uClibc march-ubicom32v4 -march=ubicom32v4 \
-            -DUBICOM32_ARCH_VERSION=4
 
 	Status "Copy kernel headers to $CROSS_RUNTIME"
 	set_dir .
@@ -207,4 +206,7 @@ fi
 ######################################################################
 Status "BUILD COMPLETE"
 clean_up
+echo ""
+date
+echo ""
 ######################################################################

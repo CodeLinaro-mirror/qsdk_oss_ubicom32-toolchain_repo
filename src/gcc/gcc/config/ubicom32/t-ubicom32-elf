@@ -6,7 +6,7 @@ LIB2FUNCS_EXTRA = \
 #
 #MULTILIB_OPTIONS = march=ubicom32v2/march=ubicom32v3/march=ubicom32v4/march=ubicom32v5
 MULTILIB_OPTIONS = march=ubicom32v5/march=ubicom32v6
-#MULTILIB_OPTIONS += mfdpic
+MULTILIB_OPTIONS += mfdpic
 #MULTILIB_OPTIONS += mno-ipos-abi/mipos-abi
 #MULTILIB_OPTIONS += fno-leading-underscore/fleading-underscore
 MULTILIB_OPTIONS += mlittle-endian
