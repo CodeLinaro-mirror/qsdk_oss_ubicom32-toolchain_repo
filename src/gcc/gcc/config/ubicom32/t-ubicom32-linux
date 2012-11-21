@@ -3,4 +3,5 @@ LIB2FUNCS_EXTRA = \
 
 # We only support v4 and v5 ISAs for uClinux.
 
-MULTILIB_OPTIONS = march=ubicom32v4/march=ubicom32v5
+#MULTILIB_OPTIONS = march=ubicom32v4/march=ubicom32v5
+MULTILIB_OPTIONS = march=ubicom32v5
