@@ -8,6 +8,10 @@ CONFIG_UCLIBC_SRC=$SRCDIR/uClibc
 CONFIG_BUILD_HOST_LIBS=true
 CONFIG_BUILD_ELF_TOOLCHAIN=true
 CONFIG_BUILD_ELF_LANGUAGES=c
+#CONFIG_NEWLIB=--without-newlib
+CONFIG_NEWLIB=--with-newlib
+CONFIG_MULTILIB=--disable-multilib
+CONFIG_HEADERS=--with-headers
 
 # We don't now build the uClinux variants of the toolchain as the IP8k
 # does not support bFlt files anyway and the IP7k hasn't actually used

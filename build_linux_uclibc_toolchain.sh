@@ -108,7 +108,10 @@ EXTRA=--with-sysroot=$CROSS_RUNTIME
 # now build the c,c++ toolchain
 
 configure_and_build_toolchain $CONFIG_BUILD_LINUX_LANGUAGES \
-    --enable-threads=posix $EXTRA
+    --enable-threads=posix \
+    --disable-newlib \
+    --disable-libgloss \
+    $EXTRA
 
 Status "Install shared libs"
 

@@ -48,31 +48,12 @@ set_target elf
 
     Status "Build Runtime Libraries"
     
-    configure_and_build newlib/newlib $SRCDIR/newlib/configure \
+    PATH=$RELDIR/bin:$PATH
+    configure_and_build newlib $SRCDIR/newlib/configure \
         --prefix=$RELDIR \
-        --host=$TARGET \
-	--build=x86_64-unknown-linux-gnu \
         --target=$TARGET \
-	--with-cross-host=x86_64-unknown-linux-gnu \
-	--with-newlib \
-	--enable-multilib \
-	build_alias=x86_64-unknown-linux-gnu \
-	host_alias=ubicom32-elf \
-	target_alias=ubicom32-elf \
-	CC=ubicom32-elf-gcc 
+	--enable-multilib
 
-    configure_and_build newlib/libgloss $SRCDIR/libgloss/configure \
-        --prefix=$RELDIR \
-        --host=$TARGET \
-	--build=x86_64-unknown-linux-gnu \
-        --target=$TARGET \
-	--with-cross-host=x86_64-unknown-linux-gnu \
-	--with-newlib \
-	--enable-multilib \
-	build_alias=x86_64-unknown-linux-gnu \
-	host_alias=ubicom32-elf \
-	target_alias=ubicom32-elf \
-	CC=ubicom32-elf-gcc 
 
 ######################################################################
 echo 

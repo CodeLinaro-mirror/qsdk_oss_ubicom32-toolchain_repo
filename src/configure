@@ -1894,7 +1894,7 @@ libgcj="target-libffi \
 #
 target_libraries="target-libgcc \
 		target-libiberty \
-		target-libgloss \
+                target-libgloss \
 		target-newlib \
 		target-libgomp \
 		target-libstdc++-v3 \
@@ -1925,8 +1925,6 @@ target_tools="target-examples target-groff target-gperf target-rda"
 configdirs=`echo ${host_libs} ${host_tools}`
 target_configdirs=`echo ${target_libraries} ${target_tools}`
 build_configdirs=`echo ${build_libs} ${build_tools}`
-
-
 
 ################################################################################
 
@@ -2686,6 +2684,7 @@ case "${target}" in
     ;;
 esac
 
+ 
 # If we aren't building newlib, then don't build libgloss, since libgloss
 # depends upon some newlib header files.
 case "${noconfigdirs}" in
@@ -5148,8 +5147,8 @@ done
 # This isn't especially interesting in the Cygnus tree, but in the individual
 # FSF releases, it's important to let people know when their machine isn't
 # supported by the one or two programs in a package.
-
 if test -n "${notsupp}" && test -z "${norecursion}" ; then
+
   # If $appdirs is non-empty, at least one of those directories must still
   # be configured, or we error out.  (E.g., if the gas release supports a
   # specified target in some subdirs but not the gas subdir, we shouldn't

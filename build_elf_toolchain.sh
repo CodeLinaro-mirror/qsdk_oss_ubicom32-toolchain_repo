@@ -63,10 +63,15 @@ export LD_LIBRARY_PATH="$RELDIR/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 # Configure and build host libraries (gmp and mpfr) if needed
 
 if $CONFIG_BUILD_HOST_LIBS; then
-    Status "Build Support Libraries"
-    configure_and_build gmp $SRCDIR/gmp-4.3.1/configure --prefix="$RELDIR"
+    if [ ! -e $RELDIR/lib/libgmp.a ]; then 
+      Status "Build Support Library GMP"
+      configure_and_build gmp $SRCDIR/gmp-4.3.1/configure --prefix="$RELDIR"
+    fi
+    if [ ! -e $RELDIR/lib/libmpfr.a ]; then 
+      Status "Build Support Library MPFR"
     configure_and_build mpfr $SRCDIR/mpfr-2.3.1/configure --prefix="$RELDIR" \
         --with-gmp="$RELDIR"
+    fi
 fi
 
 ######################################################################
@@ -74,7 +79,21 @@ fi
 # set elf target!!
 set_target elf
 
-configure_and_build_toolchain $CONFIG_BUILD_ELF_LANGUAGES
+Info "Build Bootstrap GCC"
+configure_and_build_toolchain $CONFIG_BUILD_ELF_LANGUAGES \
+	--without-headers --disable-multilib \
+	--disable-libgloss --disable-newlib || exit 1
+
+#Info "Build Newlib"
+cd $ROOTDIR
+$ROOTDIR/build_newlib.sh  || exit 1
+
+#  Build final GCC and newlib
+Info "Build Final GCC"
+set_target elf
+configure_and_build_toolchain $CONFIG_BUILD_ELF_LANGUAGES \
+	--with-newlib --with-headers --enable-multilib || exit 1
+
 
 ######################################################################
 echo 

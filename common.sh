@@ -179,10 +179,8 @@ function configure_and_build_toolchain()
         --target=$TARGET \
         --with-gmp=$RELDIR \
         --with-mpfr=$RELDIR \
-        --without-newlib \
 	$BUILD_CGEN \
         "$@"
-
 }
 
 ######################################################################
