@@ -691,6 +691,7 @@ mep
 moxie
 microblaze
 mt
+ubicom32
 v850
 xc16x
 xstormy16
@@ -2492,6 +2493,10 @@ case "${target}" in
 	;;
   mt-*-*)
         subdirs="$subdirs mt"
+
+	;;
+  ubicom32*-*-*)
+	subdirs="$subdirs ubicom32"
 
 	;;
   v850*-*-*)

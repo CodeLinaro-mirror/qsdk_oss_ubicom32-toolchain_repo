@@ -112,6 +112,9 @@ case "${target}" in
   mt-*-*)
         AC_CONFIG_SUBDIRS([mt])
 	;;
+  ubicom32*-*-*)
+	AC_CONFIG_SUBDIRS([ubicom32])
+	;;
   v850*-*-*)
         AC_CONFIG_SUBDIRS([v850])
         ;;

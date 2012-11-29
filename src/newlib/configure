@@ -3620,6 +3620,9 @@ case "${target}" in
   tilepro-*-* | tilegx-*-*)
     noconfigdirs="$noconfigdirs sim"
     ;;
+  ubicom32*-*-*)
+    noconfigdirs="$noconfigdirs sim"
+    ;;
   v810-*-*)
     noconfigdirs="$noconfigdirs bfd binutils gas gdb ld opcodes target-libgloss"
     ;;
