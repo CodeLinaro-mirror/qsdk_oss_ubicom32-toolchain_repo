@@ -38,18 +38,12 @@ PATH=$RELDIR/bin:$PATH
 # set elf target!!
 set_target elf
 
-#export AR_FOR_BUILD=$TARGET-ar
-#export RANLIB_FOR_BUILD=$TARGET-ranlib
-#export AS_FOR_BUILD=$TARGET-as
-#export CC_FOR_BUILD=$TARGET-gcc
-
-
 ######################################################################
 
     Status "Build Runtime Libraries"
     
     PATH=$RELDIR/bin:$PATH
-    configure_and_build newlib $SRCDIR/newlib/configure \
+    configure_and_build newlib newlib $SRCDIR/newlib/configure \
         --prefix=$RELDIR \
         --target=$TARGET \
 	--enable-multilib

@@ -107,7 +107,7 @@ EXTRA=--with-sysroot=$CROSS_RUNTIME
 
 # now build the c,c++ toolchain
 
-configure_and_build_toolchain $CONFIG_BUILD_LINUX_LANGUAGES \
+configure_and_build_toolchain linux $CONFIG_BUILD_LINUX_LANGUAGES \
     --enable-threads=posix \
     --disable-newlib \
     --disable-libgloss \
@@ -121,7 +121,7 @@ install_target_libs libmudflap
 install_target_libs libmudflapth
 
 # build gdbserver
-configure_and_build $TARGET/gdb/gdbserver \
+configure_and_build gdbserver $TARGET/gdb/gdbserver \
     $SRCDIR/gdb/gdbserver/configure \
     --prefix="$CROSS_RUNTIME" \
     --host=$TARGET \

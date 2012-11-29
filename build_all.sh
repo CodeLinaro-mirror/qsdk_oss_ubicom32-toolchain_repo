@@ -19,6 +19,11 @@ echo ""
 date
 echo ""
 
+echo "Removing $BLDDIR"
+rm -rf $BLDDIR
+echo "Removing $RELDIR"
+rm -rf $RELDIR
+
 # private variables
 SET_DATE=
 CLEAN_UP_DATE=
