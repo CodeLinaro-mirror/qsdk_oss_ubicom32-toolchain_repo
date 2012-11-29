@@ -79,8 +79,3 @@ _start0:
 	.section .stack
 _stack:	.long 	1
 
-	.align 2
-	.section .data
-	.global __dso_handle
-__dso_handle:
-	.long __dso_handle

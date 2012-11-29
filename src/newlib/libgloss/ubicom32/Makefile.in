@@ -124,7 +124,7 @@ distclean maintainer-clean realclean: clean
 	rm -f Makefile config.status a.out
 
 .PHONY: install info install-info clean-info
-install:
+install: $(CRT0) $(BSP)
 	$(INSTALL_PROGRAM) $(CRT0) $(tooldir)/lib${MULTISUBDIR}/$(CRT0)
 	$(INSTALL_PROGRAM) ${srcdir}/ubicom32-sid.ld $(tooldir)/lib${MULTISUBDIR}
 	@for bsp in ${BSP}; do\
