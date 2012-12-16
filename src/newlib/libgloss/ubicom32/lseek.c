@@ -6,18 +6,9 @@
 
 
 off_t
-_lseek (int file,
+lseek (int file,
 	off_t ptr,
 	int dir)
 {
   return INT_SYS (SYS_lseek, file, ptr, dir);
 }
-
-off_t
-__lseek (int file,
-	off_t ptr,
-	int dir)
-{
-  return INT_SYS (SYS_lseek, file, ptr, dir);
-}
-

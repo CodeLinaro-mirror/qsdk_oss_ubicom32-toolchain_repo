@@ -5,14 +5,7 @@
 
 
 int
-_execve (const char *path, char *const argv[], char *const envp[])
+execve (const char *path, char *const argv[], char *const envp[])
 {
   return INT_SYS (SYS_execve, path, argv, envp);
 }
-
-int
-__execve (const char *path, char *const argv[], char *const envp[])
-{
-  return INT_SYS (SYS_execve, path, argv, envp);
-}
-

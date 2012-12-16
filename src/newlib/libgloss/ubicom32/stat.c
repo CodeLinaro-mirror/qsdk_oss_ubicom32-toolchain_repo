@@ -5,16 +5,8 @@
 
 
 int
-_stat (const char *path, struct stat *st)
+stat (const char *path, struct stat *st)
 
 {
   return INT_SYS (SYS_stat, path, st, 0);
 }
-
-int
-__stat (const char *path, struct stat *st)
-
-{
-  return INT_SYS (SYS_stat, path, st, 0);
-}
-

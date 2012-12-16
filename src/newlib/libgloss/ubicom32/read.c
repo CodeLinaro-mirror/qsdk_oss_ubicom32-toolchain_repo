@@ -4,18 +4,9 @@
 #include "intsys.h"
 
 int
-_read (int file,
+read (int file,
        char *ptr,
        size_t len)
 {
   return INT_SYS (SYS_read, file, ptr, len);
 }
-
-int
-__read (int file,
-       char *ptr,
-       size_t len)
-{
-  return INT_SYS (SYS_read, file, ptr, len);
-}
-

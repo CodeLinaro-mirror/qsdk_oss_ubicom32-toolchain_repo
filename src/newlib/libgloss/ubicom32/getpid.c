@@ -4,12 +4,7 @@
 #include "intsys.h"
 
 
-_getpid (n)
-{
-  return 1;
-}
-
-__getpid (n)
+getpid (n)
 {
   return 1;
 }

@@ -5,14 +5,7 @@
 
 
 int
-_open (const char *path, int flags, int mode)
+open (const char *path, int flags, int mode)
 {
   return INT_SYS (SYS_open, path, flags, mode);
 }
-
-int
-__open (const char *path, int flags, int mode)
-{
-  return INT_SYS (SYS_open, path, flags, mode);
-}
-

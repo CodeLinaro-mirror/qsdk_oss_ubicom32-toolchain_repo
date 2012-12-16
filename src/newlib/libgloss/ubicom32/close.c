@@ -5,13 +5,7 @@
 
 
 int
-_close (int file)
-{
-  return INT_SYS (SYS_close, file, 0, 0);
-}
-
-int
-__close (int file)
+close (int file)
 {
   return INT_SYS (SYS_close, file, 0, 0);
 }
