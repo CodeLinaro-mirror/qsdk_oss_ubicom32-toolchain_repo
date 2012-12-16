@@ -30,9 +30,6 @@ process_cmd_options
 KERNEL_SRC=$CONFIG_KERNEL_SRC
 UCLIBC_SRC=$CONFIG_UCLIBC_SRC
 
-mkdir -p $BLDDIR
-mkdir -p $RELDIR
-
 Status "Configuration Parameters"
 Info "Sources from  = $SRCDIR"
 Info "Build using   = $BLDDIR"

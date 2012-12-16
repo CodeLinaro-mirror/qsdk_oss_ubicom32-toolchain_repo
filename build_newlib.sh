@@ -21,9 +21,6 @@ echo
 # main script starts here
 #
 
-mkdir -p $BLDDIR
-mkdir -p $RELDIR
-
 Status "Configuration Parameters"
 Info "Sources from  = $SRCDIR"
 Info "Build using   = $BLDDIR"
