@@ -6,7 +6,7 @@
 
 
 clock_t
-_times (struct tms *buffer)
+times (struct tms *buffer)
 {
   return INT_SYS (SYS_times, buffer, 0, 0);
 }

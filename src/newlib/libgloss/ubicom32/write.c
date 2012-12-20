@@ -5,15 +5,7 @@
 
 
 int
-_write ( int file,
-	 char *ptr,
-	 size_t len)
-{
-  return INT_SYS (SYS_write, file, ptr, len);
-}
-
-int
-__write ( int file,
+write ( int file,
 	 char *ptr,
 	 size_t len)
 {

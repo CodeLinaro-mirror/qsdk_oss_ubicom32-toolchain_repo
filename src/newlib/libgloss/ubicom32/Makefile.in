@@ -66,7 +66,7 @@ OBJCOPY = `if [ -f ${objroot}/../binutils/objcopy ] ; \
 CRT0 = crt0.o
 
 # Generic object files common to all targets.
-GENOBJS = _exit.o access.o chmod.o close.o crt1.o \
+GENOBJS = _exit.o abort.o access.o chmod.o close.o crt1.o \
 	fstat.o getpid.o gettime.o isatty.o \
 	kill.o lseek.o open.o read.o \
 	sbrk.o \

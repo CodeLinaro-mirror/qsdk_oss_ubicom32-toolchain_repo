@@ -27,7 +27,7 @@ sbrk (size_t incr)
   /* could go undetected for quite some time.  That's bad.              */
   if (heap_end > sp)
     {
-      _write (1, "Heap and stack collision\n", 25);
+      write (1, "Heap and stack collision\n", 25);
       abort();
     }
 

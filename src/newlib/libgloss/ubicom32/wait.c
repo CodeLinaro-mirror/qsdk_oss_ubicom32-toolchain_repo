@@ -5,16 +5,8 @@
 
 
 int
-_wait (statusp)
+wait (statusp)
      int *statusp;
 {
   return INT_SYS (SYS_wait, 0, 0, 0);
 }
-
-int
-__wait (statusp)
-     int *statusp;
-{
-  return INT_SYS (SYS_wait, 0, 0, 0);
-}
-

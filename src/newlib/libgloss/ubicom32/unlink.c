@@ -5,14 +5,7 @@
 
 
 int
-_unlink ()
+unlink ()
 {
   return -1;
 }
-
-int
-__unlink ()
-{
-  return -1;
-}
-
