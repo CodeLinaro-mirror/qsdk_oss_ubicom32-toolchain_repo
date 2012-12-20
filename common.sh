@@ -7,6 +7,8 @@ ROOTDIR=`pwd`
 SRCDIR=$ROOTDIR/src
 BLDDIR=$ROOTDIR/build
 RELDIR=$ROOTDIR/release
+TESTDIR=$ROOTDIR/test
+RESULTSDIR=$ROOTDIR/results
 KERNEL_HDR=kernel_hdr
 
 PROCESSORS=$(grep -c processor /proc/cpuinfo)
@@ -165,8 +167,6 @@ function configure_and_build_toolchain()
 	BUILD_CGEN=-enable-cgen-maint
     fi
 
-    # clean the folder
-    rm $BLDDIR/$TARGET -rf
     Status "Build $languages Toolchain"
 
     # build toolchain
