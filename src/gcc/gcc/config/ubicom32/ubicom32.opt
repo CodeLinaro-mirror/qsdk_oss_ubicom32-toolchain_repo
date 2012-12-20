@@ -46,3 +46,6 @@ mlittle-endian
 Target Report RejectNegative Mask(LITTLE_ENDIAN)
 Produce little endian code
 
+msemihosting
+Target Report Mask(SEMI_HOSTING)
+Generate code for semihosting environment
