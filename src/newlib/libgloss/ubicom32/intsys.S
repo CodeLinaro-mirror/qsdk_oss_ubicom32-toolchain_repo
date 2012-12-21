@@ -5,11 +5,8 @@ __int_sys:
 	move.4	d3,d2
 	move.4	d2,d1
 	move.4	d1,d0
-#ifdef HOSTED
+; SYSCALL for semihosting
 	syscall a5	; syscall number in d1, args in d2-d4, return in d0
-#else
-	bset int_set1,#0,#25
-#endif
 	cmpi d0,#0
 	jmpeq.w.t .L0
 	move.4 d3,a0

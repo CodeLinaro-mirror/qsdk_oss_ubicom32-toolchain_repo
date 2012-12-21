@@ -74,15 +74,14 @@ GENOBJS = _exit.o abort.o access.o chmod.o close.o crt1.o \
 	time.o times.o unlink.o utime.o write.o 
 
 # Object files specific to particular targets.
-EVALOBJS = ${GENOBJS} intsys.o
-HOSTOBJS = ${GENOBJS} hintsys.o
+HOSTOBJS = ${GENOBJS} intsys.o
 
 CFLAGS = -g 
 
 GCC_LDFLAGS = `if [ -d ${objroot}/../gcc ] ; \
 	then echo -L${objroot}/../gcc ; fi`
 
-BSP = libeval.a libhost.a
+BSP = libhost.a
 
 # Host specific makefile fragment comes in here.
 @host_makefile_frag@
@@ -95,12 +94,8 @@ BSP = libeval.a libhost.a
 all: ${CRT0} test.o ${BSP} ${objroot}/../ld/ubicom32-sid.ld
 
 #
-# here's where we build the board support packages for each target
+# Build the board support packages for semihosting
 #
-
-libeval.a: $(EVALOBJS)
-	${AR} ${ARFLAGS} $@ $(EVALOBJS)
-	${RANLIB} $@
 
 libhost.a: $(HOSTOBJS)
 	${AR} ${ARFLAGS} $@ $(HOSTOBJS)
@@ -153,6 +148,3 @@ Makefile: Makefile.in config.status @host_makefile_frag_path@ @target_makefile_f
 
 config.status: configure
 	$(SHELL) config.status --recheck
-
-hintsys.o:  ${srcdir}/intsys.S
-	${CC} -c $(CFLAGS_FOR_TARGET) -DHOSTED -o $@ $< 
