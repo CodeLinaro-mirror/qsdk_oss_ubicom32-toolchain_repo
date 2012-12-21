@@ -2129,10 +2129,10 @@ ubicom32_unwind_sp (struct gdbarch *gdbarch, struct frame_info *next_frame)
   return (sp);
 }
 
-/* Return PTID's program counter as an internal GDB address.  */
+/* Return PTID's program counter as an internal GDB address.  BIG-ENDIAN */
 
 static CORE_ADDR
-ubicom32_read_pc (struct regcache *regcache)
+ubicom32_read_be_pc (struct regcache *regcache)
 {
   CORE_ADDR pc;
   char tmp, *ptr;
@@ -2153,8 +2153,23 @@ ubicom32_read_pc (struct regcache *regcache)
   return pc;
 }
 
+/* Return PTID's program counter as an internal GDB address.  LITTLE-ENDIAN */
+
+static CORE_ADDR
+ubicom32_read_le_pc (struct regcache *regcache)
+{
+  CORE_ADDR pc;
+
+  if (ubicom32_tdep_debug >= DEBUG_FRAME)
+    fprintf_unfiltered (gdb_stdlog, "ubicom32_read_pc\n");
+
+  regcache_raw_read(regcache, current_machine->pc_regnum, (gdb_byte *)&pc);
+  return pc;
+}
+
+/* Write PC -- BIG-ENDIAN */
 static void
-ubicom32_write_pc (struct regcache *regcache, CORE_ADDR pc)
+ubicom32_write_be_pc (struct regcache *regcache, CORE_ADDR pc)
 {
   char tmp, *ptr;
   CORE_ADDR tmp1;
@@ -2166,6 +2181,16 @@ ubicom32_write_pc (struct regcache *regcache, CORE_ADDR pc)
   tmp = ptr[1];
   ptr[1] = ptr[2];
   ptr[2] = tmp;
+
+  tmp1 = REAL_MEM(pc);
+  regcache_raw_write (regcache, current_machine->pc_regnum, (gdb_byte *)&tmp1);
+}
+
+/* Write PC -- LITTLE-ENDIAN */
+static void
+ubicom32_write_le_pc (struct regcache *regcache, CORE_ADDR pc)
+{
+  CORE_ADDR tmp1;
 
   tmp1 = REAL_MEM(pc);
   regcache_raw_write (regcache, current_machine->pc_regnum, (gdb_byte *)&tmp1);
@@ -3546,7 +3571,7 @@ machine_register_name (struct gdbarch *gdbarch, int num)
 
 /* If REGNUM != -1, display only that register.  Otherwise, display all
    registers if ALL and an interesting subset otherwise.  */
-static void __attribute__((optimize(0)))
+static void 
 machine_do_registers_info (struct gdbarch *gdbarch,
 			struct ui_file *file,
 			struct frame_info *frame,
@@ -3921,8 +3946,14 @@ ubicom32_arch_init_common(const struct gdbarch_info *info, const char *name, enu
   /* set_gdbarch_sp_regnum, set_gdbarch_pc_regnum and
      set_gdbarch_num_regs setup by caller*/
 
-  set_gdbarch_read_pc (gdbarch, ubicom32_read_pc);
-  set_gdbarch_write_pc (gdbarch, ubicom32_write_pc);
+  if (info->byte_order == BFD_ENDIAN_BIG) 
+  {
+    set_gdbarch_read_pc (gdbarch, ubicom32_read_be_pc);
+    set_gdbarch_write_pc (gdbarch, ubicom32_write_be_pc);
+  } else {
+    set_gdbarch_read_pc (gdbarch, ubicom32_read_le_pc);
+    set_gdbarch_write_pc (gdbarch, ubicom32_write_le_pc);
+  }
 
   set_gdbarch_num_pseudo_regs (gdbarch, 0);
 
