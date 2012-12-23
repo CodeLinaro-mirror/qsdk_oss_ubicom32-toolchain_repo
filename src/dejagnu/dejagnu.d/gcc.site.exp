@@ -1,0 +1,25 @@
+set rootme "TESTDIR"
+set srcdir "SRCDIR"
+set host_triplet x86_64-unknown-linux-gnu
+set build_triplet x86_64-unknown-linux-gnu
+set target_triplet ubicom32-unknown-elf
+set target_alias ubicom32-elf
+set libiconv ""
+set CFLAGS ""
+set CXXFLAGS ""
+set HOSTCC "gcc"
+set HOSTCFLAGS "-g -O2"
+set TEST_GCC_EXEC_PREFIX "RELDIR/lib/gcc/"
+set TESTING_IN_BUILD_TREE 1
+set HAVE_LIBSTDCXX_V3 1
+#set newlib_cflags "-I/store/Ubicom/Qualcomm/qualcomm-toolchain-dev/build/ubicom32-elf/gcc/gcc/../ubicom32-elf/newlib/targ-include -I$srcdir/../newlib/libc/include"
+#set newlib_ldflags "-B/store/Ubicom/Qualcomm/qualcomm-toolchain-dev/build/ubicom32-elf/gcc/gcc/../ubicom32-elf/newlib/"
+#append CFLAGS " $newlib_cflags"
+#append CXXFLAGS " $newlib_cflags"
+#append LDFLAGS " $newlib_ldflags"
+set tmpdir "TESTDIR"
+set srcdir "SRCDIR/gcc/gcc/testsuite"
+if ![info exists boards_dir] {
+    set boards_dir "DEJADIR/baseboards"
+}
+lappend boards_dir "DEJADIR/baseboards"

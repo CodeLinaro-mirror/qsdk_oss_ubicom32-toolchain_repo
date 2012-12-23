@@ -9,7 +9,7 @@ MULTILIB_OPTIONS = march=ubicom32v5/march=ubicom32v6
 MULTILIB_OPTIONS += mfdpic
 MULTILIB_OPTIONS += mno-ipos-abi/mipos-abi
 MULTILIB_OPTIONS += fno-leading-underscore/fleading-underscore
-MULTILIB_OPTIONS += mlittle-endian
+MULTILIB_OPTIONS += mlittle-endian/mbig-endian
 
 # For v2, v3 and v6 we don't support FD-PIC
 #
@@ -18,6 +18,7 @@ MULTILIB_OPTIONS += mlittle-endian
 #MULTILIB_EXCEPTIONS += march=ubicom32v2/*mlittle-endian*
 #MULTILIB_EXCEPTIONS += march=ubicom32v3/*mlittle-endian*
 #MULTILIB_EXCEPTIONS += march=ubicom32v4/*mlittle-endian*
+MULTILIB_EXCEPTIONS = march=ubicom32v6/*mfdpic*
 
 # Assemble startup files.
 $(T)crti.o: $(srcdir)/config/ubicom32/crti.S $(GCC_PASSES)

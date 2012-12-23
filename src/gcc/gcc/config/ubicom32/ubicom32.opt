@@ -39,10 +39,13 @@ Target Report RejectNegative InverseMask(SOFT_FLOAT, HARD_FLOAT)
 Use hardware floating point instructions
 
 mbig-endian
-Target Report RejectNegative InverseMask(LITTLE_ENDIAN)
+Target Report RejectNegative Mask(BIG_ENDIAN)
 Produce big endian code
 
 mlittle-endian
 Target Report RejectNegative Mask(LITTLE_ENDIAN)
 Produce little endian code
 
+msemihosting
+Target Report Mask(SEMI_HOSTING)
+Generate code for semihosting environment

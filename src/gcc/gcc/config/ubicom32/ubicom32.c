@@ -319,9 +319,14 @@ ubicom32_override_options (void)
       ubicom32_v6 = 1;
       ubicom32_arch = UBICOM32_V6;
       ubicom32_big_endian = 0;
-      if (TARGET_BIG_ENDIAN && !TARGET_LITTLE_ENDIAN)
-        ubicom32_big_endian = 1;
     }
+
+  /* Override defaults if explicitly specified.  */
+  if (TARGET_BIG_ENDIAN)
+    ubicom32_big_endian = 1;
+
+  if (TARGET_LITTLE_ENDIAN)
+    ubicom32_big_endian = 0;
 
   /*  Only ubicom32v5 can have HARD_FLOAT.  */
   if (TARGET_HARD_FLOAT && (ubicom32_v6 || !ubicom32_v5)) 

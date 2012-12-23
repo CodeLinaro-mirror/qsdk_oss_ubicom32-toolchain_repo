@@ -1,5 +1,7 @@
 build/
 release*/
+results/
+test/
 save*
 *.swp
 *.swo

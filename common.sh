@@ -7,6 +7,8 @@ ROOTDIR=`pwd`
 SRCDIR=$ROOTDIR/src
 BLDDIR=$ROOTDIR/build
 RELDIR=$ROOTDIR/release
+TESTDIR=$ROOTDIR/test
+RESULTSDIR=$ROOTDIR/results
 KERNEL_HDR=kernel_hdr
 
 PROCESSORS=$(grep -c processor /proc/cpuinfo)
@@ -94,16 +96,17 @@ function set_dir()
 function make_and_install() 
 {
     Info "Build $PWD"
-    rm -f build_log.txt
+    NAME=$1
+    rm -f $NAME_build_log.txt
     #rm -f build_log2.txt
-    rm -f install_log.txt
-    Info "Logging to $PWD/build_log.txt"
-    $MAKE -j$MAKE_JOBS > build_log.txt 2>&1 || error_and_exit "Failed building"
-    #Info "Logging to $PWD/build_log2.txt"
-    #$MAKE  > build_log2.txt 2>&1 || error_and_exit "Failed building"
+    rm -f ${NAME}_install_log.txt
+    Info "Logging to $PWD/${NAME}_build_log.txt"
+    $MAKE -j$MAKE_JOBS > ${NAME}_build_log.txt 2>&1 || error_and_exit "Failed building"
+    #Info "Logging to $PWD/${NAME}_build_log2.txt"
+    #$MAKE  > ${NAME}_build_log2.txt 2>&1 || error_and_exit "Failed building"
     Info "Install $PWD"
-    Info "Logging to $PWD/install_log.txt"
-    $MAKE  install > install_log.txt 2>&1 || error_and_exit "Failed installing"
+    Info "Logging to $PWD/${NAME}_install_log.txt"
+    $MAKE  install > ${NAME}_install_log.txt 2>&1 || error_and_exit "Failed installing"
 }
 
 
@@ -112,6 +115,7 @@ function make_and_install()
 
 function configure_and_build()
 {
+    local NAME=$1; shift
     local DIR=$1; shift
     local SCRIPT=$1; shift
 
@@ -128,10 +132,10 @@ function configure_and_build()
     echo >> reconfigure
     cat reconfigure
     chmod +x reconfigure
-    Info "Logging to $PWD/configure_log.txt"
-    ./reconfigure > $PWD/configure_log.txt || error_and_exit "Failed to configure"
+    Info "Logging to $PWD/${NAME}_configure_log.txt"
+    ./reconfigure > $PWD/${NAME}_configure_log.txt || error_and_exit "Failed to configure"
 
-    make_and_install
+    make_and_install $NAME
 
 }
 
@@ -147,10 +151,11 @@ function set_target
 }
 
 ######################################################################
-# configure_and_build_toolchain(dir, languages)
+# configure_and_build_toolchain(name, dir, languages)
 # builds the $TARGET tool chain in $TARGET-$1
 function configure_and_build_toolchain()
 {
+    local NAME=$1; shift
     local languages=$1
     shift
     if [ "$languages" = "" ]; then
@@ -162,12 +167,10 @@ function configure_and_build_toolchain()
 	BUILD_CGEN=-enable-cgen-maint
     fi
 
-    # clean the folder
-    rm $BLDDIR/$TARGET -rf
     Status "Build $languages Toolchain"
 
     # build toolchain
-    configure_and_build $TARGET $SRCDIR/configure \
+    configure_and_build $NAME $TARGET $SRCDIR/configure \
         --disable-werror \
         --enable-gdbmi \
         --enable-install-libbfd \
@@ -179,10 +182,8 @@ function configure_and_build_toolchain()
         --target=$TARGET \
         --with-gmp=$RELDIR \
         --with-mpfr=$RELDIR \
-        --without-newlib \
 	$BUILD_CGEN \
         "$@"
-
 }
 
 ######################################################################

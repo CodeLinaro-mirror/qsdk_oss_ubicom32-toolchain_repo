@@ -25,9 +25,6 @@ process_cmd_options
 KERNEL_SRC=$CONFIG_KERNEL_SRC
 UCLIBC_SRC=$CONFIG_UCLIBC_SRC
 
-mkdir -p $BLDDIR
-mkdir -p $RELDIR
-
 Status "Configuration Parameters"
 Info "Sources from  = $SRCDIR"
 Info "Build using   = $BLDDIR"
@@ -107,8 +104,11 @@ EXTRA=--with-sysroot=$CROSS_RUNTIME
 
 # now build the c,c++ toolchain
 
-configure_and_build_toolchain $CONFIG_BUILD_LINUX_LANGUAGES \
-    --enable-threads=posix $EXTRA
+configure_and_build_toolchain linux $CONFIG_BUILD_LINUX_LANGUAGES \
+    --enable-threads=posix \
+    --disable-newlib \
+    --disable-libgloss \
+    $EXTRA
 
 Status "Install shared libs"
 
@@ -118,7 +118,7 @@ install_target_libs libmudflap
 install_target_libs libmudflapth
 
 # build gdbserver
-configure_and_build $TARGET/gdb/gdbserver \
+configure_and_build gdbserver $TARGET/gdb/gdbserver \
     $SRCDIR/gdb/gdbserver/configure \
     --prefix="$CROSS_RUNTIME" \
     --host=$TARGET \
