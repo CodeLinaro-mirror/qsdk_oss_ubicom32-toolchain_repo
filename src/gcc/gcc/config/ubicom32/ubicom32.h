@@ -101,8 +101,6 @@ extern enum ubicom32_processor_type ubicom32_arch;
    define `TARGET_VERSION'. */
 #define TARGET_VERSION fprintf (stderr, " (UBICOM32)");
 
-#define TARGET_BIG_ENDIAN (!TARGET_LITTLE_ENDIAN)
-
 /* We don't need a frame pointer to debug things.  Doing this means
    that gcc can turn on -fomit-frame-pointer when '-O' is specified.  */
 #define CAN_DEBUG_WITHOUT_FP
@@ -1373,14 +1371,19 @@ typedef struct ubicom32_args
    file `sun3.h' for an example of this.
 
    Defined in svr4.h.  */
+
+#define ENDIAN_SPEC \
+  "%{!mbig-endian: %{!mlittle-endian: %{!march=ubicom32v6:-EB}}} \
+  %{!mbig-endian: %{!mlittle-endian: %{march=ubicom32v6:-EL}}} \
+  %{mbig-endian:-EB} \
+  %{mlittle-endian:-EL} "
+
 #undef ASM_SPEC
 #define ASM_SPEC "\
   %{march=*:-m%*} \
   %{!march=*:-mubicom32v5} \
-  %{!mbig-endian: %{march=ubicom32v6:-EL}} \
-  %{mfdpic:-mfdpic} \
-  %{mlittle-endian:-EL} \
-  %{mbig-endian:-EB}"
+  %{mfdpic:-mfdpic} "\
+  ENDIAN_SPEC
 
 #undef LINK_SPEC
 #define LINK_SPEC "\
@@ -1394,9 +1397,8 @@ typedef struct ubicom32_args
   %{G*} \
   %{YP,*} \
   %{Qy:} \
-  %{!Qn:-Qy} \
-  %{mlittle-endian:-EL} \
-  %{mbig-endian:-EB}"
+  %{!Qn:-Qy} "\
+  ENDIAN_SPEC
 
 #undef STARTFILE_SPEC
 #undef ENDFILE_SPEC
