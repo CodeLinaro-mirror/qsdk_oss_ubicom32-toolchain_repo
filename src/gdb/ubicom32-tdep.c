@@ -2204,7 +2204,7 @@ display_val (struct type *type, char *buf, int format, int width,
 	     struct ui_file *file)
 {
   char *memstr;
-  int len;
+  long len;
   struct cleanup *cleanups;
 
   /* Clear the buffer passed to val_print(), creating it first if needed.  */
