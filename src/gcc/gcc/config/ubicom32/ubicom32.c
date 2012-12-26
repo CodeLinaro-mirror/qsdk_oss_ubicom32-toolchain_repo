@@ -1100,8 +1100,18 @@ ubicom32_split_operand_pair (rtx operands[6])
   switch (GET_CODE (operands[1]))
     {
     case REG:
-      operands[5] = gen_rtx_REG (SImode, REGNO (operands[1]) + 1);
-      operands[4] = gen_rtx_REG (SImode, REGNO (operands[1]));
+      if (!ubicom32_big_endian && (REGNO(operands[1]) == ACC0_HI_REGNUM 
+				   || REGNO(operands[1]) == ACC1_HI_REGNUM))
+        {
+	  /* For little-endian, switch order of ACC regs.  */
+          operands[4] = gen_rtx_REG (SImode, REGNO (operands[1]) + 1);
+          operands[5] = gen_rtx_REG (SImode, REGNO (operands[1]));
+        } 
+      else
+        {
+          operands[5] = gen_rtx_REG (SImode, REGNO (operands[1]) + 1);
+          operands[4] = gen_rtx_REG (SImode, REGNO (operands[1]));
+        }
       break;
 
     case MEM:
@@ -1121,8 +1131,15 @@ ubicom32_split_operand_pair (rtx operands[6])
   switch (GET_CODE (operands[0]))
     {
     case REG:
-      operands[3] = gen_rtx_REG (SImode, REGNO (operands[0]) + 1);
-      operands[2] = gen_rtx_REG (SImode, REGNO (operands[0]));
+      if (!ubicom32_big_endian && (REGNO(operands[0]) == ACC0_HI_REGNUM 
+				   || REGNO(operands[0]) == ACC1_HI_REGNUM))
+        {
+          operands[2] = gen_rtx_REG (SImode, REGNO (operands[0]) + 1);
+          operands[3] = gen_rtx_REG (SImode, REGNO (operands[0]));
+        } else {
+          operands[3] = gen_rtx_REG (SImode, REGNO (operands[0]) + 1);
+          operands[2] = gen_rtx_REG (SImode, REGNO (operands[0]));
+        }
       break;
 
     case MEM:
@@ -1395,7 +1412,10 @@ ubicom32_expand_mulsi3_v4 (rtx *operands)
 
   acc_rtx = gen_reg_rtx (DImode);
   emit_insn (gen_umulsidi3 (acc_rtx, operands[1], operands[2]));
-  emit_move_insn (operands[0], gen_lowpart (SImode, acc_rtx));
+  /* Copy LSW of result to target.  LSW is always ACCn_LO, but is low
+     word of ACCn on big-endian, high word on little-endian.  */
+  emit_move_insn (operands[0], 
+		  gen_rtx_SUBREG (SImode, acc_rtx, ubicom32_big_endian? 4: 0));
 
   return true;
 }
