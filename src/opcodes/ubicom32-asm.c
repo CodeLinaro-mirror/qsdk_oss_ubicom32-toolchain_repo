@@ -456,6 +456,176 @@ struct ubicom32_cgen_data_space_map ubicom32_cgen_data_space_map_jupiter[] = {
 	{ 0x0,		0, RW, },
 };
 
+struct ubicom32_cgen_data_space_map ubicom32_cgen_data_space_map_akronite[] = {
+	{ 0x0,		"d0", RW, },	/* data registers */
+	/* d1, d2 and d3 are later */
+	{ 0x10,		"d4", RW, },
+	{ 0x14,		"d5", RW, },
+	{ 0x18,		"d6", RW, },
+	{ 0x1c,		"d7", RW, },
+	{ 0x20,		"d8", RW, },
+	{ 0x24,		"d9", RW, },
+	{ 0x28,		"d10", RW, },
+	{ 0x2c,		"d11", RW, },
+	{ 0x30,		"d12", RW, },
+	{ 0x34,		"d13", RW, },
+	{ 0x38,		"d14", RW, },
+	{ 0x3c,		"d15", RW, },
+	{ 0x4,		"d1", RW, },	/* put them here where they work */
+	{ 0x8,		"d2", RW, },
+	{ 0xc,		"d3", RW, },
+	{ A0_ADDRESS,	"a0", RW, },	/* address registers */
+	{ A1_ADDRESS,	"a1", RW, },
+	{ A2_ADDRESS,   "a2", RW, },
+	{ A3_ADDRESS,	"a3", RW, },
+	{ A4_ADDRESS,	"a4", RW, },
+	{ A5_ADDRESS,	"a5", RW, },
+	{ A6_ADDRESS,	"a6", RW, },
+	{ A7_ADDRESS,	"sp", RW, },	/* sp is a7; first so we use it */
+	{ A7_ADDRESS,	"a7", RW, },
+	{ 0xa0,		"mac_hi", RW, },
+	{ 0xa0,		"acc0_hi", RW, }, /* mac_hi and mac_lo are also known as acc0_hi and acc0_lo */
+	{ 0xa4,		"mac_lo", RW, },
+	{ 0xa4,		"acc0_lo", RW, },
+	{ 0xa8,         "mac_rc16", RW, },
+	{ 0xac,         "source3", RW, },
+	{ 0xac,         "source_3", RW, },
+	{ 0xb0,         "context_cnt", RO,},
+	{ 0xb0,         "inst_cnt", RO,},
+	{ 0xb4,		"csr", RW, },
+	{ 0xb8,         "rosr", RO, },
+	{ 0xbc,		"iread_data", RW, },
+	{ 0xc0,		"int_mask0", RW, },
+	{ 0xc4,		"int_mask1", RW, },
+	{ 0xc8,		"int_mask2", RW, },
+	{ 0xcc,		"int_mask3", RW, },
+	{ 0xd0,         "pc", RW, },
+	{ 0xd4,         "trap_cause", RW, },
+	{ 0xd8,		"acc1_hi", RW, }, /* Defines for acc1 */
+	{ 0xdc,		"acc1_lo", RW, },
+	{ 0xe0,		"previous_pc", RO, },
+	{ 0xe4,		"ucsr", RW, },
+
+	/* 0xe8 - ff reserved */
+	{ 0x100,        "chip_id", RO, },
+	{ 0x104,	"int_stat0", RO, },
+	{ 0x108,	"int_stat1", RO, },
+	{ 0x10c,	"int_stat2", RO, },
+	{ 0x110,	"int_stat3", RO, },
+	{ 0x114,        "int_set0", WO, },
+	{ 0x118,        "int_set1", WO, },
+	{ 0x11c,        "int_set2", WO, },
+	{ 0x120,        "int_set3", WO, },
+	{ 0x124,        "int_clr0", WO, },
+        { 0x128,        "int_clr1", WO, },
+        { 0x12c,        "int_clr2", WO, },
+        { 0x130,        "int_clr3", WO, },
+	{ 0x134,	"global_ctrl", RW, },
+	{ 0x13c,        "mt_active_set", WO, },
+	{ 0x140,        "mt_active_clr", WO, },
+	{ 0x138,        "mt_active", RO, },
+	{ 0x148,        "mt_dbg_active_set", WO, },
+	{ 0x144,        "mt_dbg_active", RO, },
+	{ 0x14C,        "mt_en", RW, },
+	{ 0x150,        "mt_hpri", RW, }, 
+	{ 0x150,        "mt_pri", RW, }, 
+	{ 0x154,        "mt_hrt", RW, },
+	{ 0x154,        "mt_sched", RW, },
+	{ 0x15C,        "mt_break_clr", WO, },
+	{ 0x158,        "mt_break", RO, },
+	{ 0x160,        "mt_single_step", RW, },
+	{ 0x164,        "mt_min_delay_en", RW, },
+	{ 0x164,        "mt_min_del_en", RW, },
+	{ 0x168,        "mt_break_set", WO, },
+	{ 0x16c,        "mt_fp_flush", WO, },
+	{ 0x170,        "dcapt", RW, },
+	{ 0x174,	"mt_fp_blocked", RO, },
+	{ 0x178,	"mt_fp_blocked_set", WO},
+	{ 0x17c,        "mt_dbg_active_clr", WO, },
+	{ 0x180,        "scratchpad0", RW, },
+	{ 0x184,        "scratchpad1", RW, },
+	{ 0x188,        "scratchpad2", RW, },
+	{ 0x18c,        "scratchpad3", RW, },
+	{ 0x190,        "scratchpad4", RW, },
+	{ 0x194,        "scratchpad5", RW, },
+	{ 0x198,        "scratchpad6", RW, },
+
+	/* 0x19c - 0x19f Reserved */
+	{ 0x1a0,        "chip_cfg", RW, },
+	{ 0x1a4,        "mt_i_blocked", RO, },
+	{ 0x1a8,	"mt_d_blocked", RO, },
+	{ 0x1ac,	"mt_i_blocked_set", WO},
+	{ 0x1b0, 	"mt_d_blocked_set", WO},
+	{ 0x1b4,	"mt_blocked_clr", WO},
+	{ 0x1b8,        "mt_trap_en", RW, },
+	{ 0x1bc,        "mt_trap", RO, },
+	{ 0x1c0,        "mt_trap_set", WO, },
+	{ 0x1c4,        "mt_trap_clr", WO, },
+	{ 0x1c8,        "sep", RW, },
+	{ 0x1cc,        "mt_btb_en", RW, },
+	{ 0x1d0,        "btb_ctrl", RW, },
+	{ 0x1d4,        "tnum", RO, },
+
+	/* 0x1d8-0x1FF Reserved */
+ 	{ 0x200,	"i_range0_hi", RW},
+	{ 0x204,	"i_range1_hi", RW},
+	{ 0x208,	"i_range2_hi", RW},
+	{ 0x20c,	"i_range3_hi", RW},
+
+	/* 0x210-0x21f Reserved */
+ 	{ 0x220,	"i_range0_lo", RW},
+	{ 0x224,	"i_range1_lo", RW},
+	{ 0x228,	"i_range2_lo", RW},
+	{ 0x22c,	"i_range3_lo", RW},
+
+	/* 0x230-0x23f Reserved */
+ 	{ 0x240,	"i_range0_en", RW},
+	{ 0x244,	"i_range1_en", RW},
+	{ 0x248,	"i_range2_en", RW},
+	{ 0x24c,	"i_range3_en", RW},
+
+	/* 0x250-0x25f Reserved */
+ 	{ 0x260,	"d_range0_hi", RW},
+	{ 0x264,	"d_range1_hi", RW},
+	{ 0x268,	"d_range2_hi", RW},
+	{ 0x26c,	"d_range3_hi", RW},
+	{ 0x270,	"d_range4_hi", RW},
+	{ 0x274,	"d_range5_hi", RW},
+
+	/* 0x278-0x27f Reserved */
+ 	{ 0x280,	"d_range0_lo", RW},
+	{ 0x284,	"d_range1_lo", RW},
+	{ 0x288,	"d_range2_lo", RW},
+	{ 0x28c,	"d_range3_lo", RW},
+	{ 0x290,	"d_range4_lo", RW},
+	{ 0x294,	"d_range5_lo", RW},
+
+	/* 0x298-0x29f Reserved */
+ 	{ 0x2a0,	"d_range0_en", RW},
+	{ 0x2a4,	"d_range1_en", RW},
+	{ 0x2a8,	"d_range2_en", RW},
+	{ 0x2ac,	"d_range3_en", RW},
+	{ 0x2b0,	"d_range4_en", RW},
+	{ 0x2b4,	"d_range5_en", RW},
+
+	/* 0x2b8-0x2bf Reserved */
+ 	{ 0x2c0,	"i_range0_user_en", RW},
+	{ 0x2c4,	"i_range1_user_en", RW},
+	{ 0x2c8,	"i_range2_user_en", RW},
+	{ 0x2cc,	"i_range3_user_en", RW},
+
+	/* 0x2d0 - 0x2df Reserved */
+ 	{ 0x2e0,	"d_range0_user_en", RW},
+	{ 0x2e4,	"d_range1_user_en", RW},
+	{ 0x2e8,	"d_range2_user_en", RW},
+	{ 0x2ec,	"d_range3_user_en", RW},
+	{ 0x2f0,	"d_range4_user_en", RW},
+	{ 0x2f4,	"d_range5_user_en", RW},
+
+	/* 0x2f8 - 0x3ff Reserved */
+	{ 0x0,		0, RW, },
+};
+
 /* t_is_set will be 1 if .t is set for the madd.2 and msub.2 instructions */
 static unsigned char t_is_set =0;
 
@@ -725,10 +895,16 @@ parse_direct_addr (CGEN_CPU_DESC cd,
       cur = ubicom32_cgen_data_space_map_mars;
     }
 
-  if ((cd->machs & (1<<MACH_UBICOM32_VER5)) || (cd->machs & (1<<MACH_UBICOM32_VER6)))
+  if (cd->machs & (1<<MACH_UBICOM32_VER5))
     {
       /* cpu is jupiter */
       cur = ubicom32_cgen_data_space_map_jupiter;
+    }
+
+  if (cd->machs & (1<<MACH_UBICOM32_VER6))
+    {
+      /* cpu is akronite */
+      cur = ubicom32_cgen_data_space_map_akronite;
     }
 
   assert (cur);

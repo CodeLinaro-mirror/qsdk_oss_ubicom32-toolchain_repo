@@ -63,6 +63,7 @@ struct ubicom32_cgen_data_space_map {
 extern struct ubicom32_cgen_data_space_map ubicom32_cgen_data_space_map_mars[];
 extern struct ubicom32_cgen_data_space_map ubicom32_cgen_data_space_map_mercury[];
 extern struct ubicom32_cgen_data_space_map ubicom32_cgen_data_space_map_jupiter[];
+extern struct ubicom32_cgen_data_space_map ubicom32_cgen_data_space_map_akronite[];
 
 #define A0_ADDRESS 0x80
 #define A1_ADDRESS (A0_ADDRESS + 4)
