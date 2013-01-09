@@ -164,7 +164,7 @@ function configure_and_build_toolchain()
 
     BUILD_CGEN=
     if $CONFIG_BUILD_CGEN; then
-	BUILD_CGEN=-enable-cgen-maint
+	BUILD_CGEN=--enable-cgen-maint
     fi
 
     Status "Build $languages Toolchain"
