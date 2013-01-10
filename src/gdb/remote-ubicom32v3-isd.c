@@ -366,7 +366,6 @@ ubicom32v3_open (char *args, int from_tty)
     case 0x40000:
     case 0x40001:
     case 0x40002:
-    case 0x50000:
       current_cpu = &ubicom32_cpus[2];
       current_cpu->supply_register_fn = ubicom32v5_supply_registers;
       current_cpu->supply_tpacket_regs_fn = ubicom32v5_tpacket_supply_registers;
@@ -376,6 +375,31 @@ ubicom32v3_open (char *args, int from_tty)
 
       /* Set up translation from virtual to physical addresses.  */
       ubicom32v3_ops.to_translate_address = ubicom32v5_translate_address;
+
+      if (elf_flags != -1)
+	{
+	  if (elf_flags != bfd_mach_ubicom32ver5)
+	    {
+	      char *file = bfd_get_filename (exec_bfd);
+	      char *slash_location = strrchr(file, '/');
+
+	      if (slash_location == NULL)
+		slash_location = file;
+	      else
+		slash_location++;
+
+	      printf_unfiltered ("\nWarning Mismatch:\n\tFile \"%s\" has been built for %s.\n\tTarget cpu is ubicom32v5.\n\n", slash_location, ubi32cpus[ubi32cpus_index]);
+	    }
+	}
+
+      break;
+    case 0x50000:
+      current_cpu = &ubicom32_cpus[3];
+      current_cpu->supply_register_fn = ubicom32v5_supply_registers;
+      current_cpu->supply_tpacket_regs_fn = ubicom32v5_tpacket_supply_registers;
+      current_cpu->address_map = ubicom32v5bounds;
+      current_cpu->num_address_map_entries = ubicom32v5numBoundsEntries;
+      ubicom32PatchDebugCode();
 
       if (elf_flags != -1)
 	{
