@@ -308,3 +308,18 @@ struct ubicom32_cpu
 
 extern struct ubicom32_cpu *current_cpu;
 extern struct ubicom32_cpu ubicom32_cpus[];
+
+/*
+ * safe_swap
+ *	Swap bytes in a 32-bit word.
+ *
+ * Defining an inline function because it is safer than using a macro.  This is
+ * especially true if the caller uses post- or pre- increment with the argument.
+ */
+static inline unsigned int safe_swap(unsigned int n)
+{
+  return (((n & 0x000000ff) << 24) |
+	  ((n & 0x0000ff00) << 8) |
+	  ((n & 0x00ff0000) >> 8) |
+	  ((n & 0xff000000) >> 24));
+}
