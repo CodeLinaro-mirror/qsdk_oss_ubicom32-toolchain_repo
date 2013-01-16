@@ -27,8 +27,9 @@ LDSCRIPT=/store/Ubicom/Qualcomm/qualcomm-toolchain-dev/src/dejagnu/dejagnu.d/ubi
 
 ARCH=ubicom32v5
 ARCH=ubicom32v6
-ENDIAN=big-endian
-ENDIAN=little-endian
+ENDIAN=-mlittle-endian
+ENDIAN=-mbig-endian
+ENDIAN=
 
 echo "Removing test directory $TESTDIR"
 rm -rf $TESTDIR
@@ -42,9 +43,9 @@ pushd $TESTDIR
 
 # Set up test parameters
 cat > target_config.exp <<EOF
-set target_config_cflags  "-march=$ARCH -m$ENDIAN -msemihosting"
+set target_config_cflags  "-march=$ARCH $ENDIAN -msemihosting"
 set target_config_ldflags "-T$LDSCRIPT"
-set target_config_sim     "$QEMU -nographic -monitor null -serial null -semihosting -rdconfig $MAPFILE -kernel"
+set target_config_sim     "$QEMU -nographic -monitor null -serial null -semihosting -readconfig $MAPFILE -kernel"
 set tool_timeout 60
 EOF
 
