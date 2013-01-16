@@ -21,10 +21,14 @@ GCC=$RELDIR/bin/ubicom32-elf-gcc
 DEJADIR=$SRCDIR/dejagnu
 TARGET_BOARD=ubicom32-qemu
 QEMU=/store/Ubicom/Qualcomm/qemu-dev/release/bin/qemu-system-ubicom32
+QEMU=/store/Ubicom/Qualcomm/qemu-dev/release/bin/qemu-system-ubicom32el
+MAPFILE=/store/Ubicom/Qualcomm/qemu-dev/src/target-ubicom32/mapfile
+LDSCRIPT=/store/Ubicom/Qualcomm/qualcomm-toolchain-dev/src/dejagnu/dejagnu.d/ubicom32-qemu.ld
 
 ARCH=ubicom32v5
-ENDIAN=little-endian
+ARCH=ubicom32v6
 ENDIAN=big-endian
+ENDIAN=little-endian
 
 echo "Removing test directory $TESTDIR"
 rm -rf $TESTDIR
@@ -39,8 +43,8 @@ pushd $TESTDIR
 # Set up test parameters
 cat > target_config.exp <<EOF
 set target_config_cflags  "-march=$ARCH -m$ENDIAN -msemihosting"
-set target_config_ldflags "-T$DEJADIR/dejagnu.d/ubicom32-qemu.ld"
-set target_config_sim     "$QEMU -nographic -monitor null -serial null -semihosting -kernel"
+set target_config_ldflags "-T$LDSCRIPT"
+set target_config_sim     "$QEMU -nographic -monitor null -serial null -semihosting -rdconfig $MAPFILE -kernel"
 set tool_timeout 60
 EOF
 
