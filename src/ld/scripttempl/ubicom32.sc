@@ -96,12 +96,10 @@ DTOR=" .dtors       ${CONSTRUCTING-0} :
   {
     ${RELOCATING+. = ALIGN(${ALIGNMENT});}
     ${CONSTRUCTING+${DTOR_START}}
-    LONG (-1)
     KEEP (*crtbegin.o(.dtors))
     KEEP (*(EXCLUDE_FILE (*crtend.o $OTHER_EXCLUDE_FILES) .dtors))
     KEEP (*(SORT(.dtors.*)))
     KEEP (*(.dtors))
-    LONG (0)
     ${CONSTRUCTING+${DTOR_END}}
   } ${RELOCATING+ > datamem}"
 

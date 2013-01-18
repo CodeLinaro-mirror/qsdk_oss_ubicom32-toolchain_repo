@@ -15,13 +15,17 @@ static void _do_dtors()
 
 #if 0
   if(*((long*)p) == 0) return;
-#endif
   /* list must start with -1 */
   if(*((long*)p) != -1) return;
   if(*((long*)p) == -1) p++;
   
-while (p < ___dtors_end && *((long*)p) != 0)
-    (*p++) ();
+  /* This is a hack -- should find where -1 and 0 entries are added. */
+  while (p < ___dtors_end) 
+    {
+      if ((*((long*)p) != 0) && (*((long*)p) != -1))
+        (*p++) ();
+    }
+#endif
 }
 
 void _exit (n)
