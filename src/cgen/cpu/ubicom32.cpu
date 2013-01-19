@@ -1849,6 +1849,11 @@
   (mode SI)
 					; Each choice must have the same base-ifield.
   (choices pdec-s1-ea-indirect-with-offset-4
+  	   s1-ea-indirect
+	   s1-ea-indirect-with-index-4
+	   s1-ea-indirect-with-post-increment-4
+	   s1-ea-indirect-with-pre-increment-4
+	   s1-ea-immediate
   )
 )
 
