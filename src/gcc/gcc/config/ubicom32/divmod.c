@@ -121,7 +121,13 @@ __udivsi3 (long a, long b)
 	"	call		a4, 1f		\n\t"
 
 	"1:	lea.4		a4, (a4, d9)	\n\t"
+
+#ifndef __UBICOM32_V6__
 	"	calli		a4, 8(a4)	\n\t"
+#else
+	"	lea.4		a4, 12(a4)	\n\t"
+	"	calli		a4, 0(a4)	\n\t"
+#endif
 
 	/* Now do a long division.  */
 	"3:	sub.4		d7, d3, d1	\n\t"
@@ -298,7 +304,13 @@ __umodsi3 (long a, long b)
 	"	call		a4, 1f		\n\t"
 
 	"1:	lea.4		a4, (a4, d9)	\n\t"
+
+#ifndef __UBICOM32_V6__
 	"	calli		a4, 8(a4)	\n\t"
+#else
+	"	lea.4		a4, 12(a4)	\n\t"
+	"	calli		a4, 0(a4)	\n\t"
+#endif
 
 	/* Now do a long division.  */
 	"3:	sub.4		d7, d0, d1	\n\t"
@@ -387,11 +399,13 @@ __divsi3 (long a, long b)
 	"	sub.4		d2, d3, d1	\n\t"
 	"	jmplo.w.f	8f		\n\t"
 
-	/* Now we do an early-out optimization.  Lots of divides end up with
-	   a result of +/-1 and we can check for this really easily.  If we
-	   do have such a result then we bypass a huge amount of work which
-	   will on average more than compensate for slowing the other cases
-	   by two instructions.  */
+	/*
+	 * Now we do an early-out optimization.  Lots of divides end up with
+	 * a result of +/-1 and we can check for this really easily.  If we
+	 * do have such a result then we bypass a huge amount of work which
+	 * will on average more than compensate for slowing the other cases
+	 * by two instructions.
+	 */
 	"	sub.4		#0, d2, d1	\n\t"
 	"	jmplo.w.f	9f		\n\t"
 
@@ -485,7 +499,13 @@ __divsi3 (long a, long b)
 	"	call		a4, 1f		\n\t"
 
 	"1:	lea.4		a4, (a4, d9)	\n\t"
+
+#ifndef __UBICOM32_V6__
 	"	calli		a4, 8(a4)	\n\t"
+#else
+	"	lea.4		a4, 12(a4)	\n\t"
+	"	calli		a4, 0(a4)	\n\t"
+#endif
 
 	/* Now do a long division.  */
 	"3:	sub.4		d7, d3, d1	\n\t"
@@ -684,7 +704,13 @@ __modsi3 (long a, long b)
 	"	call		a4, 1f		\n\t"
 
 	"1:	lea.4		a4, (a4, d9)	\n\t"
+
+#ifndef __UBICOM32_V6__
 	"	calli		a4, 8(a4)	\n\t"
+#else
+	"	lea.4		a4, 12(a4)	\n\t"
+	"	calli		a4, 0(a4)	\n\t"
+#endif
 
 	/* Now do a long division.  */
 	"3:	sub.4		d7, d0, d1	\n\t"
@@ -749,4 +775,3 @@ __modsi3 (long a, long b)
 #endif
 	);
 }
-
