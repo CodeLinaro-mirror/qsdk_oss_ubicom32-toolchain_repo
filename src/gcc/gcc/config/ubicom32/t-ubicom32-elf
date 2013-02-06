@@ -19,7 +19,7 @@ MULTILIB_OPTIONS += mlittle-endian/mbig-endian
 #MULTILIB_EXCEPTIONS += march=ubicom32v3/*mlittle-endian*
 #MULTILIB_EXCEPTIONS += march=ubicom32v4/*mlittle-endian*
 MULTILIB_EXCEPTIONS = march=ubicom32v6/*mfdpic*
-MULTILIB_EXCEPTIONS += march=ubicom32v6/mlittle-endian
+#MULTILIB_EXCEPTIONS += march=ubicom32v6/mlittle-endian
 MULTILIB_EXCEPTIONS += march=ubicom32v5/mbig-endian
 
 # Assemble startup files.
