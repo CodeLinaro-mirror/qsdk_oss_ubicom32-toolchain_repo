@@ -37,10 +37,6 @@
    (A6_REGNUM 22)
    (SP_REGNUM 23)
    (LAST_ADDRESS_REGNUM 23)
-   (ACC0_HI_REGNUM 24)
-   (ACC0_LO_REGNUM 25)
-   (ACC1_HI_REGNUM 26)
-   (ACC1_LO_REGNUM 27)
    (SOURCE3_REGNUM 28)
    (CC_REGNUM 30)])
 
@@ -2899,19 +2895,25 @@
   [(set_attr "type" "fpu")])
 
 (define_expand "umulhisi3"
-  [(parallel
-     [(set (match_operand:SI 0 "ubicom32_acc_lo_register_operand"	"=l, l")
-	   (mult:SI
-	     (zero_extend:SI (match_operand:HI 1 "nonimmediate_operand" "%d,rm"))
-	     (zero_extend:SI (match_operand:HI 2 "nonimmediate_operand" "rm, d"))))
-      (clobber (reg:HI ACC0_HI_REGNUM))])]
+  [(set (match_operand:SI 0 "ubicom32_acc_lo_register_operand" "")
+	(mult:SI
+	  (zero_extend:SI (match_operand:HI 1 "nonimmediate_operand" "%d,rm"))
+	  (zero_extend:SI (match_operand:HI 2 "nonimmediate_operand" "rm, d"))))]
   "(! ubicom32_v6)"
   "{
-     if (ubicom32_v3)
-       {
-	 emit_insn (gen_umulhisi3_v3 (operands[0], operands[1], operands[2]));
-	 DONE;
-       }
+     if (ubicom32_expand_umulhisi3 (operands))
+       DONE;
+   }")
+
+(define_expand "mulhisi3"
+  [(set (match_operand:SI 0 "ubicom32_acc_lo_register_operand" "")
+	(mult:SI
+	  (sign_extend:SI (match_operand:HI 1 "nonimmediate_operand" "%d,rm"))
+	  (sign_extend:SI (match_operand:HI 2 "nonimmediate_operand" "rm, d"))))]
+  "(! ubicom32_v6)"
+  "{
+     if (ubicom32_expand_mulhisi3 (operands))
+       DONE;
    }")
 
 (define_insn "umulhisi3_v2"
@@ -2919,7 +2921,7 @@
 	(mult:SI
 	  (zero_extend:SI (match_operand:HI 1 "nonimmediate_operand" "%d,rm"))
 	  (zero_extend:SI (match_operand:HI 2 "nonimmediate_operand" "rm, d"))))
-   (clobber (reg:HI ACC0_HI_REGNUM))]
+   (clobber (match_operand:HI 3))]
   "(! ubicom32_v3 && ! ubicom32_v6)"
   "@
    mulu\\t%2, %1
@@ -2931,36 +2933,20 @@
 	(mult:SI
 	  (zero_extend:SI (match_operand:HI 1 "nonimmediate_operand" "%d,rm"))
 	  (zero_extend:SI (match_operand:HI 2 "nonimmediate_operand" "rm, d"))))
-   (clobber (reg:HI ACC0_HI_REGNUM))
-   (clobber (reg:HI ACC1_HI_REGNUM))]
+   (clobber (match_operand:HI 3))
+   (clobber (match_operand:HI 4))]
   "(ubicom32_v3 && ! ubicom32_v6)"
   "@
    mulu\\t%A0, %2, %1
    mulu\\t%A0, %1, %2"
   [(set_attr "type" "mul,mul")])
 
-(define_expand "mulhisi3"
-  [(parallel
-     [(set (match_operand:SI 0 "ubicom32_acc_lo_register_operand"	"=l, l")
-	   (mult:SI
-	     (sign_extend:SI (match_operand:HI 1 "nonimmediate_operand" "%d,rm"))
-	     (sign_extend:SI (match_operand:HI 2 "nonimmediate_operand" "rm, d"))))
-      (clobber (reg:HI ACC0_HI_REGNUM))])]
-  "(! ubicom32_v6)"
-  "{
-     if (ubicom32_v3)
-       {
-	 emit_insn (gen_mulhisi3_v3 (operands[0], operands[1], operands[2]));
-	 DONE;
-       }
-   }")
-
 (define_insn "mulhisi3_v2"
   [(set (match_operand:SI 0 "ubicom32_acc_lo_register_operand"	     "=l, l")
 	(mult:SI
 	  (sign_extend:SI (match_operand:HI 1 "nonimmediate_operand" "%d,rm"))
 	  (sign_extend:SI (match_operand:HI 2 "nonimmediate_operand" "rm, d"))))
-   (clobber (reg:HI ACC0_HI_REGNUM))]
+   (clobber (match_operand:HI 3))]
   "(! ubicom32_v3 && ! ubicom32_v6)"
   "@
    muls\\t%2, %1
@@ -2972,8 +2958,8 @@
 	(mult:SI
 	  (sign_extend:SI (match_operand:HI 1 "nonimmediate_operand" "%d,rm"))
 	  (sign_extend:SI (match_operand:HI 2 "nonimmediate_operand" "rm, d"))))
-   (clobber (reg:HI ACC0_HI_REGNUM))
-   (clobber (reg:HI ACC1_HI_REGNUM))]
+   (clobber (match_operand:HI 3))
+   (clobber (match_operand:HI 4))]
   "(ubicom32_v3 && ! ubicom32_v6)"
   "@
    muls\\t%A0, %2, %1

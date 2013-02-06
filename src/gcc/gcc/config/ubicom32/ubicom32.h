@@ -78,6 +78,12 @@ extern int ubicom32_v6;
 /* Nonzero if the chip is big-endian.  */
 extern int ubicom32_big_endian;
 
+/* ACC hi and low register numbers.  */
+extern int ubicom32_acc0_lo_regnum;
+extern int ubicom32_acc0_hi_regnum;
+extern int ubicom32_acc1_lo_regnum;
+extern int ubicom32_acc1_hi_regnum;
+
 /* Which processor to generate code or schedule for. The cpu attribute
    defines a list that mirrors this list, so changes to ubicom32.md must be
    made at the same time.  */
@@ -325,7 +331,7 @@ extern enum ubicom32_processor_type ubicom32_arch;
     "scratchpad0", "scratchpad1", "scratchpad2", "scratchpad3"	\
   }
 
-/* Register aliases.  */
+/* Register aliases.  Only valid for Big Endian.  */
 #define ADDITIONAL_REGISTER_NAMES				\
   {								\
     {"a7", 23},							\

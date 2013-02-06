@@ -103,6 +103,12 @@ int ubicom32_big_endian = 1;
 /* Scheduling rate in terms of expected concurrent threads.  */
 int ubicom32_sched_rate = 0;
 
+/* ACC hi and low register numbers.  Default to big-endian.  */
+int ubicom32_acc0_hi_regnum = 24;
+int ubicom32_acc0_lo_regnum = 25;
+int ubicom32_acc1_hi_regnum = 26;
+int ubicom32_acc1_lo_regnum = 27;
+
 /* Which instruction set architecture to use.  */
 enum ubicom32_processor_type ubicom32_arch = UBICOM32_V5;
 
@@ -201,6 +207,7 @@ static int save_regs_size;
    PRINT_OPERAND_ADDRESS.  */
 enum machine_mode output_memory_reference_mode;
 
+/* Register to class map -- Big endian.  */
 enum reg_class const ubicom32_regclass_map[FIRST_PSEUDO_REGISTER] =
 {
   DATA_REGS,		/*  0 - d0  */
@@ -328,6 +335,14 @@ ubicom32_override_options (void)
   if (TARGET_LITTLE_ENDIAN)
     ubicom32_big_endian = 0;
 
+  if (ubicom32_big_endian == 0)
+    {
+      ubicom32_acc0_hi_regnum = 25;
+      ubicom32_acc0_lo_regnum = 24;
+      ubicom32_acc1_hi_regnum = 27;
+      ubicom32_acc1_lo_regnum = 26;
+    }
+
   /*  Only ubicom32v5 can have HARD_FLOAT.  */
   if (TARGET_HARD_FLOAT && (ubicom32_v6 || !ubicom32_v5)) 
     {
@@ -386,8 +401,8 @@ ubicom32_conditional_register_usage (void)
      invisible to the register allocator.  */
   if (! ubicom32_v3)
     {
-      fixed_regs[ACC1_HI_REGNUM] = 1;
-      fixed_regs[ACC1_LO_REGNUM] = 1;
+      fixed_regs[ubicom32_acc1_hi_regnum] = 1;
+      fixed_regs[ubicom32_acc1_lo_regnum] = 1;
     }
 
   /* If we're running on a v1, v2 or v3 ISA then by convention we make A0
@@ -395,6 +410,18 @@ ubicom32_conditional_register_usage (void)
      address registers without always taking a pipeline hazard.  */
   if (! ubicom32_v4)
     fixed_regs[A0_REGNUM] = 1;
+
+  if (ubicom32_big_endian == 0)
+    {
+       reg_names[24] = "acc0_lo";
+       reg_names[25] = "acc0_hi";
+       reg_names[26] = "acc1_lo";
+       reg_names[27] = "acc1_hi";
+       CLEAR_HARD_REG_BIT (reg_class_contents[ACC_LO_REGS], 25);
+       CLEAR_HARD_REG_BIT (reg_class_contents[ACC_LO_REGS], 27);
+       SET_HARD_REG_BIT (reg_class_contents[ACC_LO_REGS], 24);
+       SET_HARD_REG_BIT (reg_class_contents[ACC_LO_REGS], 26);
+    }
 }
 
 /* We have some number of optimizations that don't really work for the Ubicom32
@@ -436,21 +463,20 @@ ubicom32_print_reg (FILE *file, int regno)
   /* For ISA v1 and v2 we have to handle use MAC_HI and MAC_LO instead of
      ACC0_HI and ACC0_LO.  */
   if (! ubicom32_v3)
-    switch (regno)
-      {
-      case ACC0_HI_REGNUM:
-	fprintf (file, "mac_hi");
-	return;
+    {
+      if (regno == ubicom32_acc0_hi_regnum)
+	{
+	  fprintf (file, "mac_hi");
+	  return;
+	}
+      else if (regno == ubicom32_acc0_lo_regnum)
+	{
+	  fprintf (file, "mac_lo");
+	  return;
+	}
+    }
 
-      case ACC0_LO_REGNUM:
-	fprintf (file, "mac_lo");
-	return;
-
-      default:
-	break;
-      }
-
-    fprintf (file, "%s", reg_names[regno]);
+  fprintf (file, "%s", reg_names[regno]);
 }
 
 /* Print operand X using operand code CODE to assembly language output file
@@ -463,9 +489,9 @@ ubicom32_print_operand (FILE *file, rtx x, int code)
     {
     case 'A':
       /* Identify the correct accumulator to use.  */
-      if (REGNO (x) == ACC0_HI_REGNUM || REGNO (x) == ACC0_LO_REGNUM)
+      if (REGNO (x) == ubicom32_acc0_hi_regnum || REGNO (x) == ubicom32_acc0_lo_regnum)
 	fprintf (file, "acc0");
-      else if (REGNO (x) == ACC1_HI_REGNUM || REGNO (x) == ACC1_LO_REGNUM)
+      else if (REGNO (x) == ubicom32_acc1_hi_regnum || REGNO (x) == ubicom32_acc1_lo_regnum)
 	fprintf (file, "acc1");
       else
 	ubicom32_print_reg (file, REGNO (x));
@@ -1100,8 +1126,8 @@ ubicom32_split_operand_pair (rtx operands[6])
   switch (GET_CODE (operands[1]))
     {
     case REG:
-      if (!ubicom32_big_endian && (REGNO(operands[1]) == ACC0_HI_REGNUM 
-				   || REGNO(operands[1]) == ACC1_HI_REGNUM))
+      if (!ubicom32_big_endian && (REGNO(operands[1]) == ubicom32_acc0_hi_regnum
+				   || REGNO(operands[1]) == ubicom32_acc1_hi_regnum))
         {
 	  /* For little-endian, switch order of ACC regs.  */
           operands[4] = gen_rtx_REG (SImode, REGNO (operands[1]) + 1);
@@ -1131,8 +1157,8 @@ ubicom32_split_operand_pair (rtx operands[6])
   switch (GET_CODE (operands[0]))
     {
     case REG:
-      if (!ubicom32_big_endian && (REGNO(operands[0]) == ACC0_HI_REGNUM 
-				   || REGNO(operands[0]) == ACC1_HI_REGNUM))
+      if (!ubicom32_big_endian && (REGNO(operands[0]) == ubicom32_acc0_hi_regnum
+				   || REGNO(operands[0]) == ubicom32_acc1_hi_regnum))
         {
           operands[2] = gen_rtx_REG (SImode, REGNO (operands[0]) + 1);
           operands[3] = gen_rtx_REG (SImode, REGNO (operands[0]));
@@ -1412,8 +1438,7 @@ ubicom32_expand_mulsi3_v4 (rtx *operands)
 
   acc_rtx = gen_reg_rtx (DImode);
   emit_insn (gen_umulsidi3 (acc_rtx, operands[1], operands[2]));
-  /* Copy LSW of result to target.  LSW is always ACCn_LO, but is low
-     word of ACCn on big-endian, high word on little-endian.  */
+  /* Copy LSW of result to target.  */
   emit_move_insn (operands[0], 
 		  gen_rtx_SUBREG (SImode, acc_rtx, ubicom32_big_endian? 4: 0));
 
@@ -1432,6 +1457,38 @@ ubicom32_expand_mulsi3 (rtx *operands)
     return ubicom32_expand_mulsi3_v4 (operands);
 
   return ubicom32_expand_mulsi3_v2 (operands);
+}
+
+/* Expander for umulhisi3.  */
+bool
+ubicom32_expand_umulhisi3 (rtx *operands)
+{
+  rtx acc0_hi, acc1_hi;
+
+  acc0_hi = gen_rtx_REG (HImode, ubicom32_acc0_hi_regnum);
+  acc1_hi = gen_rtx_REG (HImode, ubicom32_acc1_hi_regnum);
+
+  if (ubicom32_v3)
+    emit_insn (gen_umulhisi3_v3 (operands[0], operands[1], operands[2], acc0_hi, acc1_hi));
+  else
+    emit_insn (gen_umulhisi3_v2 (operands[0], operands[1], operands[2], acc0_hi));
+  return 1;
+}
+
+/* Expander for mulhisi3.  */
+bool
+ubicom32_expand_mulhisi3 (rtx *operands)
+{
+  rtx acc0_hi, acc1_hi;
+
+  acc0_hi = gen_rtx_REG (HImode, ubicom32_acc0_hi_regnum);
+  acc1_hi = gen_rtx_REG (HImode, ubicom32_acc1_hi_regnum);
+
+  if (ubicom32_v3)
+    emit_insn (gen_mulhisi3_v3 (operands[0], operands[1], operands[2], acc0_hi, acc1_hi));
+  else
+    emit_insn (gen_mulhisi3_v2 (operands[0], operands[1], operands[2], acc0_hi));
+  return 1;
 }
 
 static bool
@@ -3121,7 +3178,7 @@ ubicom32_hard_regno_mode_ok (unsigned int regno, enum machine_mode mode)
   /* If we're not at least a v3 ISA then ACC0_HI is only 16 bits.  */
   if (! ubicom32_v3)
     {
-      if (regno == ACC0_HI_REGNUM)
+      if (regno == ubicom32_acc0_hi_regnum)
 	return (mode == QImode || mode == HImode);
     }
 
@@ -5279,10 +5336,10 @@ ubicom32_multiply_dependency_p (rtx dep_rtx, rtx insn)
     return false;
 
   regno = REGNO (target);
-  if (regno != ACC0_HI_REGNUM
-      && regno != ACC0_LO_REGNUM
-      && regno != ACC1_HI_REGNUM
-      && regno != ACC1_LO_REGNUM)
+  if (regno != ubicom32_acc0_hi_regnum
+      && regno != ubicom32_acc0_lo_regnum
+      && regno != ubicom32_acc1_hi_regnum
+      && regno != ubicom32_acc1_lo_regnum)
     return false;
 
   dep_src = SET_SRC (dep_rtx);
@@ -5292,10 +5349,10 @@ ubicom32_multiply_dependency_p (rtx dep_rtx, rtx insn)
   if (GET_MODE (dep_src) != SImode && GET_MODE (dep_src) != DImode)
     return false;
 
-  if (regno == ACC0_LO_REGNUM)
-    regno = ACC0_HI_REGNUM;
-  else if (regno == ACC1_LO_REGNUM)
-    regno = ACC1_HI_REGNUM;
+  if (regno == ubicom32_acc0_lo_regnum)
+    regno = ubicom32_acc0_hi_regnum;
+  else if (regno == ubicom32_acc1_lo_regnum)
+    regno = ubicom32_acc1_hi_regnum;
 
   i_rtx = PATTERN (insn);
   if (refers_to_regno_p (regno, regno + 2, i_rtx, 0))
@@ -5413,4 +5470,3 @@ ubicom32_hard_regno_rename_ok (unsigned int from ATTRIBUTE_UNUSED, unsigned int 
 
   return true;
 }
-
