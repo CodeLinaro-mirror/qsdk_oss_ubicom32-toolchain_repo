@@ -77,4 +77,5 @@ extern int ubicom32_memory_move_cost (enum machine_mode, enum reg_class, int);
 extern int ubicom32_address_dep_p (rtx, rtx);
 extern alias_set_type ubicom32_GOT_alias_set (void);
 extern bool ubicom32_hard_regno_rename_ok (unsigned int, unsigned int);
-
+extern bool ubicom32_expand_mulhisi3 (rtx *);
+extern bool ubicom32_expand_umulhisi3 (rtx *);
