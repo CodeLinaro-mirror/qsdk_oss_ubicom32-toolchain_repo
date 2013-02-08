@@ -5199,7 +5199,8 @@
 	(zero_extend:SI (mem:HI (plus:SI (reg:SI SP_REGNUM)
 					 (match_dup 4)))))]
   "{
-     operands[4] = GEN_INT (INTVAL (operands[1]) + 2);
+     operands[4] = GEN_INT (INTVAL (operands[1]) + 
+			    (ubicom32_big_endian ? 2 : 0));
    }")
 
 ; Match the case where we load a word from the stack but then discard the
@@ -5221,7 +5222,8 @@
 	(mem:HI (plus:SI (reg:SI SP_REGNUM)
 			 (match_dup 4))))]
   "{
-     operands[4] = GEN_INT (INTVAL (operands[1]) + 2);
+     operands[4] = GEN_INT (INTVAL (operands[1]) + 
+			    (ubicom32_big_endian ? 2 : 0));
    }")
 
 ; Match the case where we load a word from the stack but then discard the
@@ -5243,7 +5245,8 @@
 	(zero_extend:SI (mem:QI (plus:SI (reg:SI SP_REGNUM)
 					 (match_dup 4)))))]
   "{
-     operands[4] = GEN_INT (INTVAL (operands[1]) + 3);
+     operands[4] = GEN_INT (INTVAL (operands[1]) + 
+			    (ubicom32_big_endian ? 3 : 0));
    }")
 
 ; Match the case where we load a word from the stack but then discard the
