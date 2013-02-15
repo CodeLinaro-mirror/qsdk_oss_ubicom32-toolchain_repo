@@ -170,6 +170,44 @@ enum ubicom32v5_gdb_regnum {
   UBICOM32V5_MT_SCHED_REGNUM = 59,		/* thread scheduling policies */
 };
 
+enum ubicom32v6_gdb_regnum {
+  UBICOM32V6_D0_REGNUM = 0,			/* general data */
+  UBICOM32V6_D1_REGNUM = 1,			/* general data */
+  UBICOM32V6_D2_REGNUM = 2,			/* general data */
+  UBICOM32V6_D3_REGNUM = 3,			/* general data */
+  UBICOM32V6_D4_REGNUM = 4,			/* general data */
+  UBICOM32V6_D5_REGNUM = 5,			/* general data */
+  UBICOM32V6_D6_REGNUM = 6,			/* general data */
+  UBICOM32V6_D7_REGNUM = 7,			/* general data */
+  UBICOM32V6_D8_REGNUM = 8,			/* general data */
+  UBICOM32V6_D9_REGNUM = 9,			/* general data */
+  UBICOM32V6_D10_REGNUM = 10,			/* general data */
+  UBICOM32V6_D11_REGNUM = 11,			/* general data */
+  UBICOM32V6_D12_REGNUM = 12,			/* general data */
+  UBICOM32V6_D13_REGNUM = 13,			/* general data */
+  UBICOM32V6_D14_REGNUM = 14,			/* general data */
+  UBICOM32V6_D15_REGNUM = 15,			/* general data */
+  UBICOM32V6_A0_REGNUM = 16,			/* general address */
+  UBICOM32V6_A1_REGNUM = 17,			/* general address */
+  UBICOM32V6_A2_REGNUM = 18,			/* general address */
+  UBICOM32V6_A3_REGNUM = 19,			/* general address */
+  UBICOM32V6_A4_REGNUM = 20,			/* general address */
+  UBICOM32V6_A5_REGNUM = 21,			/* general address / link register */
+  UBICOM32V6_A6_REGNUM = 22,			/* general address / frame pointer  */
+  UBICOM32V6_A7_REGNUM = 23,			/* gerenal address / stack pointer */
+  UBICOM32V6_SP_REGNUM = UBICOM32V6_A7_REGNUM,	/* stack pointer */
+  UBICOM32V6_LR_REGNUM  = UBICOM32V6_A5_REGNUM,	/* link register (return address) */
+  UBICOM32V6_PC_REGNUM = 36,			/* program counter */
+  UBICOM32V6_RET_REGNUM = UBICOM32V6_D0_REGNUM,	/* return value */
+  UBICOM32V6_RET2_REGNUM = UBICOM32V6_D1_REGNUM,/* 2nd word of 8-byte return value */
+  UBICOM32V6_SRET_REGNUM = UBICOM32V6_D0_REGNUM,/* returned struct address */
+  UBICOM32V6_ROSR_REGNUM = 30,			/* read-only status */
+  UBICOM32V6_MT_ACTIVE_REGNUM	= 52,		/* threads active status */
+  UBICOM32V6_MT_EN_REGNUM = 57,			/* threads enabled */
+  UBICOM32V6_MT_PRI_REGNUM = 58,		/* thread priorities */
+  UBICOM32V6_MT_SCHED_REGNUM = 59,		/* thread scheduling policies */
+};
+
 /* Special register memory locations.  */
 enum {
   UBICOM32V3_D0_REGADDR = 0x0,
