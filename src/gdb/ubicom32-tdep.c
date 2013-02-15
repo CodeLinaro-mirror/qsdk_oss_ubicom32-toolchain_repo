@@ -42,6 +42,8 @@
 #include "regset.h"
 #include "dwarf2-frame.h"
 
+typedef unsigned int uint32_t;
+
 extern struct target_ops ubicom32v3_core_ops;
 extern CORE_ADDR ubicom32v5_translate_address (struct target_ops *ops, CORE_ADDR addr);
 
@@ -2134,7 +2136,7 @@ ubicom32_unwind_sp (struct gdbarch *gdbarch, struct frame_info *next_frame)
 static CORE_ADDR
 ubicom32_read_be_pc (struct regcache *regcache)
 {
-  CORE_ADDR pc;
+  uint32_t pc;
   char tmp, *ptr;
 
   if (ubicom32_tdep_debug >= DEBUG_FRAME)
@@ -2158,7 +2160,7 @@ ubicom32_read_be_pc (struct regcache *regcache)
 static CORE_ADDR
 ubicom32_read_le_pc (struct regcache *regcache)
 {
-  CORE_ADDR pc;
+  uint32_t pc;
 
   if (ubicom32_tdep_debug >= DEBUG_FRAME)
     fprintf_unfiltered (gdb_stdlog, "ubicom32_read_pc\n");
@@ -2172,9 +2174,10 @@ static void
 ubicom32_write_be_pc (struct regcache *regcache, CORE_ADDR pc)
 {
   char tmp, *ptr;
-  CORE_ADDR tmp1;
+  uint32_t val = pc;
+  uint32_t tmp1;
   /* we have to szizzle the data. */
-  ptr = (char *)&pc;
+  ptr = (char *)&val;
   tmp = ptr[3];
   ptr[3] = ptr[0];
   ptr[0] = tmp;
@@ -2182,7 +2185,7 @@ ubicom32_write_be_pc (struct regcache *regcache, CORE_ADDR pc)
   ptr[1] = ptr[2];
   ptr[2] = tmp;
 
-  tmp1 = REAL_MEM(pc);
+  tmp1 = REAL_MEM(val);
   regcache_raw_write (regcache, current_machine->pc_regnum, (gdb_byte *)&tmp1);
 }
 
@@ -2190,7 +2193,7 @@ ubicom32_write_be_pc (struct regcache *regcache, CORE_ADDR pc)
 static void
 ubicom32_write_le_pc (struct regcache *regcache, CORE_ADDR pc)
 {
-  CORE_ADDR tmp1;
+  uint32_t tmp1;
 
   tmp1 = REAL_MEM(pc);
   regcache_raw_write (regcache, current_machine->pc_regnum, (gdb_byte *)&tmp1);
