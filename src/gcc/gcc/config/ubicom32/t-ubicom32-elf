@@ -6,10 +6,10 @@ LIB2FUNCS_EXTRA = \
 #
 #MULTILIB_OPTIONS = march=ubicom32v2/march=ubicom32v3/march=ubicom32v4/march=ubicom32v5
 MULTILIB_OPTIONS = march=ubicom32v5/march=ubicom32v6
+MULTILIB_OPTIONS += mlittle-endian/mbig-endian
 MULTILIB_OPTIONS += mfdpic
 MULTILIB_OPTIONS += mipos-abi
 MULTILIB_OPTIONS += fleading-underscore
-MULTILIB_OPTIONS += mlittle-endian/mbig-endian
 
 # For v2, v3 and v6 we don't support FD-PIC
 #
@@ -18,9 +18,16 @@ MULTILIB_OPTIONS += mlittle-endian/mbig-endian
 #MULTILIB_EXCEPTIONS += march=ubicom32v2/*mlittle-endian*
 #MULTILIB_EXCEPTIONS += march=ubicom32v3/*mlittle-endian*
 #MULTILIB_EXCEPTIONS += march=ubicom32v4/*mlittle-endian*
-MULTILIB_EXCEPTIONS = march=ubicom32v6/*mfdpic*
-#MULTILIB_EXCEPTIONS += march=ubicom32v6/mlittle-endian
-MULTILIB_EXCEPTIONS += march=ubicom32v5/mbig-endian
+MULTILIB_EXCEPTIONS = march=ubicom32v6/mfdpic
+##MULTILIB_EXCEPTIONS += march=ubicom32v6/mfdpic/mipos-abi
+##MULTILIB_EXCEPTIONS += march=ubicom32v6/mfdpic/mipos-abi/mipos-abi
+##MULTILIB_EXCEPTIONS += march=ubicom32v6/mfdpic/mipos-abi/mipos-abi/fleading-underscore
+##MULTILIB_EXCEPTIONS += march=ubicom32v6/mlittle-endian
+##MULTILIB_EXCEPTIONS += march=ubicom32v5/mbig-endian
+##MULTILIB_EXCEPTIONS += mbig-endian
+MULTILIB_EXCEPTIONS += march=ubicom32v5
+
+MULTILIB_MATCHES = .=march?ubicom32v5
 
 # Assemble startup files.
 $(T)crti.o: $(srcdir)/config/ubicom32/crti.S $(GCC_PASSES)

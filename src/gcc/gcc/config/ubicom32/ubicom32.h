@@ -1435,6 +1435,3 @@ enum ubicom32_builtins
 
 extern rtx ubicom32_compare_op0;
 extern rtx ubicom32_compare_op1;
-
-#undef MULTILIB_DEFAULTS
-#define MULTILIB_DEFAULTS { "march=ubicom32v5", "mbig-endian" }
