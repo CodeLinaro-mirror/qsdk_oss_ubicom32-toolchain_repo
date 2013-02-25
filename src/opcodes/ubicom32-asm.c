@@ -1629,6 +1629,10 @@ parse_offset16 (CGEN_CPU_DESC cd,
   if (errmsg != NULL)
     return errmsg;
 
+  /* Zero offset required ubicom32v6.  */
+  if ((cd->machs & (1<<MACH_UBICOM32_VER6)) && value != 0)
+    return _("calli offset must be zero");
+
   /* ensure calli constant within limits and is multiple of 4 */
   if (value & 0x3)
     return _("calli offset must be multiple of 4");
