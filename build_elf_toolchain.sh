@@ -62,12 +62,13 @@ export LD_LIBRARY_PATH="$RELDIR/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 if $CONFIG_BUILD_HOST_LIBS; then
     if [ ! -e $RELDIR/lib/libgmp.a ]; then 
       Status "Build Support Library GMP"
-      configure_and_build gmp gmp $SRCDIR/gmp-4.3.1/configure --prefix="$RELDIR"
+      configure_and_build gmp gmp $SRCDIR/gmp-4.3.1/configure --prefix="$RELDIR" \
+	--disable-shared
     fi
     if [ ! -e $RELDIR/lib/libmpfr.a ]; then 
       Status "Build Support Library MPFR"
     configure_and_build mpfr mpfr $SRCDIR/mpfr-2.3.1/configure --prefix="$RELDIR" \
-        --with-gmp="$RELDIR"
+        --with-gmp="$RELDIR" --disable-shared
     fi
 fi
 
