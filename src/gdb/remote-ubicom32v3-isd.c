@@ -81,7 +81,7 @@ struct step_interpret {
 
 struct step_interpret stepinterpret;
 extern unsigned int single_step_buffer_address;
-static int ubicom32v3_write_bytes (CORE_ADDR address, char *buffer, int length);
+static int ubicom32v3_write_bytes_be (CORE_ADDR address, char *buffer, int length);
 extern CORE_ADDR ubicom32v5_translate_address (struct target_ops *ops, CORE_ADDR addr);
 
 /* GDB structure.  */
@@ -235,7 +235,7 @@ ubicom32v3_thread_alive (ptid_t ptid)
 
 #define MAGIC_NULL_PID 42000
 
-static char *ubi32cpus[] = {"ubicom32***Unknown Version***", "ubicom32v3", "ubicom32v4", "ubicom32v5"};
+static char *ubi32cpus[] = {"ubicom32***Unknown Version***", "ubicom32v3", "ubicom32v4", "ubicom32v5", "ubicom32v6"};
 
 /* ubicom32v3_open
    Usage: target remote <ip_addr>:<ip_port>
@@ -269,6 +269,9 @@ ubicom32v3_open (char *args, int from_tty)
 	  break;
 	case 4:
 	  ubi32cpus_index = 3;
+	  break;
+	case 5:
+	  ubi32cpus_index = 4;
 	  break;
 	}
     }
@@ -393,6 +396,31 @@ ubicom32v3_open (char *args, int from_tty)
 	}
 
       break;
+    case 0x50000:
+      current_cpu = &ubicom32_cpus[3];
+      current_cpu->supply_register_fn = ubicom32v5_supply_registers;
+      current_cpu->supply_tpacket_regs_fn = ubicom32v5_tpacket_supply_registers;
+      current_cpu->address_map = ubicom32v5bounds;
+      current_cpu->num_address_map_entries = ubicom32v5numBoundsEntries;
+      ubicom32PatchDebugCode();
+
+      if (elf_flags != -1)
+	{
+	  if (elf_flags != bfd_mach_ubicom32ver6)
+	    {
+	      char *file = bfd_get_filename (exec_bfd);
+	      char *slash_location = strrchr(file, '/');
+
+	      if (slash_location == NULL)
+		slash_location = file;
+	      else
+		slash_location++;
+
+	      printf_unfiltered ("\nWarning Mismatch:\n\tFile \"%s\" has been built for %s.\n\tTarget cpu is ubicom32v5.\n\n", slash_location, ubi32cpus[ubi32cpus_index]);
+	    }
+	}
+
+      break;
     default:
       error("No support for Processor with chip ID 0x%x in this version of the debugger.", chipID);
     }
@@ -438,6 +466,7 @@ ubicom32v3_open (char *args, int from_tty)
 	case 0x40000:
 	case 0x40001:
 	case 0x40002:
+	case 0x50000:
 	  ptr = "ubicom32ver5";
 	  break;
 	}
@@ -486,6 +515,7 @@ ubicom32v3_open (char *args, int from_tty)
 	case 0x40000:
 	case 0x40001:
 	case 0x40002:
+	case 0x50000:
 	  if (strcmp(arch_string, "Ubicom32 Version 5"))
 	    {
 	      /* Architecture mismatch. We need to go find the "ubicom32ver4" arch. */
@@ -1161,7 +1191,7 @@ ubicom32v3_resume (ptid_t ptid, int step, enum target_signal siggnal)
 }
 
 static int
-ubicom32v3_write_bytes (CORE_ADDR address, char *buffer, int length)
+ubicom32v3_write_bytes_be (CORE_ADDR address, char *buffer, int length)
 {
   // split the transfer into lead, aligned middle and end
   unsigned truncBytes = (address & 0x3);
@@ -1257,7 +1287,7 @@ ubicom32v3_write_bytes (CORE_ADDR address, char *buffer, int length)
 }
 
 static int
-ubicom32v3_read_bytes (CORE_ADDR address, char *buffer, int length)
+ubicom32v3_read_bytes_be (CORE_ADDR address, char *buffer, int length)
 {
   // split the transfer into lead, aligned middle and end
   unsigned truncBytes = (address & 0x3);
@@ -1341,12 +1371,85 @@ ubicom32v3_read_bytes (CORE_ADDR address, char *buffer, int length)
   return (leadBytes + midBytes + endBytes);
 }
 
+static int
+ubicom32v3_write_bytes_le (CORE_ADDR address, char *buffer, int length)
+{
+  // split the transfer into lead, aligned middle and end
+  unsigned truncBytes = (address & 0x3);
+  unsigned truncAddress = address & ~0x3;
+  unsigned int endBytes;
+  unsigned int endAddr;
+  unsigned toWriteWords;
+  unsigned char  *sendBuffer;
+  int ret;
+
+  endBytes = ((address + length) & 0x3);
+
+  if (truncBytes > 0)
+    {
+      toWriteWords = (length - (4 - truncBytes)) / 4;
+    }
+  else
+    {
+      toWriteWords = length / 4;
+    }
+
+  if(endBytes)
+    toWriteWords++;
+
+  /* Allocate the send buffer */
+  sendBuffer = (unsigned char *)malloc(toWriteWords*4);
+
+  if(truncBytes)
+    {
+      // Misaligned start. Deal with it by first backing up the address to nearest
+      // Go read 4 bytes from the backed up address
+      ret = ubicom32v3readMemory(truncAddress, 1, (int *)sendBuffer);
+    }
+
+  if(endBytes)
+    {
+      // trailing cruft to deal with
+      // Go read 4 bytes from the backed up end address
+      endAddr = truncAddress + (4 * (toWriteWords - 1));
+      ret = ubicom32v3readMemory(endAddr, 1, (int *)sendBuffer + (toWriteWords - 1));
+    }
+
+  // Send the data to target
+  memcpy(sendBuffer + truncBytes, buffer, length);
+  ret = ubicom32v3writeMemory(truncAddress, toWriteWords, (int *)sendBuffer);
+
+  free (sendBuffer);
+  return length;
+}
+
+static int
+ubicom32v3_read_bytes_le (CORE_ADDR address, char *buffer, int length)
+{
+  unsigned truncBytes = (address & 0x3);
+  unsigned truncAddress = address & ~0x3;
+  unsigned toReadWords;
+  unsigned char  *recvBuffer;
+  int ret;
+
+  toReadWords = (length/4) + 2;
+
+  recvBuffer = (unsigned char *)malloc(toReadWords*4);
+
+  ret = ubicom32v3readMemory(truncAddress, toReadWords, (int *)recvBuffer);
+  memcpy(buffer, recvBuffer + truncBytes, length);
+
+  free (recvBuffer);
+
+  return length;
+}
+
 static void
 ubicom32v3_read_dcache_status(void)
 {
   CORE_ADDR address = current_cpu->dcache_control_status_reg;
   char *dptr , temp[4];
-  (void) ubicom32v3_read_bytes(address, (char *)temp, sizeof(dcache_status));
+  (void) ubicom32v3_read_bytes_be(address, (char *)temp, sizeof(dcache_status));
 
   /* need to swizzle to look correct on a little endian machine. */
   dptr = (char *)&dcache_status;
@@ -1356,119 +1459,13 @@ ubicom32v3_read_dcache_status(void)
   *dptr++ = temp[0];
 }
 
-
-#if 0
-static char *copyvbuf = NULL;
-static int
-ubicom32v3_slow_verify_bytes (CORE_ADDR address, char *buffer, int length)
-{
-  // split the transfer into lead, aligned middle and end
-  unsigned truncBytes = (address & 0x3);
-  unsigned truncAddress = address & ~0x3;
-  unsigned int leadBytes, leadAddr, midBytes, midAddr, endBytes, endAddr, leadIndex;
-  unsigned toVerifyWords;
-  unsigned char cptr[4];
-  int i, j, ret;
-
-  if(copyvbuf == NULL)
-    copyvbuf = malloc(UBICOM32V3_LOAD_BLOCK_SIZE);
-
-  leadBytes =0;
-  leadIndex = 0;
-  if(truncBytes)
-    {
-      leadBytes = 4-truncBytes;
-      if(leadBytes > length)
-	leadBytes = length;
-      leadIndex = 3-truncBytes;
-      length -= leadBytes;
-      address = truncAddress + 4;
-    }
-
-  leadAddr = truncAddress;
-
-  endAddr = address + length;
-  endBytes = endAddr & 0x3;
-  endAddr &= ~0x3;
-
-  midBytes = length - endBytes;
-  midAddr = address;
-
-  toVerifyWords = midBytes/4;
-
-  /* Allocate the send buffer */
-  if(leadBytes)
-    {
-      // Misaligned start. Deal with it by first backing up the address to nearest
-      // Go read 4 bytes from the backed up address
-      switch (leadAddr >> 28)
-	{
-	  case 0x2:
-	    // a pram section read
-	    ret = readPgmMemory(leadAddr, 1, (int *)cptr);
-	    break;
-	  default:
-	    printf_unfiltered("unknown address: 0x%08x\n", leadAddr);
-	}
-
-      for(i=0; i<leadBytes; i++)
-	{
-	  if (cptr[leadIndex--] != (unsigned char) *buffer++)
-	    return -1;
-	}
-    }
-
-  // Deal with the midsection if any
-  if(midBytes)
-    {
-      int ret, i;
-      char *vbuf = copyvbuf;
-      //ret = ubicom32v3_fast_read_bytes(midAddr,  (char *)vbuf, toVerifyWords*4 );
-      ret = ubicom32v3UltraFastReadMemoryRaw(midAddr, toVerifyWords, (int *)vbuf);
-      if (memcmp (vbuf, buffer, toVerifyWords * 4) != 0)
-	{
-	  for(i=0; i< midBytes; i+=4, vbuf+=4, buffer+=4)
-	    {
-	      if(vbuf[0] != buffer[0] ||
-		 vbuf[1] != buffer[1] ||
-		 vbuf[2] != buffer[2] ||
-		 vbuf[3] != buffer[3])
-		{
-		  printf_unfiltered("Mismatch at 0x%x Expected 0x%02x %02x %02x %02x got 0x%02x %02x %02x %02x\n",
-				    (midAddr+i),(unsigned char ) buffer[0], (unsigned char ) buffer[1], (unsigned char ) buffer[2], (unsigned char ) buffer[3],
-				    (unsigned char ) vbuf[3], (unsigned char ) vbuf[2], (unsigned char ) vbuf[1], (unsigned char) vbuf[0]);
-		  return -1;
-		}
-	    }
-	}
-      else
-	{
-	  buffer += toVerifyWords*4;
-	}
-    }
-
-  if(endBytes)
-    {
-      // trailing cruft to deal with
-      // Go read 4 bytes from the backed up end address
-      ret = readPgmMemory(endAddr, 1, (int *)cptr);
-      for(i=0; i< endBytes; i++)
-	{
-	  if (cptr[3-i] != (unsigned char) *buffer++)
-	    return -1;
-	}
-    }
-
-  return (leadBytes + midBytes + endBytes);
-}
-#endif
-
 /* ARGSUSED */
 static int
 ubicom32v3_xfer_memory (CORE_ADDR targ_addr, gdb_byte *buffer, int mem_len,
 		    int should_write, struct mem_attrib *attrib,
 		    struct target_ops *target)
 {
+  extern int chipID;
   int targ_len;
   int res;
   addrBounds_t *bounds = current_cpu->address_map;
@@ -1528,10 +1525,26 @@ ubicom32v3_xfer_memory (CORE_ADDR targ_addr, gdb_byte *buffer, int mem_len,
 
   if (should_write)
     {
-      res = ubicom32v3_write_bytes (targ_addr, buffer, targ_len);
+      if (chipID >= 0x50000)
+	{
+	  res = ubicom32v3_write_bytes_le (targ_addr, buffer, targ_len);
+	}
+      else
+	{
+	  res = ubicom32v3_write_bytes_be (targ_addr, buffer, targ_len);
+	}
     }
   else
-    res = ubicom32v3_read_bytes (targ_addr, buffer, targ_len);
+    {
+      if (chipID >= 0x50000)
+	{
+	  res = ubicom32v3_read_bytes_le (targ_addr, buffer, targ_len);
+	}
+      else
+	{
+	  res = ubicom32v3_read_bytes_be (targ_addr, buffer, targ_len);
+	}
+    }
 
   return res;
 }
@@ -1853,6 +1866,7 @@ ubicom32v3_cache_dump()
     case 0x40000:
     case 0x40001:
     case 0x40002:
+    case 0x50000:
       {
 	/* Set up the header of a IP&k with 16k Dcache and 16k Icache. */
 	cache_header.dcache_tag_entries = 2048;
@@ -2195,7 +2209,7 @@ ubicom32v3_core_dump (char *args, int from_tty)
   ret = ubicom32v3isp_download_fast_transfer_code(current_cpu->ocm_start);
 
   /* read and write the hrt block */
-  (void) ubicom32v3_read_bytes(current_cpu->hrt_start, buffer, (current_cpu->hrt_end - current_cpu->hrt_start));
+  (void) ubicom32v3_read_bytes_be(current_cpu->hrt_start, buffer, (current_cpu->hrt_end - current_cpu->hrt_start));
   if (!bfd_set_section_contents (obfd, hrt_sec, buffer, 0, (current_cpu->hrt_end - current_cpu->hrt_start)))
     warning (_("writing note section (%s)"), bfd_errmsg (bfd_get_error ()));
 
@@ -3755,7 +3769,7 @@ ubicom32v3_ocm_load_run (char *arg, int from_tty)
 
 	  addr = s->lma + offs;
 
-	  retlen = ubicom32v3_write_bytes(addr, (char *)data, size);
+	  retlen = ubicom32v3_write_bytes_be(addr, (char *)data, size);
 
 	  /* read the data and verify */
 	  readtransfer = size;
@@ -3881,7 +3895,7 @@ ubicom32v3_verify (char *arg, int from_tty)
 	  addr = s->lma + offs;
 
 	  /* read the data and verify */
-	  //readtransfer= ubicom32v3_read_bytes(addr, verifybuf, size);
+	  //readtransfer= ubicom32v3_read_bytes_be(addr, verifybuf, size);
 	  readtransfer = size;
 	  if (size %4)
 	    {
@@ -4231,12 +4245,12 @@ ubicom32v3_insert_breakpoint (struct bp_target_info *bp_tgt)
       /* valid breakpointable address */
 
       /* read out the old contents */
-      ret = ubicom32v3_read_bytes (addr, bp_tgt->shadow_contents, bp_tgt->placed_size);
+      ret = ubicom32v3_read_bytes_be (addr, bp_tgt->shadow_contents, bp_tgt->placed_size);
 
       if(ret!= bp_tgt->placed_size)
 	return -1;
       /* write in the break point */
-      ret = ubicom32v3_write_bytes (addr, (char *) &bpToSend, bp_tgt->placed_size);
+      ret = ubicom32v3_write_bytes_be (addr, (char *) &bpToSend, bp_tgt->placed_size);
 
       if(ret == bp_tgt->placed_size)
 	{
@@ -4274,7 +4288,7 @@ ubicom32v3_remove_breakpoint (struct bp_target_info *bp_tgt)
     {
 
       /* read out the old contents */
-      ret = ubicom32v3_read_bytes (addr, prev_contents, bp_tgt->placed_size);
+      ret = ubicom32v3_read_bytes_be (addr, prev_contents, bp_tgt->placed_size);
 
       /* check if we do have a bp instruction at this address */
       for(ret =0; ret< bp_tgt->placed_size-1; ret++)
@@ -4282,7 +4296,7 @@ ubicom32v3_remove_breakpoint (struct bp_target_info *bp_tgt)
 	  return 0;
 
       /* write in the old contents */
-      ret = ubicom32v3_write_bytes (addr, (char *) bp_tgt->shadow_contents, bp_tgt->placed_size);
+      ret = ubicom32v3_write_bytes_be (addr, (char *) bp_tgt->shadow_contents, bp_tgt->placed_size);
 
       if(ret == bp_tgt->placed_size)
 	{

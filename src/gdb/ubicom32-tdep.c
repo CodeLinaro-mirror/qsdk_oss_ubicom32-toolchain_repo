@@ -4463,19 +4463,37 @@ char *bfd_print_names[] = {
 };
 
 struct ubicom32_machine machines[] = {
-  { ubicom32_regs, NUM_UBICOM32_REGS, NULL, {NULL, {0, 0}}, ubicom32_arch_init, ubicom32_frame_chain_valid, UBICOM32_PC_REGNUM, UBICOM32_SP_REGNUM, NULL}, /* ubicom32 mercury entry */
-  { ubicom32v3_regs, NUM_UBICOM32V3_REGS, NULL, {NULL, {0, 0}}, ubicom32v3_arch_init, ubicom32v3_frame_chain_valid, UBICOM32V3_PC_REGNUM, UBICOM32V3_SP_REGNUM, NULL}, /* ubicom32 mars entry */
-  { ubicom32v3_ver4_regs, NUM_UBICOM32V3_VER4_REGS, NULL, {NULL, {0, 0}}, ubicom32v3_ver4_arch_init, ubicom32v3_frame_chain_valid, UBICOM32V3_PC_REGNUM, UBICOM32V3_SP_REGNUM, NULL}, /* ubicom32 ares entry */
-  /* ipPOSIX */
+  /*
+   * Ubicom32 Mercury
+   */
+  { ubicom32_regs, NUM_UBICOM32_REGS, NULL, {NULL, {0, 0}}, ubicom32_arch_init, ubicom32_frame_chain_valid, UBICOM32_PC_REGNUM, UBICOM32_SP_REGNUM, NULL},
+  /*
+   * Ubicom32 Mars
+   */
+  { ubicom32v3_regs, NUM_UBICOM32V3_REGS, NULL, {NULL, {0, 0}}, ubicom32v3_arch_init, ubicom32v3_frame_chain_valid, UBICOM32V3_PC_REGNUM, UBICOM32V3_SP_REGNUM, NULL},
+  /*
+   * Ubicom32 Ares
+   */
+  { ubicom32v3_ver4_regs, NUM_UBICOM32V3_VER4_REGS, NULL, {NULL, {0, 0}}, ubicom32v3_ver4_arch_init, ubicom32v3_frame_chain_valid, UBICOM32V3_PC_REGNUM, UBICOM32V3_SP_REGNUM, NULL},
+  /* 
+   * ipPOSIX 
+   */
   { ubicom32_posix_regs, NUM_UBICOM32_POSIX_REGS, NULL, {NULL, {0, 0}},
     ubicom32_posix_arch_init, ubicom32_posix_frame_chain_valid,
-    UBICOM32_POSIX_PC_REGNUM, UBICOM32V3_SP_REGNUM, NULL}, /* ubicom32 posix entry */
-  /* Linux without mmu */
+    UBICOM32_POSIX_PC_REGNUM, UBICOM32V3_SP_REGNUM, NULL},
+  /* 
+   * Ubicom32 uClinux
+   */
   { ubicom32_uclinux_regs, NUM_UBICOM32_UCLINUX_REGS, NULL, {NULL, {0, 0}},
     ubicom32_uclinux_arch_init, ubicom32_posix_frame_chain_valid,
-    UBICOM32_UCLINUX_PC_REGNUM, UBICOM32V3_SP_REGNUM, NULL}, /* ubicom32 uclinux entry */
-  { ubicom32v3_ver5_regs, NUM_UBICOM32V3_VER5_REGS, NULL, {NULL, {0, 0}}, ubicom32v3_ver5_arch_init, ubicom32v5_frame_chain_valid, UBICOM32V5_PC_REGNUM, UBICOM32V3_SP_REGNUM, ubicom32v5_translate_address}, /* ubicom32 jupiter entry */
-  /* Ubicom32V6/Akronite configuration. */
+    UBICOM32_UCLINUX_PC_REGNUM, UBICOM32V3_SP_REGNUM, NULL},
+  /*
+   * Ubicom32 Jupiter
+   */
+  { ubicom32v3_ver5_regs, NUM_UBICOM32V3_VER5_REGS, NULL, {NULL, {0, 0}}, ubicom32v3_ver5_arch_init, ubicom32v5_frame_chain_valid, UBICOM32V5_PC_REGNUM, UBICOM32V3_SP_REGNUM, ubicom32v5_translate_address},
+  /*
+   * Ubicom32 Akronite
+   */
   { ubicom32v3_ver6_regs, NUM_UBICOM32V3_VER6_REGS, NULL, {NULL, {0, 0}}, ubicom32v3_ver6_arch_init, ubicom32v6_frame_chain_valid, UBICOM32V6_PC_REGNUM, UBICOM32V6_SP_REGNUM, NULL} /* ubicom32 akronite entry */
 };
 
@@ -4500,6 +4518,7 @@ ubicom32_gdbarch_init (struct gdbarch_info info, struct gdbarch_list *arches)
     }
 
   printable_name = info.bfd_arch_info->printable_name;
+  printf("IMAGE TYPE %s\n", printable_name);
 
   /* hunt and find the entry that matches the printable name. */
   i = 0;

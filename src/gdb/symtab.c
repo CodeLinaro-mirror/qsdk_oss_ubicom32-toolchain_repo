@@ -1981,9 +1981,11 @@ find_pc_sect_symtab (CORE_ADDR pc, asection *section)
 	/* Might want to error() here (in case symtab is corrupt and
 	   will cause a core dump), but maybe we can successfully
 	   continue, so let's not.  */
+#if 0
 	warning (_("\
 (Internal error: pc 0x%s in read in psymtab, but not in symtab.)\n"),
 		 paddr_nz (pc));
+#endif
       s = PSYMTAB_TO_SYMTAB (ps);
     }
   return (s);

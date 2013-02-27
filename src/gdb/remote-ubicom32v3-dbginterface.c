@@ -656,12 +656,15 @@ ubicom32v5Regs_t ubicom32v5Registers;
 int ubicom32v3gdbGetallRegs(struct ubicom32_cpu *cpu, int threadNo);
 int ubicom32v4gdbGetallRegs(struct ubicom32_cpu *cpu, int threadNo);
 int ubicom32v5gdbGetallRegs(struct ubicom32_cpu *cpu, int threadNo);
+int ubicom32v6gdbGetallRegs(struct ubicom32_cpu *cpu, int threadNo);
 int ubicom32v3gdbGetTPacketRegs(struct ubicom32_cpu *cpu, int threadNo);
 int ubicom32v4gdbGetTPacketRegs(struct ubicom32_cpu *cpu, int threadNo);
 int ubicom32v5gdbGetTPacketRegs(struct ubicom32_cpu *cpu, int threadNo);
+int ubicom32v6gdbGetTPacketRegs(struct ubicom32_cpu *cpu, int threadNo);
 int ubicom32v3writeRegisters( int threadNo, int regIndex, int *inBuf, unsigned int length);
 int ubicom32v4writeRegisters( int threadNo, int regIndex, int *inBuf, unsigned int length);
 int ubicom32v5writeRegisters( int threadNo, int regIndex, int *inBuf, unsigned int length);
+int ubicom32v6writeRegisters( int threadNo, int regIndex, int *inBuf, unsigned int length);
 void ubicom32v3CreateNoteRegs(struct ubicom32_cpu *cpu, int threadNo, void *buffer);
 void ubicom32v4CreateNoteRegs(struct ubicom32_cpu *cpu, int threadNo, void *buffer);
 void ubicom32v5CreateNoteRegs(struct ubicom32_cpu *cpu, int threadNo, void *buffer);
@@ -674,21 +677,45 @@ unsigned int ubicom32v4getsdramlimit(void);
 unsigned int ubicom32v5getsdramlimit(void); 
 
 struct ubicom32_cpu ubicom32_cpus[] = {
+  /*
+   * Ubicom 5k processor.
+   */
   {(void *)&ubicom32v3Registers, sizeof(ubicom32v3Registers), 10, NUM_PER_THREAD_REGS_UBI32V3, NUM_GLOBAL_REGS_UBI32V3, 0x123455aa, NULL,
    ubicom32v3gdbGetallRegs, ubicom32v3gdbGetTPacketRegs, NULL, NULL, ubicom32v3writeRegisters, NULL, NULL, ubicom32v3CreateNoteRegs, NULL, 0, 0x0100060c,
    0x800, 0xa00, 0x60000000, 0x61000000, 0x3ffc0000, 0x40000000, 0x40000000, 0x50000000, (void *)ubicom32v3_regs_info,
    0x01000300, 0x01000600, 0x01000500, 0x01000100, 0x01000000, 0x01000000, ubicom32v3setupDebuggerThread, ubicom32v3restoreDebuggerThread, 34,35,
    &ubicom32v3_range_info, ubicom32v3getsdramlimit},
+
+  /*
+   * Ubicom 7k processor.
+   */
   {(void *)&ubicom32v4Registers, sizeof(ubicom32v4Registers), 12, NUM_PER_THREAD_REGS_UBI32V3, NUM_GLOBAL_REGS_UBI32V4, 0x123455ab, NULL,
    ubicom32v4gdbGetallRegs, ubicom32v4gdbGetTPacketRegs, NULL, NULL, ubicom32v4writeRegisters, NULL, NULL, ubicom32v4CreateNoteRegs, NULL, 0, 0x0100060c,
    0x800, 0xa00, 0x60000000, 0x61000000, 0x3ffc0000, 0x40000000, 0x40000000, 0x50000000, (void *)ubicom32v4_regs_info,
    0x01000300, 0x01000600, 0x01000500, 0x01000100, 0x01000000, 0x01000000, ubicom32v3setupDebuggerThread, ubicom32v3restoreDebuggerThread, 34, 35,
    &ubicom32v4_range_info, ubicom32v4getsdramlimit},
+
+  /*
+   * Ubicom 8k processor.
+   */
   {(void *)&ubicom32v5Registers, sizeof(ubicom32v5Registers), 12, NUM_PER_THREAD_REGS_UBI32V5, NUM_GLOBAL_REGS_UBI32V5, 0x123455ab, NULL,
    ubicom32v5gdbGetallRegs, ubicom32v5gdbGetTPacketRegs, NULL, NULL, ubicom32v5writeRegisters, NULL, NULL, ubicom32v5CreateNoteRegs, NULL, 0, 0xb900060c,
    0xb8000800, 0xb8000b00, 0xb0000000, 0xb1000000, 0xbffc0000, 0xc0000000, 0xc0000000, 0xe0000000, (void *)ubicom32v5_regs_info,
    0xb9000300, 0xb9000600, 0xb9000500, 0xb9000100, 0xb9000000, 0xb9000000, ubicom32v5setupDebuggerThread, ubicom32v5restoreDebuggerThread, 35, 36,
    &ubicom32v5_range_info, ubicom32v5getsdramlimit},
+
+  /*
+   * Ubi32 core in Qualcomm Akronite processor.
+   */
+  {(void *)&ubicom32v5Registers, sizeof(ubicom32v5Registers), 12, NUM_PER_THREAD_REGS_UBI32V5, NUM_GLOBAL_REGS_UBI32V5, 0x123455ab, NULL,
+   ubicom32v6gdbGetallRegs, ubicom32v6gdbGetTPacketRegs, NULL, NULL, ubicom32v6writeRegisters, NULL, NULL, ubicom32v5CreateNoteRegs, NULL, 0, 0x3c00060c,
+   0x3d000800, 0x3d000b00, 0x00000000, 0x00000000, 0x3e000000, 0x40000000, 0x40000000, 0xe0000000, (void *)ubicom32v5_regs_info,
+   0x3c000300, 0x3c000600, 0x3c000500, 0x3c000100, 0x3c000000, 0x3c000000, ubicom32v5setupDebuggerThread, ubicom32v5restoreDebuggerThread, 35, 36,
+   &ubicom32v5_range_info, ubicom32v5getsdramlimit},
+
+  /*
+   * End of list
+   */
   { NULL, 0, 0, 0, 0, 0, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, NULL, 0, 0, 0, 0, 0, 0, NULL, NULL, 0, 0,
     NULL, NULL}
 };
@@ -2086,10 +2113,11 @@ ubicom32v5restoreDebuggerThread(unsigned int scratch3value)
 }
 
 int
-ubicom32v5readRegisters( int threadNo,
+ubicom32v56readRegisters( int threadNo,
 		   int regIndex,
 		   int *dest,
-		   unsigned int length)
+		   unsigned int length,
+		   int is_little_endian)
 {
   int ret, count;
   struct ubicom32_regs *regInfo = (struct ubicom32_regs *) current_cpu->register_info;
@@ -2137,8 +2165,16 @@ ubicom32v5readRegisters( int threadNo,
       command = &packet.commands[transferStartIndex];
       for(i=0; i< transferLength; i++, command+= 3)
 	{
-	  reply = (command->operand0<<24) | (command->operand1<<16) |
-	    (command->operand2<<8) | command->operand3;
+	  if (is_little_endian)
+	    {
+	      reply = (command->operand3<<24) | (command->operand2<<16) |
+		(command->operand1<<8) | command->operand0;
+	    }
+	  else
+	    {
+	      reply = (command->operand0<<24) | (command->operand1<<16) |
+		(command->operand2<<8) | command->operand3;
+	    }
 
 	  if (ubicom32DebuggerAssistantThread != threadNo)
 	    *dest++ = reply;
@@ -2166,6 +2202,23 @@ ubicom32v5readRegisters( int threadNo,
     }
 
   return 0;
+}
+
+int
+ubicom32v5readRegisters( int threadNo,
+		   int regIndex,
+		   int *dest,
+		   unsigned int length)
+{
+  return ubicom32v56readRegisters(threadNo, regIndex, dest, length, 0);
+}
+
+ubicom32v6readRegisters( int threadNo,
+		   int regIndex,
+		   int *dest,
+		   unsigned int length)
+{
+  return ubicom32v56readRegisters(threadNo, regIndex, dest, length, 1);
 }
 
 int
@@ -2296,6 +2349,160 @@ ubicom32v5writeRegisters( int threadNo,
 	      must_send = 1;
 	      count = ubicom32command_packet_append(&packet, WRITE_CHECK, ISD_WRITE_MAIL_BOX,
 						    (unsigned int)(*inBuf++));
+	      count = ubicom32command_packet_append(&packet, IBUF_CHECK, ISD_WR_IBUF, (move_reg | (( regInfo->addr>>2) << 16)));
+	      regInfo++;
+	      regIndex++;
+	    }
+	  
+	  // Ship the packet for processing if needed
+	  if(must_send) 
+	    {
+	      ret = ubicom32command_packet_send(&packet);
+	      if(ret)
+		return ret;
+	    }
+	  
+	  length = length - transferLength;
+	  ubicom32command_packet_init(&packet);
+	}
+    }
+      
+  /* Clear the csr */
+  ret = ubicom32v3Clearcsr(threadNo);
+  if(ret)
+    return (ret);
+  
+  return 0;
+}
+
+int
+ubicom32v6writeRegisters( int threadNo,
+		int regIndex,
+		int *inBuf,
+		unsigned int length)
+{
+  int ret, count;
+  unsigned int i;
+  struct ubicom32command_packet packet;
+  struct ubicom32_regs *regInfo = (struct ubicom32_regs *) current_cpu->register_info;
+  ubicom32v5Regs_t *mainRegs = (ubicom32v5Regs_t *)current_cpu->registers;
+
+  regInfo += regIndex;
+
+  if(remote_ubicom32v3_state == UBICOM32V3_CORE_STOPPED)
+    {
+      int *ptr;
+      if(regIndex < current_cpu->num_per_thread_regs)
+	{
+	  // Per thread registers
+	  ptr = &mainRegs->tRegs[threadNo].dr[regIndex];
+	}
+      else
+	{
+	  // global registers
+	  ptr = &mainRegs->globals.chip_id;
+	  ptr += (regIndex - current_cpu->num_per_thread_regs);
+	}
+      while (length--)
+	{
+	  *ptr++ = safe_swap(*inBuf++);
+	}
+      return 0;
+    }
+
+  ubicom32command_packet_init(&packet);
+  if(regIndex < current_cpu->num_per_thread_regs)
+    {
+      // invalidate the Per Thread entry
+      mainRegs->perThreadRead[threadNo]=0;
+    }
+  else
+    {
+      // invalidate the global entry
+      mainRegs->globalsRead=0;
+    }
+
+  /* Set up the csr for register read operation */
+  ret = ubicom32v3SetcsrWrite(threadNo);
+  if(ret)
+    return ret;
+  
+  /*
+   * Each register write command is made up of 2. a) Write mailbox with content of the register
+   * b) Execute move.4 register, (a0)
+   */
+
+  while(length)
+    {
+      unsigned int transferLength = ubicom32command_packet_get_free(&packet)/2;
+      unsigned int move_reg = move_from_mailbox_to_register;
+      unsigned int must_send=0;
+      
+      if(transferLength > length)
+	transferLength = length;
+      
+      for(i=0; i< transferLength; i++)
+	{
+	  if (threadNo == ubicom32DebuggerAssistantThread)
+	    {
+	      switch(regIndex++)
+		{
+		case 35:
+		  {
+		    /* ThreadPC is getting written */
+		    current_thread_saved_state.pc = safe_swap(*inBuf++);
+		    continue;
+		  }
+		  break;
+		case 0:
+		  {
+		    /* d0 is getting written */
+		    current_thread_saved_state.d0 = safe_swap(*inBuf++);
+		    continue;
+		  }
+		  break;
+		case 16:
+		  {
+		    /* a0 is getting written */
+		    current_thread_saved_state.a0 = safe_swap(*inBuf++);
+		    continue;
+		  }
+		  break;
+		case 17:
+		  {
+		    /* a1 is getting written */
+		    current_thread_saved_state.a1 = safe_swap(*inBuf++);
+		    continue;
+		  }
+		  break;
+		case 40:
+		  {
+		    /* csr is getting written */
+		    current_thread_saved_state.csr = safe_swap(*inBuf++);
+		    continue;
+		  }
+		case 39:
+		  {
+		    /* previous_pc is getting written */
+		    current_thread_saved_state.previous_pc = safe_swap(*inBuf++);
+		    continue;
+		  }
+		  break;
+		default:
+		  {
+		    must_send = 1;
+		    count = ubicom32command_packet_append(&packet, WRITE_CHECK, ISD_WRITE_MAIL_BOX,
+							  safe_swap(*inBuf++));
+		    count = ubicom32command_packet_append(&packet, IBUF_CHECK, ISD_WR_IBUF, (move_reg | (( regInfo->addr>>2) << 16)));
+		    regInfo++;
+		  }
+		}
+	    }
+	  else
+	    {
+	      must_send = 1;
+	      count = ubicom32command_packet_append(&packet, WRITE_CHECK, ISD_WRITE_MAIL_BOX,
+						    safe_swap(*inBuf++));
 	      count = ubicom32command_packet_append(&packet, IBUF_CHECK, ISD_WR_IBUF, (move_reg | (( regInfo->addr>>2) << 16)));
 	      regInfo++;
 	      regIndex++;
@@ -2676,6 +2883,140 @@ ubicom32v5gdbGetallRegs(struct ubicom32_cpu *cpu, int threadNo)
 }
 
 int
+ubicom32v6gdbGetallRegs(struct ubicom32_cpu *cpu, int threadNo)
+{
+  int ret;
+  ubicom32v5Regs_t *mainRegs = (ubicom32v5Regs_t *)cpu->registers;
+  int *dptr = &mainRegs->tRegs[threadNo].dr[0];
+
+  if(mainRegs->perThreadRead[threadNo] ==0)
+    {
+      unsigned int temp;
+
+      /* get all per thread debugger registers for the given thread */
+      mainRegs->perThreadRead[threadNo]=1;
+
+      /* Set up the csr for register read operation */
+      ret = ubicom32v3SetcsrRead(threadNo);
+      if(ret)
+	return ret;
+
+      /* read the data register block for the given thread */
+      ret = ubicom32v6readRegisters(threadNo, 0, dptr, cpu->num_per_thread_regs);
+      if(ret)
+	return (ret);
+
+      /* Clear the csr */
+      ret = ubicom32v3Clearcsr(threadNo);
+      if(ret)
+	return (ret);
+
+      // patch rosr
+      temp = safe_swap(mainRegs->tRegs[threadNo].rosr);
+      temp &= ~0x3c;
+      temp |= (threadNo<<2);
+      mainRegs->tRegs[threadNo].rosr = safe_swap(temp);
+    }
+
+  if(mainRegs->globalsRead == 0)
+    {
+      struct direct_read_registers *direct_regs = &direct_read_regs;
+
+      mainRegs->globalsRead = 1;
+
+      /* Start on the globals. Begin athe chip_id */
+      dptr = &mainRegs->globals.chip_id;
+      *dptr++ = safe_swap(direct_regs->chip_id);
+      *dptr++ = safe_swap(direct_regs->int_stat0);
+      *dptr++ = safe_swap(direct_regs->int_stat1);
+
+      /* read int_stat2 */
+      dptr = &mainRegs->globals.int_stat2;
+      ret = ubicom32v6readRegisters(1, 44, dptr, 1);
+      if(ret)
+	return ret;
+
+      /* read global control */
+      dptr = &mainRegs->globals.global_ctrl;
+      ret = ubicom32v6readRegisters(1, 51, dptr, 2);
+      if(ret)
+	return ret;
+
+      direct_regs->mt_active = safe_swap(mainRegs->globals.mt_active);
+      mt_active = direct_regs->mt_active;
+
+      /* read mt_dbg_active */
+      mainRegs->globals.mt_dbg_active = safe_swap(direct_regs->mt_dbg_active);
+      mainRegs->globals.mt_en = safe_swap(direct_regs->mt_en);
+
+      /* read mt_hpri etc */
+      dptr = &mainRegs->globals.mt_hpri;
+      ret = ubicom32v6readRegisters(1, 58, dptr, 2);
+      if(ret)
+	return ret;
+      mt_pri = safe_swap(mainRegs->globals.mt_hpri);
+      mt_sched = safe_swap(mainRegs->globals.mt_hrt);
+
+      mainRegs->globals.mt_break = safe_swap(direct_regs->mt_break);
+
+      dptr = &mainRegs->globals.mt_single_step;
+      ret = ubicom32v6readRegisters(1, 62, dptr, 2);
+      if(ret)
+	return ret;
+
+      dptr = &mainRegs->globals.dcapt;
+      ret = ubicom32v6readRegisters(1, 65, dptr, 1);
+      if(ret)
+	return ret;
+
+      mainRegs->globals.scratchpad0 = safe_swap(direct_regs->scratchpad0);
+      mainRegs->globals.scratchpad1 = safe_swap(direct_regs->scratchpad1);
+      mainRegs->globals.scratchpad2 = safe_swap(direct_regs->scratchpad2);
+      mainRegs->globals.scratchpad3 = safe_swap(direct_regs->scratchpad3);
+
+      /* read scratchpad4 - chip_cfg */
+      dptr = &mainRegs->globals.scratchpad4;
+      ret = ubicom32v6readRegisters(1, 71, dptr, 4);
+      if(ret)
+	return ret;
+
+      mainRegs->globals.mt_i_blocked = safe_swap(direct_regs->mt_i_blocked);
+      mainRegs->globals.mt_d_blocked = safe_swap(direct_regs->mt_d_blocked);
+
+      dptr = &mainRegs->globals.mt_trap_en;
+      ret = ubicom32v6readRegisters(1, 80, dptr, 1);
+      if(ret)
+	return ret;
+
+      mainRegs->globals.mt_trap = safe_swap(direct_regs->mt_trap);
+
+      dptr = &mainRegs->globals.sep;
+      ret = ubicom32v6readRegisters(1, 84, dptr, 41);
+      if(ret)
+	return ret;
+
+      dptr = &mainRegs->globals.mt_fp_blocked;
+      ret = ubicom32v6readRegisters(1, 126, dptr, 1);
+      if(ret)
+	return ret;
+
+      if (chipID >= 0x40001) {
+	dptr = &mainRegs->globals.mt_btb_en;
+	ret = ubicom32v6readRegisters(1, 128, dptr, 1);
+	if(ret)
+	  return ret;
+
+	dptr = &mainRegs->globals.btb_ctrl;
+	ret = ubicom32v6readRegisters(1, 129, dptr, 1);
+	if(ret)
+	  return ret;
+      }
+    }
+
+  return 0;
+}
+
+int
 ubicom32v3gdbGetTPacketRegs(struct ubicom32_cpu *cpu, int threadNo)
 {
   //extern unsigned int  mt_active, mt_dbg_active, mt_en, mt_sched, mt_pri;
@@ -2959,6 +3300,102 @@ ubicom32v5gdbGetTPacketRegs(struct ubicom32_cpu *cpu, int threadNo)
   mt_en = (int) mainRegs->globals.mt_en;
   mt_pri = (int) mainRegs->globals.mt_hpri;
   mt_sched = (int) mainRegs->globals.mt_hrt;
+
+  return 0;
+}
+
+int
+ubicom32v6gdbGetTPacketRegs(struct ubicom32_cpu *cpu, int threadNo)
+{
+  //extern unsigned int  mt_active, mt_dbg_active, mt_en, mt_sched, mt_pri;
+  int ret;
+  ubicom32v5Regs_t *mainRegs = (ubicom32v5Regs_t *)cpu->registers;
+  int *dptr;
+  unsigned int temp;
+
+  /* get d0 register for the given thread */
+  /* get d0 register for the given thread */
+  if (threadNo == ubicom32DebuggerAssistantThread)
+    {
+      /* read the data register block for the given thread */
+      mainRegs->tRegs[threadNo].dr[0] = current_thread_saved_state.d0;
+    }
+  else
+    {
+      /* Set up the csr for register read operation */
+      ret = ubicom32v3SetcsrRead(threadNo);
+      if(ret)
+	return ret;
+  
+      /* read d0 from hardware. */
+      dptr = &mainRegs->tRegs[threadNo].dr[0];
+      ret = ubicom32v6readRegisters(threadNo, 0, dptr, 1);
+      if(ret)
+	return(ret);
+    }
+
+  /* read the address a5-a7 register block */
+  dptr = &mainRegs->tRegs[threadNo].ar[5];
+  ret = ubicom32v6readRegisters(threadNo, 21, dptr, 3);
+  if(ret)
+    return(ret);
+
+  /* read the thread rosr */
+  dptr = &mainRegs->tRegs[threadNo].rosr;
+  ret = ubicom32v6readRegisters(threadNo, 30, dptr, 1);
+  if(ret)
+    return ret;
+
+  // patch rosr
+  temp = safe_swap(mainRegs->tRegs[threadNo].rosr);
+  temp &= ~0x3c;
+  temp |= threadNo<<2;
+  mainRegs->tRegs[threadNo].rosr = safe_swap(temp);
+
+  /* read the thread pc */
+  if (threadNo == ubicom32DebuggerAssistantThread)
+    {
+      /* read the data register block for the given thread */
+      mainRegs->tRegs[threadNo].threadPc = current_thread_saved_state.pc;
+    }
+  else
+    {
+      dptr = &mainRegs->tRegs[threadNo].threadPc;
+      ret = ubicom32v6readRegisters(threadNo, 35, dptr, 1);
+      if(ret)
+	return ret;
+
+      /* Clear the csr */
+      ret = ubicom32v3Clearcsr(threadNo);
+      if(ret)
+	return (ret);
+    }
+
+  /* read mt_active */
+  dptr = &mainRegs->globals.mt_active;
+  ret = ubicom32v6readRegisters(threadNo, 52, dptr, 1);
+  if(ret)
+    return ret;
+
+  /* read mt_dbg_active */
+  dptr = &mainRegs->globals.mt_dbg_active;
+  ret = ubicom32v6readRegisters(threadNo, 55, dptr, 1);
+  if(ret)
+    return ret;
+
+  /* read mt_en etc */
+  dptr = &mainRegs->globals.mt_en;
+  ret = ubicom32v6readRegisters(threadNo, 57, dptr, 3);
+  if(ret)
+    return ret;
+
+  // Update some of our internal copies
+
+  mt_active = (int) safe_swap(mainRegs->globals.mt_active);
+  mt_dbg_active = (int) safe_swap(mainRegs->globals.mt_dbg_active);
+  mt_en = (int) safe_swap(mainRegs->globals.mt_en);
+  mt_pri = (int) safe_swap(mainRegs->globals.mt_hpri);
+  mt_sched = (int) safe_swap(mainRegs->globals.mt_hrt);
 
   return 0;
 }

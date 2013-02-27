@@ -243,6 +243,16 @@ ubicom32ispisd_packet_send (struct ubicom32ispisd_packet *packet)
       return -1;
     }
 
+#ifdef UBICOM32_DEBUG_REMOTE_COMMANDS
+  if (packet->opcode == 2 && packet->operand > 0) {
+    ptr = (char *) (packet + 1);
+    for (count = 0; count < packet->operand; count++) {
+      printf("DBG SEND %02x, %02x%02x%02x%02x\n", ptr[3], ptr[4], ptr[5], ptr[6], ptr[7]);
+      ptr += 8;
+    }
+  } 
+#endif
+
   packet->magic = htonl (packet->magic);
   packet->length = htonl (packet->length);
   packet->opcode = htonl (packet->opcode);
@@ -291,6 +301,15 @@ ubicom32ispisd_packet_send (struct ubicom32ispisd_packet *packet)
       packet->length = ntohl (packet->length);
       packet->opcode = ntohl (packet->opcode);
       packet->operand = ntohl (packet->operand);
+
+#ifdef UBICOM32_DEBUG_REMOTE_COMMANDS
+      if (packet->opcode == 2 && packet->operand > 0) {
+	for (count = 0; count < packet->operand; count++) {
+	  printf("DBG RECV %02x, %02x%02x%02x%02x\n", ptr[3], ptr[4], ptr[5], ptr[6], ptr[7]);
+	  ptr += 8;
+	}
+      } 
+#endif
 
       if ((packet->magic != ISPISD_PACKET_MAGIC) || (packet->length != length)
 	  || (packet->opcode != opcode))
