@@ -13,23 +13,49 @@ echo ""
 # Source config for the build
 . ./config.build
 
+CONFIG=${1:-ubicom32v5be}
+shift
+
 OPT=${1:-execute.exp}
 
+case "$CONFIG" in
+  ubicom32v5 | ubicom32v5be)
+    QEMU=qemu-system-ubicom32
+    ARCH=ubicom32v5
+    ENDIAN=mbig-endian
+    MAPFILE=ip8k.mapfile
+    ;;
+  ubicom32v5le)
+    QEMU=qemu-system-ubicom32el
+    ARCH=ubicom32v5
+    ENDIAN=mlittle-endian
+    MAPFILE=ip8k.mapfile
+    ;;
+  ubicom32v6 | ubicom32v6le)
+    QEMU=qemu-system-ubicom32el
+    ARCH=ubicom32v6
+    ENDIAN=mlittle-endian
+    MAPFILE=akronite.mapfile
+    ;;
+  ubicom32v6be)
+    QEMU=qemu-system-ubicom32
+    ARCH=ubicom32v6
+    ENDIAN=mbig-endian
+    MAPFILE=akronite.mapfile
+    ;;
+  *) 
+    echo "Invalid architecture: $CONFIG"
+    exit 1
+    ;;
+esac
+
 TODAY=`date "+%Y_%m_%d"`
-RESULTS=$RESULTSDIR/$TODAY
+RESULTS=$RESULTSDIR/$TODAY-$ARCH-$ENDIAN
 GCC=$RELDIR/bin/ubicom32-elf-gcc
 DEJADIR=$SRCDIR/dejagnu
 TARGET_BOARD=ubicom32-qemu
-QEMU=/store/Ubicom/Qualcomm/qemu-dev/release/bin/qemu-system-ubicom32
-QEMU=/store/Ubicom/Qualcomm/qemu-dev/release/bin/qemu-system-ubicom32el
-MAPFILE=/store/Ubicom/Qualcomm/qemu-dev/src/target-ubicom32/mapfile
-LDSCRIPT=/store/Ubicom/Qualcomm/qualcomm-toolchain-dev/src/dejagnu/dejagnu.d/ubicom32-qemu.ld
-
-ARCH=ubicom32v5
-ARCH=ubicom32v6
-ENDIAN=-mlittle-endian
-ENDIAN=-mbig-endian
-ENDIAN=
+LDSCRIPT=$SRCDIR/newlib/libgloss/ubicom32/ubicom32-qemu.ld
+MAPFILE=$SRCDIR/qemu/target-ubicom32/$MAPFILE
 
 echo "Removing test directory $TESTDIR"
 rm -rf $TESTDIR
@@ -43,7 +69,7 @@ pushd $TESTDIR
 
 # Set up test parameters
 cat > target_config.exp <<EOF
-set target_config_cflags  "-march=$ARCH $ENDIAN -msemihosting"
+set target_config_cflags  "-march=$ARCH -$ENDIAN -msemihosting"
 set target_config_ldflags "-T$LDSCRIPT"
 set target_config_sim     "$QEMU -nographic -monitor null -serial null -semihosting -readconfig $MAPFILE -kernel"
 set tool_timeout 60
