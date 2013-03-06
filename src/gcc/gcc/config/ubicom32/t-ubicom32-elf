@@ -1,0 +1,38 @@
+LIB2FUNCS_EXTRA = \
+	$(srcdir)/config/ubicom32/divmod.c
+
+# We have rather a lot of multilib permutations.  v1 wasn't an interesting ISA
+# version as it never went to production.
+#
+#MULTILIB_OPTIONS = march=ubicom32v2/march=ubicom32v3/march=ubicom32v4/march=ubicom32v5
+MULTILIB_OPTIONS = march=ubicom32v5/march=ubicom32v6
+MULTILIB_OPTIONS += mlittle-endian/mbig-endian
+MULTILIB_OPTIONS += mfdpic
+MULTILIB_OPTIONS += mipos-abi
+MULTILIB_OPTIONS += fleading-underscore
+
+# For v2, v3 and v6 we don't support FD-PIC
+#
+#MULTILIB_EXCEPTIONS = march=ubicom32v2/*mfdpic*
+#MULTILIB_EXCEPTIONS += march=ubicom32v3/*mfdpic*
+#MULTILIB_EXCEPTIONS += march=ubicom32v2/*mlittle-endian*
+#MULTILIB_EXCEPTIONS += march=ubicom32v3/*mlittle-endian*
+#MULTILIB_EXCEPTIONS += march=ubicom32v4/*mlittle-endian*
+MULTILIB_EXCEPTIONS = march=ubicom32v6/*mfdpic*
+MULTILIB_EXCEPTIONS += march=ubicom32v5
+MULTILIB_EXCEPTIONS += mbig-endian
+MULTILIB_EXCEPTIONS += march=ubicom32v5/mbig-endian
+
+# Assemble startup files.
+$(T)crti.o: $(srcdir)/config/ubicom32/crti.S $(GCC_PASSES)
+	$(GCC_FOR_TARGET) $(GCC_CFLAGS) $(MULTILIB_CFLAGS) $(INCLUDES) \
+	-c -o $(T)crti.o -x assembler-with-cpp $(srcdir)/config/ubicom32/crti.S
+
+$(T)crtn.o: $(srcdir)/config/ubicom32/crtn.S $(GCC_PASSES)
+	$(GCC_FOR_TARGET) $(GCC_CFLAGS) $(MULTILIB_CFLAGS) $(INCLUDES) \
+	-c -o $(T)crtn.o -x assembler-with-cpp $(srcdir)/config/ubicom32/crtn.S
+
+# these parts are required because uClibc ldso needs them to link.
+# they are not in the specfile so they will not be included automatically.
+EXTRA_MULTILIB_PARTS = crtbegin.o crtend.o crtbeginS.o crtendS.o crti.o crtn.o
+
