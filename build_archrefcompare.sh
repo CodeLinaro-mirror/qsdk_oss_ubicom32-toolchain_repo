@@ -35,6 +35,7 @@ echo "  Configuring QEMU"
 cd $BUILD
 $SOURCE/configure --prefix=$INSTALL 	\
 		  --disable-curl 	\
+		  --disable-bluez	\
 		  --disable-vnc-tls 	\
 		  --enable-debug	\
 		  --target-list="ubicom32-softmmu ubicom32el-softmmu" \
