@@ -714,6 +714,15 @@ struct ubicom32_cpu ubicom32_cpus[] = {
    &ubicom32v5_range_info, ubicom32v5getsdramlimit},
 
   /*
+   * Ubi32 core in Qualcomm Remora processor.
+   */
+  {(void *)&ubicom32v5Registers, sizeof(ubicom32v5Registers), 12, NUM_PER_THREAD_REGS_UBI32V5, NUM_GLOBAL_REGS_UBI32V5, 0x123455ab, NULL,
+   ubicom32v6gdbGetallRegs, ubicom32v6gdbGetTPacketRegs, NULL, NULL, ubicom32v6writeRegisters, NULL, NULL, ubicom32v5CreateNoteRegs, NULL, 0, 0x1000060c,
+   0x11000800, 0x11000b00, 0x00000000, 0x00000000, 0x13000000, 0x14000000, 0x00000000, 0x60000000, (void *)ubicom32v5_regs_info,
+   0x10000300, 0x10000600, 0x10000500, 0x10000100, 0x10000000, 0x10000000, ubicom32v5setupDebuggerThread, ubicom32v5restoreDebuggerThread, 35, 36,
+   &ubicom32v5_range_info, ubicom32v5getsdramlimit},
+
+  /*
    * End of list
    */
   { NULL, 0, 0, 0, 0, 0, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, NULL, 0, 0, 0, 0, 0, 0, NULL, NULL, 0, 0,

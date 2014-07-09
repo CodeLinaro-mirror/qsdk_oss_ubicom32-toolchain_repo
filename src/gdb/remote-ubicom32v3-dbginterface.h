@@ -84,6 +84,14 @@ extern unsigned int ubicom32v5pgd_table[PGD_TABLE_SIZE];
 extern ubicom32v5PTE_t *ubicom32v5ReadPTE (unsigned int pmd_addr);
 extern unsigned int ubicom32v5translate_virtmem (unsigned int addr);
 
+enum ubicom32_cpus_index {
+  UBICOM32_CPU_5K = 0,
+  UBICOM32_CPU_7K = 1,
+  UBICOM32_CPU_8K = 2,
+  UBICOM32_CPU_AKRONITE = 3,
+  UBICOM32_CPU_REMORA = 4
+};
+
 #ifdef __cplusplus
 }
 #endif
