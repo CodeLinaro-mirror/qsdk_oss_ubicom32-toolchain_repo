@@ -11,6 +11,8 @@ TESTDIR=$ROOTDIR/test
 RESULTSDIR=$ROOTDIR/results
 KERNEL_HDR=kernel_hdr
 
+PATH=/usr/local/bin:/usr/bin:/bin
+
 PROCESSORS=$(grep -c processor /proc/cpuinfo)
 MAKE_JOBS=$(($PROCESSORS + 1))
 MAKE_JOBS=1

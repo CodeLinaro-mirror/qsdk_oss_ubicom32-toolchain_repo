@@ -55,6 +55,8 @@ fi
 Info "Date	= $SET_DATE"
 
 export LD_LIBRARY_PATH="$RELDIR/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+Info "LD_LIB_PATH   = $LD_LIBRARY_PATH"
+Info "PATH          = $PATH"
 
 ######################################################################
 # Configure and build host libraries (gmp and mpfr) if needed
