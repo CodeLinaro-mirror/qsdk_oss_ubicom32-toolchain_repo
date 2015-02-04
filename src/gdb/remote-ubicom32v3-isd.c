@@ -123,10 +123,10 @@ static unsigned int ubicom32v5numBoundsEntries = sizeof(ubicom32v5bounds)/sizeof
 
 static addrBounds_t ubicom32v5Remorabounds[]={
   {0x00000000, 0x00000000, UBICOM32_FLASH_SECTION},	/* Flash */
-  {0x11000800, 0x11000b00, UBICOM32_OTHER_SECTION},	/* HRT + NRT tables */
-  {0x10000000, 0x10001000, UBICOM32_OTHER_SECTION},	/* On chip peripherals */
-  {0x10000000, 0x10060000, UBICOM32_OTHER_SECTION},	/* IO */
-  {0x13000000, 0x14000000, UBICOM32_OCM_SECTION},	/* On chip Memory*/
+  {0x19000800, 0x19000b00, UBICOM32_OTHER_SECTION},	/* HRT + NRT tables */
+  {0x18000000, 0x18001000, UBICOM32_OTHER_SECTION},	/* On chip peripherals */
+  {0x18000000, 0x18060000, UBICOM32_OTHER_SECTION},	/* IO */
+  {0x1B000000, 0x1C000000, UBICOM32_OCM_SECTION},	/* On chip Memory*/
   {0x00000000, 0x60000000, UBICOM32_DDR_SECTION},	/* DDR*/
   {0x00000000, 0xf0000000, UBICOM32_MAPPED_SECTION},	/* Mapped space */
 };
