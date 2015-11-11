@@ -76,7 +76,7 @@ developing GNU and promoting software freedom.''
 @page
 @tex
 {\parskip=0pt
-\hfill (Send bugs and comments on @value{GDBN} to bug-gdb\@gnu.org.)\par
+\hfill (Send bugs and comments on @value{GDBN} to bug-gdb\@@gnu.org.)\par
 \hfill {\it Debugging with @value{GDBN}}\par
 \hfill \TeX{}info \texinfoversion\par
 }
@@ -4186,7 +4186,7 @@ invocations have returned.
 
 
 @kindex advance @var{location}
-@itemx advance @var{location}
+@item advance @var{location}
 Continue running the program up to the given @var{location}.  An argument is
 required, which should be of one of the forms described in
 @ref{Specify Location}.
@@ -7310,11 +7310,11 @@ for both host and target.
 @kindex show charset
 Show the names of the current host and target charsets.
 
-@itemx show host-charset
+@item show host-charset
 @kindex show host-charset
 Show the name of the current host charset.
 
-@itemx show target-charset
+@item show target-charset
 @kindex show target-charset
 Show the name of the current target charset.
 
@@ -26846,7 +26846,7 @@ user.
 @printindex cp
 
 @tex
-% I think something like @colophon should be in texinfo.  In the
+% I think something like @@colophon should be in texinfo.  In the
 % meantime:
 \long\def\colophon{\hbox to0pt{}\vfill
 \centerline{The body of this manual is set in}
@@ -26858,7 +26858,7 @@ user.
 \centerline{{\sl\fontname\tensl\/}}
 \centerline{are used for emphasis.}\vfill}
 \page\colophon
-% Blame: doc@cygnus.com, 1991.
+% Blame: doc@@cygnus.com, 1991.
 @end tex
 
 @bye
