@@ -84,7 +84,7 @@ MANN_INSTALL_DIR	= $(MAN_INSTALL_DIR)/mann
 # The directory containing the Tcl sources and headers appropriate
 # for this version of Tk ("srcdir" will be replaced or has already
 # been replaced by the configure script):
-TCL_GENERIC_DIR		= @TCL_SRC_DIR@/generic
+TCL_GENERIC_DIR		= $(TCL_SRC_DIR)/generic
 
 # The directory containing the Tcl library archive file appropriate
 # for this version of Tk:
@@ -265,7 +265,8 @@ TOP_DIR			= @srcdir@/..
 GENERIC_DIR		= $(TOP_DIR)/generic
 UNIX_DIR		= @srcdir@
 BMAP_DIR		= $(TOP_DIR)/bitmaps
-TOOL_DIR		= @TCL_SRC_DIR@/tools
+TCL_SRC_DIR		= $(TOP_DIR)/../tcl
+TOOL_DIR		= $(TCL_SRC_DIR)/tools
 
 #----------------------------------------------------------------
 # The information below should be usable as is.  The configure
@@ -399,7 +400,7 @@ libraries:
 
 $(SRC_DIR)/doc/man.macros:
 	chmod +x $(UNIX_DIR)/install-sh
-	$(INSTALL_DATA) @TCL_SRC_DIR@/doc/man.macros $(SRC_DIR)/doc/man.macros
+	$(INSTALL_DATA) $(TCL_SRC_DIR)/doc/man.macros $(SRC_DIR)/doc/man.macros
 
 doc: $(SRC_DIR)/doc/man.macros
 
@@ -460,14 +461,14 @@ xttest: test.o tkTest.o tkSquare.o $(TK_LIB_FILE)
 #	% make test TESTFLAGS="-verbose bps -file fileName.test"
 
 test: tktest
-	TCL_LIBRARY=@TCL_SRC_DIR@/library; export TCL_LIBRARY; \
+	TCL_LIBRARY=$(TCL_SRC_DIR)/library; export TCL_LIBRARY; \
 	TK_LIBRARY=@TK_SRC_DIR@/library; export TK_LIBRARY; \
 	./tktest $(TOP_DIR)/tests/all.tcl -geometry +0+0 \
 	$(TESTFLAGS) $(TCLTESTARGS)
 
 # Tests with different languages
 testlang: tktest
-	TCL_LIBRARY=@TCL_SRC_DIR@/library; export TCL_LIBRARY; \
+	TCL_LIBRARY=$(TCL_SRC_DIR)/library; export TCL_LIBRARY; \
 	TK_LIBRARY=@TK_SRC_DIR@/library; export TK_LIBRARY; \
 	for lang in $(LOCALES) ;  \
 	do \
@@ -478,7 +479,7 @@ testlang: tktest
 
 # Useful target to launch a built tktest with the proper path,...
 runtest: tktest
-	TCL_LIBRARY=@TCL_SRC_DIR@/library; export TCL_LIBRARY; \
+	TCL_LIBRARY=$(TCL_SRC_DIR)/library; export TCL_LIBRARY; \
 	TK_LIBRARY=@TK_SRC_DIR@/library; export TK_LIBRARY; \
 	./tktest
 
@@ -487,14 +488,14 @@ runtest: tktest
 shell: wish
 	@LD_LIBRARY_PATH_VAR@=`pwd`:${TCL_BIN_DIR}:${@LD_LIBRARY_PATH_VAR@}; \
 	export @LD_LIBRARY_PATH_VAR@; \
-	TCL_LIBRARY=@TCL_SRC_DIR@/library; export TCL_LIBRARY; \
+	TCL_LIBRARY=$(TCL_SRC_DIR)/library; export TCL_LIBRARY; \
 	TK_LIBRARY=@TK_SRC_DIR@/library; export TK_LIBRARY; \
 	./wish $(SCRIPT)
 
 # This target can be used to run wish inside either gdb or insight
 gdb: wish
 	@echo "set env @LD_LIBRARY_PATH_VAR@=`pwd`:${TCL_BIN_DIR}:${@LD_LIBRARY_PATH_VAR@}" > gdb.run
-	@echo "set env TCL_LIBRARY=@TCL_SRC_DIR@/library" >> gdb.run
+	@echo "set env TCL_LIBRARY=$(TCL_SRC_DIR)/library" >> gdb.run
 	@echo "set env TK_LIBRARY=@TK_SRC_DIR@/library" >> gdb.run
 	gdb ./wish --command=gdb.run
 	rm gdb.run
@@ -1068,7 +1069,7 @@ DISTROOT = /tmp/dist
 DISTNAME =	tk${VERSION}${PATCH_LEVEL}
 ZIPNAME =	tk${MAJOR_VERSION}${MINOR_VERSION}${PATCH_LEVEL}.zip
 DISTDIR =	$(DISTROOT)/$(DISTNAME)
-TCLDIR = 	@TCL_SRC_DIR@
+TCLDIR = 	$(TCL_SRC_DIR)
 $(UNIX_DIR)/configure: $(UNIX_DIR)/configure.in
 	autoconf $(UNIX_DIR)/configure.in > $(UNIX_DIR)/configure
 
