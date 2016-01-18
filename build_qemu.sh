@@ -6,6 +6,9 @@ SOURCE=$PWD/src/qemu
 INSTALL=$PWD/release
 LOG=$PWD/build/qemu/log
 
+GCCPATH=/opt/gnu/bin
+PATH=$GCCPATH:/usr/local/bin:/usr/bin:/bin
+
 TARGET_LIST="ubicom32-softmmu ubicom32el-softmmu"
 
 rm -rf $BUILD $LOG
@@ -31,6 +34,7 @@ $SOURCE/configure --prefix=$INSTALL 			\
 		  --disable-vnc-tls 			\
 		  --disable-pie				\
 		  --enable-debug			\
+		  --sysroot=/home/eager/gnu/opensuse-11.2-64-sysroot	\
 		  --target-list="$TARGET_LIST" 		\
 			> $LOG/configure.log 2>&1 
 rc=$?

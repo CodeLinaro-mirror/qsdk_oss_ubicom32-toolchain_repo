@@ -6,6 +6,9 @@ SOURCE=$PWD/src/archrefcompare
 INSTALL=$PWD/release/archrefcompare
 LOG=$BUILD/log
 
+GCCPATH=/opt/gnu/bin
+PATH=$GCCPATH:/usr/local/bin:/usr/bin:/bin
+
 ARCH=$(uname -m)
 if [ "$ARCH" = "i686" ]; then 
   echo "Cannot build QEMU-Archrefcompare on 32-bit system"
