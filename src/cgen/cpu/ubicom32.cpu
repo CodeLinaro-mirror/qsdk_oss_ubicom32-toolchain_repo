@@ -11,7 +11,7 @@
   (comment "Ubicom IP")
   (default-alignment aligned)
   (insn-lsb0? #t)
-  (machs ip3035 ubicom32dsp ip3023compatibility ubicom32_ver4 ubicom32_ver5 ubicom32_oldmoveai ubicom32_newmoveai ubicom32_newmoveaisimulate ubicom32_ver6)
+  (machs ip3035 ubicom32dsp ip3023compatibility ubicom32_ver4 ubicom32_ver5 ubicom32_oldmoveai ubicom32_newmoveai ubicom32_newmoveaisimulate ubicom32_ver6 ubicom32_ver61)
   (isas ubicom32)
 )
 
@@ -77,6 +77,13 @@
   (comment "Ubicom IP ubicom32 Version 6")
   (cpu ubicom32bf)
   (bfd-name "ubicom32ver6")
+)
+
+(define-mach
+  (name ubicom32_ver61)
+  (comment "Ubicom IP ubicom32 Version 6.1")
+  (cpu ubicom32bf)
+  (bfd-name "ubicom32ver61")
 )
 
 (define-mach
@@ -311,7 +318,7 @@
 (define-multi-ifield
   (name f-imm25)
   (comment "25 bit immediate offset")
-  (attrs (MACH ubicom32_newmoveai,ubicom32_ver6))
+  (attrs (MACH ubicom32_newmoveai,ubicom32_ver6,ubicom32_ver61))
   (mode UINT)
   (subfields f-imm24-21 f-o20-0)
   (insert (sequence ()
@@ -413,7 +420,7 @@
 ; Enums.
 
 ; insn-moveai: bits 31-28
-(define-normal-insn-enum insn-opmoveai "insn format enums for moveai" ((MACH ubicom32_newmoveai,ubicom32_ver6)) OP_MOVEAI_ f-opmoveai
+(define-normal-insn-enum insn-opmoveai "insn format enums for moveai" ((MACH ubicom32_newmoveai,ubicom32_ver6,ubicom32_ver61)) OP_MOVEAI_ f-opmoveai
   ((MOVEAI #xe))
 )
 
@@ -448,8 +455,8 @@
 ; insn-X01: bits 15-11
 (define-normal-insn-enum insn-x01 "insn x01 opcode ext enums" () OPX01_ f-op2
   (
-   (MOVEIO_4  #x00) (MOVEIO_2  #x01) (MOVEIO_1   #x02) (UNUSED_03 #x03) 
-   (UNUSED_04 #x04) (UNUSED_05 #x05) (UNUSED_06  #x06) (UNUSED_07 #x07) 
+   (MOVEIO_4  #x00) (MOVEIO_2  #x01) (MOVEIO_1   #x02) (MOVEIOP_4 #x03) 
+   (MOVEIOP_2 #x04) (MOVEIOP_1 #x05) (UNUSED_06  #x06) (UNUSED_07 #x07) 
    (UNUSED_08 #x08) (UNUSED_09 #x09) (UNUSED_0a  #x0a) (UNUSED_0b #x0b)
    (UNUSED_0c #x0c) (UNUSED_0d #x0d) (UNUSED_0e  #x0e) (UNUSED_0f #x0f)
    (UNUSED_10 #x10) (UNUSED_11 #x11) (UNUSED_12  #x12) (UNUSED_13 #x13)
@@ -2278,7 +2285,7 @@
 
 (dni (and.1)
      ("and.1 d,s1,s2")
-     ((MACH ubicom32_ver4,ubicom32_ver6))
+     ((MACH ubicom32_ver4,ubicom32_ver6,ubicom32_ver61))
      ("and.1 ${d-1},${s1-1},$s2")
      (+ OP_AND_2 d-1 s1-1 (f-b15 1) s2)
      (sequence ((SI result))
@@ -2290,7 +2297,7 @@
 
 (dni (or.1)
      ("or.1 d,s1,s2")
-     ((MACH ubicom32_ver4,ubicom32_ver6))
+     ((MACH ubicom32_ver4,ubicom32_ver6,ubicom32_ver61))
      ("or.1 ${d-1},${s1-1},$s2")
      (+ OP_OR_2 d-1 s1-1 (f-b15 1) s2)
      (sequence ((SI result))
@@ -2302,7 +2309,7 @@
 
 (dni (xor.1)
      ("xor.1 d,s1,s2")
-     ((MACH ubicom32_ver4,ubicom32_ver6))
+     ((MACH ubicom32_ver4,ubicom32_ver6,ubicom32_ver61))
      ("xor.1 ${d-1},${s1-1},$s2")
      (+ OP_XOR_2 d-1 s1-1 (f-b15 1) s2)
      (sequence ((SI result))
@@ -2359,7 +2366,7 @@
 
 (dni (add.1)
      ("add.1 d,s1,s2")
-     ((MACH ubicom32_ver4,ubicom32_ver6))
+     ((MACH ubicom32_ver4,ubicom32_ver6,ubicom32_ver61))
      ("add.1 ${d-1},${s1-1},$s2")
      (+ OP_ADD_2 d-1 s1-1 (f-b15 1) s2)
      (sequence ((SI result) (SI s1))
@@ -2403,7 +2410,7 @@
 
 (dni (sub.1)
      ("sub.1 d,s1,s2")
-     ((MACH ubicom32_ver4,ubicom32_ver6))
+     ((MACH ubicom32_ver4,ubicom32_ver6,ubicom32_ver61))
      ("sub.1 ${d-1},${s1-1},$s2")
      (+ OP_SUB_2 d-1 s1-1 (f-b15 1) s2)
      (sequence ((SI result) (SI s1))
@@ -2643,7 +2650,7 @@
 
 (dni (swapb.2)
      ("swapb.2 d,s")
-     ((MACH ubicom32_ver4,ubicom32_ver6))
+     ((MACH ubicom32_ver4,ubicom32_ver6,ubicom32_ver61))
      ("swapb.2 ${d-2},${s1-2}")
      (+ OP_X0 OPX0_SWAPB_2 d-2 s1-2)
      (sequence ((UHI result) (SI final_result) (UQI byte1) (UQI byte0))
@@ -2657,7 +2664,7 @@
 
 (dni (swapb.4)
      ("swapb.4 d,s")
-     ((MACH ubicom32_ver4,ubicom32_ver6))
+     ((MACH ubicom32_ver4,ubicom32_ver6,ubicom32_ver61))
      ("swapb.4 ${d-4},${s1-4}")
      (+ OP_X0 OPX0_SWAPB_4 d-4 s1-4)
      (sequence ((SI result) (UQI byte3) (UQI byte2) (UQI byte1) (UQI byte0))
@@ -2923,7 +2930,7 @@
   (begin
     (dni (.sym op ".1")
          (.str op ".1 d,s,op3")
-         ((MACH ubicom32_ver4,ubicom32_ver6))
+         ((MACH ubicom32_ver4,ubicom32_ver6,ubicom32_ver61))
          (.str op ".1 ${Dn},${" src1 "},${op3}")
          (+ OP_X2 opc Dn op3 src1)
          (sequence ((SI result) (USI s1))
@@ -2940,7 +2947,7 @@
 
 (dni ("asr.1")
      ("asr.1 d,s,op3")
-     ((MACH ubicom32_ver4,ubicom32_ver6))
+     ((MACH ubicom32_ver4,ubicom32_ver6,ubicom32_ver61))
      ("asr.1 ${Dn},${s1-1},${op3}")
      (+ OP_X2 OPX2_ASR_1 Dn op3 s1-1)
      (sequence ((SI result) (SI s1))
@@ -3117,7 +3124,7 @@
 ; moveai
 (dni (moveai_v5)
      ("moveai An,#imm-25")
-     ((MACH ubicom32_newmoveai,ubicom32_ver6))
+     ((MACH ubicom32_newmoveai,ubicom32_ver6,ubicom32_ver61))
      ("moveai ${An},#${imm25}")
      (+ OP_MOVEAI_MOVEAI An imm25)
      (sequence ()
@@ -3235,7 +3242,7 @@
 ;               (set-z-and-n result))
 (dni (movea)
      ("movea d,s")
-     ((MACH ubicom32dsp,ubicom32_ver4,ubicom32_ver6))
+     ((MACH ubicom32dsp,ubicom32_ver4,ubicom32_ver6,ubicom32_ver61))
      ("movea ${d-4},${s1-4}")
      (+ OP_X0 OPX0_MOVEA d-4 s1-4)
      (sequence ((SI result))
@@ -3259,7 +3266,7 @@
 ; moveio.1
 (dni (moveio.1)
      ("moveio.1 d,s")
-     ((MACH ubicom32_ver6))
+     ((MACH ubicom32_ver6,ubicom32_ver61))
      ("moveio.1 ${d-1},${s1-1}")
      (+ OP_X1 OPX01_MOVEIO_1 d-1 s1-1)
      (sequence ((SI result))
@@ -3272,7 +3279,7 @@
 ;               (set-z-and-n result))
 (dni (moveio.2)
      ("moveio.2 d,s")
-     ((MACH ubicom32_ver6))
+     ((MACH ubicom32_ver6,ubicom32_ver61))
      ("moveio.2 ${d-2},${s1-2}")
      (+ OP_X1 OPX01_MOVEIO_2 d-2 s1-2)
      (sequence ((SI result))
@@ -3285,9 +3292,47 @@
 ;               (set-z-and-n result))
 (dni (moveio.4)
      ("moveio.4 d,s")
-     ((MACH ubicom32_ver6))
+     ((MACH ubicom32_ver6,ubicom32_ver61))
      ("moveio.4 ${d-4},${s1-4}")
      (+ OP_X1 OPX01_MOVEIO_4 d-4 s1-4)
+     (sequence ((SI result))
+               (set result s1-4)
+               (set d-4 result))
+     ()
+)
+
+; moveiop.1
+(dni (moveiop.1)
+     ("moveiop.1 d,s")
+     ((MACH ubicom32_ver61))
+     ("moveiop.1 ${d-1},${s1-1}")
+     (+ OP_X1 OPX01_MOVEIOP_1 d-1 s1-1)
+     (sequence ((SI result))
+               (set result (zext SI (trunc QI s1-1)))
+               (set d-1 result))
+     ()
+)
+
+; moveiop.2
+;               (set-z-and-n result))
+(dni (moveiop.2)
+     ("moveiop.2 d,s")
+     ((MACH ubicom32_ver61))
+     ("moveiop.2 ${d-2},${s1-2}")
+     (+ OP_X1 OPX01_MOVEIOP_2 d-2 s1-2)
+     (sequence ((SI result))
+               (set result (zext SI (trunc HI s1-2)))
+               (set d-2 result))
+     ()
+)
+
+; moveiop.4
+;               (set-z-and-n result))
+(dni (moveiop.4)
+     ("moveiop.4 d,s")
+     ((MACH ubicom32_ver61))
+     ("moveiop.4 ${d-4},${s1-4}")
+     (+ OP_X1 OPX01_MOVEIOP_4 d-4 s1-4)
      (sequence ((SI result))
                (set result s1-4)
                (set d-4 result))
@@ -3394,7 +3439,7 @@
 ; tbset
 (dni (tbset)
      ("tbset d,s")
-     ((MACH ubicom32_ver5,ubicom32_ver6))
+     ((MACH ubicom32_ver5,ubicom32_ver6,ubicom32_ver61))
      ("tbset ${d-4},${s1-4}")
      (+ OP_X0 OPX0_TBSET d-4 s1-4)
      (sequence ((USI tid) (USI s1) (USI mask))
@@ -3410,7 +3455,7 @@
 ; tbclr
 (dni (tbclr)
      ("tbclr d,s")
-     ((MACH ubicom32_ver5,ubicom32_ver6))
+     ((MACH ubicom32_ver5,ubicom32_ver6,ubicom32_ver61))
      ("tbclr ${d-4},${s1-4}")
      (+ OP_X0 OPX0_TBCLR d-4 s1-4)
      (sequence ((USI tid) (USI s1) (USI mask))
@@ -3426,7 +3471,7 @@
 ; tbtst
 (dni (tbtst)
      ("tbtst s")
-     ((MACH ubicom32_ver6))
+     ((MACH ubicom32_ver6,ubicom32_ver61))
      ("tbtst ${s1-4}")
      (+ OP_X0 OPX0_IREAD_TBTST (f-d 0) s1-4)
      (sequence ((USI tid) (USI s1) (USI mask))
@@ -3441,7 +3486,7 @@
 ; tbrest
 (dni (tbrest)
      ("tbrest d,s")
-     ((MACH ubicom32_ver6))
+     ((MACH ubicom32_ver6,ubicom32_ver61))
      ("tbrest ${d-4},${s1-4}")
      (+ OP_X0 OPX0_IWRITE_TBREST d-4 s1-4)
      (sequence ((USI tid) (USI s1) (USI mask))
@@ -3500,7 +3545,7 @@
 
 (dni (flush)
      ("flush d")
-     ((MACH ubicom32_ver5,ubicom32_ver6))
+     ((MACH ubicom32_ver5,ubicom32_ver6,ubicom32_ver61))
      ("flush ${d-4}")
      (+ OP_X0 OPX0_FLUSH d-4 (f-s1 0))
      (sequence ()
@@ -3510,7 +3555,7 @@
 
 (dni (flushni)
      ("flushni d")
-     ((MACH ubicom32_ver5,ubicom32_ver6))
+     ((MACH ubicom32_ver5,ubicom32_ver6,ubicom32_ver61))
      ("flushni ${d-4}")
      (+ OP_X0 OPX0_FLUSHNI d-4 (f-s1 0))
      (sequence ()
@@ -3520,7 +3565,7 @@
 
 (dni (inval)
      ("inval d")
-     ((MACH ubicom32_ver5,ubicom32_ver6))
+     ((MACH ubicom32_ver5,ubicom32_ver6,ubicom32_ver61))
      ("inval ${d-4}")
      (+ OP_X0 OPX0_INVAL d-4 (f-s1 0))
      (sequence ()
@@ -3530,7 +3575,7 @@
 
 (dni (sync)
      ("sync d")
-     ((MACH ubicom32_ver5,ubicom32_ver6))
+     ((MACH ubicom32_ver5,ubicom32_ver6,ubicom32_ver61))
      ("sync ${d-4}")
      (+ OP_X0 OPX0_SYNC d-4 (f-s1 0))
      (sequence ()
@@ -3540,7 +3585,7 @@
 
 (dni (prefetch)
      ("prefetch d")
-     ((MACH ubicom32_ver5,ubicom32_ver6))
+     ((MACH ubicom32_ver5,ubicom32_ver6,ubicom32_ver61))
      ("prefetch ${d-4}")
      (+ OP_X0 OPX0_PREFETCH d-4 (f-s1 0))
      (sequence ()
@@ -3550,7 +3595,7 @@
 
 (dni (syscall)
      ("syscall d")
-     ((MACH ubicom32_ver5,ubicom32_ver6))
+     ((MACH ubicom32_ver5,ubicom32_ver6,ubicom32_ver61))
      ("syscall ${d-4}")
      (+ OP_X0 OPX0_SYSCALL d-4 (f-s1 0))
      (sequence ((SI tmp) (SI sep))
@@ -3564,7 +3609,7 @@
 
 (dni (sysret)
      ("sysret d, s")
-     ((MACH ubicom32_ver5,ubicom32_ver6))
+     ((MACH ubicom32_ver5,ubicom32_ver6,ubicom32_ver61))
      ("sysret ${d-4},${s1-4}")
      (+ OP_X0 OPX0_SYSRET d-4 s1-4)
      (sequence ()
@@ -3602,7 +3647,7 @@
 
 (dni (dsp-muls.4)
      ("muls.4 acc, src1, src2")
-     ((MACH ubicom32_ver4,ubicom32_ver6))
+     ((MACH ubicom32_ver4,ubicom32_ver6,ubicom32_ver61))
      ("muls.4 ${dsp-destA},${s1-4},${dsp-src2-mul}")
      (+ OP_DSP OPDSP_MULS_4 dsp-destA s1-4 dsp-src2-mul (f-dsp-C 0) (f-dsp-R 0) (f-dsp-T 0) )
      (sequence ((DI result) (DI tmp1) (DI tmp2))
@@ -3723,7 +3768,7 @@
 
 (dni (dsp-mulu.4)
      ("mulu.4 acc, src1, src2")
-     ((MACH ubicom32_ver4,ubicom32_ver6))
+     ((MACH ubicom32_ver4,ubicom32_ver6,ubicom32_ver61))
      ("mulu.4 ${dsp-destA},${s1-4},${dsp-src2-mul}")
      (+ OP_DSP OPDSP_MULU_4 dsp-destA s1-4 dsp-src2-mul (f-dsp-C 0) (f-dsp-R 0) (f-dsp-T 0))
      (sequence ((UDI result) (UDI tmp1) (UDI tmp2))
