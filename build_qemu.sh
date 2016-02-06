@@ -3,7 +3,7 @@
 PWD=`pwd`
 BUILD=$PWD/build/qemu
 SOURCE=$PWD/src/qemu
-INSTALL=$PWD/release
+INSTALL=$PWD/release/qemu
 LOG=$PWD/build/qemu/log
 
 GCCPATH=/opt/gnu/bin
