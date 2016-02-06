@@ -135,9 +135,10 @@ static symbolS *ubicom32_register_table[40];	/* 32 data & 8 address */
 #define OPTION_CPU_UBICOM32V4 (OPTION_MD_BASE + 2)
 #define OPTION_CPU_UBICOM32V5 (OPTION_MD_BASE + 3)
 #define OPTION_CPU_UBICOM32V6 (OPTION_MD_BASE + 4)
-#define OPTION_CPU_UBICOM32_FDPIC (OPTION_MD_BASE + 5)
-#define OPTION_EB (OPTION_MD_BASE + 6)
-#define OPTION_EL (OPTION_MD_BASE + 7)
+#define OPTION_CPU_UBICOM32V61 (OPTION_MD_BASE + 5)
+#define OPTION_CPU_UBICOM32_FDPIC (OPTION_MD_BASE + 6)
+#define OPTION_EB (OPTION_MD_BASE + 7)
+#define OPTION_EL (OPTION_MD_BASE + 8)
 
 struct option md_longopts[] =
 {
@@ -147,6 +148,7 @@ struct option md_longopts[] =
   { "mubicom32v4", no_argument, NULL, OPTION_CPU_UBICOM32V4 },
   { "mubicom32v5", no_argument, NULL, OPTION_CPU_UBICOM32V5 },
   { "mubicom32v6", no_argument, NULL, OPTION_CPU_UBICOM32V6 },
+  { "mubicom32v61", no_argument, NULL, OPTION_CPU_UBICOM32V61 },
   { "mfdpic", no_argument, NULL, OPTION_CPU_UBICOM32_FDPIC },
   { "EB", no_argument, NULL, OPTION_EB},
   { "EL", no_argument, NULL, OPTION_EL},
@@ -193,6 +195,11 @@ md_parse_option (c, arg)
       ubicom32_mach_bitmask = (1 << MACH_UBICOM32_VER6);
       break;
 
+    case OPTION_CPU_UBICOM32V61:
+      ubicom32_mach = bfd_mach_ubicom32ver61;
+      ubicom32_mach_bitmask = (1 << MACH_UBICOM32_VER61);
+      break;
+
     case OPTION_CPU_UBICOM32_FDPIC:
       ubicom32_mach |= EF_UBICOM32_FDPIC;
       break;
@@ -225,6 +232,7 @@ md_show_usage (stream)
   fprintf (stream, _("  -mubicom32v4  ISA v4 (IP7k)\n"));
   fprintf (stream, _("  -mubicom32v5  ISA v5 (IP8k)\n"));
   fprintf (stream, _("  -mubicom32v6  ISA v6 (Akronite)\n"));
+  fprintf (stream, _("  -mubicom32v61 ISA v6.1 (Hawkeye)\n"));
   fprintf (stream, _("  -mfdpic       This in addition to the v3, v4 or v5 flags will produce an FD-PIC .o.\n"));
   fprintf (stream, _("  -EB                        Assemble code for a big-endian cpu\n"));
   fprintf (stream, _("  -EL                        Assemble code for a little-endian cpu\n"));
