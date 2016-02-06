@@ -97,6 +97,9 @@ int ubicom32_v5 = 1;
 /* Nonzero if this chip supports the Ubicom32 v6 ISA.  */
 int ubicom32_v6 = 0;
 
+/* Nonzero if this chip supports the Ubicom32 v6.1 ISA.  */
+int ubicom32_v61 = 0;
+
 /* Nonzero if this chip is big-endian.  */
 int ubicom32_big_endian = 1;
 
@@ -277,6 +280,7 @@ ubicom32_override_options (void)
       ubicom32_v4 = 0;
       ubicom32_v5 = 0;
       ubicom32_v6 = 0;
+      ubicom32_v61 = 0;
       ubicom32_arch = UBICOM32_V3;
       ubicom32_big_endian = 1;
     }
@@ -286,6 +290,7 @@ ubicom32_override_options (void)
       ubicom32_v4 = 0;
       ubicom32_v5 = 0;
       ubicom32_v6 = 0;
+      ubicom32_v61 = 0;
       ubicom32_arch = UBICOM32_V3;
       ubicom32_big_endian = 1;
     }
@@ -295,6 +300,7 @@ ubicom32_override_options (void)
       ubicom32_v4 = 0;
       ubicom32_v5 = 0;
       ubicom32_v6 = 0;
+      ubicom32_v61 = 0;
       ubicom32_arch = UBICOM32_V3;
       ubicom32_big_endian = 1;
     }
@@ -304,6 +310,7 @@ ubicom32_override_options (void)
       ubicom32_v4 = 1;
       ubicom32_v5 = 0;
       ubicom32_v6 = 0;
+      ubicom32_v61 = 0;
       ubicom32_arch = UBICOM32_V4;
       ubicom32_big_endian = 1;
     }
@@ -313,6 +320,7 @@ ubicom32_override_options (void)
       ubicom32_v4 = 1;
       ubicom32_v5 = 1;
       ubicom32_v6 = 0;
+      ubicom32_v61 = 0;
       ubicom32_arch = UBICOM32_V5;
       ubicom32_big_endian = 1;
       if (!TARGET_SOFT_FLOAT)
@@ -324,6 +332,17 @@ ubicom32_override_options (void)
       ubicom32_v4 = 1;
       ubicom32_v5 = 1;
       ubicom32_v6 = 1;
+      ubicom32_v61 = 0;
+      ubicom32_arch = UBICOM32_V6;
+      ubicom32_big_endian = 0;
+    }
+  else if (strcmp (ubicom32_arch_name, "ubicom32v61") == 0)
+    {
+      ubicom32_v3 = 1;
+      ubicom32_v4 = 1;
+      ubicom32_v5 = 1;
+      ubicom32_v6 = 1;
+      ubicom32_v61 = 1;
       ubicom32_arch = UBICOM32_V6;
       ubicom32_big_endian = 0;
     }
@@ -344,7 +363,7 @@ ubicom32_override_options (void)
     }
 
   /*  Only ubicom32v5 can have HARD_FLOAT.  */
-  if (TARGET_HARD_FLOAT && (ubicom32_v6 || !ubicom32_v5)) 
+  if (TARGET_HARD_FLOAT && ((ubicom32_v6 || ubicom32_v61) || !ubicom32_v5)) 
     {
       warning (0, "-mhard_float invalid for -march=%s", ubicom32_arch_name);
       target_flags |= MASK_SOFT_FLOAT;
@@ -4398,7 +4417,7 @@ ubicom32_machine_dependent_reorg (void)
   /* Ubicom32 v3, v4, v5 and v6 are all implemented with a write buffer that
      can overfill at a scheduling rate of 1.  Look at whether we should
      try to work-around that with nop padding.  */
-  if ((ubicom32_v3 || ubicom32_v4 || ubicom32_v5 || ubicom32_v6)
+  if ((ubicom32_v3 || ubicom32_v4 || ubicom32_v5 || ubicom32_v6 || ubicom32_v61)
       && ubicom32_sched_rate == 1)
     FOR_EACH_BB (bb)
       ubicom32_write_buffer_scan(bb);

@@ -1379,8 +1379,10 @@ typedef struct ubicom32_args
    Defined in svr4.h.  */
 
 #define ENDIAN_SPEC \
-  "%{!mbig-endian: %{!mlittle-endian: %{!march=ubicom32v6:-EB}}} \
+  "%{!mbig-endian: %{!mlittle-endian: \
+    %{!march=ubicom32v6: %{!march=ubicom32v61:-EB}}}} \
   %{!mbig-endian: %{!mlittle-endian: %{march=ubicom32v6:-EL}}} \
+  %{!mbig-endian: %{!mlittle-endian: %{march=ubicom32v61:-EL}}} \
   %{mbig-endian:-EB} \
   %{mlittle-endian:-EL} "
 
