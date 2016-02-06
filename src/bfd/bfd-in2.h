@@ -2004,6 +2004,7 @@ enum bfd_architecture
 #define bfd_mach_ubicom32posix     3
 #define bfd_mach_ubicom32ver5      4
 #define bfd_mach_ubicom32ver6      5
+#define bfd_mach_ubicom32ver61     6
   bfd_arch_xstormy16,
 #define bfd_mach_xstormy16     1
   bfd_arch_msp430,    /* Texas Instruments MSP430 architecture.  */
