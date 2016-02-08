@@ -64,7 +64,7 @@ Info "PATH          = $PATH"
 if $CONFIG_BUILD_HOST_LIBS; then
     if [ ! -e $RELDIR/lib/libgmp.a ]; then 
       Status "Build Support Library GMP"
-      configure_and_build gmp gmp $SRCDIR/gmp-5.0.2/configure --prefix="$RELDIR" \
+      configure_and_build gmp gmp $SRCDIR/gmp-4.3.1/configure --prefix="$RELDIR" \
 	--disable-shared
     fi
     if [ ! -e $RELDIR/lib/libmpfr.a ]; then 
@@ -84,12 +84,12 @@ configure_and_build_toolchain bootstrap $CONFIG_BUILD_ELF_LANGUAGES \
 	--without-headers --disable-multilib \
 	--disable-libgloss --disable-newlib || exit 1
 
-#Info "Build Newlib"
+Info "Build Newlib"
 cd $ROOTDIR
 $ROOTDIR/build_newlib.sh  || exit 1
 
 #  Build final GCC and newlib
-Info "Build Final GCC"
+Info "Build Final GCC with Newlib"
 set_target elf
 configure_and_build_toolchain final $CONFIG_BUILD_ELF_LANGUAGES \
 	--with-newlib --with-headers --enable-multilib || exit 1
