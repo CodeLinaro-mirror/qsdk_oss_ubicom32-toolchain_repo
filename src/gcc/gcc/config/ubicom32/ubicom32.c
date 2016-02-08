@@ -95,13 +95,13 @@ int ubicom32_v4 = 1;
 int ubicom32_v5 = 1;
 
 /* Nonzero if this chip supports the Ubicom32 v6 ISA.  */
-int ubicom32_v6 = 0;
+int ubicom32_v6 = 1;
 
 /* Nonzero if this chip supports the Ubicom32 v6.1 ISA.  */
-int ubicom32_v61 = 0;
+int ubicom32_v61 = 1;
 
 /* Nonzero if this chip is big-endian.  */
-int ubicom32_big_endian = 1;
+int ubicom32_big_endian = 0;
 
 /* Scheduling rate in terms of expected concurrent threads.  */
 int ubicom32_sched_rate = 0;
@@ -113,7 +113,7 @@ int ubicom32_acc1_hi_regnum = 26;
 int ubicom32_acc1_lo_regnum = 27;
 
 /* Which instruction set architecture to use.  */
-enum ubicom32_processor_type ubicom32_arch = UBICOM32_V5;
+enum ubicom32_processor_type ubicom32_arch = UBICOM32_V61;
 
 /* Valid attributes:
    naked - don't generate function prologue/epilogue and `ret' command.  */
@@ -343,7 +343,7 @@ ubicom32_override_options (void)
       ubicom32_v5 = 1;
       ubicom32_v6 = 1;
       ubicom32_v61 = 1;
-      ubicom32_arch = UBICOM32_V6;
+      ubicom32_arch = UBICOM32_V61;
       ubicom32_big_endian = 0;
     }
 
