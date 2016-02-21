@@ -13,7 +13,7 @@ echo ""
 # Source config for the build
 . ./config.build
 
-CONFIG=${1:-ubicom32v5be}
+CONFIG=${1:-ubicom32v6}
 shift
 
 OPT=${1:-execute.exp}
@@ -33,13 +33,13 @@ case "$CONFIG" in
     ;;
   ubicom32v6 | ubicom32v6le)
     QEMU=qemu-system-ubicom32el
-    ARCH=ubicom32v6
+    ARCH=ubicom32v61
     ENDIAN=mlittle-endian
     MAPFILE=akronite.mapfile
     ;;
   ubicom32v6be)
     QEMU=qemu-system-ubicom32
-    ARCH=ubicom32v6
+    ARCH=ubicom32v61
     ENDIAN=mbig-endian
     MAPFILE=akronite.mapfile
     ;;

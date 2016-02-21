@@ -13,7 +13,8 @@ KERNEL_HDR=kernel_hdr
 
 GCCPATH=/usr/bin
 GCCPATH=/opt/gnu/bin
-PATH=$GCCPATH:/usr/local/bin:/usr/bin:/bin
+QEMUPATH=$ROOTDIR/release/qemu/bin
+PATH=$GCCPATH:$QEMUPATH:/usr/local/bin:/usr/bin:/bin
 
 PROCESSORS=$(grep -c processor /proc/cpuinfo)
 MAKE_JOBS=$(($PROCESSORS + 1))
