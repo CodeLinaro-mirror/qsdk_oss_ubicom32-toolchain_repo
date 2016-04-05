@@ -19,6 +19,7 @@
 # Generic gdb subroutines that should work for any target.  If these
 # need to be modified for any target, it can be done with a variable
 # or by passing arguments.
+verbose "MJE: gdb/testsuite/lib/gdb.exp"
 
 if {$tool == ""} {
     # Tests would fail, logs on get_compiler_info() would be missing.
@@ -122,6 +123,7 @@ proc gdb_version { } {
 #
 
 proc gdb_unload {} {
+verbose "MJE: gdb_unload ()"
     global verbose
     global GDB
     global gdb_prompt
@@ -189,6 +191,7 @@ proc delete_breakpoints {} {
 # elsewhere.
 #
 proc gdb_run_cmd {args} {
+verbose "MJE: gdb_run_cmd ( $args )"
     global gdb_prompt
 
     if [target_info exists gdb_init_command] {
@@ -292,6 +295,7 @@ proc gdb_run_cmd {args} {
 # if we could not.
 
 proc gdb_start_cmd {args} {
+#verbose "MJE: gdb_start_cmd ( $args )"
     global gdb_prompt
 
     if [target_info exists gdb_init_command] {
@@ -953,6 +957,7 @@ proc gdb_test_exact { args } {
 }
 
 proc gdb_reinitialize_dir { subdir } {
+#verbose "MJE: gdb_reinitialize_dir ( $subdir )"
     global gdb_prompt
 
     if [is_remote host] {
@@ -983,6 +988,7 @@ proc gdb_reinitialize_dir { subdir } {
 	    perror "Dir \"$subdir\" failed."
 	}
     }
+#verbose "MJE: return gdb_reinitialize_dir"
 }
 
 #
@@ -1038,6 +1044,7 @@ proc default_gdb_exit {} {
 # this if they can get more information set.
 
 proc gdb_file_cmd { arg } {
+verbose "MJE: gdb_file_cmd ( $arg )"
     global gdb_prompt
     global verbose
     global GDB
@@ -1084,6 +1091,10 @@ proc gdb_file_cmd { arg } {
 	    set gdb_file_cmd_debug_info "debug"
 	    return 0
         }
+	-re "Discard symbol table from .*y or n.*$" {
+	    send_gdb "y\n"
+	    exp_continue
+	}
         -re "Load new symbol table from \".*\".*y or n. $" {
             send_gdb "y\n"
             gdb_expect 120 {
@@ -1102,6 +1113,9 @@ proc gdb_file_cmd { arg } {
             perror "($arg) No such file or directory"
 	    return -1
         }
+	-re "No executable file now.*" {
+	    exp_continue
+	}
         -re "$gdb_prompt $" {
             perror "couldn't load $arg into $GDB."
 	    return -1
@@ -1128,6 +1142,7 @@ proc gdb_file_cmd { arg } {
 # get really slow.  Give gdb at least 3 minutes to start up.
 #
 proc default_gdb_start { } {
+#verbose "MJE: default_gdb_start ()"
     global verbose
     global GDB
     global GDBFLAGS
@@ -1245,6 +1260,7 @@ proc skip_shlib_tests {} {
 # 1 if it does not.  Based on 'check_vmx_hw_available' from the GCC testsuite.
 
 proc skip_altivec_tests {} {
+#verbose "MJE: skip_altivec_tests ()"
     global skip_vmx_tests_saved
     global srcdir subdir gdb_prompt
 
@@ -1303,9 +1319,12 @@ proc skip_altivec_tests {} {
 
     # No error message, compilation succeeded so now run it via gdb.
 
+#verbose "MJE: run via gdb"
     gdb_exit
     gdb_start
+#verbose "MJE: calling gdb_reinitialize_dir"
     gdb_reinitialize_dir $srcdir/$subdir
+#verbose "MJE: return from gdb_reinitialize_dir"
     gdb_load "$exe"
     gdb_run_cmd
     gdb_expect {
@@ -1764,6 +1783,7 @@ proc gdb_compile_objc {source dest type options} {
 }
 
 proc send_gdb { string } {
+#verbose "MJE: send_gdb ( $string )"
     global suppress_flag;
     if { $suppress_flag } {
 	return "suppressed";
@@ -1984,6 +2004,7 @@ proc gdb_exit { } {
 #                 return a -1 if anything goes wrong.
 #
 proc gdb_load_cmd { args } {
+verbose "MJE: gdb_load_cmd ( $args )"
     global gdb_prompt
 
     if [target_info exists gdb_load_timeout] {
@@ -2058,6 +2079,7 @@ proc gdb_load_shlibs { args } {
 # Many files in config/*.exp override this procedure.
 #
 proc gdb_load { arg } {
+#verbose "MJE: gdb_load ( $arg )"
     return [gdb_file_cmd $arg]
 }
 

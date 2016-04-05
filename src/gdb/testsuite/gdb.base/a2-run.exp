@@ -44,7 +44,9 @@ if  { [gdb_compile "${srcdir}/${subdir}/${srcfile}" "${binfile}" executable {deb
 
 gdb_exit
 gdb_start
+verbose "MJE: (a2-run.exp) Calling gdb_reinitialize_dir"
 gdb_reinitialize_dir $srcdir/$subdir
+verbose "MJE: (a2-run.exp) Calling gdb_load"
 gdb_load ${binfile}
 
 # Run with no arguments.

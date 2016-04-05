@@ -14,7 +14,7 @@
 #
 # You should have received a copy of the GNU General Public License
 # along with this program.  If not, see <http://www.gnu.org/licenses/>.
-
+verbose "MJE: gdb/testsuite/config/sim.exp"
 load_lib gdb.exp
 
 #
@@ -22,6 +22,7 @@ load_lib gdb.exp
 # Set gdb to target the simulator
 #
 proc gdb_target_sim { } {
+verbose "MJE: gdb_target_sym ()"
     global gdb_prompt
     
     set target_sim_options "[board_info target gdb,target_sim_options]";
@@ -49,6 +50,7 @@ proc gdb_target_sim { } {
 #             return a -1 if anything goes wrong.
 #
 proc gdb_load { arg } {
+verbose "MJE: gdb_load (sim) ( $arg )"
     global verbose
     global loadpath
     global loadfile
