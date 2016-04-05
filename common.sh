@@ -4,6 +4,7 @@
 # Build variables
 ######################################################################
 ROOTDIR=`pwd`
+DATE=$(date +%Y-%m-%d)
 SRCDIR=$ROOTDIR/src
 BLDDIR=$ROOTDIR/build
 RELDIR=$ROOTDIR/release
@@ -13,7 +14,7 @@ KERNEL_HDR=kernel_hdr
 
 GCCPATH=/usr/bin
 GCCPATH=/opt/gnu/bin
-QEMUPATH=$ROOTDIR/release/qemu/bin
+QEMUPATH=$ROOTDIR/release-latest/qemu/bin
 PATH=$GCCPATH:$QEMUPATH:/usr/local/bin:/usr/bin:/bin
 
 PROCESSORS=$(grep -c processor /proc/cpuinfo)

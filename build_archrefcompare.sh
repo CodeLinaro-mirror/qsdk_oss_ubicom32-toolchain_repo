@@ -1,9 +1,10 @@
 #!/bin/bash
 
 PWD=`pwd`
-BUILD=$PWD/build/archrefcompare
+DATE=$(date +%Y-%m-%d)
+BUILD=$PWD/build-$DATE/archrefcompare
 SOURCE=$PWD/src/archrefcompare
-INSTALL=$PWD/release/archrefcompare
+INSTALL=$PWD/release-$DATE/archrefcompare
 LOG=$BUILD/log
 
 GCCPATH=/opt/gnu/bin

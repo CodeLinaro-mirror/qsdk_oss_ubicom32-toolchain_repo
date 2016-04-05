@@ -1,8 +1,8 @@
-build*/
-release*/
-results/
-test/
-dev-test/
+build*
+release*
+results
+test
+dev-test
 save*
 *.swp
 *.swo
