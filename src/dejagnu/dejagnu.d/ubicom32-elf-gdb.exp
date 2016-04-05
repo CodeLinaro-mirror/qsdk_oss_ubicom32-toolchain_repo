@@ -1,0 +1,56 @@
+# Board configuration for Ubicom32 using QEMU
+
+verbose "MJE: ubicom32-elf-gdb.exp"
+
+load_generic_config "extsim"
+#load_generic_config "gdbserver"
+
+set_board_info target_install {ubicom32-elf}
+
+# Set program which provides remote protocol
+set_board_info extsim_prog "/zfs/qualcomm/qualcomm-toolchain/release/qemu/bin/qemu-system-ubicom32el"
+
+set_board_info extsim_options "-nographic -monitor null -serial null -semihosting -readconfig /zfs/qualcomm/qualcomm-toolchain/src/qemu/target-ubicom32/akronite.mapfile -S -gdb "
+
+set board_info(ubicom32-elf-gdb,isremote) 0
+
+#set_board_info gdb,extsim_filename ""
+
+# Library options
+process_multilib_options ""
+
+# The default compiler for this target.
+#set_board_info compiler  "ubicom32-elf-gcc"
+set_board_info compiler  "[find_gcc]"
+
+# Use the standard GDB remote protocol
+set_board_info gdb_protocol "remote"
+
+# Connect to QEMU on localhost
+set_board_info sockethost "localhost"
+
+# Port ID to use for socket connection
+set_board_info gdb,socketport "1234"
+
+# Port for target
+set_board_info netport "localhost:1234"
+
+# Use techniques appropriate to a stub (don't do "run" command)
+set_board_info use_gdb_stub 1
+
+# This gdbserver can only run a process once per session.
+set_board_info gdb,do_reload_on_run 1
+
+# Don't pass arguments.
+set_board_info noargs 1
+
+# I/O is not returned to gdb
+set_board_info gdb,noinferiorio 1
+
+# FIXME: move into target_config.exp and load in script
+set_board_info cflags  "-march=ubicom32v61 -mlittle-endian -msemihosting"
+set target_config_ldflags "-T/zfs/qualcomm/qualcomm-toolchain/src/newlib/libgloss/ubicom32/ubicom32-qemu.ld"
+set tool_timeout 60
+
+############
+
