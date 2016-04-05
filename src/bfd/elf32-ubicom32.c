@@ -1942,7 +1942,11 @@ ubicom32_elf_merge_private_bfd_data (ibfd, obfd)
       elf_flags_init (obfd) = TRUE;
       elf_elfheader (obfd)->e_flags = new_flags;
     }
-  else
+  else if (new_flags == bfd_mach_ubicom32ver6 && old_flags == bfd_mach_ubicom32ver61) 
+    {
+      /* Allow ubicom32v6 libraries/object files to link with ubicom32v61 executables. */
+    }
+  else 
     {
       if (new_flags != old_flags)
 	{
