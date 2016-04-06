@@ -49,3 +49,7 @@ Produce little endian code
 msemihosting
 Target Report Mask(SEMI_HOSTING)
 Generate code for semihosting environment
+
+mcpu=
+Target RejectNegative Joined
+Use features of given CPU

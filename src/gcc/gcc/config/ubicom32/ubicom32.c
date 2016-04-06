@@ -257,11 +257,55 @@ enum reg_class const ubicom32_regclass_map[FIRST_PSEUDO_REGISTER] =
 rtx ubicom32_compare_op0;
 rtx ubicom32_compare_op1;
 
+enum ubicom32_processor 
+{
+  UBICOM32_NONE,
+  UBICOM32_IPQ806X,
+  UBICOM32_FSMV4,
+  UBICOM32_FSM90XX,
+  UBICOM32_IPQ807X
+};
+
+enum ubicom32_processor selected_processor = UBICOM32_NONE;
+
+struct ubicom32_processor_t
+{
+  const char *name;			/* Processor name.  */
+  enum ubicom32_processor processor;	/* Processor code.  */
+};
+
+static struct ubicom32_processor_t ubicom32_processor_names[] =
+{
+  {"ipq806x", UBICOM32_IPQ806X},
+  {"fsmv4",   UBICOM32_FSMV4},
+  {"fsm90xx", UBICOM32_FSM90XX},
+  {"ipq807x", UBICOM32_IPQ807X},
+  NULL
+};
+
 /* Handle options. */
 static bool
-ubicom32_handle_option (size_t code, const char *arg ATTRIBUTE_UNUSED, 
+ubicom32_handle_option (size_t code, const char *arg, 
 			int value ATTRIBUTE_UNUSED)
 {
+  struct ubicom32_processor_t *proc;
+
+  switch (code)
+    {
+      case OPT_mcpu_:
+	for (proc = ubicom32_processor_names; proc->name; proc++)
+	  if (strcasecmp (proc->name, arg) == 0)
+	    {
+	      selected_processor = proc->processor;
+	      break;
+	    }
+	if (selected_processor == UBICOM32_NONE)
+	  {
+	    warning (0, "-mcpu=%s unrecognized processor", arg);
+	    return false;
+	  }
+    }
+
   return true;
 }
 
