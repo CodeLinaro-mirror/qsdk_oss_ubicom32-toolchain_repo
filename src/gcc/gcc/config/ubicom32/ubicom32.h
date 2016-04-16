@@ -1391,7 +1391,7 @@ typedef struct ubicom32_args
 #undef ASM_SPEC
 #define ASM_SPEC "\
   %{march=*:-m%*} \
-  %{!march=*:-mubicom32v61} \
+  %{!march=*:-mubicom32v6} \
   %{mfdpic:-mfdpic} \
   %{mcpu=*:-mcpu=%*} "\
   ENDIAN_SPEC
