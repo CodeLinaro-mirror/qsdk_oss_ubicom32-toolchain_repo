@@ -21,6 +21,9 @@ echo
 # main script starts here
 #
 
+RELDIR=$RELDIR-$DATE
+BLDDIR=$BLDDIR-$DATE
+
 Status "Configuration Parameters"
 Info "Sources from  = $SRCDIR"
 Info "Build using   = $BLDDIR"
@@ -45,7 +48,7 @@ set_target elf
     configure_and_build newlib newlib $SRCDIR/newlib/configure \
         --prefix=$RELDIR \
         --target=$TARGET \
-	--enable-multilib
+	--disable-multilib
 
 
 ######################################################################
