@@ -187,7 +187,6 @@ function configure_and_build_toolchain()
         --enable-install-libbfd \
         --enable-languages=$languages \
         --enable-libada=no \
-        --enable-libssp=no \
         --enable-rda=no \
         --prefix=$RELDIR \
         --target=$TARGET \

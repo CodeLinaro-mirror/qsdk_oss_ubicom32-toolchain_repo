@@ -95,7 +95,7 @@ $ROOTDIR/build_newlib.sh  || exit 1
 Info "Build Final GCC with Newlib"
 set_target elf
 configure_and_build_toolchain final $CONFIG_BUILD_ELF_LANGUAGES \
-	--with-newlib --with-headers --enable-multilib || exit 1
+	--with-newlib --with-headers --enable-multilib --enable-libssp || exit 1
 
 
 ######################################################################
