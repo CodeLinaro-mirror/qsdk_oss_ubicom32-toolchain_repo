@@ -178,7 +178,6 @@ struct ubicom32_processor_t
 struct ubicom32_processor_t ubicom32_processor_names[] =
 {
   {"ipq806x", UBICOM32_IPQ806X},
-  {"fsmv4",   UBICOM32_FSMV4},
   {"fsm90xx", UBICOM32_FSM90XX},
   {"ipq807x", UBICOM32_IPQ807X},
   NULL
