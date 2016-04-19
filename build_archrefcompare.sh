@@ -2,9 +2,9 @@
 
 PWD=`pwd`
 DATE=$(date +%Y-%m-%d)
-BUILD=$PWD/build-$DATE/archrefcompare
+BUILD=$PWD/build/archrefcompare
 SOURCE=$PWD/src/archrefcompare
-INSTALL=$PWD/release-$DATE/archrefcompare
+INSTALL=$PWD/release/archrefcompare
 LOG=$BUILD/log
 
 GCCPATH=/opt/gnu/bin

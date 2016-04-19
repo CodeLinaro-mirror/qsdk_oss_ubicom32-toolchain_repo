@@ -4,7 +4,6 @@
 # Build variables
 ######################################################################
 ROOTDIR=`pwd`
-DATE=$(date +%Y-%m-%d)
 SRCDIR=$ROOTDIR/src
 BLDDIR=$ROOTDIR/build
 RELDIR=$ROOTDIR/release

@@ -21,8 +21,8 @@ echo
 # main script starts here
 #
 
-RELDIR=$RELDIR-$DATE
-BLDDIR=$BLDDIR-$DATE
+RELDIR=$RELDIR
+BLDDIR=$BLDDIR
 
 Status "Configuration Parameters"
 Info "Sources from  = $SRCDIR"

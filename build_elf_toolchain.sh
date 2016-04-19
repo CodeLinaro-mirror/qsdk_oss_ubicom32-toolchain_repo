@@ -30,8 +30,8 @@ process_cmd_options
 KERNEL_SRC=$CONFIG_KERNEL_SRC
 UCLIBC_SRC=$CONFIG_UCLIBC_SRC
 
-BLDDIR=$BLDDIR-$DATE
-RELDIR=$RELDIR-$DATE
+BLDDIR=$BLDDIR
+RELDIR=$RELDIR
 
 Status "Configuration Parameters"
 Info "Sources from  = $SRCDIR"

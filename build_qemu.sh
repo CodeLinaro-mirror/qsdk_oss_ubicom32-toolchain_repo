@@ -1,10 +1,9 @@
 #!/bin/bash
 
 PWD=`pwd`
-DATE=$(date +%Y-%m-%d)
-BUILD=$PWD/build-$DATE/qemu
+BUILD=$PWD/build/qemu
 SOURCE=$PWD/src/qemu
-INSTALL=$PWD/release-$DATE/qemu
+INSTALL=$PWD/release/qemu
 LOG=$PWD/build/qemu/log
 
 GCCPATH=/opt/gnu/bin
