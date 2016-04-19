@@ -1440,3 +1440,5 @@ enum ubicom32_builtins
 
 extern rtx ubicom32_compare_op0;
 extern rtx ubicom32_compare_op1;
+
+#define FRAME_GROWS_DOWNWARD (flag_stack_protect != 0)
