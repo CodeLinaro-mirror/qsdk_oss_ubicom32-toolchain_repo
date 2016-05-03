@@ -113,7 +113,7 @@ int ubicom32_acc1_hi_regnum = 26;
 int ubicom32_acc1_lo_regnum = 27;
 
 /* Which instruction set architecture to use.  */
-enum ubicom32_processor_type ubicom32_arch = UBICOM32_V6;
+enum ubicom32_processor_type ubicom32_arch = UBICOM32_V61;
 
 /* Valid attributes:
    naked - don't generate function prologue/epilogue and `ret' command.  */

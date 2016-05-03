@@ -1391,7 +1391,7 @@ typedef struct ubicom32_args
 #undef ASM_SPEC
 #define ASM_SPEC "\
   %{march=*:-m%*} \
-  %{!march=*:-mubicom32v6} \
+  %{!march=*:-mubicom32v61} \
   %{mfdpic:-mfdpic} \
   %{mcpu=*:-mcpu=%*} "\
   ENDIAN_SPEC
@@ -1422,6 +1422,9 @@ typedef struct ubicom32_args
 
 #define HANDLE_SYSV_PRAGMA 1
 #undef HANDLE_PRAGMA_PACK
+
+#undef MULTILIB_DEFAULTS
+#define MULTILIB_DEFAULTS { "march=ubicom32v61" }
 
 
 /* Define builtins for selected special-purpose instructions. */
