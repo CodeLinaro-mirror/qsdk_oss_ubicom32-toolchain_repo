@@ -33,11 +33,23 @@ case "$CONFIG" in
     ;;
   ubicom32v6 | ubicom32v6le)
     QEMU=qemu-system-ubicom32el
-    ARCH=ubicom32v61
+    ARCH=ubicom32v6
     ENDIAN=mlittle-endian
     MAPFILE=akronite.mapfile
     ;;
   ubicom32v6be)
+    QEMU=qemu-system-ubicom32
+    ARCH=ubicom32v6
+    ENDIAN=mbig-endian
+    MAPFILE=akronite.mapfile
+    ;;
+  ubicom32v61 | ubicom32v61le)
+    QEMU=qemu-system-ubicom32el
+    ARCH=ubicom32v61
+    ENDIAN=mlittle-endian
+    MAPFILE=akronite.mapfile
+    ;;
+  ubicom32v61be)
     QEMU=qemu-system-ubicom32
     ARCH=ubicom32v61
     ENDIAN=mbig-endian
@@ -97,7 +109,7 @@ EOF
 
 touch $RESULTS/gcc.start
 
-runtest --tool gcc --tool_exec $GCC --target_board=$TARGET_BOARD -v -v \
+runtest --tool gcc --tool_exec $GCC --target_board=$TARGET_BOARD  \
 	$OPT 2>&1 | tee runtest.log
 
 touch $RESULTS/gcc.stop

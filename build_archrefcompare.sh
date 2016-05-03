@@ -26,7 +26,7 @@ mkdir -p $BUILD $LOG
 echo " "
 echo "======================="
 echo " "
-echo "  Building QEMU"
+echo "  Building Archrefcompare"
 echo " "
 echo "  SOURCE=$SOURCE"
 echo "  INSTALL=$INSTALL"
@@ -35,7 +35,7 @@ echo " "
 echo -n "  "
 date
 echo " "
-echo "  Configuring QEMU"
+echo "  Configuring Archrefcompare"
 cd $BUILD
 $SOURCE/configure --prefix=$INSTALL 	\
 		  --disable-curl 	\
@@ -47,18 +47,18 @@ $SOURCE/configure --prefix=$INSTALL 	\
 rc=$?
 if [ $rc -ne 0 ]; then echo "rc = $rc"; exit; fi
 
-echo "  Building QEMU"
+echo "  Building Archrefcompare"
 make V=1 CFLAGS=-g > $LOG/build.log 2>&1
 rc=$?
 if [ $rc -ne 0 ]; then echo "rc = $rc"; exit; fi
 
-echo "  Installing QEMU"
+echo "  Installing Archrefcompare"
 make V=1 CFLAGS=-g install > $LOG/install.log 2>&1
 rc=$?
 if [ $rc -ne 0 ]; then echo "rc = $rc"; exit; fi
 
 echo " "
-echo "  QEMU build completed"
+echo "  Archrefcompare build completed"
 echo -n "  "
 date
 echo " "

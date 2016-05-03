@@ -11,15 +11,16 @@ TESTDIR=$ROOTDIR/test
 RESULTSDIR=$ROOTDIR/results
 KERNEL_HDR=kernel_hdr
 
+DATE=$(date +%Y-%m-%d)
 GCCPATH=/usr/bin
 GCCPATH=/opt/gnu/bin
 QEMUPATH=$ROOTDIR/release-latest/qemu/bin
 PATH=$GCCPATH:$QEMUPATH:/usr/local/bin:/usr/bin:/bin
 
 PROCESSORS=$(grep -c processor /proc/cpuinfo)
-MAKE_JOBS=$(($PROCESSORS + 1))
 MAKE_JOBS=1
-MAKE="nice make"
+MAKE_JOBS=$(($PROCESSORS + 1))
+MAKE="make"
 SET_DATE=
 
 ######################################################################
