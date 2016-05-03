@@ -186,8 +186,8 @@ struct ubicom32_processor_t ubicom32_processor_names[] =
 const char * md_shortopts = "";
 
 /* Mach selected from command line.  */
-int ubicom32_mach = 0;
-unsigned ubicom32_mach_bitmask = 0;
+int ubicom32_mach = bfd_mach_ubicom32ver61;
+unsigned ubicom32_mach_bitmask = (1 << MACH_UBICOM32_VER61);
 
 int
 md_parse_option (c, arg)
