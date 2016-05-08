@@ -193,6 +193,7 @@ proc delete_breakpoints {} {
 proc gdb_run_cmd {args} {
 verbose "MJE: gdb_run_cmd ( $args )"
     global gdb_prompt
+verbose "[stacktrace]"
 
     if [target_info exists gdb_init_command] {
 	send_gdb "[target_info gdb_init_command]\n";
@@ -204,7 +205,7 @@ verbose "MJE: gdb_run_cmd ( $args )"
 	    }
 	}
     }
-
+verbose "MJE: gdb_run_cmd 1"
     if [target_info exists use_gdb_stub] {
 	if [target_info exists gdb,do_reload_on_run] {
 	    if { [gdb_reload] != 0 } {
@@ -217,6 +218,7 @@ verbose "MJE: gdb_run_cmd ( $args )"
 	    }
 	    return;
 	}
+verbose "MJE: gdb_run_cmd 2"
 
 	if [target_info exists gdb,start_symbol] {
 	    set start [target_info gdb,start_symbol];
@@ -263,6 +265,7 @@ verbose "MJE: gdb_run_cmd ( $args )"
 		}
 	    }
 	}
+verbose "MJE: gdb_run_cmd 3"
 	if [target_info exists gdb_stub] {
 	    gdb_expect 60 {
 		-re "$gdb_prompt $" {
@@ -272,6 +275,7 @@ verbose "MJE: gdb_run_cmd ( $args )"
 	}
 	return
     }
+verbose "MJE: gdb_run_cmd 4"
 
     if [target_info exists gdb,do_reload_on_run] {
 	if { [gdb_reload] != 0 } {
@@ -995,6 +999,7 @@ proc gdb_reinitialize_dir { subdir } {
 # gdb_exit -- exit the GDB, killing the target program if necessary
 #
 proc default_gdb_exit {} {
+verbose "MJE: default_gdb_exit"
     global GDB
     global GDBFLAGS
     global verbose
@@ -1008,6 +1013,8 @@ proc default_gdb_exit {} {
 
     verbose "Quitting $GDB $GDBFLAGS"
 
+#verbose "MJE: is_remote_host = [is_remote_host]"
+#verbose "MJE: host exists = [board_info host exists fileid]"
     if { [is_remote host] && [board_info host exists fileid] } {
 	send_gdb "quit\n";
 	gdb_expect 10 {
@@ -1142,7 +1149,7 @@ verbose "MJE: gdb_file_cmd ( $arg )"
 # get really slow.  Give gdb at least 3 minutes to start up.
 #
 proc default_gdb_start { } {
-#verbose "MJE: default_gdb_start ()"
+verbose "MJE: default_gdb_start ()"
     global verbose
     global GDB
     global GDBFLAGS
@@ -1155,6 +1162,7 @@ proc default_gdb_start { } {
     verbose "Spawning $GDB -nw $GDBFLAGS"
 
     if [info exists gdb_spawn_id] {
+verbose "MJE: gdb_spawn_id = $gdb_spawn_id"
 	return 0;
     }
 
@@ -2079,7 +2087,7 @@ proc gdb_load_shlibs { args } {
 # Many files in config/*.exp override this procedure.
 #
 proc gdb_load { arg } {
-#verbose "MJE: gdb_load ( $arg )"
+verbose "MJE: gdb_load (gdb) ( $arg )"
     return [gdb_file_cmd $arg]
 }
 
@@ -2092,6 +2100,7 @@ proc gdb_reload { } {
     # For the benefit of existing configurations, default to gdb_load.
     # Specifying no file defaults to the executable currently being
     # debugged.
+verbose "MJE: gdb_reload (gdb) ( )"
     return [gdb_load ""]
 }
 

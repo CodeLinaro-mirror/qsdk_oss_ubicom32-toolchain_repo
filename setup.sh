@@ -1,2 +1,2 @@
-PATH=`pwd`/release-latest/bin:`pwd`/release-latest/qemu/bin:$PATH
-export LD_LIBRARY_PATH=`pwd`/release-latest/lib
+PATH=`pwd`/release/bin:`pwd`/release/qemu/bin:$PATH
+export LD_LIBRARY_PATH=`pwd`/release/lib

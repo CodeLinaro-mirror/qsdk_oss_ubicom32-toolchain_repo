@@ -30,10 +30,11 @@ verbose "MJE: gdb_load (extsim) ( $arg )"
 #    gdb_unload
     gdb_file_cmd $arg
 
+    extsim_kill
     extsim_run ""
 
     send_gdb "load\n"
-    set timeout 5
+    set timeout 10
     verbose "Timeout is now $timeout seconds" 2
     gdb_expect {
 	-re ".*your target is 'exec'.*$gdb_prompt" {
@@ -87,9 +88,11 @@ proc find_extsim { } {
 #
 # Returns the target protocol and socket to connect to.
 
-proc extsim_start { options arguments } {
-verbose "MJE:  extsim_start ( $options, $arguments )"
+#proc extsim_start { options arguments } {
+proc extsim_spawn { options arguments } {
+verbose "MJE:  extsim_spawn ( $options, $arguments )"
     global portnum
+    global extsim_spawn_id
 
     # Port id -- either specified in baseboard file, or managed here.
     if [target_info exists gdb,socketport] {
@@ -117,6 +120,11 @@ verbose "MJE:  extsim_start ( $options, $arguments )"
     set gdbport "$debughost:$portnum"
 #verbose "MJE: gdbport = $gdbport"
 
+    if [info exists extsim_spawn_id] {
+verbose "MJE: extsim_spawn_id = $extsim_spawn_id"
+verbose "MJE: Simulator already started"
+      close -i $extsim_spawn_id
+    }
 
     set extsim [find_extsim]
 
@@ -144,6 +152,14 @@ verbose "MJE: extsim_spawn_id = $extsim_spawn_id"
     set timeout 2
     expect {
       -i extsim_spawn_id
+      -re "FAILED" {
+	verbose "Failed to start simulator"
+	close -i $extsim_spawn_id
+	return ""
+      }
+      eof {
+	return ""
+      }
       timeout {
       }
     }
@@ -163,8 +179,8 @@ verbose "MJE: extsim_spawn_id = $extsim_spawn_id"
 #
 # Returns the target protocol and socket to connect to.
 
-proc extsim_spawn { child_args } {
-verbose "MJE: extsim_spawn ( $child_args )"
+#proc extsim_spawn { child_args } {
+#verbose "MJE: extsim_spawn ( $child_args )"
 #    set target_exec [extsim_download]
 #send_gdb "echo MJE 3\n\n"
     # Fire off the debug agent.  This flavour of simulator takes as
@@ -174,9 +190,18 @@ verbose "MJE: extsim_spawn ( $child_args )"
 #	append arguments " $child_args"
 #    }
 #send_gdb "MJE 4\n\n"
-    return [extsim_start "" $child_args]
-}
+#
+#    return $extsim_protocol
+#}
 
+proc extsim_kill { } {
+    global extsim_spawn_id
+verbose "MJE: extsim_kill"
+    if [info exists extsim_spawn_id] {
+verbose "MJE: extsim_spawn_id = $extsim_spawn_id"
+    }
+} 
+  
 
 # Start a simulator process running HOST_EXEC and pass CHILD_ARGS
 # to it.  Return 0 on success, or non-zero on failure.
@@ -186,6 +211,10 @@ verbose "MJE: extsim_run ( $child_args )"
     global gdbserver_protocol
     global gdbserver_gdbport
 
+    global extsim_spawn_id
+    if [info exists extsim_spawn_id] {
+verbose "MJE: extsim_spawn_id = $extsim_spawn_id"
+    }
 #send_gdb "echo MJE 1\n"
 
     # Kill anything running before we try to start gdbserver, in case
@@ -203,7 +232,7 @@ verbose "MJE: extsim_run ( $child_args )"
 #	}
 #    }
 
-    set res [extsim_spawn $child_args]
+    set res [extsim_spawn $child_args ""]
     set extsim_protocol [lindex $res 0]
     set extsim_gdbport [lindex $res 1]
 #verbose "MJE: return from extsim_spawn, extsim_protocol = $extsim_protocol, extsim_gdbport = $extsim_gdbport"
