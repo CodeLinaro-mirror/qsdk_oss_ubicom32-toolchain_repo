@@ -1,16 +1,16 @@
 # Use external simulator
 
-verbose "MJE: gdb/testsuite/config/extsim.exp"
+#verbose "MJE: gdb/testsuite/config/extsim.exp"
 
 load_lib gdb.exp
 
 proc gdb_target_sim { } {
-verbose "MJE: gdb_target_sym ()"
+#verbose "MJE: gdb_target_sym ()"
     global gdb_prompt
 
     set target_sim_options "[board_info target gdb,target_sim_options]"
 
-verbose "MJE: Should start simulator"
+#verbose "MJE: Should start simulator"
 
     return -1
 }
@@ -20,7 +20,7 @@ verbose "MJE: Should start simulator"
 #             return a -1 if anything goes wrong.
 #
 proc gdb_load { arg } {
-verbose "MJE: gdb_load (extsim) ( $arg )"
+#verbose "MJE: gdb_load (extsim) ( $arg )"
     global verbose
     global loadpath
     global loadfile
@@ -90,7 +90,7 @@ proc find_extsim { } {
 
 #proc extsim_start { options arguments } {
 proc extsim_spawn { options arguments } {
-verbose "MJE:  extsim_spawn ( $options, $arguments )"
+#verbose "MJE:  extsim_spawn ( $options, $arguments )"
     global portnum
     global extsim_spawn_id
 
@@ -121,8 +121,8 @@ verbose "MJE:  extsim_spawn ( $options, $arguments )"
 #verbose "MJE: gdbport = $gdbport"
 
     if [info exists extsim_spawn_id] {
-verbose "MJE: extsim_spawn_id = $extsim_spawn_id"
-verbose "MJE: Simulator already started"
+#verbose "MJE: extsim_spawn_id = $extsim_spawn_id"
+#verbose "MJE: Simulator already started"
       close -i $extsim_spawn_id
     }
 
@@ -147,7 +147,7 @@ verbose "MJE: Simulator already started"
 
     set extsim_spawn_id [remote_spawn target $extsim_command]
 
-verbose "MJE: extsim_spawn_id = $extsim_spawn_id"
+#verbose "MJE: extsim_spawn_id = $extsim_spawn_id"
 
     set timeout 2
     expect {
@@ -196,9 +196,9 @@ verbose "MJE: extsim_spawn_id = $extsim_spawn_id"
 
 proc extsim_kill { } {
     global extsim_spawn_id
-verbose "MJE: extsim_kill"
+#verbose "MJE: extsim_kill"
     if [info exists extsim_spawn_id] {
-verbose "MJE: extsim_spawn_id = $extsim_spawn_id"
+#verbose "MJE: extsim_spawn_id = $extsim_spawn_id"
     }
 } 
   
@@ -207,13 +207,13 @@ verbose "MJE: extsim_spawn_id = $extsim_spawn_id"
 # to it.  Return 0 on success, or non-zero on failure.
 
 proc extsim_run { child_args } {
-verbose "MJE: extsim_run ( $child_args )"
+#verbose "MJE: extsim_run ( $child_args )"
     global gdbserver_protocol
     global gdbserver_gdbport
 
     global extsim_spawn_id
     if [info exists extsim_spawn_id] {
-verbose "MJE: extsim_spawn_id = $extsim_spawn_id"
+#verbose "MJE: extsim_spawn_id = $extsim_spawn_id"
     }
 #send_gdb "echo MJE 1\n"
 
@@ -241,7 +241,7 @@ verbose "MJE: extsim_spawn_id = $extsim_spawn_id"
 }
 
 proc gdb_reload { } {
-verbose "MJE: gdb_reload (extsim)"
+#verbose "MJE: gdb_reload (extsim)"
 #    global gdb_prompt
 #
 #    send_gdb "load"
@@ -264,7 +264,7 @@ verbose "MJE: gdb_reload (extsim)"
 # Send gdb the "target" command
 #
 proc gdb_target_cmd { targetname serialport } {
-verbose "MJE: gdb_target_cmd (extsim) ( $targetname, $serialport )"
+#verbose "MJE: gdb_target_cmd (extsim) ( $targetname, $serialport )"
     global gdb_prompt
 
 #    set serialport_re [string_to_regexp $serialport]
@@ -272,7 +272,7 @@ verbose "MJE: gdb_target_cmd (extsim) ( $targetname, $serialport )"
 	send_gdb "target $targetname $serialport\n"
 	gdb_expect 20 {
 	    -re "Remote debugging using .*$gdb_prompt" {
-verbose "MJE: got Remote debugging response"
+#verbose "MJE: got Remote debugging response"
 		return 1
 	    }
 	    -re "A program is being debugged already.*ill it.*y or n. $" {
@@ -308,4 +308,28 @@ verbose "MJE: got Remote debugging response"
     return 1
 }
 
+proc gdb_exit { } {
+    global gdb_prompt
+    global extsim_spawn_id
+#verbose "MJE: gdb_exit"
 
+    if [info exists extsim_spawn_id] {
+#verbose "MJE: extsim_spawn_id = $extsim_spawn_id"
+#verbose "MJE: Simulator already started"
+#      send_gdb "detach"
+#      gdb_expect 10 {
+#    	-re "Ending remote debugging .*$gdb_prompt" {
+#	    return 1
+#	  }
+#	timeout {
+#	    verbose "Detach from target failed"
+#	    return 0
+#	}
+#      }
+      catch "close -i $extsim_spawn_id"
+      catch "wait -i $extsim_spawn_id"
+      unset extsim_spawn_id
+    }
+
+    catch default_gdb_exit
+}

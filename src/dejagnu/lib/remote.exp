@@ -297,8 +297,8 @@ proc remote_raw_close { host } {
 
 proc standard_close { host } {
     global board_info
-verbose "MJE:  standard_close (ubi) ( $host )"
-verbose "MJE: Stack trace"
+#verbose "MJE:  standard_close (ubi) ( $host )"
+#verbose "MJE: Stack trace"
 verbose [stacktrace]
 
     if [board_info ${host} exists fileid] {
@@ -782,11 +782,11 @@ proc unix_clean_filename { dest file } {
 # and remote_wait functions.
 #
 proc remote_spawn { dest commandline args } {
-verbose "MJE: remote_spawn (dejagnu) ( $dest, $commandline, $args )"
+#verbose "MJE: remote_spawn (dejagnu) ( $dest, $commandline, $args )"
     global board_info
 
     if ![is_remote $dest] {
-verbose "MJE: remote_spawn: !is_remote $dest"
+#verbose "MJE: remote_spawn: !is_remote $dest"
 	if [info exists board_info($dest,fileid)] {
 	    unset board_info($dest,fileid)
 	}
@@ -814,7 +814,7 @@ verbose "MJE: remote_spawn: !is_remote $dest"
 		verbose "setting board_info($dest,fileid) to $spawn_id" 3
 		set board_info($dest,fileid) $spawn_id
 		set board_info($dest,fileid_origid) $id
-verbose "MJE: (remote_spawn) spawn_id = $spawn_id, id = $id"
+#verbose "MJE: (remote_spawn) spawn_id = $spawn_id, id = $id"
 		return $spawn_id
 	    } else {
 		# This shouldn't happen.
@@ -833,7 +833,7 @@ verbose "MJE: (remote_spawn) spawn_id = $spawn_id, id = $id"
 	    if { $result == 0 } {
 		verbose "setting board_info($dest,fileid) to $spawn_id" 3
 		set board_info($dest,fileid) $spawn_id
-verbose "MJE: (remote_spawn) spawn_id = $spawn_id, pid = $pid"
+#verbose "MJE: (remote_spawn) spawn_id = $spawn_id, pid = $pid"
 		return $spawn_id
 	    } else {
 		verbose -log "spawn of $commandline failed"
@@ -841,7 +841,7 @@ verbose "MJE: (remote_spawn) spawn_id = $spawn_id, pid = $pid"
 	    }
 	}
     }
-verbose "MJE: remote_spawn: calling call_remote"
+#verbose "MJE: remote_spawn: calling call_remote"
 
     # Seems to me there should be a cleaner way to do this.
     if { "$args" == "" } {
