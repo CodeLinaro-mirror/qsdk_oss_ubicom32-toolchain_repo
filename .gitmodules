@@ -6,4 +6,4 @@
 	url = /store/Ubicom/linux-2.6.36-android.git
 [submodule "src/uClibc"]
 	path = src/uClibc
-	url = eager_git@eagerm.com:qualcomm-uclibc.git
+	url = https://source.codeaurora.org/external/ubicom/ubicom32-uclibc
