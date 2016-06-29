@@ -4459,6 +4459,7 @@ char *bfd_print_names[] = {
   "ubicom32uclinux",
   "ubicom32ver5",
   "ubicom32ver6",
+  "ubicom32ver61",
   NULL
 };
 
@@ -4494,7 +4495,11 @@ struct ubicom32_machine machines[] = {
   /*
    * Ubicom32 Akronite
    */
-  { ubicom32v3_ver6_regs, NUM_UBICOM32V3_VER6_REGS, NULL, {NULL, {0, 0}}, ubicom32v3_ver6_arch_init, ubicom32v6_frame_chain_valid, UBICOM32V6_PC_REGNUM, UBICOM32V6_SP_REGNUM, NULL} /* ubicom32 akronite entry */
+  { ubicom32v3_ver6_regs, NUM_UBICOM32V3_VER6_REGS, NULL, {NULL, {0, 0}}, ubicom32v3_ver6_arch_init, ubicom32v6_frame_chain_valid, UBICOM32V6_PC_REGNUM, UBICOM32V6_SP_REGNUM, NULL}, /* ubicom32 akronite entry */
+  /*
+   * Ubicom32v61 
+   */
+  { ubicom32v3_ver6_regs, NUM_UBICOM32V3_VER6_REGS, NULL, {NULL, {0, 0}}, ubicom32v3_ver6_arch_init, ubicom32v6_frame_chain_valid, UBICOM32V6_PC_REGNUM, UBICOM32V6_SP_REGNUM, NULL} /* ubicom32 ver 6.1 entry */
 };
 
 
@@ -4770,6 +4775,7 @@ _initialize_ubicom32_tdep (void)
   init_regsdisp(&machines[4]);
   init_regsdisp(&machines[5]);
   init_regsdisp(&machines[6]);
+  init_regsdisp(&machines[7]);
 
   gdbarch_register (bfd_arch_ubicom32, ubicom32_gdbarch_init, NULL);
 }

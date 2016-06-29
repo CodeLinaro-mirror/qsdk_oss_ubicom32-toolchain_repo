@@ -1942,7 +1942,7 @@ ubicom32_elf_merge_private_bfd_data (ibfd, obfd)
       elf_flags_init (obfd) = TRUE;
       elf_elfheader (obfd)->e_flags = new_flags;
     }
-  else
+  else 
     {
       if (new_flags != old_flags)
 	{

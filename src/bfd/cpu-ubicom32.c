@@ -57,6 +57,22 @@ ubicom32_arch_compatible (const bfd_arch_info_type *a,
   return a;
 }
 
+const bfd_arch_info_type bfd_ubicom32_ver61_arch =
+{
+  32,				/* bits per word */
+  32,				/* bits per address */
+  8,				/* bits per byte */
+  bfd_arch_ubicom32,		/* architecture */
+  bfd_mach_ubicom32ver61,	/* machine */
+  "ubicom32",			/* architecture name */
+  "ubicom32ver61",		/* printable name */
+  3,				/* section align power */
+  FALSE,			/* the default ? */
+  ubicom32_arch_compatible,	/* architecture comparison fn */
+  bfd_default_scan,		/* string to architecture convert fn */
+  NULL				/* next in list */
+};
+
 const bfd_arch_info_type bfd_ubicom32_ver6_arch =
 {
   32,				/* bits per word */
@@ -70,7 +86,7 @@ const bfd_arch_info_type bfd_ubicom32_ver6_arch =
   FALSE,			/* the default ? */
   ubicom32_arch_compatible,	/* architecture comparison fn */
   bfd_default_scan,		/* string to architecture convert fn */
-  NULL				/* next in list */
+  &bfd_ubicom32_ver61_arch	/* next in list */
 };
 
 const bfd_arch_info_type bfd_ubicom32_ver5_arch =

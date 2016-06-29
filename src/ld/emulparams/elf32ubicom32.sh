@@ -1,6 +1,6 @@
 MACHINE=
 SCRIPT_NAME=ubicom32
-OUTPUT_FORMAT="elf32-bigubicom32"
+OUTPUT_FORMAT="elf32-littleubicom32"
 BIG_OUTPUT_FORMAT="elf32-bigubicom32"
 LITTLE_OUTPUT_FORMAT="elf32-littleubicom32"
 DATA_ADDR=0x100000

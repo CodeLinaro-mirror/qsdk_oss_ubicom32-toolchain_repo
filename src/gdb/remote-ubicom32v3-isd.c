@@ -121,6 +121,18 @@ static addrBounds_t ubicom32v5bounds[]={
 
 static unsigned int ubicom32v5numBoundsEntries = sizeof(ubicom32v5bounds)/sizeof(addrBounds_t);
 
+static addrBounds_t ubicom32v5Remorabounds[]={
+  {0x00000000, 0x00000000, UBICOM32_FLASH_SECTION},	/* Flash */
+  {0x19000800, 0x19000b00, UBICOM32_OTHER_SECTION},	/* HRT + NRT tables */
+  {0x18000000, 0x18001000, UBICOM32_OTHER_SECTION},	/* On chip peripherals */
+  {0x18000000, 0x18060000, UBICOM32_OTHER_SECTION},	/* IO */
+  {0x1B000000, 0x1C000000, UBICOM32_OCM_SECTION},	/* On chip Memory*/
+  {0x00000000, 0x60000000, UBICOM32_DDR_SECTION},	/* DDR*/
+  {0x00000000, 0xf0000000, UBICOM32_MAPPED_SECTION},	/* Mapped space */
+};
+
+static unsigned int ubicom32v5numRemoraBoundsEntries = sizeof(ubicom32v5Remorabounds)/sizeof(addrBounds_t);
+
 void ubicom32v3_supply_registers(struct ubicom32_cpu *cpu, int threadNo, void *regcache);
 void ubicom32v4_supply_registers(struct ubicom32_cpu *cpu, int threadNo, void *regcache);
 void ubicom32v5_supply_registers(struct ubicom32_cpu *cpu, int threadNo, void *regcache);
@@ -312,12 +324,14 @@ ubicom32v3_open (char *args, int from_tty)
    */
   ret = turnOffconsole();
 
+  current_cpu = NULL;
+
   switch (chipID)
     {
     case 0x20000:
     case 0x20001:
     case 0x20002:
-      current_cpu = &ubicom32_cpus[0];
+      current_cpu = &ubicom32_cpus[UBICOM32_CPU_5K];
       current_cpu->supply_register_fn = ubicom32v3_supply_registers;
       current_cpu->supply_tpacket_regs_fn = ubicom32v3_tpacket_supply_registers;
       current_cpu->address_map = ubicom32v3bounds;
@@ -342,7 +356,7 @@ ubicom32v3_open (char *args, int from_tty)
       break;
     case 0x30000:
     case 0x30001:
-      current_cpu = &ubicom32_cpus[1];
+      current_cpu = &ubicom32_cpus[UBICOM32_CPU_7K];
       current_cpu->supply_register_fn = ubicom32v4_supply_registers;
       current_cpu->supply_tpacket_regs_fn = ubicom32v4_tpacket_supply_registers;
       current_cpu->address_map = ubicom32v3bounds;
@@ -369,7 +383,7 @@ ubicom32v3_open (char *args, int from_tty)
     case 0x40000:
     case 0x40001:
     case 0x40002:
-      current_cpu = &ubicom32_cpus[2];
+      current_cpu = &ubicom32_cpus[UBICOM32_CPU_8K];
       current_cpu->supply_register_fn = ubicom32v5_supply_registers;
       current_cpu->supply_tpacket_regs_fn = ubicom32v5_tpacket_supply_registers;
       current_cpu->address_map = ubicom32v5bounds;
@@ -396,12 +410,22 @@ ubicom32v3_open (char *args, int from_tty)
 	}
 
       break;
+
     case 0x50000:
-      current_cpu = &ubicom32_cpus[3];
-      current_cpu->supply_register_fn = ubicom32v5_supply_registers;
-      current_cpu->supply_tpacket_regs_fn = ubicom32v5_tpacket_supply_registers;
+      current_cpu = &ubicom32_cpus[UBICOM32_CPU_AKRONITE];
       current_cpu->address_map = ubicom32v5bounds;
       current_cpu->num_address_map_entries = ubicom32v5numBoundsEntries;
+      /* Fall through.  */
+
+    case 0x50001:
+      if (!current_cpu) 
+	{
+          current_cpu = &ubicom32_cpus[UBICOM32_CPU_REMORA];
+          current_cpu->address_map = ubicom32v5Remorabounds;
+          current_cpu->num_address_map_entries = ubicom32v5numRemoraBoundsEntries;
+	}
+      current_cpu->supply_register_fn = ubicom32v5_supply_registers;
+      current_cpu->supply_tpacket_regs_fn = ubicom32v5_tpacket_supply_registers;
       ubicom32PatchDebugCode();
 
       if (elf_flags != -1)
@@ -467,6 +491,7 @@ ubicom32v3_open (char *args, int from_tty)
 	case 0x40001:
 	case 0x40002:
 	case 0x50000:
+	case 0x50001:
 	  ptr = "ubicom32ver5";
 	  break;
 	}
@@ -516,6 +541,7 @@ ubicom32v3_open (char *args, int from_tty)
 	case 0x40001:
 	case 0x40002:
 	case 0x50000:
+	case 0x50001:
 	  if (strcmp(arch_string, "Ubicom32 Version 5"))
 	    {
 	      /* Architecture mismatch. We need to go find the "ubicom32ver4" arch. */
@@ -1867,6 +1893,7 @@ ubicom32v3_cache_dump()
     case 0x40001:
     case 0x40002:
     case 0x50000:
+    case 0x50001:
       {
 	/* Set up the header of a IP&k with 16k Dcache and 16k Icache. */
 	cache_header.dcache_tag_entries = 2048;

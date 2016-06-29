@@ -649,56 +649,73 @@ struct ubicom32_cgen_data_space_map ubicom32_cgen_data_space_map_akronite[] = {
 	{ 0x204,	"i_range1_hi", RW},
 	{ 0x208,	"i_range2_hi", RW},
 	{ 0x20c,	"i_range3_hi", RW},
+	{ 0x210,	"i_range4_hi", RW},
+	{ 0x214,	"i_range5_hi", RW},
+	{ 0x218,	"i_range6_hi", RW},
+	{ 0x21c,	"i_range7_hi", RW},
 
-	/* 0x210-0x21f Reserved */
  	{ 0x220,	"i_range0_lo", RW},
 	{ 0x224,	"i_range1_lo", RW},
 	{ 0x228,	"i_range2_lo", RW},
 	{ 0x22c,	"i_range3_lo", RW},
+	{ 0x230,	"i_range4_lo", RW},
+	{ 0x234,	"i_range5_lo", RW},
+	{ 0x238,	"i_range6_lo", RW},
+	{ 0x23c,	"i_range7_lo", RW},
 
-	/* 0x230-0x23f Reserved */
  	{ 0x240,	"i_range0_en", RW},
 	{ 0x244,	"i_range1_en", RW},
 	{ 0x248,	"i_range2_en", RW},
 	{ 0x24c,	"i_range3_en", RW},
+	{ 0x250,	"i_range4_en", RW},
+	{ 0x254,	"i_range5_en", RW},
+	{ 0x258,	"i_range6_en", RW},
+	{ 0x25c,	"i_range7_en", RW},
 
-	/* 0x250-0x25f Reserved */
  	{ 0x260,	"d_range0_hi", RW},
 	{ 0x264,	"d_range1_hi", RW},
 	{ 0x268,	"d_range2_hi", RW},
 	{ 0x26c,	"d_range3_hi", RW},
 	{ 0x270,	"d_range4_hi", RW},
 	{ 0x274,	"d_range5_hi", RW},
+	{ 0x278,	"d_range6_hi", RW},
+	{ 0x27c,	"d_range7_hi", RW},
 
-	/* 0x278-0x27f Reserved */
  	{ 0x280,	"d_range0_lo", RW},
 	{ 0x284,	"d_range1_lo", RW},
 	{ 0x288,	"d_range2_lo", RW},
 	{ 0x28c,	"d_range3_lo", RW},
 	{ 0x290,	"d_range4_lo", RW},
 	{ 0x294,	"d_range5_lo", RW},
+	{ 0x298,	"d_range6_lo", RW},
+	{ 0x29c,	"d_range7_lo", RW},
 
-	/* 0x298-0x29f Reserved */
  	{ 0x2a0,	"d_range0_en", RW},
 	{ 0x2a4,	"d_range1_en", RW},
 	{ 0x2a8,	"d_range2_en", RW},
 	{ 0x2ac,	"d_range3_en", RW},
 	{ 0x2b0,	"d_range4_en", RW},
 	{ 0x2b4,	"d_range5_en", RW},
+	{ 0x2b8,	"d_range6_en", RW},
+	{ 0x2bc,	"d_range7_en", RW},
 
-	/* 0x2b8-0x2bf Reserved */
  	{ 0x2c0,	"i_range0_user_en", RW},
 	{ 0x2c4,	"i_range1_user_en", RW},
 	{ 0x2c8,	"i_range2_user_en", RW},
 	{ 0x2cc,	"i_range3_user_en", RW},
+	{ 0x2d0,	"i_range4_user_en", RW},
+	{ 0x2d4,	"i_range5_user_en", RW},
+	{ 0x2d8,	"i_range6_user_en", RW},
+	{ 0x2dc,	"i_range7_user_en", RW},
 
-	/* 0x2d0 - 0x2df Reserved */
  	{ 0x2e0,	"d_range0_user_en", RW},
 	{ 0x2e4,	"d_range1_user_en", RW},
 	{ 0x2e8,	"d_range2_user_en", RW},
 	{ 0x2ec,	"d_range3_user_en", RW},
 	{ 0x2f0,	"d_range4_user_en", RW},
 	{ 0x2f4,	"d_range5_user_en", RW},
+	{ 0x2f8,	"d_range6_user_en", RW},
+	{ 0x2fc,	"d_range7_user_en", RW},
 
 	/* 0x2f8 - 0x3ff Reserved */
 	{ 0x0,		0, RW, },
@@ -979,9 +996,9 @@ parse_direct_addr (CGEN_CPU_DESC cd,
       cur = ubicom32_cgen_data_space_map_jupiter;
     }
 
-  if (cd->machs & (1<<MACH_UBICOM32_VER6))
+  if ((cd->machs & (1<<MACH_UBICOM32_VER6)) || (cd->machs & (1<<MACH_UBICOM32_VER61)))
     {
-      /* cpu is akronite */
+      /* cpu is akronite or hawkeye */
       cur = ubicom32_cgen_data_space_map_akronite;
     }
 

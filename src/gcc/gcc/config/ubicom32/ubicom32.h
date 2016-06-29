@@ -27,7 +27,9 @@
       builtin_define_std ("__UBICOM32__");		\
       builtin_define_std ("__ubicom32__");		\
 							\
-      if (ubicom32_arch == UBICOM32_V6)			\
+      if (ubicom32_arch == UBICOM32_V61)		\
+	builtin_define ("__UBICOM32_V61__");		\
+      else if (ubicom32_arch == UBICOM32_V6)		\
 	builtin_define ("__UBICOM32_V6__");		\
       else if (ubicom32_arch == UBICOM32_V5)		\
 	builtin_define ("__UBICOM32_V5__");		\
@@ -94,7 +96,8 @@ enum ubicom32_processor_type
   UBICOM32_V3,
   UBICOM32_V4,
   UBICOM32_V5,
-  UBICOM32_V6
+  UBICOM32_V6,
+  UBICOM32_V61
 };
 
 extern enum ubicom32_processor_type ubicom32_arch;
@@ -1379,16 +1382,18 @@ typedef struct ubicom32_args
    Defined in svr4.h.  */
 
 #define ENDIAN_SPEC \
-  "%{!mbig-endian: %{!mlittle-endian: %{!march=ubicom32v6:-EB}}} \
+  "%{!mbig-endian: %{!mlittle-endian: %{!march=*:-EL}}} \
   %{!mbig-endian: %{!mlittle-endian: %{march=ubicom32v6:-EL}}} \
+  %{!mbig-endian: %{!mlittle-endian: %{march=ubicom32v61:-EL}}} \
   %{mbig-endian:-EB} \
   %{mlittle-endian:-EL} "
 
 #undef ASM_SPEC
 #define ASM_SPEC "\
   %{march=*:-m%*} \
-  %{!march=*:-mubicom32v5} \
-  %{mfdpic:-mfdpic} "\
+  %{!march=*:-mubicom32v61} \
+  %{mfdpic:-mfdpic} \
+  %{mcpu=*:-mcpu=%*} "\
   ENDIAN_SPEC
 
 #undef LINK_SPEC
@@ -1418,6 +1423,9 @@ typedef struct ubicom32_args
 #define HANDLE_SYSV_PRAGMA 1
 #undef HANDLE_PRAGMA_PACK
 
+#undef MULTILIB_DEFAULTS
+#define MULTILIB_DEFAULTS { "march=ubicom32v61" }
+
 
 /* Define builtins for selected special-purpose instructions. */
 enum ubicom32_builtins
@@ -1435,3 +1443,5 @@ enum ubicom32_builtins
 
 extern rtx ubicom32_compare_op0;
 extern rtx ubicom32_compare_op1;
+
+#define FRAME_GROWS_DOWNWARD (flag_stack_protect != 0)

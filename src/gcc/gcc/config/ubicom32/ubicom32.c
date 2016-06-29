@@ -95,10 +95,13 @@ int ubicom32_v4 = 1;
 int ubicom32_v5 = 1;
 
 /* Nonzero if this chip supports the Ubicom32 v6 ISA.  */
-int ubicom32_v6 = 0;
+int ubicom32_v6 = 1;
+
+/* Nonzero if this chip supports the Ubicom32 v6.1 ISA.  */
+int ubicom32_v61 = 1;
 
 /* Nonzero if this chip is big-endian.  */
-int ubicom32_big_endian = 1;
+int ubicom32_big_endian = 0;
 
 /* Scheduling rate in terms of expected concurrent threads.  */
 int ubicom32_sched_rate = 0;
@@ -110,7 +113,7 @@ int ubicom32_acc1_hi_regnum = 26;
 int ubicom32_acc1_lo_regnum = 27;
 
 /* Which instruction set architecture to use.  */
-enum ubicom32_processor_type ubicom32_arch = UBICOM32_V5;
+enum ubicom32_processor_type ubicom32_arch = UBICOM32_V61;
 
 /* Valid attributes:
    naked - don't generate function prologue/epilogue and `ret' command.  */
@@ -254,11 +257,54 @@ enum reg_class const ubicom32_regclass_map[FIRST_PSEUDO_REGISTER] =
 rtx ubicom32_compare_op0;
 rtx ubicom32_compare_op1;
 
+enum ubicom32_processor 
+{
+  UBICOM32_NONE,
+  UBICOM32_IPQ806X,
+  UBICOM32_FSMV4,
+  UBICOM32_FSM90XX,
+  UBICOM32_IPQ807X
+};
+
+enum ubicom32_processor selected_processor = UBICOM32_NONE;
+
+struct ubicom32_processor_t
+{
+  const char *name;			/* Processor name.  */
+  enum ubicom32_processor processor;	/* Processor code.  */
+};
+
+static struct ubicom32_processor_t ubicom32_processor_names[] =
+{
+  {"ipq806x", UBICOM32_IPQ806X},
+  {"fsm90xx", UBICOM32_FSM90XX},
+  {"ipq807x", UBICOM32_IPQ807X},
+  NULL
+};
+
 /* Handle options. */
 static bool
-ubicom32_handle_option (size_t code, const char *arg ATTRIBUTE_UNUSED, 
+ubicom32_handle_option (size_t code, const char *arg, 
 			int value ATTRIBUTE_UNUSED)
 {
+  struct ubicom32_processor_t *proc;
+
+  switch (code)
+    {
+      case OPT_mcpu_:
+	for (proc = ubicom32_processor_names; proc->name; proc++)
+	  if (strcasecmp (proc->name, arg) == 0)
+	    {
+	      selected_processor = proc->processor;
+	      break;
+	    }
+	if (selected_processor == UBICOM32_NONE)
+	  {
+	    warning (0, "-mcpu=%s unrecognized processor", arg);
+	    return false;
+	  }
+    }
+
   return true;
 }
 
@@ -277,6 +323,7 @@ ubicom32_override_options (void)
       ubicom32_v4 = 0;
       ubicom32_v5 = 0;
       ubicom32_v6 = 0;
+      ubicom32_v61 = 0;
       ubicom32_arch = UBICOM32_V3;
       ubicom32_big_endian = 1;
     }
@@ -286,6 +333,7 @@ ubicom32_override_options (void)
       ubicom32_v4 = 0;
       ubicom32_v5 = 0;
       ubicom32_v6 = 0;
+      ubicom32_v61 = 0;
       ubicom32_arch = UBICOM32_V3;
       ubicom32_big_endian = 1;
     }
@@ -295,6 +343,7 @@ ubicom32_override_options (void)
       ubicom32_v4 = 0;
       ubicom32_v5 = 0;
       ubicom32_v6 = 0;
+      ubicom32_v61 = 0;
       ubicom32_arch = UBICOM32_V3;
       ubicom32_big_endian = 1;
     }
@@ -304,6 +353,7 @@ ubicom32_override_options (void)
       ubicom32_v4 = 1;
       ubicom32_v5 = 0;
       ubicom32_v6 = 0;
+      ubicom32_v61 = 0;
       ubicom32_arch = UBICOM32_V4;
       ubicom32_big_endian = 1;
     }
@@ -313,6 +363,7 @@ ubicom32_override_options (void)
       ubicom32_v4 = 1;
       ubicom32_v5 = 1;
       ubicom32_v6 = 0;
+      ubicom32_v61 = 0;
       ubicom32_arch = UBICOM32_V5;
       ubicom32_big_endian = 1;
       if (!TARGET_SOFT_FLOAT)
@@ -324,7 +375,18 @@ ubicom32_override_options (void)
       ubicom32_v4 = 1;
       ubicom32_v5 = 1;
       ubicom32_v6 = 1;
+      ubicom32_v61 = 0;
       ubicom32_arch = UBICOM32_V6;
+      ubicom32_big_endian = 0;
+    }
+  else if (strcmp (ubicom32_arch_name, "ubicom32v61") == 0)
+    {
+      ubicom32_v3 = 1;
+      ubicom32_v4 = 1;
+      ubicom32_v5 = 1;
+      ubicom32_v6 = 1;
+      ubicom32_v61 = 1;
+      ubicom32_arch = UBICOM32_V61;
       ubicom32_big_endian = 0;
     }
 
@@ -344,7 +406,7 @@ ubicom32_override_options (void)
     }
 
   /*  Only ubicom32v5 can have HARD_FLOAT.  */
-  if (TARGET_HARD_FLOAT && (ubicom32_v6 || !ubicom32_v5)) 
+  if (TARGET_HARD_FLOAT && ((ubicom32_v6 || ubicom32_v61) || !ubicom32_v5)) 
     {
       warning (0, "-mhard_float invalid for -march=%s", ubicom32_arch_name);
       target_flags |= MASK_SOFT_FLOAT;
@@ -4398,7 +4460,7 @@ ubicom32_machine_dependent_reorg (void)
   /* Ubicom32 v3, v4, v5 and v6 are all implemented with a write buffer that
      can overfill at a scheduling rate of 1.  Look at whether we should
      try to work-around that with nop padding.  */
-  if ((ubicom32_v3 || ubicom32_v4 || ubicom32_v5 || ubicom32_v6)
+  if ((ubicom32_v3 || ubicom32_v4 || ubicom32_v5 || ubicom32_v6 || ubicom32_v61)
       && ubicom32_sched_rate == 1)
     FOR_EACH_BB (bb)
       ubicom32_write_buffer_scan(bb);

@@ -448,6 +448,7 @@ proc mi_gdb_file_cmd { arg } {
 # return a -1 if anything goes wrong.
 #
 proc mi_gdb_target_load { } {
+verbose "MJE:  mi_gdb_target_load"
     global verbose
     global loadpath
     global loadfile
