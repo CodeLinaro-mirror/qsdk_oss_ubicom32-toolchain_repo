@@ -1,3 +1,6 @@
 [submodule "src/uClibc"]
 	path = src/uClibc
 	url = https://source.codeaurora.org/external/ubicom/ubicom32-uclibc
+[submodule "src/linux-2.6.36-android"]
+	path = src/linux-2.6.36-android
+	url = https://source.codeaurora.org/external/ubicom/ubicom32-android
