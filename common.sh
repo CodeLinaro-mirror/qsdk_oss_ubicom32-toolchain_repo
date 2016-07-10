@@ -9,18 +9,17 @@ BLDDIR=$ROOTDIR/build
 RELDIR=$ROOTDIR/release
 TESTDIR=$ROOTDIR/test
 RESULTSDIR=$ROOTDIR/results
-KERNEL_HDR=kernel_hdr
 
 DATE=$(date +%Y-%m-%d)
 GCCPATH=/usr/bin
 GCCPATH=/opt/gnu/bin
-QEMUPATH=$ROOTDIR/release-latest/qemu/bin
+QEMUPATH=$ROOTDIR/release/bin
 PATH=$GCCPATH:$QEMUPATH:/usr/local/bin:/usr/bin:/bin
 
 PROCESSORS=$(grep -c processor /proc/cpuinfo)
 MAKE_JOBS=1
 MAKE_JOBS=$(($PROCESSORS + 1))
-MAKE="make"
+MAKE="nice make"
 SET_DATE=
 
 ######################################################################
@@ -37,8 +36,6 @@ Builds the ubicom32 toolchain
 
 OPTIONS:
    -h           Show this message
-   -k <dir>     Explicity set the kernel source dir
-   -c <dir>     Explicity set the uClibc source dir
    -f <file>    Load configuration from file.
    -d           Set gcc/gcc/DATESTAMP today
 EOF
@@ -197,88 +194,6 @@ function configure_and_build_toolchain()
 }
 
 ######################################################################
-function make_uClibc()
-{
-    local DESTDIR="$CROSS_RUNTIME"
-    local DEVEL_PREFIX=/usr/
-    local RUNTIME_PREFIX=/
-
-    echo RUNNING: $MAKE -C "$UCLIBC_SRC" \
-        ARCH_CFLAGS="$UCLIBC_CFLAGS" \
-        DESTDIR="$DESTDIR" \
-        DEVEL_PREFIX=$DEVEL_PREFIX \
-        KERNEL_HEADERS="$KERNEL_HEADERS" \
-        MULTILIB="$MULTILIB_DIR" \
-        RUNTIME_PREFIX=$RUNTIME_PREFIX \
-        UCLIBC_EXTRA_CFLAGS="$UCLIBC_EXTRA_CFLAGS" \
-        V=1 \
-        CROSS="$CROSS_COMPILE" \
-        "$@" >&2
-
-    # todo... test with job server
-    $MAKE -C "$UCLIBC_SRC" \
-        CROSS="$CROSS_COMPILE" \
-        RUNTIME_PREFIX=$RUNTIME_PREFIX \
-        ARCH_CFLAGS="$UCLIBC_CFLAGS" \
-        MULTILIB="$MULTILIB_DIR" \
-        DEVEL_PREFIX="$DEVEL_PREFIX" \
-        V=1 \
-        KERNEL_HEADERS="$KERNEL_HEADERS" \
-        DESTDIR="$DESTDIR" \
-        UCLIBC_EXTRA_CFLAGS="$UCLIBC_EXTRA_CFLAGS" \
-        "$@" 2>&1 \
-        || error_and_exit "Issue building uClibc $@"
-}
-
-######################################################################
-
-function build_and_install_uClibc()
-{
-    MULTILIB_DIR="$1"; shift
-    KERNEL_HEADERS="$BLDDIR/$KERNEL_HDR/usr/include"
-    UCLIBC_EXTRA_CFLAGS="$@"
-
-    Status "Build uClibc $MULITILIB_DIR , and CFLAGS=$@"
-    set_dir logs/$TARGET/uClibc
-    mkdir -p "$CROSS_RUNTIME"
-    mkdir -p log_$MULTILIB_DIR
-
-    # assume that $TARGET.config is in uClibc\
-    cp $UCLIBC_SRC/$TARGET.config $UCLIBC_SRC/.config || error_and_exit "Couldn't copy $TARGET.config"
-    find $UCLIBC_SRC -name "*.o" -exec rm {} \;
-    make_uClibc clean > log_$MULTILIB_DIR/clean_log.txt || warn "Issue Cleaning uClibc"
-    make_uClibc       > log_$MULTILIB_DIR/build_log.txt || error_and_exit "Building uClibc"
-
-    Status "Install uClibc to $CROSS_RUNTIME"
-    make_uClibc install > log_$MULTILIB_DIR/install_log_.txt
-}
-
-######################################################################
-
-function build_and_install_uClibc_v5()
-{
-    MULTILIB_DIR="$1"; shift
-    KERNEL_HEADERS="$BLDDIR/$KERNEL_HDR/usr/include"
-    UCLIBC_EXTRA_CFLAGS="$@"
-
-    Status "Build uClibc $MULITILIB_DIR , and CFLAGS=$@"
-    set_dir logs/$TARGET/uClibc
-    mkdir -p "$CROSS_RUNTIME"
-    mkdir -p log_$MULTILIB_DIR
-
-    # assume that $TARGET.config is in uClibc\
-    cp $UCLIBC_SRC/$TARGET-v5.config $UCLIBC_SRC/.config || error_and_exit "Couldn't copy $TARGET.config"
-    find $UCLIBC_SRC -name "*.o" -exec rm {} \;
-    make_uClibc clean > log_$MULTILIB_DIR/clean_log.txt || warn "Issue Cleaning uClibc"
-    make_uClibc       > log_$MULTILIB_DIR/build_log.txt || error_and_exit "Building uClibc"
-
-    cp $UCLIBC_SRC/.config log_$MULTILIB_DIR/v5_config
-
-    Status "Install uClibc to $CROSS_RUNTIME"
-    make_uClibc install > log_$MULTILIB_DIR/install_log_.txt
-}
-
-######################################################################
 # Install stripped libraries into sysroot direcotory
 install_target_libs ()
 {
@@ -331,12 +246,6 @@ function process_cmd_options()
 	            ;;
 	        d)
 	            CONFIG_SET_DATE=y
-	            ;;
-	        k)
-	            CONFIG_KERNEL_SRC=$OPTARG
-	            ;;
-	        c)
-	            CONFIG_UCLIBC_SRC=$OPTARG
 	            ;;
 	        f)
 	            echo Loading Config from $OPTARG

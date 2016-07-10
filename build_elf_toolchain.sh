@@ -27,8 +27,6 @@ CLEAN_UP_DATE=
 
 # Process command line options
 process_cmd_options
-KERNEL_SRC=$CONFIG_KERNEL_SRC
-UCLIBC_SRC=$CONFIG_UCLIBC_SRC
 
 BLDDIR=$BLDDIR
 RELDIR=$RELDIR
@@ -37,8 +35,6 @@ Status "Configuration Parameters"
 Info "Sources from  = $SRCDIR"
 Info "Build using   = $BLDDIR"
 Info "Release to    = $RELDIR"
-Info "uClibc dir    = $UCLIBC_SRC"
-Info "Kernel source = $KERNEL_SRC"
 
 # always use elf toolchain
 CROSS_COMPILE=$RELDIR/bin/ubicom32-elf-
