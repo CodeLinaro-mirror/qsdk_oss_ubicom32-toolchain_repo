@@ -21,6 +21,9 @@ echo
 # main script starts here
 #
 
+RELDIR=$RELDIR
+BLDDIR=$BLDDIR
+
 Status "Configuration Parameters"
 Info "Sources from  = $SRCDIR"
 Info "Build using   = $BLDDIR"
@@ -31,6 +34,8 @@ Info "Date	= $SET_DATE"
 
 export LD_LIBRARY_PATH="$RELDIR/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 PATH=$RELDIR/bin:$PATH
+Info "LD_LIB_PATH   = $LD_LIBRARY_PATH"
+Info "PATH          = $PATH"
 
 # set elf target!!
 set_target elf

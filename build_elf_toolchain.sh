@@ -30,6 +30,9 @@ process_cmd_options
 KERNEL_SRC=$CONFIG_KERNEL_SRC
 UCLIBC_SRC=$CONFIG_UCLIBC_SRC
 
+BLDDIR=$BLDDIR
+RELDIR=$RELDIR
+
 Status "Configuration Parameters"
 Info "Sources from  = $SRCDIR"
 Info "Build using   = $BLDDIR"
@@ -55,6 +58,8 @@ fi
 Info "Date	= $SET_DATE"
 
 export LD_LIBRARY_PATH="$RELDIR/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+Info "LD_LIB_PATH   = $LD_LIBRARY_PATH"
+Info "PATH          = $PATH"
 
 ######################################################################
 # Configure and build host libraries (gmp and mpfr) if needed
@@ -80,14 +85,14 @@ set_target elf
 Info "Build Bootstrap GCC"
 configure_and_build_toolchain bootstrap $CONFIG_BUILD_ELF_LANGUAGES \
 	--without-headers --disable-multilib \
-	--disable-libgloss --disable-newlib || exit 1
+	--disable-libgloss --disable-newlib --disable-libssp || exit 1
 
-#Info "Build Newlib"
+Info "Build Newlib"
 cd $ROOTDIR
 $ROOTDIR/build_newlib.sh  || exit 1
 
 #  Build final GCC and newlib
-Info "Build Final GCC"
+Info "Build Final GCC with Newlib"
 set_target elf
 configure_and_build_toolchain final $CONFIG_BUILD_ELF_LANGUAGES \
 	--with-newlib --with-headers --enable-multilib || exit 1
