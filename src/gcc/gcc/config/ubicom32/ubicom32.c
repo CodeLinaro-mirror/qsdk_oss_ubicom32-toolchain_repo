@@ -5349,10 +5349,14 @@ ubicom32_multiply_dependency_p (rtx dep_rtx, rtx insn)
   if (GET_MODE (dep_src) != SImode && GET_MODE (dep_src) != DImode)
     return false;
 
-  if (regno == ubicom32_acc0_lo_regnum)
-    regno = ubicom32_acc0_hi_regnum;
-  else if (regno == ubicom32_acc1_lo_regnum)
-    regno = ubicom32_acc1_hi_regnum;
+  /* Accumulator reg numbers change depending on endianity. 
+     Pick lowest number no matter which endianity.  */
+
+  #define min(a,b) ((a > b) ? b : a)
+  if (regno == ubicom32_acc0_lo_regnum || regno == ubicom32_acc0_hi_regnum)
+    regno = min (ubicom32_acc0_lo_regnum, ubicom32_acc0_hi_regnum);
+  else if (regno == ubicom32_acc1_lo_regnum || regno == ubicom32_acc1_hi_regnum)
+    regno = min (ubicom32_acc1_lo_regnum, ubicom32_acc1_hi_regnum);
 
   i_rtx = PATTERN (insn);
   if (refers_to_regno_p (regno, regno + 2, i_rtx, 0))
