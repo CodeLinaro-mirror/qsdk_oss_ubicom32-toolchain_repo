@@ -3,7 +3,6 @@
 verbose "MJE: ubicom32-elf-gdb.exp"
 
 load_generic_config "extsim"
-#load_generic_config "gdbserver"
 
 set_board_info target_install {ubicom32-elf}
 
@@ -14,14 +13,12 @@ set_board_info extsim_options "-nographic -monitor null -serial null -semihostin
 
 set board_info(ubi32-elf-gdb,isremote) 0
 
-#set_board_info gdb,extsim_filename ""
 
 # Library options
 process_multilib_options ""
 
 # The default compiler for this target.
 set_board_info compiler  "ubicom32-elf-gcc"
-#set_board_info compiler  "[find_gcc]"
 
 # Use the standard GDB remote protocol
 set_board_info gdb_protocol "remote"
@@ -37,9 +34,6 @@ set_board_info netport "localhost:1234"
 
 # Use techniques appropriate to a stub (don't do "run" command)
 set_board_info use_gdb_stub 1
-
-# This gdbserver can only run a process once per session.
-#set_board_info gdb,do_reload_on_run 1
 
 # Don't pass arguments.
 set_board_info noargs 1
