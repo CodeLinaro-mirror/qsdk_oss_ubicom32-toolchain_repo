@@ -7,9 +7,9 @@ load_generic_config "extsim"
 set_board_info target_install {ubicom32-elf}
 
 # Set program which provides remote protocol
-set_board_info extsim_prog "/zfs/qualcomm/qualcomm-toolchain/release/qemu/bin/qemu-system-ubicom32el"
+set_board_info extsim_prog "qemu-system-ubicom32el"
 
-set_board_info extsim_options "-nographic -monitor null -serial null -semihosting -readconfig /zfs/qualcomm/qualcomm-toolchain/src/qemu/target-ubicom32/akronite.mapfile -S -gdb "
+set_board_info extsim_options "-nographic -monitor null -serial null -semihosting -readconfig /zfs/qualcomm/CAF/ubi32-toolchain/src/qemu/target-ubicom32/akronite.mapfile -S -gdb "
 
 set board_info(ubi32-elf-gdb,isremote) 0
 
@@ -42,7 +42,7 @@ set_board_info noargs 1
 set_board_info gdb,noinferiorio 1
 
 # FIXME: move into target_config.exp and load in script
-set_board_info cflags  "-march=ubicom32v61 -mlittle-endian -msemihosting -T/zfs/qualcomm/qualcomm-toolchain/src/newlib/libgloss/ubicom32/ubicom32-qemu.ld"
+set_board_info cflags  "-march=ubicom32v61 -mlittle-endian -msemihosting -T/zfs/qualcomm/CAF/ubicom32-toolchain/src/newlib/libgloss/ubicom32/ubicom32-qemu.ld"
 set tool_timeout 60
 
 ############
