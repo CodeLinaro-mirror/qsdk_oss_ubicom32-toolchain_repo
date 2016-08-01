@@ -67,7 +67,9 @@ GCC=$RELDIR/bin/ubicom32-elf-gcc
 DEJADIR=$SRCDIR/dejagnu
 TARGET_BOARD=ubicom32-qemu
 LDSCRIPT=$SRCDIR/newlib/libgloss/ubicom32/ubicom32-qemu.ld
-MAPFILE=$SRCDIR/qemu/target-ubicom32/$MAPFILE
+QEMUDIR=$(realpath ../ubi32-toolchain/src/qemu)
+MAPFILE=$QEMUDIR/target-ubicom32/$MAPFILE
+RUNTEST=$DEJADIR/runtest
 
 echo "Removing test directory $TESTDIR"
 rm -rf $TESTDIR
@@ -109,7 +111,7 @@ EOF
 
 touch $RESULTS/gcc.start
 
-runtest --tool gcc --tool_exec $GCC --target_board=$TARGET_BOARD  \
+$RUNTEST --tool gcc --tool_exec $GCC --target_board=$TARGET_BOARD  \
 	$OPT 2>&1 | tee runtest.log
 
 touch $RESULTS/gcc.stop

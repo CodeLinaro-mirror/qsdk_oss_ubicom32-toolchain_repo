@@ -1,2 +1,3 @@
-PATH=`pwd`/release/bin:`pwd`/release/qemu/bin:$PATH
+QEMUPATH=$(realpath ../ubi32-toolchain/install/bin)
+PATH=`pwd`/release/bin:$QEMUPATH:$PATH
 export LD_LIBRARY_PATH=`pwd`/release/lib

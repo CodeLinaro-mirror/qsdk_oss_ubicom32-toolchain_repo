@@ -13,7 +13,7 @@ RESULTSDIR=$ROOTDIR/results
 DATE=$(date +%Y-%m-%d)
 GCCPATH=/usr/bin
 GCCPATH=/opt/gnu/bin
-QEMUPATH=$ROOTDIR/release/bin
+QEMUPATH=$(realpath ../ubi32-toolchain/install/bin)
 PATH=$GCCPATH:$QEMUPATH:/usr/local/bin:/usr/bin:/bin
 
 PROCESSORS=$(grep -c processor /proc/cpuinfo)
