@@ -297,7 +297,6 @@ proc remote_raw_close { host } {
 
 proc standard_close { host } {
     global board_info
-verbose [stacktrace]
 
     if [board_info ${host} exists fileid] {
 	set shell_id [board_info ${host} fileid]
@@ -1265,7 +1264,7 @@ proc remote_expect { board timeout args } {
 	if { $error_sect != "" } {
 	    set code [catch {uplevel $error_sect} string]
 	} else {
-	    warning "remote_expect statement without a default case?!"
+	    # warning "remote_expect statement without a default case?!"
 	    return
 	}
     }
