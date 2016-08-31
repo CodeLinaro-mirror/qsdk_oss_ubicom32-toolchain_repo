@@ -69,7 +69,7 @@ CRT0 = crt0.o
 GENOBJS = _exit.o abort.o access.o chmod.o close.o crt1.o \
 	fstat.o getpid.o gettime.o isatty.o \
 	kill.o lseek.o open.o read.o \
-	sbrk.o \
+	sbrk.o  sleep.o \
 	stat.o \
 	time.o times.o unlink.o utime.o write.o 
 
