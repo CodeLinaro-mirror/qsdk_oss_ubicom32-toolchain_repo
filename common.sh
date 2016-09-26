@@ -11,10 +11,11 @@ TESTDIR=$ROOTDIR/test
 RESULTSDIR=$ROOTDIR/results
 
 DATE=$(date +%Y-%m-%d)
-GCCPATH=/usr/bin
-GCCPATH=/opt/gnu/bin
+GCCPATH=$(realpath /opt/gnu/bin)
+GCCPATH=${GCCPATH:+$GCCPATH:}
 QEMUPATH=$(realpath ../ubi32-toolchain/install/bin)
-PATH=$GCCPATH:$QEMUPATH:/usr/local/bin:/usr/bin:/bin
+QEMUPATH=${QEMUPATH:+$QEMUPATH:}
+PATH=$GCCPATH$QEMUPATH/usr/local/bin:/usr/bin:/bin
 
 PROCESSORS=$(grep -c processor /proc/cpuinfo)
 MAKE_JOBS=1
