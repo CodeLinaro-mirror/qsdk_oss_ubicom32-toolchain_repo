@@ -75,3 +75,6 @@ extern bfd_boolean ubicom32_fix_adjustable PARAMS ((struct fix *));
 
 #define TC_FORCE_RELOCATION(fixp) ubicom32_force_relocation(fixp)
 extern int ubicom32_force_relocation PARAMS ((struct fix *));
+
+/* Values passed to md_apply_fix don't include the symbol value.  */
+#define MD_APPLY_SYM_VALUE(FIX) 0
