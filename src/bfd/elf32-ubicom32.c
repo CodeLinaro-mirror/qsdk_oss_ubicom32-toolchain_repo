@@ -56,9 +56,6 @@ struct debugLineInfoHeader {
 #undef USE_REL
 #define USE_RELA
 
-static bfd_reloc_status_type ubicom32_elf_generic_reloc
-  PARAMS ((bfd *abfd, arelent *reloc_entry, asymbol *symbol, PTR data,
-	   asection *input_section, bfd *output_bfd, char **error_message));
 static bfd_reloc_status_type ubicom32_elf_relocate_hi16
   PARAMS ((bfd *,  Elf_Internal_Rela *, bfd_byte *, bfd_vma));
 static bfd_reloc_status_type ubicom32_elf_relocate_lo16
@@ -163,7 +160,7 @@ static bfd_boolean ubicom32_elf_print_private_bfd_data PARAMS ((bfd *, PTR));
 	  pr,			/* pc_relative */ \
 	  bp,			/* bitpos */ \
 	  complain_overflow_bitfield,	/* complain_on_overflow */ \
-	  ubicom32_elf_generic_reloc,	/* special_function */ \
+	  bfd_elf_generic_reloc,	/* special_function */ \
 	  name,			/* name */ \
 	  FALSE,		/* partial_inplace */ \
 	  sm,			/* src_mask */ \
@@ -345,46 +342,6 @@ extern const bfd_target bfd_elf32_bigubicom32fdpic_vec;
 extern const bfd_target bfd_elf32_littleubicom32fdpic_vec;
 #define IS_FDPIC(bfd) (((bfd)->xvec == &bfd_elf32_bigubicom32fdpic_vec) \
 		       || ((bfd)->xvec == &bfd_elf32_littleubicom32fdpic_vec))
-
-/* Relocation helpers */
-bfd_reloc_status_type
-ubicom32_elf_generic_reloc (abfd,
-			    reloc_entry,
-			    symbol,
-			    data,
-			    input_section,
-			    output_bfd,
-			    error_message)
-     bfd *abfd ATTRIBUTE_UNUSED;
-     arelent *reloc_entry;
-     asymbol *symbol;
-     PTR data ATTRIBUTE_UNUSED;
-     asection *input_section;
-     bfd *output_bfd;
-     char **error_message ATTRIBUTE_UNUSED;
-{
-  if (output_bfd != (bfd *) NULL
-      && (symbol->flags & BSF_SECTION_SYM) == 0
-      && (! reloc_entry->howto->partial_inplace
-	  || reloc_entry->addend == 0))
-    {
-      reloc_entry->address += input_section->output_offset;
-      symbol = *reloc_entry->sym_ptr_ptr;
-
-      if((symbol->flags & BSF_OBJECT) == 0)
-	{
-	  reloc_entry->addend -= symbol->value;
-	}
-      else
-	{
-	  if (reloc_entry->addend >= symbol->value)
-	    reloc_entry->addend -= symbol->value;
-	}
-      return bfd_reloc_ok;
-    }
-
-  return bfd_reloc_continue;
-}
 
 bfd_reloc_status_type
 ubicom32_elf_relocate_hi16 (input_bfd, relhi, contents, value)
