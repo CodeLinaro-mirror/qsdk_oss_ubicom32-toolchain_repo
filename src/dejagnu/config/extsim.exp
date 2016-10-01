@@ -108,7 +108,9 @@ proc extsim_spawn { options arguments } {
     set gdbport "$debughost:$portnum"
 
     if [info exists extsim_spawn_id] {
-      close -i $extsim_spawn_id
+      catch "close -i $extsim_spawn_id"
+      catch "wait -i $extsim_spawn_id"
+      unset extsim_spawn_id
     }
 
     set extsim [find_extsim]
@@ -152,6 +154,9 @@ proc extsim_spawn { options arguments } {
 proc extsim_kill { } {
     global extsim_spawn_id
     if [info exists extsim_spawn_id] {
+      catch "close -i $extsim_spawn_id"
+      catch "wait -i $extsim_spawn_id"
+      unset extsim_spawn_id
     }
 } 
   
