@@ -1,7 +1,5 @@
 # Board configuration for Ubicom32 using QEMU
 
-verbose "MJE: ubicom32-elf-gdb.exp"
-
 load_generic_config "extsim"
 
 set_board_info target_install {ubicom32-elf}
