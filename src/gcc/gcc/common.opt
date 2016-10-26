@@ -1092,6 +1092,10 @@ fstack-protector
 Common Report Var(flag_stack_protect, 1)
 Use propolice as a stack protection method
 
+fframe-downward
+Common Report Var(flag_frame_downward, 1)
+Set frame direction
+
 fstack-protector-all
 Common Report RejectNegative Var(flag_stack_protect, 2) VarExists
 Use a stack protection method for every function
