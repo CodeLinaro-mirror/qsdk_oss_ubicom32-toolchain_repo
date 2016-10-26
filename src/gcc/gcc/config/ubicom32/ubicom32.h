@@ -221,7 +221,10 @@ extern enum ubicom32_processor_type ubicom32_arch;
 /* The register number of the frame pointer register, which is used to access
    automatic variables in the stack frame.  We generally eliminate this anyway
    for Ubicom32 but we make it A6 by default.  */
-#define FRAME_POINTER_REGNUM (A6_REGNUM)
+#define HARD_FRAME_POINTER_REGNUM (A6_REGNUM)
+
+/* Soft base register for access to local variables of the function.  */
+#define FRAME_POINTER_REGNUM 39
 
 /* The register number of the stack pointer register, which is also be a
    fixed register according to `FIXED_REGISTERS'.  For Ubicom32 we don't
@@ -253,7 +256,7 @@ extern enum ubicom32_processor_type ubicom32_arch;
 /* Number of hardware registers known to the compiler.  They receive numbers 0
    through `FIRST_PSEUDO_REGISTER-1'; thus, the first pseudo register's number
    really is assigned the number `FIRST_PSEUDO_REGISTER'.  */
-#define FIRST_PSEUDO_REGISTER 39
+#define FIRST_PSEUDO_REGISTER 40
 
 /* An initializer that says which registers are used for fixed purposes all
    throughout the compiled code and are therefore not available for general
@@ -283,7 +286,8 @@ extern enum ubicom32_processor_type ubicom32_arch;
     1,				/* cc */		\
     1, 1,			/* int_set[01] */	\
     1, 1,			/* int_clr[01] */	\
-    1, 1, 1, 1			/* scratchpad[0123] */	\
+    1, 1, 1, 1,			/* scratchpad[0123] */	\
+    1				/* sfp */		\
   }
 
 /* Like `FIXED_REGISTERS' but has 1 for each register that is clobbered (in
@@ -310,7 +314,8 @@ extern enum ubicom32_processor_type ubicom32_arch;
     1,				/* cc */		\
     1, 1,			/* int_set[01] */	\
     1, 1,			/* int_clr[01] */	\
-    1, 1, 1, 1			/* scratchpad[0123] */	\
+    1, 1, 1, 1,			/* scratchpad[0123] */	\
+    1				/* sfp */		\
   }
 
 /* How to refer to registers in assembler output.
@@ -331,7 +336,8 @@ extern enum ubicom32_processor_type ubicom32_arch;
     "cc",							\
     "int_set0", "int_set1",					\
     "int_clr0", "int_clr1",					\
-    "scratchpad0", "scratchpad1", "scratchpad2", "scratchpad3"	\
+    "scratchpad0", "scratchpad1", "scratchpad2", "scratchpad3",	\
+    "sfp"							\
   }
 
 /* Register aliases.  Only valid for Big Endian.  */
@@ -370,7 +376,8 @@ extern enum ubicom32_processor_type ubicom32_arch;
     21, 22, 17, 18,		/* a5, a6, a1, a2 */		\
     24, 25,			/* acc0 hi/lo */		\
     26, 27,			/* acc0 hi/lo */		\
-    28				/* source3 */			\
+    28,				/* source3 */			\
+    39				/* sfp */			\
   }
 
 /* C expression for the number of consecutive hard registers, starting at
@@ -468,17 +475,17 @@ enum reg_class
   {0x0000ffff, 0x00000000},	/* DATA_REGS */			\
   {0x00200000, 0x00000000},	/* LINK_REG */			\
   {0x00180000, 0x00000000},	/* SIBCALL_ADDRESS_REGS */	\
-  {0x20fe0000, 0x00000000},	/* ADDRESS_REGS */		\
+  {0x20fe0000, 0x00000080},	/* ADDRESS_REGS */		\
   {0x00010000, 0x00000000},	/* FDPIC_REG */			\
-  {0x20ff0000, 0x00000000},	/* ALL_ADDRESS_REGS */		\
+  {0x20ff0000, 0x00000080},	/* ALL_ADDRESS_REGS */		\
   {0x0a000000, 0x00000000},	/* ACC_LO_REGS */		\
   {0x0f000000, 0x00000000},	/* ACC_REGS */			\
   {0x40000000, 0x00000000},	/* CC_REG */			\
   {0x0f00ffff, 0x00000000},	/* DATA_ACC_REGS */		\
   {0x10000000, 0x00000000},	/* SOURGE3_REG */		\
   {0x80000000, 0x0000007f},	/* SPECIAL_REGS */		\
-  {0xbfffffff, 0x0000007f},	/* GENERAL_REGS */		\
-  {0xbfffffff, 0x0000007f}	/* ALL_REGS	*/		\
+  {0xbfffffff, 0x000000ff},	/* GENERAL_REGS */		\
+  {0xbfffffff, 0x000000ff}	/* ALL_REGS	*/		\
 }
 
 extern enum reg_class const ubicom32_regclass_map[FIRST_PSEUDO_REGISTER];
@@ -584,9 +591,11 @@ extern enum reg_class const ubicom32_regclass_map[FIRST_PSEUDO_REGISTER];
    the stack pointer.  */
 #define ELIMINABLE_REGS					\
 {							\
+  {HARD_FRAME_POINTER_REGNUM, STACK_POINTER_REGNUM},	\
+  {FRAME_POINTER_REGNUM, STACK_POINTER_REGNUM},		\
+  {FRAME_POINTER_REGNUM, HARD_FRAME_POINTER_REGNUM},	\
   {ARG_POINTER_REGNUM,	 STACK_POINTER_REGNUM},		\
-  {ARG_POINTER_REGNUM,	 FRAME_POINTER_REGNUM},		\
-  {FRAME_POINTER_REGNUM, STACK_POINTER_REGNUM}		\
+  {ARG_POINTER_REGNUM,	 HARD_FRAME_POINTER_REGNUM},	\
 }
 
 /* Let the compiler know that we want to use the ELIMINABLE_REGS macro
@@ -1256,7 +1265,7 @@ typedef struct ubicom32_args
 #define DEBUGGER_AUTO_OFFSET(X)						\
   ((GET_CODE (X) == PLUS ? INTVAL (XEXP (X, 1)) : 0)			\
     + (frame_pointer_needed						\
-       ? 0 : -ubicom32_initial_elimination_offset (FRAME_POINTER_REGNUM,\
+       ? 0 : -ubicom32_initial_elimination_offset (HARD_FRAME_POINTER_REGNUM,\
 					  STACK_POINTER_REGNUM)))
 
 /* A C expression that returns the integer offset value for an argument having
@@ -1444,4 +1453,4 @@ enum ubicom32_builtins
 extern rtx ubicom32_compare_op0;
 extern rtx ubicom32_compare_op1;
 
-#define FRAME_GROWS_DOWNWARD 0
+#define FRAME_GROWS_DOWNWARD (flag_frame_downward || (flag_stack_protect != 0))

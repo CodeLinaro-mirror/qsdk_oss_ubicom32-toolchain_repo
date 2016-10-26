@@ -251,7 +251,8 @@ enum reg_class const ubicom32_regclass_map[FIRST_PSEUDO_REGISTER] =
   SPECIAL_REGS,		/* 35 */
   SPECIAL_REGS,		/* 36 */
   SPECIAL_REGS,		/* 37 */
-  SPECIAL_REGS		/* 38 */
+  SPECIAL_REGS,		/* 38 */
+  ADDRESS_REGS,		/* 39 - sfp  */
 };
 
 rtx ubicom32_compare_op0;
@@ -2485,7 +2486,7 @@ ubicom32_layout_prologue_frame (int adj)
 
   memset (already_saved, 0, sizeof (already_saved));
   already_saved[LINK_REGNUM] = 1;
-  already_saved[FRAME_POINTER_REGNUM] = 1;
+  already_saved[HARD_FRAME_POINTER_REGNUM] = 1;
   for (i = 0; i < FIRST_PSEUDO_REGISTER; i++)
     if (call_used_regs[i]
 	|| fixed_regs[i]
@@ -2503,9 +2504,9 @@ ubicom32_layout_prologue_frame (int adj)
       nregs++;
     }
 
-  if (frame_pointer_needed || df_regs_ever_live_p (FRAME_POINTER_REGNUM))
+  if (frame_pointer_needed || df_regs_ever_live_p (HARD_FRAME_POINTER_REGNUM))
     {
-      save_regs_order[nregs] = FRAME_POINTER_REGNUM;
+      save_regs_order[nregs] = HARD_FRAME_POINTER_REGNUM;
       nregs++;
     }
 
@@ -2740,7 +2741,7 @@ ubicom32_expand_prologue (void)
   if (frame_pointer_needed)
     {
       int fp_adj = save_regs_size + outgoing_args_size;
-      x = gen_addsi3 (frame_pointer_rtx,
+      x = gen_addsi3 (hard_frame_pointer_rtx,
 		      stack_pointer_rtx,
 		      GEN_INT (fp_adj));
       x = emit_insn (x);
@@ -2890,7 +2891,7 @@ ubicom32_expand_epilogue (bool sibcall)
   if (cfun->calls_alloca)
     {
       x = gen_addsi3 (stack_pointer_rtx,
-		      frame_pointer_rtx,
+		      hard_frame_pointer_rtx,
 		      GEN_INT (-save_regs_size));
       emit_insn (x);
 
@@ -2990,7 +2991,7 @@ ubicom32_initial_elimination_offset (int from, int to)
   if (! current_function_is_leaf || df_regs_ever_live_p (LINK_REGNUM))
     nregs++;
 
-  if (frame_pointer_needed || df_regs_ever_live_p (FRAME_POINTER_REGNUM))
+  if (frame_pointer_needed || df_regs_ever_live_p (HARD_FRAME_POINTER_REGNUM))
     nregs++;
 
   /* Figure out which register(s) needs to be saved.  */
@@ -2999,17 +3000,28 @@ ubicom32_initial_elimination_offset (int from, int to)
 	&& ! call_used_regs[i]
 	&& ! fixed_regs[i]
 	&& i != LINK_REGNUM
-	&& i != FRAME_POINTER_REGNUM)
+	&& i != HARD_FRAME_POINTER_REGNUM)
       nregs++;
 
   if (from == FRAME_POINTER_REGNUM && to == STACK_POINTER_REGNUM)
-    return (4 * nregs)
-	   + crtl->outgoing_args_size;
-
-  if (from == ARG_POINTER_REGNUM && to == FRAME_POINTER_REGNUM)
+    {
+      if (FRAME_GROWS_DOWNWARD)
+	/* return (4 * nregs) + crtl->outgoing_args_size + get_frame_size(); */
+	return (4 * nregs) + crtl->outgoing_args_size + get_frame_size();
+      else
+	return (4 * nregs) + crtl->outgoing_args_size;
+    }
+  else if (from == FRAME_POINTER_REGNUM && to == HARD_FRAME_POINTER_REGNUM)
+    {
+      if (FRAME_GROWS_DOWNWARD)
+	/* return (4 * nregs) + crtl->outgoing_args_size + get_frame_size(); */
+	return crtl->outgoing_args_size + get_frame_size();
+      else
+	return crtl->outgoing_args_size;
+    }
+  else if (from == ARG_POINTER_REGNUM && to == HARD_FRAME_POINTER_REGNUM)
     return get_frame_size ();
-
-  if (from == ARG_POINTER_REGNUM && to == STACK_POINTER_REGNUM)
+  else if (from == ARG_POINTER_REGNUM && to == STACK_POINTER_REGNUM)
     return get_frame_size ()
 	   + (4 * nregs)
 	   + crtl->outgoing_args_size;
@@ -3295,7 +3307,8 @@ ubicom32_regno_ok_for_base_p (int regno, int strict)
   if ((regno >= FIRST_ADDRESS_REGNUM && regno <= LAST_ADDRESS_REGNUM)
       || (!strict
 	  && (regno >= FIRST_PSEUDO_REGISTER
-	      || regno == ARG_POINTER_REGNUM))
+	      || regno == ARG_POINTER_REGNUM
+	      || regno == FRAME_POINTER_REGNUM))
       || (strict && (reg_renumber
 		     && reg_renumber[regno] >= FIRST_ADDRESS_REGNUM
 		     && reg_renumber[regno] <= LAST_ADDRESS_REGNUM)))
