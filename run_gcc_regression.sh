@@ -83,6 +83,8 @@ pushd $TESTDIR
 
 # Set up test parameters
 cat > target_config.exp <<EOF
+set target_config_cflags  "-march=$ARCH -$ENDIAN -msemihosting -fstack-protector"
+set target_config_cflags  "-march=$ARCH -$ENDIAN -msemihosting -fframe-downward"
 set target_config_cflags  "-march=$ARCH -$ENDIAN -msemihosting"
 set target_config_ldflags "-T$LDSCRIPT"
 set target_config_sim     "$QEMU -nographic -monitor null -serial null -semihosting -readconfig $MAPFILE -kernel"
