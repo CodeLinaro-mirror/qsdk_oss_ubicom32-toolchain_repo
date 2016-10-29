@@ -308,7 +308,7 @@ All of BFD lives in one directory.
 @include  coffcode.texi
 
 @node elf, mmo, coff, BFD back ends
-@include  elf.texi
+
 @c Leave this out until the file has some actual contents...
 @c @include  elfcode.texi
 
