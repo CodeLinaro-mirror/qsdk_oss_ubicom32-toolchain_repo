@@ -3237,8 +3237,7 @@ ubicom32_return_in_memory (const_tree type, const_tree fntype ATTRIBUTE_UNUSED)
   if (size > 8)
     return true;
 
-  mode = TYPE_MODE(type);
-  if (mode == BLKmode)
+  if (TREE_CODE (type) == RECORD_TYPE)
     return true;
 
   return false;
