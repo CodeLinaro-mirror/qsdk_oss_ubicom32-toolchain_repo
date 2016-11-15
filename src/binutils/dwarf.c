@@ -4634,7 +4634,7 @@ struct dwarf_section_display debug_displays[] =
   { { ".debug_info",		".zdebug_info",		NULL,	NULL,	0,	0 },
     display_debug_info,			1,	0 },
   { { ".debug_line",		".zdebug_line",		NULL,	NULL,	0,	0 },
-    display_debug_lines,		0,	0 },
+    display_debug_lines,		1,	0 },
   { { ".debug_pubnames",	".zdebug_pubnames",	NULL,	NULL,	0,	0 },
     display_debug_pubnames,		0,	0 },
   { { ".eh_frame",		"",			NULL,	NULL,	0,	0 },
