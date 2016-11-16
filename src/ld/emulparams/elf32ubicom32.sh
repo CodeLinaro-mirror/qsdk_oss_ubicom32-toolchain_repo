@@ -1,5 +1,5 @@
 MACHINE=
-SCRIPT_NAME=ubicom32
+SCRIPT_NAME=elf
 OUTPUT_FORMAT="elf32-bigubicom32"
 BIG_OUTPUT_FORMAT="elf32-bigubicom32"
 LITTLE_OUTPUT_FORMAT="elf32-littleubicom32"
