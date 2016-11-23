@@ -188,6 +188,7 @@ function configure_and_build_toolchain()
         --enable-libada=no \
         --enable-libssp=no \
         --enable-rda=no \
+	--with-x=no \
         --prefix=$RELDIR \
         --target=$TARGET \
         --with-gmp=$RELDIR \

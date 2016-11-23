@@ -84,7 +84,7 @@ set_target elf
 
 Info "Build Bootstrap GCC"
 configure_and_build_toolchain bootstrap $CONFIG_BUILD_ELF_LANGUAGES \
-	--without-headers --disable-multilib \
+	--without-headers --disable-multilib --with-x=no \
 	--disable-libgloss --disable-newlib --disable-libssp || exit 1
 
 Info "Build Newlib"
@@ -95,7 +95,7 @@ $ROOTDIR/build_newlib.sh  || exit 1
 Info "Build Final GCC with Newlib"
 set_target elf
 configure_and_build_toolchain final $CONFIG_BUILD_ELF_LANGUAGES \
-	--with-newlib --with-headers --enable-multilib || exit 1
+	--with-newlib --with-headers --enable-multilib --with-x=no || exit 1
 
 
 ######################################################################
