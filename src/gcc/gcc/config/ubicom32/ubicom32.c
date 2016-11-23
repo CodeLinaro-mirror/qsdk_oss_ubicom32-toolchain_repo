@@ -3017,7 +3017,7 @@ ubicom32_initial_elimination_offset (int from, int to)
 	/* return (4 * nregs) + crtl->outgoing_args_size + get_frame_size(); */
 	return crtl->outgoing_args_size + get_frame_size();
       else
-	return crtl->outgoing_args_size;
+	return 0;
     }
   else if (from == ARG_POINTER_REGNUM && to == HARD_FRAME_POINTER_REGNUM)
     return get_frame_size ();
