@@ -122,11 +122,11 @@ __udivsi3 (long a, long b)
 
 	"1:	lea.4		a4, (a4, d9)	\n\t"
 
-#ifndef __UBICOM32_V6__
-	"	calli		a4, 8(a4)	\n\t"
-#else
+#if (__UBICOM32_V6__ || __UBICOM32_V61__)
 	"	lea.4		a4, 12(a4)	\n\t"
 	"	calli		a4, 0(a4)	\n\t"
+#else
+	"	calli		a4, 8(a4)	\n\t"
 #endif
 
 	/* Now do a long division.  */
@@ -305,11 +305,11 @@ __umodsi3 (long a, long b)
 
 	"1:	lea.4		a4, (a4, d9)	\n\t"
 
-#ifndef __UBICOM32_V6__
-	"	calli		a4, 8(a4)	\n\t"
-#else
+#if (__UBICOM32_V6__ || __UBICOM32_V61__)
 	"	lea.4		a4, 12(a4)	\n\t"
 	"	calli		a4, 0(a4)	\n\t"
+#else
+	"	calli		a4, 8(a4)	\n\t"
 #endif
 
 	/* Now do a long division.  */
@@ -500,11 +500,11 @@ __divsi3 (long a, long b)
 
 	"1:	lea.4		a4, (a4, d9)	\n\t"
 
-#ifndef __UBICOM32_V6__
-	"	calli		a4, 8(a4)	\n\t"
-#else
+#if (__UBICOM32_V6__ || __UBICOM32_V61__)
 	"	lea.4		a4, 12(a4)	\n\t"
 	"	calli		a4, 0(a4)	\n\t"
+#else
+	"	calli		a4, 8(a4)	\n\t"
 #endif
 
 	/* Now do a long division.  */
@@ -705,11 +705,11 @@ __modsi3 (long a, long b)
 
 	"1:	lea.4		a4, (a4, d9)	\n\t"
 
-#ifndef __UBICOM32_V6__
-	"	calli		a4, 8(a4)	\n\t"
-#else
+#if (__UBICOM32_V6__ || __UBICOM32_V61__)
 	"	lea.4		a4, 12(a4)	\n\t"
 	"	calli		a4, 0(a4)	\n\t"
+#else
+	"	calli		a4, 8(a4)	\n\t"
 #endif
 
 	/* Now do a long division.  */

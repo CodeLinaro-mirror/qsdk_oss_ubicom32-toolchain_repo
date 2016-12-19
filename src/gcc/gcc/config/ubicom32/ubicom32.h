@@ -77,6 +77,9 @@ extern int ubicom32_v5;
 /* Nonzero if this chip supports the Ubicom32 v6 ISA.  */
 extern int ubicom32_v6;
 
+/* Nonzero if this chip supports the Ubicom32 v61 ISA.  */
+extern int ubicom32_v61;
+
 /* Nonzero if the chip is big-endian.  */
 extern int ubicom32_big_endian;
 
