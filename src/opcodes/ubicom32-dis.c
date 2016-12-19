@@ -158,9 +158,9 @@ print_direct_addr (CGEN_CPU_DESC cd ATTRIBUTE_UNUSED,
       cur = ubicom32_cgen_data_space_map_jupiter;
     }
 
-  if (cd->machs & (1<<MACH_UBICOM32_VER6))
+  if ((cd->machs & (1<<MACH_UBICOM32_VER6)) || (cd->machs & (1<<MACH_UBICOM32_VER61)))
     {
-      /* cpu is akronite */
+      /* cpu is akronite or hawkeye */
       cur = ubicom32_cgen_data_space_map_akronite;
     }
 
