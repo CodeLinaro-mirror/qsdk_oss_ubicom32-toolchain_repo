@@ -5,5 +5,5 @@
 void
 abort(void)
 {
-  return INT_SYS (SYS_kill, 0, 0, 0);
+  return INT_SYS (SYS_kill, -1, 0, 0);
 }
