@@ -180,6 +180,7 @@ function configure_and_build_toolchain()
 
     # build toolchain
     configure_and_build $NAME $TARGET $SRCDIR/configure \
+	--with-pkgversion="$DATE" \
         --disable-werror \
         --enable-gdbmi \
         --enable-install-libbfd \
