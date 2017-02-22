@@ -8,5 +8,5 @@
 clock_t
 times (struct tms *buffer)
 {
-  return INT_SYS (SYS_times, buffer, 0, 0);
+  return INT_SYS (SYS_times, buffer, sizeof(struct tms), 0);
 }
