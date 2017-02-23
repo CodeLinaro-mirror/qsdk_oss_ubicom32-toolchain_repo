@@ -84,6 +84,7 @@ static void lang_record_phdrs (void);
 static void lang_do_version_exports_section (void);
 static void lang_finalize_version_expr_head
   (struct bfd_elf_version_expr_head *);
+static void lang_do_memory_regions (void);
 
 /* Exported variables.  */
 lang_output_section_statement_type *abs_output_section;
@@ -1218,7 +1219,9 @@ lang_memory_region_lookup (const char *const name, bfd_boolean create)
 
   new->name = xstrdup (name);
   new->next = NULL;
+  new->origin_exp = NULL;
   new->origin = 0;
+  new->length_exp = NULL;
   new->length = ~(bfd_size_type) 0;
   new->current = 0;
   new->last_os = NULL;
@@ -6183,6 +6186,8 @@ lang_process (void)
 
   lang_do_assignments ();
 
+  lang_do_memory_regions();
+
   ldemul_finish ();
 
   /* Make sure that the section addresses make sense.  */
@@ -7384,6 +7389,37 @@ lang_do_version_exports_section (void)
   lreg = lang_new_vers_pattern (NULL, "*", NULL, FALSE);
   lang_register_vers_node (command_line.version_exports_section,
 			   lang_new_vers_node (greg, lreg), NULL);
+}
+
+/* Evaluate LENGTH and ORIGIN parts of MEMORY spec */
+
+static void
+lang_do_memory_regions (void)
+{
+  lang_memory_region_type *r = lang_memory_region_list;
+
+  for (; r != NULL; r = r->next)
+    {
+      if (r->origin_exp)
+      {
+        exp_fold_tree (r->origin_exp, bfd_abs_section_ptr, &print_dot);
+        if (expld.result.valid_p)
+          {
+            r->origin = expld.result.value;
+            r->current = r->origin;
+          }
+        else
+          einfo (_("%F%P: invalid origin for memory region %s\n"), r->name);
+      }
+      if (r->length_exp)
+      {
+        exp_fold_tree (r->length_exp, bfd_abs_section_ptr, &print_dot);
+        if (expld.result.valid_p)
+          r->length = expld.result.value;
+        else
+          einfo (_("%F%P: invalid length for memory region %s\n"), r->name);
+      }
+    }
 }
 
 void
