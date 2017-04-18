@@ -38,6 +38,18 @@ _start:
 	nop
 	nop
 prog_start:	
+	; Initialize memory range registers
+	; Setup i_range for executable code
+	moveai a6, #%hi(__progmem_start)
+	lea.4 d6, %lo(__progmem_start)(a6)
+	moveai a7, #%hi(__progmem_length)
+	lea.4 d7, %lo(__progmem_length)(a7)
+	add.4 d8, d6, d7
+	movei d1, #0x3ff
+	move.4 i_range0_en, d1
+	move.4 i_range0_lo, d6
+	move.4 i_range0_hi, d8
+
 	moveai sp,#%hi(_stack-8)
 	lea.4 sp,%lo(_stack-8)(sp)
 

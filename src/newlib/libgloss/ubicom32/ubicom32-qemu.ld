@@ -5,17 +5,29 @@ ENTRY(_start)
 SEARCH_DIR("/store/Ubicom/Qualcomm/qualcomm-toolchain-dev/release/ubicom32-elf/lib");
 /* Do we need any of these for elf?
    __DYNAMIC = 0;    */
+
+PROGMEM_ORIGIN = 0x40000000;
+PROGMEM_LENGTH = 0x00100000;
+DATAMEM_ORIGIN = 0x40100000;
+DATAMEM_LENGTH = 0x00100000;
+FLASHRAM_ORIGIN = 0xb0000000;
+FLASHRAM_LENGTH = 0x00400000;
+
 MEMORY
 {
-  datamem (w) : ORIGIN = 0x40100000, LENGTH = 0x100000
-  progmem (wx): ORIGIN = 0x40000000, LENGTH = 0x100000
-  flashram (wx) : ORIGIN = 0xb0000000, LENGTH = 0x400000
-  copromem (w) : ORIGIN = 0x400000, LENGTH = 0x100000
+  datamem (w) : ORIGIN = DATAMEM_ORIGIN, LENGTH = DATAMEM_LENGTH
+  progmem (wx): ORIGIN = PROGMEM_ORIGIN, LENGTH = PROGMEM_LENGTH
+  flashram (wx) : ORIGIN = FLASHRAM_ORIGIN, LENGTH = FLASHRAM_LENGTH
 }
+__progmem_start = PROGMEM_ORIGIN;
+__progmem_length = PROGMEM_LENGTH;
+__datamem_start = DATAMEM_ORIGIN;
+__datamem_length = DATAMEM_LENGTH;
+__flashram_start = FLASHRAM_ORIGIN;
+__flashram_length = FLASHRAM_LENGTH;
 SECTIONS
 {
   .flram   : { *(.start) *(.flram) }  > flashram
-  .copro   : {*(.copro) }  > copromem
   . = 0xc0000000;
   .text      :
   {
