@@ -1689,14 +1689,14 @@ ubicom32_elf_relocate_section (output_bfd, info, input_bfd, input_section,
       else
 	{
 	  src = contents + lh->linfo[i].startOffset;
-	  (void) memcpy(dest, src, lh->linfo[i].length);
+	  memmove(dest, src, lh->linfo[i].length);
 	  dest += lh->linfo[i].length;
 	}
     }
 
   src = contents + lh->linfo[lh->numEntries-1].startOffset + lh->linfo[lh->numEntries-1].length;
   if(src < content_end)
-    (void) memcpy(dest, src, content_end - src);
+    memmove(dest, src, content_end - src);
 
   i = bfd_get_32(input_bfd, contents);
   i -= discard_size;
