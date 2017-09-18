@@ -57,6 +57,16 @@ export LD_LIBRARY_PATH="$RELDIR/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 Info "LD_LIB_PATH   = $LD_LIBRARY_PATH"
 Info "PATH          = $PATH"
 
+if [ ! -f ../ubi32-toolchain/release/bin/ubicom32-elf-as ]; then
+  error_and_exit "Build Ubi32 Binutils before executing this script"
+fi
+
+Info "Removing build and release"
+rm -rf build release
+
+Info "Copying Ubi32 binutils"
+cp -r ../ubi32-toolchain/release . 
+
 ######################################################################
 # Configure and build host libraries (gmp and mpfr) if needed
 
