@@ -67,9 +67,10 @@ GCC=$RELDIR/bin/ubicom32-elf-gcc
 DEJADIR=$SRCDIR/dejagnu
 TARGET_BOARD=ubicom32-qemu
 LDSCRIPT=$SRCDIR/newlib/libgloss/ubicom32/ubicom32-qemu.ld
-QEMUDIR=$(realpath ../ubi32-toolchain/src/qemu)
-MAPFILE=$QEMUDIR/target-ubicom32/$MAPFILE
+QEMUDIR=$(realpath ../ubi32-toolchain)
+MAPFILE=$QEMUDIR/src/qemu/target-ubicom32/$MAPFILE
 RUNTEST=$DEJADIR/runtest
+QEMU=$QEMUDIR/install/bin/$QEMU
 
 echo "Removing test directory $TESTDIR"
 rm -rf $TESTDIR
@@ -87,7 +88,8 @@ set target_config_cflags  "-march=$ARCH -$ENDIAN -msemihosting -fstack-protector
 set target_config_cflags  "-march=$ARCH -$ENDIAN -msemihosting -fframe-downward"
 set target_config_cflags  "-march=$ARCH -$ENDIAN -msemihosting"
 set target_config_ldflags "-T$LDSCRIPT"
-set target_config_sim     "$QEMU -nographic -monitor null -serial null -semihosting -readconfig $MAPFILE -kernel"
+set target_config_sim     "$QEMU"
+set target_config_sim_flags "-semihosting -readconfig $MAPFILE -kernel"
 set tool_timeout 60
 EOF
 
@@ -112,6 +114,9 @@ lappend boards_dir "$DEJADIR/baseboards"
 EOF
 
 touch $RESULTS/gcc.start
+echo "which $QEMU"
+which $QEMU
+
 
 $RUNTEST --tool gcc --tool_exec $GCC --target_board=$TARGET_BOARD  \
 	$OPT 2>&1 | tee runtest.log
