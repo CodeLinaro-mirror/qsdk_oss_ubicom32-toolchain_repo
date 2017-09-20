@@ -1,4 +1,4 @@
-OUTPUT_FORMAT("elf32-bigubicom32", "elf32-bigubicom32",
+OUTPUT_FORMAT("elf32-littleubicom32", "elf32-bigubicom32",
 	      "elf32-littleubicom32")
 OUTPUT_ARCH(ubicom32)
 ENTRY(_start)
