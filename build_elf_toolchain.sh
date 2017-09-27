@@ -35,6 +35,7 @@ Status "Configuration Parameters"
 Info "Sources from  = $SRCDIR"
 Info "Build using   = $BLDDIR"
 Info "Release to    = $RELDIR"
+Info "PATH          = $PATH"
 
 # always use elf toolchain
 CROSS_COMPILE=$RELDIR/bin/ubicom32-elf-
@@ -55,7 +56,6 @@ Info "Date	= $SET_DATE"
 
 export LD_LIBRARY_PATH="$RELDIR/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 Info "LD_LIB_PATH   = $LD_LIBRARY_PATH"
-Info "PATH          = $PATH"
 
 if [ ! -f ../ubi32-toolchain/release/bin/ubicom32-elf-as ]; then
   error_and_exit "Build Ubi32 Binutils before executing this script"

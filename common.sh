@@ -11,10 +11,11 @@ TESTDIR=$ROOTDIR/test
 RESULTSDIR=$ROOTDIR/results
 
 DATE=$(date +%Y-%m-%d)
+PATH=/usr/local/bin:/usr/bin:/bin
 if [ -n "$GCC_PATH" ] ; then
   PATH=$GCC_PATH:$PATH
 fi
-PATH=$RELDIR/bin:/usr/local/bin:/usr/bin:/bin
+PATH=$RELDIR/bin:$PATH
 
 PROCESSORS=$(grep -c processor /proc/cpuinfo)
 MAKE_JOBS=1
