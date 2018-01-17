@@ -7,7 +7,7 @@ set_board_info target_install {ubicom32-elf}
 # Set program which provides remote protocol
 set_board_info extsim_prog "qemu-system-ubicom32el"
 
-set_board_info extsim_options "-semihosting -readconfig /zfs/qualcomm/CAF/ubi32-toolchain/src/qemu/target-ubicom32/akronite.mapfile -S -gdb "
+set_board_info extsim_options "-machine ubicom32 -semihosting -readconfig /zfs/qualcomm/CAF/ubi32-toolchain/src/qemu/target-ubicom32/akronite.mapfile -S -gdb "
 
 set board_info(ubicom32-elf-gdb,isremote) 0
 
